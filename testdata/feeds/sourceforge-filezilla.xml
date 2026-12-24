@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#" version="2.0">
+  <channel xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#">
+    <title>FileZilla®</title>
+    <link>https://sourceforge.net</link>
+    <description><![CDATA[Files from FileZilla® FileZilla® is a cross-platform FTP, SFTP, and FTPS client with a vast list of features, which supports Windows,  Mac OS X, Linux, and more. FileZilla&#39;s dynamic tools help you move files between your local machine and your Web site&#39;s server effortlessly. For example, Filezilla lets you compare your files with in-directory server files to manage file syncing. You can also tab browse between servers and transfer files to them simultaneously, as well as edit server files on the go. And Filezilla is available in 47 languages worldwide!]]></description>
+    <pubDate>Thu, 24 Dec 2026 05:19:31 UT</pubDate>
+    <managingEditor>someone@example.com (SourceForge.net)</managingEditor>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <item>
+      <title><![CDATA[/README.md]]></title>
+      <link>https://sourceforge.net/projects/filezilla/files/README.md/download</link>
+      <guid>https://sourceforge.net/projects/filezilla/files/README.md/download</guid>
+      <pubDate>Tue, 02 Oct 2018 08:34:30 UT</pubDate>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">28816472</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/filezilla/files/README.md/download" filesize="352"><media:hash algo="md5">4ec364446186ea082816518e74ca7f45</media:hash></media:content>
+    </item>
+  </channel>
+</rss>

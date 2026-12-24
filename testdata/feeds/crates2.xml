@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:crates="https://crates.io/">
+    <channel>
+        <title>crates.io: newest crates</title>
+        <link>https://crates.io/</link>
+        <description>Newest crates registered on the crates.io package registry</description>
+        <language>en</language>
+        <atom:link href="https://static.crates.io/rss/crates.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title>New crate created: helixexpr</title>
+            <link>https://crates.io/crates/helixexpr</link>
+            <description><![CDATA[An embeddable expression language for structured data and the hxe command for TSV files]]></description>
+            <guid>https://crates.io/crates/helixexpr</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:26 +0000</pubDate>
+            <crates:name>helixexpr</crates:name>
+        </item>
+        <item>
+            <title>New crate created: sinew-tools</title>
+            <link>https://crates.io/crates/sinew-tools</link>
+            <description><![CDATA[Built-in tools for Sinew agents: web search, web fetch, Wikipedia, calculator, date/time, HTTP requests and e-mail, one cargo feature per family]]></description>
+            <guid>https://crates.io/crates/sinew-tools</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:34 +0000</pubDate>
+            <crates:name>sinew-tools</crates:name>
+        </item>
+        <item>
+            <title>New crate created: omega-cognitive-cli</title>
+            <link>https://crates.io/crates/omega-cognitive-cli</link>
+            <description><![CDATA[v6.0 Bounded Autonomous Agent CLI (contract inspection, autonomy gate checks, PlanGraph validation)]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-cli</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:11 +0000</pubDate>
+            <crates:name>omega-cognitive-cli</crates:name>
+        </item>
+        <item>
+            <title>New crate created: omega-cognitive-agent</title>
+            <link>https://crates.io/crates/omega-cognitive-agent</link>
+            <description><![CDATA[v6.0 Bounded Autonomous Agent engine (AutonomyPolicy, signed AutonomyLease, PlanGraph) for Omega Cognitive Kernel]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-agent</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:09 +0000</pubDate>
+            <crates:name>omega-cognitive-agent</crates:name>
+        </item>
+        <item>
+            <title>New crate created: omega-cognitive-core</title>
+            <link>https://crates.io/crates/omega-cognitive-core</link>
+            <description><![CDATA[Portable no_std + alloc safety, contract, crypto, and anti-drift core for Omega Cognitive Kernel]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-core</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:07 +0000</pubDate>
+            <crates:name>omega-cognitive-core</crates:name>
+        </item>
+        <item>
+            <title>New crate created: mold-elf-arm64be</title>
+            <link>https://crates.io/crates/mold-elf-arm64be</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm64be]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm64be</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:56 +0000</pubDate>
+            <crates:name>mold-elf-arm64be</crates:name>
+        </item>
+        <item>
+            <title>New crate created: mold-elf-arm64</title>
+            <link>https://crates.io/crates/mold-elf-arm64</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm64]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm64</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:49 +0000</pubDate>
+            <crates:name>mold-elf-arm64</crates:name>
+        </item>
+        <item>
+            <title>New crate created: mold-elf-arm32be</title>
+            <link>https://crates.io/crates/mold-elf-arm32be</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm32be]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm32be</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:42 +0000</pubDate>
+            <crates:name>mold-elf-arm32be</crates:name>
+        </item>
+        <item>
+            <title>New crate created: mold-elf-arm32</title>
+            <link>https://crates.io/crates/mold-elf-arm32</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm32]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm32</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:34 +0000</pubDate>
+            <crates:name>mold-elf-arm32</crates:name>
+        </item>
+        <item>
+            <title>New crate created: mold-coff-x86_64</title>
+            <link>https://crates.io/crates/mold-coff-x86_64</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its PE/COFF linker for x86_64]]></description>
+            <guid>https://crates.io/crates/mold-coff-x86_64</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:24 +0000</pubDate>
+            <crates:name>mold-coff-x86_64</crates:name>
+        </item>
+        <item>
+            <title>New crate created: sinew-macros</title>
+            <link>https://crates.io/crates/sinew-macros</link>
+            <description><![CDATA[Procedural macros for Sinew: #[sinew::tool], #[derive(State)] and compile-time checked prompt! templates]]></description>
+            <guid>https://crates.io/crates/sinew-macros</guid>
+            <pubDate>Thu, 24 Dec 2026 05:12:07 +0000</pubDate>
+            <crates:name>sinew-macros</crates:name>
+        </item>
+        <item>
+            <title>New crate created: sinew-crew</title>
+            <link>https://crates.io/crates/sinew-crew</link>
+            <description><![CDATA[Runtime-independent team coordination and human review for Rust agents]]></description>
+            <guid>https://crates.io/crates/sinew-crew</guid>
+            <pubDate>Thu, 24 Dec 2026 05:12:01 +0000</pubDate>
+            <crates:name>sinew-crew</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-fab</title>
+            <link>https://crates.io/crates/knotwork-fab</link>
+            <description><![CDATA[Fabrication and print exports for Knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-fab</guid>
+            <pubDate>Thu, 24 Dec 2026 05:11:50 +0000</pubDate>
+            <crates:name>knotwork-fab</crates:name>
+        </item>
+        <item>
+            <title>New crate created: bald-macho-atom-lookup</title>
+            <link>https://crates.io/crates/bald-macho-atom-lookup</link>
+            <description><![CDATA[Placeholder for a crate of the Bald linker.]]></description>
+            <guid>https://crates.io/crates/bald-macho-atom-lookup</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:28 +0000</pubDate>
+            <crates:name>bald-macho-atom-lookup</crates:name>
+        </item>
+        <item>
+            <title>New crate created: bald-layout-script-orphan-inserts</title>
+            <link>https://crates.io/crates/bald-layout-script-orphan-inserts</link>
+            <description><![CDATA[Placeholder for a crate of the Bald linker.]]></description>
+            <guid>https://crates.io/crates/bald-layout-script-orphan-inserts</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:25 +0000</pubDate>
+            <crates:name>bald-layout-script-orphan-inserts</crates:name>
+        </item>
+        <item>
+            <title>New crate created: bald-input-cache-image</title>
+            <link>https://crates.io/crates/bald-input-cache-image</link>
+            <description><![CDATA[Placeholder for a crate of the Bald linker.]]></description>
+            <guid>https://crates.io/crates/bald-input-cache-image</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:22 +0000</pubDate>
+            <crates:name>bald-input-cache-image</crates:name>
+        </item>
+        <item>
+            <title>New crate created: bald-elf-replace-pointers-debug</title>
+            <link>https://crates.io/crates/bald-elf-replace-pointers-debug</link>
+            <description><![CDATA[Placeholder for a crate of the Bald linker.]]></description>
+            <guid>https://crates.io/crates/bald-elf-replace-pointers-debug</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:18 +0000</pubDate>
+            <crates:name>bald-elf-replace-pointers-debug</crates:name>
+        </item>
+        <item>
+            <title>New crate created: bald-shared-prefix</title>
+            <link>https://crates.io/crates/bald-shared-prefix</link>
+            <description><![CDATA[External use not supported. This will break.]]></description>
+            <guid>https://crates.io/crates/bald-shared-prefix</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:15 +0000</pubDate>
+            <crates:name>bald-shared-prefix</crates:name>
+        </item>
+        <item>
+            <title>New crate created: ag-codes</title>
+            <link>https://crates.io/crates/ag-codes</link>
+            <description><![CDATA[Algebraic geometry codes C_L(D, G) and C_Omega(D, G) over finite fields: genus-0 GRS adaptation, multipoint curves, recursive towers, encoding, erasure recovery, ECP, Feng-Rao, GS, and KV decoding]]></description>
+            <guid>https://crates.io/crates/ag-codes</guid>
+            <pubDate>Thu, 24 Dec 2026 05:09:12 +0000</pubDate>
+            <crates:name>ag-codes</crates:name>
+        </item>
+        <item>
+            <title>New crate created: protocol-ssh</title>
+            <link>https://crates.io/crates/protocol-ssh</link>
+            <description><![CDATA[sans-io implementation of the SSH 2.0 protocol (client and server)]]></description>
+            <guid>https://crates.io/crates/protocol-ssh</guid>
+            <pubDate>Thu, 24 Dec 2026 05:03:48 +0000</pubDate>
+            <crates:name>protocol-ssh</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-format</title>
+            <link>https://crates.io/crates/knotwork-format</link>
+            <description><![CDATA[Document formats for Knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-format</guid>
+            <pubDate>Thu, 24 Dec 2026 05:01:50 +0000</pubDate>
+            <crates:name>knotwork-format</crates:name>
+        </item>
+        <item>
+            <title>New crate created: nmea-journal</title>
+            <link>https://crates.io/crates/nmea-journal</link>
+            <description><![CDATA[Single-writer append-only JSONL journal with crash recovery (seq is truth), plus a hand-rolled, checksum-verified NMEA 0183 parser for GGA, DBT, DPT, MWV and XDR.]]></description>
+            <guid>https://crates.io/crates/nmea-journal</guid>
+            <pubDate>Thu, 24 Dec 2026 05:00:42 +0000</pubDate>
+            <crates:name>nmea-journal</crates:name>
+        </item>
+        <item>
+            <title>New crate created: weaft-cli</title>
+            <link>https://crates.io/crates/weaft-cli</link>
+            <description><![CDATA[weaft command-line interface: init, build, lint, tokens, targets, preview.]]></description>
+            <guid>https://crates.io/crates/weaft-cli</guid>
+            <pubDate>Thu, 24 Dec 2026 04:55:50 +0000</pubDate>
+            <crates:name>weaft-cli</crates:name>
+        </item>
+        <item>
+            <title>New crate created: weaft-targets</title>
+            <link>https://crates.io/crates/weaft-targets</link>
+            <description><![CDATA[Target backends for weaft: emit host-specific skill and subagent files.]]></description>
+            <guid>https://crates.io/crates/weaft-targets</guid>
+            <pubDate>Thu, 24 Dec 2026 04:55:30 +0000</pubDate>
+            <crates:name>weaft-targets</crates:name>
+        </item>
+        <item>
+            <title>New crate created: weaft-core</title>
+            <link>https://crates.io/crates/weaft-core</link>
+            <description><![CDATA[Core library for weaft: parse, compile, and lint agent skills/subagents.]]></description>
+            <guid>https://crates.io/crates/weaft-core</guid>
+            <pubDate>Thu, 24 Dec 2026 04:55:21 +0000</pubDate>
+            <crates:name>weaft-core</crates:name>
+        </item>
+        <item>
+            <title>New crate created: weaft-lint</title>
+            <link>https://crates.io/crates/weaft-lint</link>
+            <description><![CDATA[Lint host-native coding-agent files.]]></description>
+            <guid>https://crates.io/crates/weaft-lint</guid>
+            <pubDate>Thu, 24 Dec 2026 04:55:06 +0000</pubDate>
+            <crates:name>weaft-lint</crates:name>
+        </item>
+        <item>
+            <title>New crate created: weaft-hosts</title>
+            <link>https://crates.io/crates/weaft-hosts</link>
+            <description><![CDATA[Host capability registry shared by weaft and weaft-lint.]]></description>
+            <guid>https://crates.io/crates/weaft-hosts</guid>
+            <pubDate>Thu, 24 Dec 2026 04:54:55 +0000</pubDate>
+            <crates:name>weaft-hosts</crates:name>
+        </item>
+        <item>
+            <title>New crate created: hd_lsp</title>
+            <link>https://crates.io/crates/hd_lsp</link>
+            <description><![CDATA[The language server's core: LSP requests to responses over a source overlay and the driver's analysis, with no I/O (hd compiler internals, no stable API; install `hd-lang`)]]></description>
+            <guid>https://crates.io/crates/hd_lsp</guid>
+            <pubDate>Thu, 24 Dec 2026 04:52:47 +0000</pubDate>
+            <crates:name>hd_lsp</crates:name>
+        </item>
+        <item>
+            <title>New crate created: BREP_engineering</title>
+            <link>https://crates.io/crates/BREP_engineering</link>
+            <description><![CDATA[Engineering reference dimensions and formulas for next.BREP.io.]]></description>
+            <guid>https://crates.io/crates/BREP_engineering</guid>
+            <pubDate>Thu, 24 Dec 2026 04:52:37 +0000</pubDate>
+            <crates:name>BREP_engineering</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-render</title>
+            <link>https://crates.io/crates/knotwork-render</link>
+            <description><![CDATA[SVG and raster rendering for Knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-render</guid>
+            <pubDate>Thu, 24 Dec 2026 04:51:52 +0000</pubDate>
+            <crates:name>knotwork-render</crates:name>
+        </item>
+        <item>
+            <title>New crate created: qprobe</title>
+            <link>https://crates.io/crates/qprobe</link>
+            <description><![CDATA[Question-grid calibration for software artifacts: content-addressed questions, FNV-1a-64 hash-chained receipts, and exact Beta-Bernoulli judge passports with fail-closed gates.]]></description>
+            <guid>https://crates.io/crates/qprobe</guid>
+            <pubDate>Thu, 24 Dec 2026 04:48:39 +0000</pubDate>
+            <crates:name>qprobe</crates:name>
+        </item>
+        <item>
+            <title>New crate created: kalmar-notebook</title>
+            <link>https://crates.io/crates/kalmar-notebook</link>
+            <description><![CDATA[Git-friendly Markdown executable notebook parser for Kalmar and AIDE Studio]]></description>
+            <guid>https://crates.io/crates/kalmar-notebook</guid>
+            <pubDate>Thu, 24 Dec 2026 04:47:49 +0000</pubDate>
+            <crates:name>kalmar-notebook</crates:name>
+        </item>
+        <item>
+            <title>New crate created: kernel-mcp</title>
+            <link>https://crates.io/crates/kernel-mcp</link>
+            <description><![CDATA[Shared CLI, MCP transports and HTTP client for Linux kernel review tools]]></description>
+            <guid>https://crates.io/crates/kernel-mcp</guid>
+            <pubDate>Thu, 24 Dec 2026 04:45:22 +0000</pubDate>
+            <crates:name>kernel-mcp</crates:name>
+        </item>
+        <item>
+            <title>New crate created: kalmar-ts</title>
+            <link>https://crates.io/crates/kalmar-ts</link>
+            <description><![CDATA[Time series smoothing, forecasting, and anomaly detection for Kalmar]]></description>
+            <guid>https://crates.io/crates/kalmar-ts</guid>
+            <pubDate>Thu, 24 Dec 2026 04:42:35 +0000</pubDate>
+            <crates:name>kalmar-ts</crates:name>
+        </item>
+        <item>
+            <title>New crate created: kalmar-text</title>
+            <link>https://crates.io/crates/kalmar-text</link>
+            <description><![CDATA[Lightweight text processing, TF-IDF, BM25, and RAG chunking for Kalmar]]></description>
+            <guid>https://crates.io/crates/kalmar-text</guid>
+            <pubDate>Thu, 24 Dec 2026 04:42:33 +0000</pubDate>
+            <crates:name>kalmar-text</crates:name>
+        </item>
+        <item>
+            <title>New crate created: kalmar-io</title>
+            <link>https://crates.io/crates/kalmar-io</link>
+            <description><![CDATA[Pure-Rust CSV/JSONL data loading and saving for Kalmar]]></description>
+            <guid>https://crates.io/crates/kalmar-io</guid>
+            <pubDate>Thu, 24 Dec 2026 04:42:31 +0000</pubDate>
+            <crates:name>kalmar-io</crates:name>
+        </item>
+        <item>
+            <title>New crate created: ikarita-reader-python</title>
+            <link>https://crates.io/crates/ikarita-reader-python</link>
+            <description><![CDATA[The Python reader: the Django, FastAPI and Flask apps, the packages and the scripts of a repository, their folders and files, and the imports between them.]]></description>
+            <guid>https://crates.io/crates/ikarita-reader-python</guid>
+            <pubDate>Thu, 24 Dec 2026 04:42:31 +0000</pubDate>
+            <crates:name>ikarita-reader-python</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-geometry</title>
+            <link>https://crates.io/crates/knotwork-geometry</link>
+            <description><![CDATA[Geometry for Celtic knotwork designs (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-geometry</guid>
+            <pubDate>Thu, 24 Dec 2026 04:41:50 +0000</pubDate>
+            <crates:name>knotwork-geometry</crates:name>
+        </item>
+        <item>
+            <title>New crate created: flazsh-hints</title>
+            <link>https://crates.io/crates/flazsh-hints</link>
+            <description><![CDATA[Failure hints for flazsh: what went wrong, and the fix, after a command fails]]></description>
+            <guid>https://crates.io/crates/flazsh-hints</guid>
+            <pubDate>Thu, 24 Dec 2026 04:38:27 +0000</pubDate>
+            <crates:name>flazsh-hints</crates:name>
+        </item>
+        <item>
+            <title>New crate created: flazsh-metrics</title>
+            <link>https://crates.io/crates/flazsh-metrics</link>
+            <description><![CDATA[Daemon metric snapshots over time, and the privacy-safe dashboard model built from them]]></description>
+            <guid>https://crates.io/crates/flazsh-metrics</guid>
+            <pubDate>Thu, 24 Dec 2026 04:38:26 +0000</pubDate>
+            <crates:name>flazsh-metrics</crates:name>
+        </item>
+        <item>
+            <title>New crate created: flazsh-highlight</title>
+            <link>https://crates.io/crates/flazsh-highlight</link>
+            <description><![CDATA[zsh-aware syntax highlighting spans for the flazsh daemon]]></description>
+            <guid>https://crates.io/crates/flazsh-highlight</guid>
+            <pubDate>Thu, 24 Dec 2026 04:38:25 +0000</pubDate>
+            <crates:name>flazsh-highlight</crates:name>
+        </item>
+        <item>
+            <title>New crate created: entailkit</title>
+            <link>https://crates.io/crates/entailkit</link>
+            <description><![CDATA[Logic engine for fourth-order entailment that subsumes Datalog and Prolog]]></description>
+            <guid>https://crates.io/crates/entailkit</guid>
+            <pubDate>Thu, 24 Dec 2026 04:38:17 +0000</pubDate>
+            <crates:name>entailkit</crates:name>
+        </item>
+        <item>
+            <title>New crate created: tool-judge</title>
+            <link>https://crates.io/crates/tool-judge</link>
+            <description><![CDATA[Deterministic command-permission rails for agents: patterns in, verdicts out, no model involved.]]></description>
+            <guid>https://crates.io/crates/tool-judge</guid>
+            <pubDate>Thu, 24 Dec 2026 04:33:40 +0000</pubDate>
+            <crates:name>tool-judge</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-geom</title>
+            <link>https://crates.io/crates/knotwork-geom</link>
+            <description><![CDATA[Strand and ribbon geometry for Knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-geom</guid>
+            <pubDate>Thu, 24 Dec 2026 04:31:51 +0000</pubDate>
+            <crates:name>knotwork-geom</crates:name>
+        </item>
+        <item>
+            <title>New crate created: rust-convex</title>
+            <link>https://crates.io/crates/rust-convex</link>
+            <description><![CDATA[Typed Convex function calls for Rust, generated from a backend contract]]></description>
+            <guid>https://crates.io/crates/rust-convex</guid>
+            <pubDate>Thu, 24 Dec 2026 04:31:04 +0000</pubDate>
+            <crates:name>rust-convex</crates:name>
+        </item>
+        <item>
+            <title>New crate created: json-splat</title>
+            <link>https://crates.io/crates/json-splat</link>
+            <description><![CDATA[Splat (stream the top-level items of) JSON arrays and objects, losslessly and economically]]></description>
+            <guid>https://crates.io/crates/json-splat</guid>
+            <pubDate>Thu, 24 Dec 2026 04:30:11 +0000</pubDate>
+            <crates:name>json-splat</crates:name>
+        </item>
+        <item>
+            <title>New crate created: hitari-tracing</title>
+            <link>https://crates.io/crates/hitari-tracing</link>
+            <description><![CDATA[Changes the levels of a running service's logs and traces for a while, without a restart]]></description>
+            <guid>https://crates.io/crates/hitari-tracing</guid>
+            <pubDate>Thu, 24 Dec 2026 04:25:56 +0000</pubDate>
+            <crates:name>hitari-tracing</crates:name>
+        </item>
+        <item>
+            <title>New crate created: hitari-control</title>
+            <link>https://crates.io/crates/hitari-control</link>
+            <description><![CDATA[Checks overrides, tells services about them, and shows what they did]]></description>
+            <guid>https://crates.io/crates/hitari-control</guid>
+            <pubDate>Thu, 24 Dec 2026 04:25:54 +0000</pubDate>
+            <crates:name>hitari-control</crates:name>
+        </item>
+        <item>
+            <title>New crate created: hitari-core</title>
+            <link>https://crates.io/crates/hitari-core</link>
+            <description><![CDATA[What Hītari's libraries share: which overrides are in force, and what they cover]]></description>
+            <guid>https://crates.io/crates/hitari-core</guid>
+            <pubDate>Thu, 24 Dec 2026 04:25:51 +0000</pubDate>
+            <crates:name>hitari-core</crates:name>
+        </item>
+        <item>
+            <title>New crate created: anna</title>
+            <link>https://crates.io/crates/anna</link>
+            <description><![CDATA[Bounded line reading and crash-safe log recovery without I/O]]></description>
+            <guid>https://crates.io/crates/anna</guid>
+            <pubDate>Thu, 24 Dec 2026 04:25:26 +0000</pubDate>
+            <crates:name>anna</crates:name>
+        </item>
+        <item>
+            <title>New crate created: cctag-cli</title>
+            <link>https://crates.io/crates/cctag-cli</link>
+            <description><![CDATA[Command-line interface for the CCTag Rust detector]]></description>
+            <guid>https://crates.io/crates/cctag-cli</guid>
+            <pubDate>Thu, 24 Dec 2026 04:24:33 +0000</pubDate>
+            <crates:name>cctag-cli</crates:name>
+        </item>
+        <item>
+            <title>New crate created: cctag-core</title>
+            <link>https://crates.io/crates/cctag-core</link>
+            <description><![CDATA[Unofficial pure-Rust port of the CCTag concentric fiducial marker detector]]></description>
+            <guid>https://crates.io/crates/cctag-core</guid>
+            <pubDate>Thu, 24 Dec 2026 04:24:19 +0000</pubDate>
+            <crates:name>cctag-core</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork-core</title>
+            <link>https://crates.io/crates/knotwork-core</link>
+            <description><![CDATA[Core data model and topology for Celtic knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork-core</guid>
+            <pubDate>Thu, 24 Dec 2026 04:24:14 +0000</pubDate>
+            <crates:name>knotwork-core</crates:name>
+        </item>
+        <item>
+            <title>New crate created: knotwork</title>
+            <link>https://crates.io/crates/knotwork</link>
+            <description><![CDATA[Knotwork tools for designing Celtic knotwork (placeholder)]]></description>
+            <guid>https://crates.io/crates/knotwork</guid>
+            <pubDate>Thu, 24 Dec 2026 04:24:11 +0000</pubDate>
+            <crates:name>knotwork</crates:name>
+        </item>
+        <item>
+            <title>New crate created: beachstone-iced</title>
+            <link>https://crates.io/crates/beachstone-iced</link>
+            <description><![CDATA[The Iced elements for Beachstone.]]></description>
+            <guid>https://crates.io/crates/beachstone-iced</guid>
+            <pubDate>Thu, 24 Dec 2026 04:19:03 +0000</pubDate>
+            <crates:name>beachstone-iced</crates:name>
+        </item>
+        <item>
+            <title>New crate created: beachstone-core</title>
+            <link>https://crates.io/crates/beachstone-core</link>
+            <description><![CDATA[The core elements for Beachstone.]]></description>
+            <guid>https://crates.io/crates/beachstone-core</guid>
+            <pubDate>Thu, 24 Dec 2026 04:19:02 +0000</pubDate>
+            <crates:name>beachstone-core</crates:name>
+        </item>
+    </channel>
+</rss>

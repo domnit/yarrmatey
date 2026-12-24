@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Rubygems | Latest Versions for nokogiri</title>
+  <link rel="self" href="https://rubygems.org/gems.atom"/>
+  <link rel="alternate" href="https://rubygems.org/gems"/>
+  <id>https://rubygems.org/gems</id>
+  <updated>2026-12-24T03:12:51Z</updated>
+  <author>
+  </author>
+  <entry>
+    <title>nokogiri (1.19.8)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8</id>
+    <updated>2026-12-24T03:12:50Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-aarch64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-aarch64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-aarch64-linux-gnu</id>
+    <updated>2026-12-24T03:12:27Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-aarch64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-aarch64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-aarch64-linux-musl</id>
+    <updated>2026-12-24T03:12:30Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-arm64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-arm64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-arm64-darwin</id>
+    <updated>2026-12-24T03:12:37Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-arm-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-arm-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-arm-linux-gnu</id>
+    <updated>2026-12-24T03:12:33Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-arm-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-arm-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-arm-linux-musl</id>
+    <updated>2026-12-24T03:12:35Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-java)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-java"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-java</id>
+    <updated>2026-12-24T03:12:39Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-x64-mingw-ucrt)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-x64-mingw-ucrt"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-x64-mingw-ucrt</id>
+    <updated>2026-12-24T03:12:42Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-x86_64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-darwin</id>
+    <updated>2026-12-24T03:12:44Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-x86_64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-linux-gnu</id>
+    <updated>2026-12-24T03:12:46Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.8-x86_64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.8-x86_64-linux-musl</id>
+    <updated>2026-12-24T03:12:48Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7</id>
+    <updated>2026-11-02T18:22:56Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-aarch64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-aarch64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-aarch64-linux-gnu</id>
+    <updated>2026-11-02T18:22:30Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-aarch64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-aarch64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-aarch64-linux-musl</id>
+    <updated>2026-11-02T18:22:33Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-arm64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-arm64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-arm64-darwin</id>
+    <updated>2026-11-02T18:22:41Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-arm-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-arm-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-arm-linux-gnu</id>
+    <updated>2026-11-02T18:22:36Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-arm-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-arm-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-arm-linux-musl</id>
+    <updated>2026-11-02T18:22:39Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-java)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-java"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-java</id>
+    <updated>2026-11-02T18:22:44Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-x64-mingw-ucrt)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-x64-mingw-ucrt"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-x64-mingw-ucrt</id>
+    <updated>2026-11-02T18:22:46Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-x86_64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-darwin</id>
+    <updated>2026-11-02T18:22:49Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-x86_64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-linux-gnu</id>
+    <updated>2026-11-02T18:22:52Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.7-x86_64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.7-x86_64-linux-musl</id>
+    <updated>2026-11-02T18:22:54Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6</id>
+    <updated>2026-11-02T07:02:19Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-aarch64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-aarch64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-aarch64-linux-gnu</id>
+    <updated>2026-11-02T07:01:53Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-aarch64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-aarch64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-aarch64-linux-musl</id>
+    <updated>2026-11-02T07:01:55Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-arm64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-arm64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-arm64-darwin</id>
+    <updated>2026-11-02T07:02:03Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-arm-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-arm-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-arm-linux-gnu</id>
+    <updated>2026-11-02T07:01:58Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-arm-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-arm-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-arm-linux-musl</id>
+    <updated>2026-11-02T07:02:01Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-java)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-java"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-java</id>
+    <updated>2026-11-02T07:02:07Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-x64-mingw-ucrt)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-x64-mingw-ucrt"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-x64-mingw-ucrt</id>
+    <updated>2026-11-02T07:02:09Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-x86_64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-darwin</id>
+    <updated>2026-11-02T07:02:12Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-x86_64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-linux-gnu</id>
+    <updated>2026-11-02T07:02:14Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.6-x86_64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.6-x86_64-linux-musl</id>
+    <updated>2026-11-02T07:02:17Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5</id>
+    <updated>2026-11-02T03:40:07Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-aarch64-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-aarch64-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-aarch64-linux-gnu</id>
+    <updated>2026-11-02T03:39:38Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-aarch64-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-aarch64-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-aarch64-linux-musl</id>
+    <updated>2026-11-02T03:39:41Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-arm64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-arm64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-arm64-darwin</id>
+    <updated>2026-11-02T03:39:50Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-arm-linux-gnu)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-arm-linux-gnu"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-arm-linux-gnu</id>
+    <updated>2026-11-02T03:39:44Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-arm-linux-musl)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-arm-linux-musl"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-arm-linux-musl</id>
+    <updated>2026-11-02T03:39:47Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-java)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-java"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-java</id>
+    <updated>2026-11-02T03:39:54Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-x64-mingw-ucrt)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-x64-mingw-ucrt"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-x64-mingw-ucrt</id>
+    <updated>2026-11-02T03:39:57Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+  <entry>
+    <title>nokogiri (1.19.5-x86_64-darwin)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/nokogiri/versions/1.19.5-x86_64-darwin"/>
+    <id>https://rubygems.org/gems/nokogiri/versions/1.19.5-x86_64-darwin</id>
+    <updated>2026-11-02T03:40:00Z</updated>
+    <author>
+      <name>Mike Dalessio, Aaron Patterson, Yoko Harada, Akinori MUSHA, John Shahid, Karol Bucek, Sam Ruby, Craig Barnes, Stephen Checkoway, Lars Kanis, Sergio Arbeo, Timothy Elliott, Nobuyoshi Nakada</name>
+    </author>
+    <summary>Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby.</summary>
+    <content type="html">
+Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby. It provides a
+sensible, easy-to-understand API for reading, writing, modifying, and querying documents. It is
+fast and standards-compliant by relying on native parsers like libxml2, libgumbo, or xerces.
+    </content>
+  </entry>
+</feed>

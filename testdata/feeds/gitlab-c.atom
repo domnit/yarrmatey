@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<title>gitlab-runner:main commits</title>
+<link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commits/main?format=atom" rel="self" type="application/atom+xml"/>
+<link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commits/main" rel="alternate" type="text/html"/>
+<id>https://gitlab.com/gitlab-org/gitlab-runner/-/commits/main</id>
+<updated>2026-12-24T04:46:03+00:00</updated>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/a556bf7c68ff48195947455bb0fd856bc000eb31</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/a556bf7c68ff48195947455bb0fd856bc000eb31"/>
+  <title>Merge branch 'fix/issue-40729-bash-eval-subshell-exit-status' into 'main'</title>
+  <updated>2026-12-24T04:46:03+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Daniel Keenan</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Fix failing jobs reported as successful on Bash older than 4.0
+Closes &lt;a href="/gitlab-org/gitlab-runner/-/work_items/40729" title="Failing job scripts are reported as succeeded on bash &amp;lt; 4.0" class="gfm gfm-issue" data-original="#40729" data-link="false" data-link-reference="false" data-issue="212622534" data-project="250833" data-iid="40729" data-namespace-path="gitlab-org/gitlab-runner" data-project-path="gitlab-org/gitlab-runner" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#40729&lt;/a&gt;
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8034" title="Fix failing jobs reported as successful on Bash older than 4.0" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8034" data-link="false" data-link-reference="true" data-merge-request="578588064" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8034" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8034&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/8ad858372800e44c0ca612384d587ba1fe56253951a8d36aae8ef6a072bccf36?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Duo&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/9d8b1ca91d190a66225f92faccc5f5b1fa23e55a6b26e8270285088327348009?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Takeru Tanaka&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/b6f1f279210000645de4100f547346980727937f</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/b6f1f279210000645de4100f547346980727937f"/>
+  <title>Fix failing jobs reported as successful on Bash older than 4.0</title>
+  <updated>2026-12-24T04:46:03+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/9d8b1ca91d190a66225f92faccc5f5b1fa23e55a6b26e8270285088327348009?s=80&amp;d=identicon"/>
+  <author>
+    <name>Takeru Tanaka</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8571172510908b2ab55b5480f4996c6afccbdd93</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8571172510908b2ab55b5480f4996c6afccbdd93"/>
+  <title>Merge branch 'fix/issue-38400-run-single-shutdown-timeout-panic' into 'main'</title>
+  <updated>2026-12-24T03:15:14+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Daniel Keenan</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Stop run-single panic on --shutdown-timeout
+Closes &lt;a href="/gitlab-org/gitlab-runner/-/work_items/38400" title="Crash on startup if shutdown-timeout is specified" class="gfm gfm-issue" data-original="#38400" data-link="false" data-link-reference="false" data-issue="159342750" data-project="250833" data-iid="38400" data-namespace-path="gitlab-org/gitlab-runner" data-project-path="gitlab-org/gitlab-runner" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#38400&lt;/a&gt;
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/7940" title="Stop run-single panic on --shutdown-timeout" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/7940" data-link="false" data-link-reference="true" data-merge-request="574550884" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="7940" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!7940&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/8ad858372800e44c0ca612384d587ba1fe56253951a8d36aae8ef6a072bccf36?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Duo&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:" data-user="5958906"&gt;&lt;a href="https://gitlab.com/gkepas" title="someone@example.com"&gt;&lt;img alt="Giannis Kepas's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/5958906/avatar.png?v=1798044205&amp;amp;width=32" class="avatar s16 avatar-inline" title="Giannis Kepas"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/gkepas" title="someone@example.com"&gt;Giannis Kepas&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/48782edb0cecf36f37f2f1c5c5674bdec9e341bb</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/48782edb0cecf36f37f2f1c5c5674bdec9e341bb"/>
+  <title>Merge branch...</title>
+  <updated>2026-12-23T10:28:45+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Daniel Keenan</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">Merge branch 'renovate/go.opentelemetry.io-otel-exporters-otlp-otlptrace-otlptracehttp-1.x' into 'main'
+go: Update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp to v1.48.0
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8241" title="go: Update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp to v1.48.0" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8241" data-link="false" data-link-reference="true" data-merge-request="590438259" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8241" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8241&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/1c644365296ebd208186ab6f55fe7ffef5a42d88</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/1c644365296ebd208186ab6f55fe7ffef5a42d88"/>
+  <title>Merge branch 'pulp-retry-storage-statuses' into 'main'</title>
+  <updated>2026-12-23T05:48:31+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Daniel Keenan</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Retry Pulp task failures on 408 and 5xx
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8296" title="Retry Pulp task failures on 408 and 5xx" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8296" data-link="false" data-link-reference="true" data-merge-request="594280724" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8296" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8296&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Daniel Keenan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/8ad858372800e44c0ca612384d587ba1fe56253951a8d36aae8ef6a072bccf36?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Duo&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798001996&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/5d7cf266b5216ca7bd8b007c141b8fcec83e7737</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/5d7cf266b5216ca7bd8b007c141b8fcec83e7737"/>
+  <title>Retry Pulp task failures on 408 and 5xx</title>
+  <updated>2026-12-23T05:48:31+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/ca56f486722f6c4d91bba4514390daf8f7a8326eddfd8931b5c04ea0cb87246e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Daniel Keenan</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/3320c875bc4934191247bab49f19e3199e4301fc</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/3320c875bc4934191247bab49f19e3199e4301fc"/>
+  <title>Merge branch 'cherry-pick-8e1d06a1' into 'main'</title>
+  <updated>2026-12-22T16:32:44+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1797946540"/>
+  <author>
+    <name>Vishal Tak</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Merge branch 'security-fix-runner-token-cleartext-40020' into 'main'
+Closes &lt;a href="/gitlab-org/gitlab-runner/-/work_items/28" title="Limit log output" class="gfm gfm-issue" data-original="#28" data-link="false" data-link-reference="false" data-issue="247901" data-project="250833" data-iid="28" data-namespace-path="gitlab-org/gitlab-runner" data-project-path="gitlab-org/gitlab-runner" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#28&lt;/a&gt;
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8292" title="Merge branch 'security-fix-runner-token-cleartext-40020' into 'main'" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8292" data-link="false" data-link-reference="true" data-merge-request="593529466" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8292" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8292&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798019275&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/8ad858372800e44c0ca612384d587ba1fe56253951a8d36aae8ef6a072bccf36?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Duo&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798019275&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/9173dac9798127858ee6817bc920efd06c92eceb0d80c679b1a4036b5a58da12?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Ashvin Sharma&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/6ab9328443a8a77b12ebd5427761284ef594d5b3</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/6ab9328443a8a77b12ebd5427761284ef594d5b3"/>
+  <title>Merge branch 'security-fix-runner-token-cleartext-40020' into 'main'</title>
+  <updated>2026-12-22T16:32:44+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/9173dac9798127858ee6817bc920efd06c92eceb0d80c679b1a4036b5a58da12?s=80&amp;d=identicon"/>
+  <author>
+    <name>Ashvin Sharma</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/92771e4d99ed842c765566eecf2a9fafc66bc5db</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/92771e4d99ed842c765566eecf2a9fafc66bc5db"/>
+  <title>Merge branch 'renovate/github.com-klauspost-pgzip-1.x' into 'main'</title>
+  <updated>2026-12-22T11:43:04+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1797946540"/>
+  <author>
+    <name>Vishal Tak</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+go: Update module github.com/klauspost/pgzip to v1.3.1
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8279" title="go: Update module github.com/klauspost/pgzip to v1.3.1" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8279" data-link="false" data-link-reference="true" data-merge-request="593015480" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8279" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8279&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798001996&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798001996&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/46ff92015838986b1527829235ff334a74668a9a</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/46ff92015838986b1527829235ff334a74668a9a"/>
+  <title>go: Update module github.com/klauspost/pgzip to v1.3.1</title>
+  <updated>2026-12-21T15:30:07+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=80&amp;d=identicon"/>
+  <author>
+    <name>GitLab Dependency Bot</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/9b304a4fd56ff9f9749803976f3383067162f55a</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/9b304a4fd56ff9f9749803976f3383067162f55a"/>
+  <title>Merge branch 'renovate/github.com-klauspost-compress-1.x' into 'main'</title>
+  <updated>2026-12-21T19:46:41+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1797946540"/>
+  <author>
+    <name>Vishal Tak</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+go: Update module github.com/klauspost/compress to v1.21.0
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8278" title="go: Update module github.com/klauspost/compress to v1.21.0" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8278" data-link="false" data-link-reference="true" data-merge-request="592920459" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8278" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8278&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798030865&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798030865&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/0ed08da27bce1148b7690aafc062c927cf696795</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/0ed08da27bce1148b7690aafc062c927cf696795"/>
+  <title>Merge branch 'renovate/github.com-aws-smithy-go-1.x' into 'main'</title>
+  <updated>2026-12-21T17:05:58+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1797946540"/>
+  <author>
+    <name>Vishal Tak</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+go: Update module github.com/aws/smithy-go to v1.30.0
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8277" title="go: Update module github.com/aws/smithy-go to v1.30.0" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8277" data-link="false" data-link-reference="true" data-merge-request="592835668" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8277" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8277&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798019275&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798019275&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8b37d475c6b85eb402d9f5378c7eb845e06f4a3c</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8b37d475c6b85eb402d9f5378c7eb845e06f4a3c"/>
+  <title>go: Update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptrace...</title>
+  <updated>2026-12-21T11:30:59+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=80&amp;d=identicon"/>
+  <author>
+    <name>GitLab Dependency Bot</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/34614ec4eb4344af273656b62fe44f21782cd055</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/34614ec4eb4344af273656b62fe44f21782cd055"/>
+  <title>go: Update module github.com/klauspost/compress to v1.21.0</title>
+  <updated>2026-12-21T11:30:42+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=80&amp;d=identicon"/>
+  <author>
+    <name>GitLab Dependency Bot</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/93025557e6c148ed67fa71e3ef635de9fc2b0ec9</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/93025557e6c148ed67fa71e3ef635de9fc2b0ec9"/>
+  <title>Merge branch...</title>
+  <updated>2026-12-21T18:58:30+09:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/5877afe21b3b43665c4184c35772a19add4aedbad75666e1291560ab21c7875e?s=80&amp;d=identicon"/>
+  <author>
+    <name>Taka Nishida</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">Merge branch 'renovate/go.opentelemetry.io-otel-exporters-otlp-otlptrace-otlptracegrpc-1.x' into 'main'
+go: Update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc to v1.48.0
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8231" title="go: Update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc to v1.48.0" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8231" data-link="false" data-link-reference="true" data-merge-request="590250492" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8231" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8231&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/5877afe21b3b43665c4184c35772a19add4aedbad75666e1291560ab21c7875e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Taka Nishida&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/5877afe21b3b43665c4184c35772a19add4aedbad75666e1291560ab21c7875e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Taka Nishida&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/07bccd172445046ab82c52a1eec275398d58c178</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/07bccd172445046ab82c52a1eec275398d58c178"/>
+  <title>go: Update module github.com/aws/smithy-go to v1.30.0</title>
+  <updated>2026-12-21T09:30:51+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=80&amp;d=identicon"/>
+  <author>
+    <name>GitLab Dependency Bot</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8e2d4c746a219393621717d401c000f1390e63f7</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/8e2d4c746a219393621717d401c000f1390e63f7"/>
+  <title>Merge branch 'renovate/air-1.x' into 'main'</title>
+  <updated>2026-12-21T13:07:30+05:30</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1797946540"/>
+  <author>
+    <name>Vishal Tak</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Update dependency air to v1.67.6
+See merge request &lt;a href="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8276" title="Update dependency air to v1.67.6" class="gfm gfm-merge_request" data-original="https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/8276" data-link="false" data-link-reference="true" data-merge-request="592761266" data-project="250833" data-project-path="gitlab-org/gitlab-runner" data-iid="8276" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!8276&lt;/a&gt;
+Merged-by: &lt;span data-trailer="Merged-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798001996&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Approved-by: &lt;span data-trailer="Approved-by:" data-user="10764887"&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;&lt;img alt="Vishal Tak's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/10764887/avatar.png?v=1798001996&amp;amp;width=32" class="avatar s16 avatar-inline" title="Vishal Tak"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/vtak" title="someone@example.com"&gt;Vishal Tak&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;GitLab Dependency Bot&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/commit/a0e8f69cb5965c7de8248224cd3c52e7981984d9</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/commit/a0e8f69cb5965c7de8248224cd3c52e7981984d9"/>
+  <title>Update dependency air to v1.67.6</title>
+  <updated>2026-12-21T07:29:06+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/3d0463f813f54718127bf38acba616ef6bc5160fea8111c47dd4088fcacdb91a?s=80&amp;d=identicon"/>
+  <author>
+    <name>GitLab Dependency Bot</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+</feed>

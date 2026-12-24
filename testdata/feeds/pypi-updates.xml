@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>PyPI recent updates</title>
+    <link>https://pypi.org/</link>
+    <description>Recent updates to the Python Package Index</description>
+    <language>en</language>    <item>
+      <title>pro-katalk 0.26.0</title>
+      <link>https://pypi.org/project/pro-katalk/0.26.0/</link>
+      <description>Agent-friendly CLI to read and send in the KakaoTalk desktop app (macOS and Windows). 프로카톡: 카카오톡 · 카톡 스킬</description>
+      <pubDate>Thu, 24 Dec 2026 05:18:27 GMT</pubDate>
+    </item>    <item>
+      <title>pulumi-aiven 6.63.0a1798088998</title>
+      <link>https://pypi.org/project/pulumi-aiven/6.63.0a1798088998/</link>
+      <description>A Pulumi package for creating and managing Aiven cloud resources.</description>
+      <pubDate>Thu, 24 Dec 2026 05:18:16 GMT</pubDate>
+    </item>    <item>
+      <title>sparkquill 1.24.0</title>
+      <link>https://pypi.org/project/sparkquill/1.24.0/</link>
+      <description>Build, check and play quiz decks: strict deck validation, legacy and CSV conversion, a terminal quiz, and the SparkQuill website build.</description>
+      <pubDate>Thu, 24 Dec 2026 05:18:15 GMT</pubDate>
+    </item>    <item>
+      <title>livestage 0.4.0</title>
+      <link>https://pypi.org/project/livestage/0.4.0/</link>
+      <description>Benchmark for real-time computer-use agents</description>
+      <pubDate>Thu, 24 Dec 2026 05:18:00 GMT</pubDate>
+    </item>    <item>
+      <title>loopyng 0.2.6</title>
+      <link>https://pypi.org/project/loopyng/0.2.6/</link>
+      <description>Generate synthetic signals for ML pipelines</description>
+      <pubDate>Thu, 24 Dec 2026 05:17:25 GMT</pubDate>
+    </item>    <item>
+      <title>marj 0.5.0</title>
+      <link>https://pypi.org/project/marj/0.5.0/</link>
+      <description>Review comments kept in the files they are about, with a language server and editor clients</description>
+      <pubDate>Thu, 24 Dec 2026 05:17:17 GMT</pubDate>
+    </item>    <item>
+      <title>codex-watch-kor 0.4.5</title>
+      <link>https://pypi.org/project/codex-watch-kor/0.4.5/</link>
+      <description>Codex CLI와 Desktop의 멀티에이전트 작업을 실시간으로 보여주는 한국어 터미널 모니터</description>
+      <pubDate>Thu, 24 Dec 2026 05:17:05 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-openai-agents 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-openai-agents/0.6.11/</link>
+      <description>OpenAI Agents SDK session backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:16:50 GMT</pubDate>
+    </item>    <item>
+      <title>ofiber 1.1.1</title>
+      <link>https://pypi.org/project/ofiber/1.1.1/</link>
+      <description>Light Propagation in Optical Fibers</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:16:40 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-llamaindex 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-llamaindex/0.6.11/</link>
+      <description>LlamaIndex Memory backed by OliviaDB: a chat store and a long-term memory block</description>
+      <pubDate>Thu, 24 Dec 2026 05:16:25 GMT</pubDate>
+    </item>    <item>
+      <title>all-abt-ntu 0.1.0b8</title>
+      <link>https://pypi.org/project/all-abt-ntu/0.1.0b8/</link>
+      <description>CLI and MCP interfaces for NTU schedules, learning, career opportunities, maps, research, faculty, library, news, campus services, shuttle arrivals, and student administration</description>
+      <pubDate>Thu, 24 Dec 2026 05:16:24 GMT</pubDate>
+    </item>    <item>
+      <title>primeflops 0.1.0</title>
+      <link>https://pypi.org/project/primeflops/0.1.0/</link>
+      <description>Fine-tune open models on PrimeFlops GPUs: train LoRA adapters and sample them from Python</description>
+      <pubDate>Thu, 24 Dec 2026 05:16:10 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-langgraph 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-langgraph/0.6.11/</link>
+      <description>LangGraph checkpointer and store backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:16:05 GMT</pubDate>
+    </item>    <item>
+      <title>slicevm-cli 0.18.2</title>
+      <link>https://pypi.org/project/slicevm-cli/0.18.2/</link>
+      <description>The Slice JS/TS microVM runtime as a Python package: the slice command and its binary, no Rust toolchain needed.</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:55 GMT</pubDate>
+    </item>    <item>
+      <title>langchain-oliviadb 0.6.11</title>
+      <link>https://pypi.org/project/langchain-oliviadb/0.6.11/</link>
+      <description>LangChain vector store and chat message history backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:41 GMT</pubDate>
+    </item>    <item>
+      <title>griot 0.0.7</title>
+      <link>https://pypi.org/project/griot/0.0.7/</link>
+      <description>Research a subject and write a spoken commentary script for it — reusable writers for braidio productions</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:41 GMT</pubDate>
+    </item>    <item>
+      <title>mindroom 2026.12.638</title>
+      <link>https://pypi.org/project/mindroom/2026.12.638/</link>
+      <description>A universal interface for AI agents with persistent memory, where every conversation has a home</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:21 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-google-adk 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-google-adk/0.6.11/</link>
+      <description>Google Agent Development Kit session and memory services backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:19 GMT</pubDate>
+    </item>    <item>
+      <title>openaxpp300s 0.2.0</title>
+      <link>https://pypi.org/project/openaxpp300s/0.2.0/</link>
+      <description>Open CLI, Python library and MCP server for the AX PP300S buck-boost bench power supply (AxinDIY) over its USB serial port, made for AI agents</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:13 GMT</pubDate>
+    </item>    <item>
+      <title>oxml 0.1.12</title>
+      <link>https://pypi.org/project/oxml/0.1.12/</link>
+      <description>Office Open XML client</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:15:05 GMT</pubDate>
+    </item>    <item>
+      <title>hear 0.1.23</title>
+      <link>https://pypi.org/project/hear/0.1.23/</link>
+      <description>Easy access to audio data</description>
+      <pubDate>Thu, 24 Dec 2026 05:15:03 GMT</pubDate>
+    </item>    <item>
+      <title>fcp-mcp-server 0.50.0</title>
+      <link>https://pypi.org/project/fcp-mcp-server/0.50.0/</link>
+      <description>AI tools for Final Cut Pro (MCP server): read, edit and generate FCPXML timelines from Claude. 15 grouped tools (123 operations): timeline analysis, batch editing, QC, generation, multi-track, NLE export, media relink, .fcpxmld bundles, media analysis (silence, beats, shot boundaries, Whisper or ElevenLabs transcripts), a SQLite cache, proxy preview with source-media checks, an export watch folder, EDL import, an undo journal, a review gate on delivery, bulk organize, shot search with offline captions.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:14:58 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-crewai 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-crewai/0.6.11/</link>
+      <description>CrewAI memory storage backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:57 GMT</pubDate>
+    </item>    <item>
+      <title>papyrus-newsroom 6.49.0</title>
+      <link>https://pypi.org/project/papyrus-newsroom/6.49.0/</link>
+      <description>Papyrus newsroom Python tools and CLI.</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:37 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-embedded 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-embedded/0.6.11/</link>
+      <description>The OliviaDB aggregate engine in the Python process, for tests and tools: the native library of oliviadb.embedded</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:31 GMT</pubDate>
+    </item>    <item>
+      <title>dvc-data 3.18.4</title>
+      <link>https://pypi.org/project/dvc-data/3.18.4/</link>
+      <description>DVC&#39;s data management subsystem</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:14:23 GMT</pubDate>
+    </item>    <item>
+      <title>danio 0.9.0</title>
+      <link>https://pypi.org/project/danio/0.9.0/</link>
+      <description>ORM for asyncio world by dataclass</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:14:19 GMT</pubDate>
+    </item>    <item>
+      <title>muxtower 0.1.380</title>
+      <link>https://pypi.org/project/muxtower/0.1.380/</link>
+      <description>Approve and drive coding agents running in tmux on a remote machine, from your phone. Headless daemon + API, one Bearer token, works behind any reverse proxy.</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:18 GMT</pubDate>
+    </item>    <item>
+      <title>atlas-risk-guard 1.5.0</title>
+      <link>https://pypi.org/project/atlas-risk-guard/1.5.0/</link>
+      <description>Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:14 GMT</pubDate>
+    </item>    <item>
+      <title>mcp-nap 0.3.0</title>
+      <link>https://pypi.org/project/mcp-nap/0.3.0/</link>
+      <description>Keeps stdio MCP servers asleep until a tool is called, so Claude Code, Cursor and VS Code stop holding idle copies.</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:12 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-dli 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-dli/0.6.11/</link>
+      <description>DL/I calls from Python on OliviaDB: schedule programs on DBD/PSB definitions and make GU, GN, ISRT, REPL, DLET and the other calls</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:00 GMT</pubDate>
+    </item>    <item>
+      <title>sarj-standards 9.850.0</title>
+      <link>https://pypi.org/project/sarj-standards/9.850.0/</link>
+      <description>Compatibility bridge to the renamed code-standards distribution.</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:55 GMT</pubDate>
+    </item>    <item>
+      <title>code-standards 9.850.0</title>
+      <link>https://pypi.org/project/code-standards/9.850.0/</link>
+      <description>One deterministic quality gate for Sarj Python, TypeScript, Swift, Kotlin, shell, SQL, IaC, and repository policy.</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:53 GMT</pubDate>
+    </item>    <item>
+      <title>tracrewards 0.2.4</title>
+      <link>https://pypi.org/project/tracrewards/0.2.4/</link>
+      <description>Set crypto rewards for tickets and track user balances/payouts</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:13:51 GMT</pubDate>
+    </item>    <item>
+      <title>scitex-storage 0.15.1</title>
+      <link>https://pypi.org/project/scitex-storage/0.15.1/</link>
+      <description>Research-data storage triage: read-only stat-only scan + referenced-file-aware rotation of versioned build artifacts (e.g. SIF images)</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:50 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb-agent-framework 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb-agent-framework/0.6.11/</link>
+      <description>Microsoft Agent Framework history and memory providers backed by OliviaDB</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:39 GMT</pubDate>
+    </item>    <item>
+      <title>katonic-sdk 7.0.19rc57</title>
+      <link>https://pypi.org/project/katonic-sdk/7.0.19rc57/</link>
+      <description>Katonic 7.0 platform SDK — the public API client (KatonicClient), agent authoring, blueprint scaffolding, composition and local evaluation</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:31 GMT</pubDate>
+    </item>    <item>
+      <title>oliviadb 0.6.11</title>
+      <link>https://pypi.org/project/oliviadb/0.6.11/</link>
+      <description>Client for OliviaDB&#39;s network API: agent memory and layer-1 reads</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:19 GMT</pubDate>
+    </item>    <item>
+      <title>pulumi-aws-native 1.90.0a1798086484</title>
+      <link>https://pypi.org/project/pulumi-aws-native/1.90.0a1798086484/</link>
+      <description>A native Pulumi package for creating and managing Amazon Web Services (AWS) resources.</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:08 GMT</pubDate>
+    </item>    <item>
+      <title>dogflooded 1.4.2</title>
+      <link>https://pypi.org/project/dogflooded/1.4.2/</link>
+      <description>Local zero-dependency MCP server and Python/Node code-intelligence toolkit for AST slicing, session SHA-256 read dedup, and zero-target symbol edits.</description>
+      <pubDate>Thu, 24 Dec 2026 05:13:06 GMT</pubDate>
+    </item>    <item>
+      <title>aihist 0.2.1</title>
+      <link>https://pypi.org/project/aihist/0.2.1/</link>
+      <description>Turn notebook dialogs into LLM input, and chats into dialog text and back</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:12:45 GMT</pubDate>
+    </item>    <item>
+      <title>feedback-widget 0.1.0</title>
+      <link>https://pypi.org/project/feedback-widget/0.1.0/</link>
+      <description>Server side for the @saugat2002/feedback-widget screenshot feedback button: Django and FastAPI endpoints that save the feedback and post it to Slack.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:44 GMT</pubDate>
+    </item>    <item>
+      <title>dcmnorm 0.40.1</title>
+      <link>https://pypi.org/project/dcmnorm/0.40.1/</link>
+      <description>DICOM read/edit/transcode/render (dcmnorm) and DICOM network (dcmtalk) command-line tools, with an in-process Python binding</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:37 GMT</pubDate>
+    </item>    <item>
+      <title>pulumi-xyz 1.2.0a1798088560</title>
+      <link>https://pypi.org/project/pulumi-xyz/1.2.0a1798088560/</link>
+      <description>A test provider used by Pulumi CI to exercise provider tooling. It manages no real cloud resources and is not intended for use in Pulumi programs.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:27 GMT</pubDate>
+    </item>    <item>
+      <title>cgg-callgraphgenerator 0.22.2</title>
+      <link>https://pypi.org/project/cgg-callgraphgenerator/0.22.2/</link>
+      <description>Offline, deterministic call-graph generation for 50 languages. Import as `cgg`.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:27 GMT</pubDate>
+    </item>    <item>
+      <title>xstars 1.8.0</title>
+      <link>https://pypi.org/project/xstars/1.8.0/</link>
+      <description>Excel and WPS wet-lab statistics and figures for Western blot (WB), qPCR, CCK-8, and ELISA. Not the astronomy XSTAR code.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:26 GMT</pubDate>
+    </item>    <item>
+      <title>sugarai-erp-connector-base 1.81.dev7</title>
+      <link>https://pypi.org/project/sugarai-erp-connector-base/1.81.dev7/</link>
+      <description>Shared base models for SugarAI ERP connector — depended on by both connector-core and connector-ext-sdk</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:11 GMT</pubDate>
+    </item>    <item>
+      <title>sugarai-erp-connector-prophet21 1.81.dev7</title>
+      <link>https://pypi.org/project/sugarai-erp-connector-prophet21/1.81.dev7/</link>
+      <description>Epicor Prophet 21 mapping layer for the SugarAI ERP connector: view resources, normalization and the Account, ship-to and Contact forward mappings. Not agnostic core.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:10 GMT</pubDate>
+    </item>    <item>
+      <title>sugarai-erp-connector-epicor 1.81.dev7</title>
+      <link>https://pypi.org/project/sugarai-erp-connector-epicor/1.81.dev7/</link>
+      <description>Epicor-specific mapping layer for the SugarAI ERP connector — normalization, resources, deep-links, and Epicor transformer/model extensions. Not agnostic core.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:09 GMT</pubDate>
+    </item>    <item>
+      <title>game-assets 0.55.0</title>
+      <link>https://pypi.org/project/game-assets/0.55.0/</link>
+      <description>MCP server: find free game assets (CC0, and CC-BY with the credits written for you) that fit a project&#39;s style, place them, and track license, source and placeholders</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:09 GMT</pubDate>
+    </item>    <item>
+      <title>review-sensei-github 0.3.43</title>
+      <link>https://pypi.org/project/review-sensei-github/0.3.43/</link>
+      <description>GitHub Actions runtime for ReviewSensei: broker, session ledger, and publication.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:08 GMT</pubDate>
+    </item>    <item>
+      <title>fast5ever 0.2.1</title>
+      <link>https://pypi.org/project/fast5ever/0.2.1/</link>
+      <description>WHATWG-compliant HTML parsing, mutation, and serialization for Python, powered by Rust&#39;s html5ever</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:12:08 GMT</pubDate>
+    </item>    <item>
+      <title>exhash 0.5.1</title>
+      <link>https://pypi.org/project/exhash/0.5.1/</link>
+      <description>Verified line-addressed file editor using lnhash addresses</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:12:06 GMT</pubDate>
+    </item>    <item>
+      <title>review-sensei 0.9.8</title>
+      <link>https://pypi.org/project/review-sensei/0.9.8/</link>
+      <description>Provider-neutral AI code review engine with an Ollama adapter.</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:59 GMT</pubDate>
+    </item>    <item>
+      <title>bamboo-forest 0.1.1</title>
+      <link>https://pypi.org/project/bamboo-forest/0.1.1/</link>
+      <description>Fast, accurate tree ensembles: random forests, boosting, density estimation, probabilistic regression, isolation forests and embeddings.</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:50 GMT</pubDate>
+    </item>    <item>
+      <title>ibex-cli 0.5.0</title>
+      <link>https://pypi.org/project/ibex-cli/0.5.0/</link>
+      <description>Run an Ajna app on your computer, with your own private data</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:42 GMT</pubDate>
+    </item>    <item>
+      <title>cstarnet 0.7.1</title>
+      <link>https://pypi.org/project/cstarnet/0.7.1/</link>
+      <description>C*-algebra nets in PyTorch: neural networks whose parameters are continuous functions</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:37 GMT</pubDate>
+    </item>    <item>
+      <title>amafloat 0.2.0</title>
+      <link>https://pypi.org/project/amafloat/0.2.0/</link>
+      <description>Local LLM chat, serving and lossless weight compression</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:21 GMT</pubDate>
+    </item>    <item>
+      <title>flashexam 2.3.1</title>
+      <link>https://pypi.org/project/flashexam/2.3.1/</link>
+      <description>Intelligent Online Examination System with AI Grading</description>
+      <pubDate>Thu, 24 Dec 2026 05:11:13 GMT</pubDate>
+    </item>    <item>
+      <title>mywhoosh-api-client 0.15.0</title>
+      <link>https://pypi.org/project/mywhoosh-api-client/0.15.0/</link>
+      <description>Unofficial Python client for a MyWhoosh account.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:34 GMT</pubDate>
+    </item>    <item>
+      <title>trade-learn 0.5.8</title>
+      <link>https://pypi.org/project/trade-learn/0.5.8/</link>
+      <description>Python quantitative research framework for traditional and ML strategies.</description>
+      <pubDate>Thu, 24 Dec 2026 05:10:32 GMT</pubDate>
+    </item>    <item>
+      <title>uae-holidays-announced 1.0.0</title>
+      <link>https://pypi.org/project/uae-holidays-announced/1.0.0/</link>
+      <description>UAE public holidays as officially announced, for the federal government and the private sector, each date with its source</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:24 GMT</pubDate>
+    </item>    <item>
+      <title>vivado-mcp 0.3.28</title>
+      <link>https://pypi.org/project/vivado-mcp/0.3.28/</link>
+      <description>Vivado MCP Server — AI 驱动的 FPGA 开发助手，支持 GUI 可视化 / 子进程无头双模式，自动诊断 CRITICAL WARNING</description>
+      <pubDate>Thu, 24 Dec 2026 05:10:21 GMT</pubDate>
+    </item>    <item>
+      <title>osa-extension-index 2026.12.24</title>
+      <link>https://pypi.org/project/osa-extension-index/2026.12.24/</link>
+      <description>The official extension index of OpenSpeechAPI (data only: index.yaml + its signature)</description>
+      <pubDate>Thu, 24 Dec 2026 05:10:18 GMT</pubDate>
+    </item>    <item>
+      <title>loopmini 0.3.1</title>
+      <link>https://pypi.org/project/loopmini/0.3.1/</link>
+      <description>Rust-backed asyncio event loop</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:12 GMT</pubDate>
+    </item>    <item>
+      <title>phoonnx 15.0.1a1</title>
+      <link>https://pypi.org/project/phoonnx/15.0.1a1/</link>
+      <description>Multilingual TTS and phonemization using ONNX models</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:06 GMT</pubDate>
+    </item>    <item>
+      <title>healthybowl-sdk 2026.1224.2</title>
+      <link>https://pypi.org/project/healthybowl-sdk/2026.1224.2/</link>
+      <description>Official Python SDK for HealthyBowl — farm operating system GraphQL client</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:04 GMT</pubDate>
+    </item>    <item>
+      <title>mdhtml 0.2.1</title>
+      <link>https://pypi.org/project/mdhtml/0.2.1/</link>
+      <description>A bounded-time, Pandoc-leaning Markdown parser with GFM, Extra/kramdown, math, fenced divs, and MDHTML output.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:04 GMT</pubDate>
+    </item>    <item>
+      <title>physiocore-engine 2.5.0</title>
+      <link>https://pypi.org/project/physiocore-engine/2.5.0/</link>
+      <description>Engineering simulation of an endocrine, blood, receptor, autonomic and vitals layer for embodied software agents. Not a medical model.</description>
+      <pubDate>Thu, 24 Dec 2026 05:09:56 GMT</pubDate>
+    </item>    <item>
+      <title>srcly 1.30.0</title>
+      <link>https://pypi.org/project/srcly/1.30.0/</link>
+      <description>Interactive codebase treemap and metrics viewer.</description>
+      <pubDate>Thu, 24 Dec 2026 05:09:53 GMT</pubDate>
+    </item>    <item>
+      <title>phoonnx 15.0.0a1</title>
+      <link>https://pypi.org/project/phoonnx/15.0.0a1/</link>
+      <description>Multilingual TTS and phonemization using ONNX models</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:09:53 GMT</pubDate>
+    </item>    <item>
+      <title>quill-and-dice 0.8.0</title>
+      <link>https://pypi.org/project/quill-and-dice/0.8.0/</link>
+      <description>A single-player fantasy roleplaying game in your browser or terminal, with Claude, Gemini, ChatGPT, OpenRouter or a local model as the Game Master.</description>
+      <pubDate>Thu, 24 Dec 2026 05:09:47 GMT</pubDate>
+    </item>    <item>
+      <title>PHX 2.1.23</title>
+      <link>https://pypi.org/project/phx/2.1.23/</link>
+      <description>Input / Output Passive House building energy model data.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:09:18 GMT</pubDate>
+    </item>    <item>
+      <title>pulumi-xyz 1.2.0a1798088515</title>
+      <link>https://pypi.org/project/pulumi-xyz/1.2.0a1798088515/</link>
+      <description>A test provider used by Pulumi CI to exercise provider tooling. It manages no real cloud resources and is not intended for use in Pulumi programs.</description>
+      <pubDate>Thu, 24 Dec 2026 05:09:16 GMT</pubDate>
+    </item>    <item>
+      <title>apftool 1.3.2</title>
+      <link>https://pypi.org/project/apftool/1.3.2/</link>
+      <description>Encoder and decoder for Aperture Science Image Format (apf), Aperture Science Image Format 2 (apf2), Wireless Bitmap (wbmp), Over-The-Air Bitmap (otb), and FaceDev&#39;s .bruh format</description>
+      <pubDate>Thu, 24 Dec 2026 05:09:03 GMT</pubDate>
+    </item>    <item>
+      <title>osa-canary-qwen 0.1.1</title>
+      <link>https://pypi.org/project/osa-canary-qwen/0.1.1/</link>
+      <description>Canary-Qwen 2.5B (NVIDIA NeMo, English ASR) engine extension for OpenSpeechAPI</description>
+      <pubDate>Thu, 24 Dec 2026 05:08:26 GMT</pubDate>
+    </item>    <item>
+      <title>repackdeck 1.0.3</title>
+      <link>https://pypi.org/project/repackdeck/1.0.3/</link>
+      <description>Official CLI for RepackDeck — lossless PC game repacks, FLiNG trainers, Steam Deck presets, and QuickSFV integrity verification.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:08:21 GMT</pubDate>
+    </item>    <item>
+      <title>pybinny 2.5.0</title>
+      <link>https://pypi.org/project/pybinny/2.5.0/</link>
+      <description>Flexible tomographic binning algorithms for cosmology.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:08:16 GMT</pubDate>
+    </item>    <item>
+      <title>artful 0.0.24</title>
+      <link>https://pypi.org/project/artful/0.0.24/</link>
+      <description>Storyboard data model and exporters — lacing-native panels along a timeline</description>
+      <pubDate>Thu, 24 Dec 2026 05:08:16 GMT</pubDate>
+    </item>    <item>
+      <title>teleprint 0.1.13</title>
+      <link>https://pypi.org/project/teleprint/0.1.13/</link>
+      <description>Keyed live transcripts in native terminal scrollback</description>
+      <pubDate>Thu, 24 Dec 2026 05:08:12 GMT</pubDate>
+    </item>    <item>
+      <title>pulumi-aws-native 1.90.0a1798086299</title>
+      <link>https://pypi.org/project/pulumi-aws-native/1.90.0a1798086299/</link>
+      <description>A native Pulumi package for creating and managing Amazon Web Services (AWS) resources.</description>
+      <pubDate>Thu, 24 Dec 2026 05:08:04 GMT</pubDate>
+    </item>    <item>
+      <title>sequenzy 2.1.189</title>
+      <link>https://pypi.org/project/sequenzy/2.1.189/</link>
+      <description>Official Python SDK for the Sequenzy API</description>
+      <pubDate>Thu, 24 Dec 2026 05:08:01 GMT</pubDate>
+    </item>    <item>
+      <title>mtkit 5.1.1</title>
+      <link>https://pypi.org/project/mtkit/5.1.1/</link>
+      <description>领域测试次生智能体策略包:生成内逻辑评审、隔离 Critic、三态决策账本、能力契约与行为评测驱动的标准 XMind 测试用例生成/门禁/资产体检/指导</description>
+      <pubDate>Thu, 24 Dec 2026 05:07:50 GMT</pubDate>
+    </item>    <item>
+      <title>dlym 3.5.8</title>
+      <link>https://pypi.org/project/dlym/3.5.8/</link>
+      <description>Загрузчик музыки с сервиса Яндекс.Музыка (форк mcmare/ymdl)</description>
+      <pubDate>Thu, 24 Dec 2026 05:07:27 GMT</pubDate>
+    </item>    <item>
+      <title>bi-mcp 0.3.5</title>
+      <link>https://pypi.org/project/bi-mcp/0.3.5/</link>
+      <description>MCP server for Blue Iris NVR — exposes read-only tools backed by the Blue Iris JSON API</description>
+      <pubDate>Thu, 24 Dec 2026 05:07:21 GMT</pubDate>
+    </item>    <item>
+      <title>darter 0.1.0</title>
+      <link>https://pypi.org/project/darter/0.1.0/</link>
+      <description>A small, fast, dead-easy async web framework for Python: HTTP, websockets, SSE, uploads, DI, config, with a Rust core.</description>
+      <pubDate>Thu, 24 Dec 2026 05:07:09 GMT</pubDate>
+    </item>    <item>
+      <title>nupyml 4.7.0a1</title>
+      <link>https://pypi.org/project/nupyml/4.7.0a1/</link>
+      <description>A scikit-learn-like machine learning and neural network library with only numpy and scipy as dependencies</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:07:09 GMT</pubDate>
+    </item>    <item>
+      <title>zespan 1.8.11</title>
+      <link>https://pypi.org/project/zespan/1.8.11/</link>
+      <description>Zespan Agent Observability SDK</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:07:01 GMT</pubDate>
+    </item>    <item>
+      <title>nupyml 4.7.0a2</title>
+      <link>https://pypi.org/project/nupyml/4.7.0a2/</link>
+      <description>A scikit-learn-like machine learning and neural network library with only numpy and scipy as dependencies</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:06:55 GMT</pubDate>
+    </item>    <item>
+      <title>django-dh-map 0.4.0</title>
+      <link>https://pypi.org/project/django-dh-map/0.4.0/</link>
+      <description>A Django app meant to help build out Digital Humanities (DH) mapping projects quickly. This is a very opinionated package that is primarily meant for in-house use only but others might find it useful as a starting point</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:06:53 GMT</pubDate>
+    </item>    <item>
+      <title>synaster-client 0.24.13</title>
+      <link>https://pypi.org/project/synaster-client/0.24.13/</link>
+      <description>SynAster 官方 Python SDK 与命令行客户端</description>
+      <pubDate>Thu, 24 Dec 2026 05:06:34 GMT</pubDate>
+    </item>    <item>
+      <title>pykyber 3.5.3</title>
+      <link>https://pypi.org/project/pykyber/3.5.3/</link>
+      <description>ML-KEM (FIPS 203, the standardized Kyber) and hybrid post-quantum key encapsulation in Rust, with legacy round-3 Kyber</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:06:20 GMT</pubDate>
+    </item>    <item>
+      <title>llm-preflight 2.34.0</title>
+      <link>https://pypi.org/project/llm-preflight/2.34.0/</link>
+      <description>The pre-merge check for LLM model, prompt, schema, and provider changes</description>
+      <pubDate>Thu, 24 Dec 2026 05:06:19 GMT</pubDate>
+    </item>    <item>
+      <title>pytopo3d 0.6.1</title>
+      <link>https://pypi.org/project/pytopo3d/0.6.1/</link>
+      <description>3D SIMP Topology Optimization Framework for Python</description>
+<author>someone@example.com, someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:06:04 GMT</pubDate>
+    </item>    <item>
+      <title>nupyml 4.6.0a6</title>
+      <link>https://pypi.org/project/nupyml/4.6.0a6/</link>
+      <description>A scikit-learn-like machine learning and neural network library with only numpy and scipy as dependencies</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:06:04 GMT</pubDate>
+    </item>    <item>
+      <title>audiate 0.0.7</title>
+      <link>https://pypi.org/project/audiate/0.0.7/</link>
+      <description>Render a symbolic music score (MIDI, MusicXML, ABC, ...) to audio</description>
+      <pubDate>Thu, 24 Dec 2026 05:06:02 GMT</pubDate>
+    </item>    <item>
+      <title>my-claude-code 8.96.6</title>
+      <link>https://pypi.org/project/my-claude-code/8.96.6/</link>
+      <description>Local multi-provider LLM proxy, model router and control plane for Claude Code, Codex, OpenCode, Gemini CLI and other AI coding agents: 60 providers, fallback routing, credential health, a native web-search tool proxy, and analytics with cost provenance</description>
+      <pubDate>Thu, 24 Dec 2026 05:05:59 GMT</pubDate>
+    </item>    <item>
+      <title>miniverl 0.17.0</title>
+      <link>https://pypi.org/project/miniverl/0.17.0/</link>
+      <description>verl for a single GPU: PPO, GRPO and on-policy distillation.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:05:55 GMT</pubDate>
+    </item>    <item>
+      <title>phoonnx 14.3.12a2</title>
+      <link>https://pypi.org/project/phoonnx/14.3.12a2/</link>
+      <description>Multilingual TTS and phonemization using ONNX models</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:05:51 GMT</pubDate>
+    </item>    <item>
+      <title>phoonnx 14.3.12a1</title>
+      <link>https://pypi.org/project/phoonnx/14.3.12a1/</link>
+      <description>Multilingual TTS and phonemization using ONNX models</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:05:42 GMT</pubDate>
+    </item>  </channel>
+</rss>

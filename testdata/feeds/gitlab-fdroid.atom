@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<title>Client:master commits</title>
+<link href="https://gitlab.com/fdroid/fdroidclient/-/commits/master?format=atom" rel="self" type="application/atom+xml"/>
+<link href="https://gitlab.com/fdroid/fdroidclient/-/commits/master" rel="alternate" type="text/html"/>
+<id>https://gitlab.com/fdroid/fdroidclient/-/commits/master</id>
+<updated>2026-12-16T15:56:40+00:00</updated>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/811ce654316b604af83277c6ee3e6cae06c70eb5</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/811ce654316b604af83277c6ee3e6cae06c70eb5"/>
+  <title>Merge branch '3320-panic-pin-signer' into 'master'</title>
+  <updated>2026-12-16T15:56:40+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/1df8e63809b48466d3aa19871af47fcd293b53b3f7e9d79c10785ec7c0c86b61?s=80&amp;d=identicon"/>
+  <author>
+    <name>Hans-Christoph Steiner</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Pin Panic trigger app signer
+Closes &lt;a href="/fdroid/fdroidclient/-/work_items/3320" title="capture the panic trigger app's signing certificate and pin it" class="gfm gfm-issue" data-original="#3320" data-link="false" data-link-reference="false" data-issue="193548543" data-project="36189" data-iid="3320" data-namespace-path="fdroid/fdroidclient" data-project-path="fdroid/fdroidclient" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#3320&lt;/a&gt;
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1789" title="Pin Panic trigger app signer" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1789" data-link="false" data-link-reference="false" data-merge-request="544728135" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1789" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1789&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/fff2589caf9b2883c84a0bc02c5ff36500895c35</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/fff2589caf9b2883c84a0bc02c5ff36500895c35"/>
+  <title>Restore original method for getting the caller package name in panic</title>
+  <updated>2026-12-16T15:33:57+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/696a82ad8d1b00829a4fdeb2c76c4c2836fcaf5d</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/696a82ad8d1b00829a4fdeb2c76c4c2836fcaf5d"/>
+  <title>Apply 1 suggestion(s) to 1 file(s)</title>
+  <updated>2026-12-16T15:33:57+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/96869eda8ab7ff4339f4fdf40af2145915f9fbd4728726e28027c8fbc201dc75?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/1df8e63809b48466d3aa19871af47fcd293b53b3f7e9d79c10785ec7c0c86b61?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Hans-Christoph Steiner&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/ffb0a6a00f8dc0f193384ebb8c679f2f2b98e876</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/ffb0a6a00f8dc0f193384ebb8c679f2f2b98e876"/>
+  <title>Pin signers of panic trigger app</title>
+  <updated>2026-12-16T15:33:57+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+This is to prevent a scenario where an attacker compromised the user's device and instead and wreaking havoc right away, they uninstall the user's connected panic trigger app and then install a malicious panic trigger app. This other trigger app then sends a fake trigger in the future that then causes us to either hide F-Droid or reset its data. The kind of issues security audits find.</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/2b70c3700a124dfd67fc66602c7c0626559f8a6b</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/2b70c3700a124dfd67fc66602c7c0626559f8a6b"/>
+  <title>Panic: Don't trust any caller with a package name</title>
+  <updated>2026-12-16T15:33:57+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+otherwise any app can set any other app as a panic app</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/366a4ae19bcff02cf6c8e589e520329ce3eed7ec</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/366a4ae19bcff02cf6c8e589e520329ce3eed7ec"/>
+  <title>Clean up panic code a bit</title>
+  <updated>2026-12-16T15:33:57+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/b134d0e295802620bd0d7326621307523fb080c7</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/b134d0e295802620bd0d7326621307523fb080c7"/>
+  <title>Merge branch 'app-box-line-breaks' into 'master'</title>
+  <updated>2026-12-16T14:12:46+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/633320ced47c689fe0ef86adc10b23988337790cccaad07786e1257722017456?s=80&amp;d=identicon"/>
+  <author>
+    <name>Michael Pöhn</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Improve line break in Discover app boxes
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1776" title="Improve line break in Discover app boxes" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1776" data-link="false" data-link-reference="false" data-merge-request="540394968" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1776" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1776&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/fc8c6a8e0eedf527817d9fc76e3bb06246fb89b9</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/fc8c6a8e0eedf527817d9fc76e3bb06246fb89b9"/>
+  <title>Improve line break in Discover app boxes</title>
+  <updated>2026-12-16T13:41:06+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+SyncThink Fork had the k on the second line. This fixes this.</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/9dc7746c5a58fcea236c5c00e80f680c9eb4281b</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/9dc7746c5a58fcea236c5c00e80f680c9eb4281b"/>
+  <title>Merge branch '3482-acra-report-crash' into 'master'</title>
+  <updated>2026-12-16T13:40:08+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/633320ced47c689fe0ef86adc10b23988337790cccaad07786e1257722017456?s=80&amp;d=identicon"/>
+  <author>
+    <name>Michael Pöhn</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+More resilient crash report handling and upgrade dependencies
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1834" title="More resilient crash report handling and upgrade dependencies" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1834" data-link="false" data-link-reference="false" data-merge-request="588481984" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1834" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1834&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/06939db348c24e1e989d012bb6a788abc076a308</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/06939db348c24e1e989d012bb6a788abc076a308"/>
+  <title>Upgrade dependencies</title>
+  <updated>2026-12-15T18:22:26-03:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+and adapt code style and screenshots as needed by new versions</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/50b35def689e66e56770ce0ea1cce5cae60ceb57</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/50b35def689e66e56770ce0ea1cce5cae60ceb57"/>
+  <title>Be more resilient about unparsable crash report data</title>
+  <updated>2026-12-15T17:19:01-03:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/fbfffdc5d4d21ac167a054b1cdcd4fda289b5e23</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/fbfffdc5d4d21ac167a054b1cdcd4fda289b5e23"/>
+  <title>Merge branch 'localized-app-names' into 'master'</title>
+  <updated>2026-12-15T16:39:40+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/633320ced47c689fe0ef86adc10b23988337790cccaad07786e1257722017456?s=80&amp;d=identicon"/>
+  <author>
+    <name>Michael Pöhn</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Don't use localized DB cache for AppListItems
+Closes &lt;a href="/fdroid/fdroidclient/-/work_items/2902" title="Arabic text displayed in tagline on app detail screen" class="gfm gfm-issue" data-original="#2902" data-link="false" data-link-reference="false" data-issue="157563858" data-project="36189" data-iid="2902" data-namespace-path="fdroid/fdroidclient" data-project-path="fdroid/fdroidclient" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#2902&lt;/a&gt;
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1830" title="Don't use localized DB cache for AppListItems" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1830" data-link="false" data-link-reference="false" data-merge-request="583943434" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1830" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1830&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/63d43db17e4ca905d57981cf9fd16e01e840b55a</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/63d43db17e4ca905d57981cf9fd16e01e840b55a"/>
+  <title>Don't use localized DB cache for AppListItems</title>
+  <updated>2026-12-15T15:54:12+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+This cache isn't updated anymore. Instead, we get the current localized version at runtime.</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/d527ff186ae1e56a53f8de0391943be482b757d6</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/d527ff186ae1e56a53f8de0391943be482b757d6"/>
+  <title>Merge branch '3473-onboarding-state-remember' into 'master'</title>
+  <updated>2026-12-15T15:51:37+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/633320ced47c689fe0ef86adc10b23988337790cccaad07786e1257722017456?s=80&amp;d=identicon"/>
+  <author>
+    <name>Michael Pöhn</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Remember that main onboarding was shown across configuration changes
+Closes &lt;a href="/fdroid/fdroidclient/-/work_items/3473" title="Onboarding - don't show it on language change" class="gfm gfm-issue" data-original="#3473" data-link="false" data-link-reference="false" data-issue="212933450" data-project="36189" data-iid="3473" data-namespace-path="fdroid/fdroidclient" data-project-path="fdroid/fdroidclient" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#3473&lt;/a&gt; and &lt;a href="/fdroid/fdroidclient/-/work_items/3483" title="Screen rotation in permission screen - retriggers onboarding, breaks bottombar" class="gfm gfm-issue" data-original="#3483" data-link="false" data-link-reference="false" data-issue="214788060" data-project="36189" data-iid="3483" data-namespace-path="fdroid/fdroidclient" data-project-path="fdroid/fdroidclient" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;#3483&lt;/a&gt;
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1832" title="Remember that main onboarding was shown across configuration changes" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1832" data-link="false" data-link-reference="false" data-merge-request="588297451" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1832" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1832&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/63564b54e2a87df22beee0fe4cff8fc9246e46b3</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/63564b54e2a87df22beee0fe4cff8fc9246e46b3"/>
+  <title>Remember that main onboarding was shown across configuration changes</title>
+  <updated>2026-12-14T12:20:36-03:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+so we show this only once to the user for the lifetime of the app. should get shown again if user force closes the app or the phone reboots</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/bad280d9b8ae5fabfc20ff9631bc47a25b309bf7</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/bad280d9b8ae5fabfc20ff9631bc47a25b309bf7"/>
+  <title>Merge branch 'weblate-f-droid-f-droid' into 'master'</title>
+  <updated>2026-12-11T18:05:48+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/96869eda8ab7ff4339f4fdf40af2145915f9fbd4728726e28027c8fbc201dc75?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Translations update from Hosted Weblate
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1825" title="Translations update from Hosted Weblate" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1825" data-link="false" data-link-reference="false" data-merge-request="580595337" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1825" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1825&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/6816ee8bfd7e9bfc6ce8bf69150b18c971635242</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/6816ee8bfd7e9bfc6ce8bf69150b18c971635242"/>
+  <title>Translations update from weblate</title>
+  <updated>2026-12-11T17:04:09+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/uploads/-/system/user/avatar/65872/avatar.png?v=1797984575"/>
+  <author>
+    <name>Hosted Weblate</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/47c638c8cae451fa2fae4efb4002fe1a8b77c82a5d1908b108ee40b9e4a25688?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Aindriú Mac Giolla Eoin&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/6fc851cb72c54d7e6645f4c4b6cecd3c7dd3951413e7cc150517e293d1eed656?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;AngshuBiswas&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/fdb993c48f50c431191c5ac610545d720b5722afeb59c88be986fb8e71f9d02c?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Automatic translation add-on&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/96fab25003fabac981161cdf4ff5ba14618d9b5d869a09d3a250be4c68f90f3c?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Bovi887&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:" data-user="65872"&gt;&lt;a href="https://gitlab.com/weblate" title="someone@example.com"&gt;&lt;img alt="Weblate's avatar" src="https://gitlab.com/uploads/-/system/user/avatar/65872/avatar.png?v=1797984575&amp;amp;width=32" class="avatar s16 avatar-inline" title="Weblate"&gt;&lt;/a&gt;&lt;a href="https://gitlab.com/weblate" title="someone@example.com"&gt;Hosted Weblate&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/c04885124884a5b8e463ec8731b862b408a906a01f903764aed4326921f9d306?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Hosted Weblate user 54392&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/51df8936310a5c013e518eb5c24704ca4af8f22909baaaced8a5d6518f134d41?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Joel A&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/a7c03f6447574c41313d00fac05894613832c8a0c61bd1d59f9972e5d1f9228f?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Ldm Public&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/b6fa8e8fa7e9d7538c2451d756020255b763894b960ee5552183a1d44669036e?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Liner Seven&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/bca6a1be6a6604f8869f267d8d2d4c1af1e3b34976c26ed5af24bef4155e4408?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Loumeister&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/1c93c9f2a518a4b4abb7e8dffd38efa0b8ec312cc6f750c27e1d7e6cabfdc560?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Milan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/e37cde2b6c3b2f3e66e7a08214a0667b2033566f4843a541782427556933ee11?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Milo Ivir&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/ca7c34731d7f9e2ed35085d7546e27d1c5f7e1455a1f06a43580ac993495386a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;MouseBox&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/fb9c31172ab12056480162cda06a21a5f3e2e1be8a300ea1793473f85ae5169a?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Pallas da Silva Guedes&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/06c734231ab27fad7ec3a1b7de6c7a940e6b63d60e3f350ee3f066d91b9f049d?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Sebas&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/4963ed4d43b53843a4fc21ee5cb697be96e70ee76ef67f73afe86a00b1013dcd?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Supakit STOB&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/dc358f919dbc343eccc6ea5c292ba8aadca7e793c4cbdf2093812a5a39a84daa?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Tadas Masiulionis&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/e4fc00bcbbb730a1c675c5006ca55f78e0ab9712d248754be1efc78e0b57d054?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Thomas De Rocker&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/7423cb99494fcabfa94d684773de17f1b47b598270c979b9847e8705064d74cc?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;Valrasion&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/5f30f4121c4b462dec2ddebf5f028d5ded0317068abec5d08af69ade06799a43?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;VfBFan&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/24d1352cc39df2363898ce4938172edaa1a4987b2d5cb93f55453e8267b52091?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;motasmkh&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Co-authored-by: &lt;span data-trailer="Co-authored-by:"&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;&lt;img alt="default avatar" src="https://secure.gravatar.com/avatar/6d2f2d7182324dfb331ee263216220fef512cca26f558fda8b974ca645dcca72?s=32&amp;amp;d=identicon" class="avatar s16 avatar-inline"&gt;&lt;/a&gt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;xiezhihai&lt;/a&gt; &amp;lt;&lt;a href="mailto:someone@example.com" title="someone@example.com"&gt;someone@example.com&lt;/a&gt;&amp;gt;&lt;/span&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/de/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/de/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/ga/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/ga/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/ja/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/ja/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/nl/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/nl/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/pt_BR/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/pt_BR/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/client-changelog/zh_Hans/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/client-changelog/zh_Hans/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/ar/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/ar/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/bn_BD/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/bn_BD/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/fi/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/fi/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/fr/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/fr/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/hr/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/hr/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/lt/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/lt/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/nl/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/nl/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/nl_BE/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/nl_BE/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/sk/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/sk/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/sv/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/sv/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/th/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/th/&lt;/a&gt;
+Translate-URL: &lt;a href="https://hosted.weblate.org/projects/f-droid/f-droid/zh_Hant/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://hosted.weblate.org/projects/f-droid/f-droid/zh_Hant/&lt;/a&gt;
+Translation: F-Droid/Client Changelog
+Translation: F-Droid/F-Droid</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/b94291bafc832897c8029c885c3c3975d3a3ebfe</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/b94291bafc832897c8029c885c3c3975d3a3ebfe"/>
+  <title>Merge branch 'prepare-2.1a1' into 'master'</title>
+  <updated>2026-12-11T17:02:00+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/96869eda8ab7ff4339f4fdf40af2145915f9fbd4728726e28027c8fbc201dc75?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html">
+Prepare 2.1.0-alpha1 release
+See merge request &lt;a href="/fdroid/fdroidclient/-/merge_requests/1828" title="Prepare 2.1.0-alpha1 release" class="gfm gfm-merge_request" data-original="fdroid/fdroidclient!1828" data-link="false" data-link-reference="false" data-merge-request="583122905" data-project="36189" data-project-path="fdroid/fdroidclient" data-iid="1828" data-container="body" data-placement="top" data-reference-type="merge_request"&gt;!1828&lt;/a&gt;</summary>
+</entry>
+<entry>
+  <id>https://gitlab.com/fdroid/fdroidclient/-/commit/eb6da2bb84295c4dfdeeefeb82d60aedd8f472f2</id>
+  <link href="https://gitlab.com/fdroid/fdroidclient/-/commit/eb6da2bb84295c4dfdeeefeb82d60aedd8f472f2"/>
+  <title>Prepare 2.1.0-alpha1 release</title>
+  <updated>2026-12-11T16:37:38+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/e3d0753fff4fd1e382baaafe653d243cb0243334edbf09bea38bf934b1873fe9?s=80&amp;d=identicon"/>
+  <author>
+    <name>Torsten Grote</name>
+    <email>someone@example.com</email>
+  </author>
+  <summary type="html"></summary>
+</entry>
+</feed>

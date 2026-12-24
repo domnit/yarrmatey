@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<title>inkscape tags</title>
+<link href="https://gitlab.com/inkscape/inkscape/-/tags?format=atom" rel="self" type="application/atom+xml"/>
+<link href="https://gitlab.com/inkscape/inkscape/-/tags" rel="alternate" type="text/html"/>
+<id>https://gitlab.com/inkscape/inkscape/-/tags</id>
+<updated>2026-11-26T13:44:02-04:00</updated>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_5_ALPHA</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_5_ALPHA"/>
+  <title>INKSCAPE_1_5_ALPHA</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2026-11-26T13:44:02-04:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Maren Hachmann</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_4</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_4"/>
+  <title>INKSCAPE_1_4_4</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2026-05-05T00:06:31+08:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Wen-Wei Kao</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_4_RC</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_4_RC"/>
+  <title>INKSCAPE_1_4_4_RC</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2026-04-23T00:54:00+08:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3"/>
+  <title>INKSCAPE_1_4_3</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-12-25T20:35:19+08:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3_RC2</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3_RC2"/>
+  <title>INKSCAPE_1_4_3_RC2</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-12-13T13:19:24+01:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>René de Hesselle</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3_RC</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_3_RC"/>
+  <title>INKSCAPE_1_4_3_RC</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-12-13T01:15:55+08:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_2</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_2"/>
+  <title>INKSCAPE_1_4_2</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-05-08T23:24:15+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_1</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_1"/>
+  <title>INKSCAPE_1_4_1</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-03-30T19:12:52+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_1_RC</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_1_RC"/>
+  <title>INKSCAPE_1_4_1_RC</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2025-02-28T21:23:27+01:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4"/>
+  <title>INKSCAPE_1_4</title>
+  <summary></summary>
+  <content type="html">&lt;h2 id="user-content-release-highlights" data-sourcepos="1:1-1:21" dir="auto"&gt;Release highlights&lt;a href="#release-highlights" aria-label="Link to heading 'Release highlights'" data-heading-content="Release highlights" class="anchor"&gt;&lt;/a&gt;&lt;/h2&gt;&amp;#x000A;&lt;ul data-sourcepos="3:1-12:376" dir="auto"&gt;&amp;#x000A;&lt;li data-sourcepos="3:1-3:145"&gt;&lt;strong data-sourcepos="3:3-3:20"&gt;Filter Gallery&lt;/strong&gt;: it has never been so easy to find the best filter for your needs! This new dialog features previews, categories and search.&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="4:1-4:153"&gt;&lt;strong data-sourcepos="4:3-4:48"&gt;Modular grids &amp;amp; improved axonometric grids&lt;/strong&gt;: set the grid angle by ratio for isometric designs and use modular grids to plan layouts and make icons!&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="5:1-5:157"&gt;&lt;strong data-sourcepos="5:3-5:56"&gt;Swatches dialog and palette file handling improved&lt;/strong&gt;: quick access to dialog layout controls, search for colors, and open different palette file formats!&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="6:1-6:160"&gt;&lt;strong data-sourcepos="6:3-6:34"&gt;Unified font browser preview&lt;/strong&gt;: when activated in the preferences, use it to quickly browse through your font collection. Try it out and give your feedback!&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="7:1-7:124"&gt;&lt;strong data-sourcepos="7:3-7:26"&gt;Customizable handles&lt;/strong&gt;: Power users with CSS knowledge can now customize the styling and basic shape of all the handles!&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="8:1-8:132"&gt;&lt;strong data-sourcepos="8:3-8:48"&gt;Fast image clipping with the Shape Builder&lt;/strong&gt;: raster graphics can now be clipped into multiple sections using the Shape Builder.&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="9:1-9:35"&gt;&lt;strong data-sourcepos="9:3-9:23"&gt;Affinity Designer&lt;/strong&gt; File Import&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="10:1-10:54"&gt;Support for i&lt;strong data-sourcepos="10:16-10:48"&gt;nternal links in exported PDF&lt;/strong&gt; files&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="11:1-11:26"&gt;A whole &lt;strong data-sourcepos="11:11-11:26"&gt;new icon set&lt;/strong&gt;&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="12:1-12:376"&gt;&lt;strong data-sourcepos="12:3-12:23"&gt;There's even more&lt;/strong&gt;: faster extensions, new templates for folding booklets, additional options in Ruler and Taper Stroke LPE, new keyboard shortcuts, changed node deletion behavior, preview in Spray tool, many new command line options, more supported color palette formats (e.g. CIELAB, Adobe Color Book and Adobe Swatch Exchange), updated translations and many bug fixes.&lt;/li&gt;&amp;#x000A;&lt;/ul&gt;</content>
+  <updated>2024-10-09T16:34:45+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_RC1</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_RC1"/>
+  <title>INKSCAPE_1_4_RC1</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2024-09-26T00:08:39+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Martin Owens</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA3</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA3"/>
+  <title>INKSCAPE_1_4_BETA3</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2024-08-28T19:54:40+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA2</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA2"/>
+  <title>INKSCAPE_1_4_BETA2</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2024-07-30T16:11:02+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/81361c7519179d3fa580597581504d1e1da14529cca9f5753fce64112aa53ec3?s=80&amp;d=identicon"/>
+  <author>
+    <name>Jonathan Neuhauser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_4_BETA"/>
+  <title>INKSCAPE_1_4_BETA</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2024-04-22T23:26:58+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_2</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_2"/>
+  <title>INKSCAPE_1_3_2</title>
+  <summary></summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:65" dir="auto"&gt;Fixes a regression in 1.3.1 not writing &lt;code data-sourcepos="1:41-1:43"&gt;d&lt;/code&gt; attributes for shapes&lt;/p&gt;</content>
+  <updated>2023-11-25T13:17:23+01:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_1</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_1"/>
+  <title>INKSCAPE_1_3_1</title>
+  <summary></summary>
+  <content type="html">&lt;p data-sourcepos="1:1-4:62" dir="auto"&gt;Improvements on node count when using shape builder&amp;#x000A;Ability to disable snapping to grid lines&amp;#x000A;Possibility to split text into characters while keeping kerning&amp;#x000A;Lots of bugfixes and crash fixes, and translation improvements&lt;/p&gt;</content>
+  <updated>2023-11-16T23:50:00+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_1_RC</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_1_RC"/>
+  <title>INKSCAPE_1_3_1_RC</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2023-11-03T15:13:12+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>mike kowalski</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3"/>
+  <title>INKSCAPE_1_3</title>
+  <summary></summary>
+  <content type="html">&lt;h1 id="user-content-release-highlights" data-sourcepos="1:1-1:20" dir="auto"&gt;Release highlights&lt;a href="#release-highlights" aria-label="Link to heading 'Release highlights'" data-heading-content="Release highlights" class="anchor"&gt;&lt;/a&gt;&lt;/h1&gt;&amp;#x000A;&lt;ul data-sourcepos="3:1-14:27" dir="auto"&gt;&amp;#x000A;&lt;li data-sourcepos="3:1-3:79"&gt;Improved performance thanks to fully asynchronous, multithreaded rendering&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="4:1-4:80"&gt;Shape builder (NEW) - a new tool for building complex shapes (Boolean tool)&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="5:1-5:39"&gt;Improved On-Canvas Pattern Editing&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="6:1-6:25"&gt;Pattern Editor (NEW)&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="7:1-7:25"&gt;Page margins &amp;amp; bleed&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="8:1-8:36"&gt;Document Resources Dialog (NEW)&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="9:1-9:110"&gt;Return of Search, opacity &amp;amp; blend modes in Layers &amp;amp; Objects dialog and of an optional persistent snap bar&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="10:1-10:27"&gt;Font Collections (NEW)&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="11:1-11:38"&gt;Syntax highlighting in XML Editor&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="12:1-12:26"&gt;LPE dialog - Redesign&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="13:1-13:22"&gt;Better PDF import&lt;/li&gt;&amp;#x000A;&lt;li data-sourcepos="14:1-14:27"&gt;Many crash &amp;amp; bug fixes&lt;/li&gt;&amp;#x000A;&lt;/ul&gt;&amp;#x000A;&lt;p data-sourcepos="17:1-17:80" dir="auto"&gt;Full release notes on &lt;a data-sourcepos="17:23-17:80" href="https://wiki.inkscape.org/wiki/index.php/Release_notes/1.3" rel="nofollow noreferrer noopener" target="_blank"&gt;https://wiki.inkscape.org/wiki/index.php/Release_notes/1.3&lt;/a&gt;&lt;/p&gt;&amp;#x000A;&lt;details&gt;&amp;#x000A;&lt;summary&gt;&lt;strong&gt;Packagers : Do NOT download source tarballs from the "Source code" assets above&lt;/strong&gt; (use "tarball from Inkscape website", click for details)&lt;/summary&gt;&amp;#x000A;&lt;p data-sourcepos="22:1-22:121"&gt;Due to a &lt;a href="https://gitlab.com/gitlab-org/gitlab/-/issues/17374" title="Include git submodules when downloading a tag/branch/ref archive" class="gfm gfm-issue" data-original="git/gitlab issue" data-link="true" data-original-href="https://gitlab.com/gitlab-org/gitlab/-/issues/17374" data-link-reference="true" data-issue="24651665" data-project="278964" data-iid="17374" data-namespace-path="gitlab-org/gitlab" data-project-path="gitlab-org/gitlab" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;git/gitlab issue&lt;/a&gt; they do not contain bundled extensions.&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="24:1-25:239"&gt;In addition, out of git, the CMake package in it will declare that he is in an "unknown" version and that will be in the version string.&amp;#x000A;Both problems are solved by creating the source package with &lt;code data-sourcepos="25:62-25:72"&gt;make dist&lt;/code&gt; (or &lt;code data-sourcepos="25:78-25:89"&gt;ninja dist&lt;/code&gt;) in a build folder for the git repo with the extensions submodule present, using CPack and temporarily replacing &lt;code data-sourcepos="25:204-25:212"&gt;unknown&lt;/code&gt; with the current git hash.&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="27:1-27:102"&gt;Unfortunately, there is no way to use the gitlab release list and remove the "default" asset tarballs.&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="29:1-29:273"&gt;You can find all source tarballs at &lt;code data-sourcepos="29:37-29:92"&gt;https://inkscape.org/release/all/source/archive/?pre=0&lt;/code&gt; and the current one at &lt;code data-sourcepos="29:117-29:214"&gt;https://inkscape.org/release/inkscape-${version}/source/archive/xz/dl/inkscape-${version}.tar.xz&lt;/code&gt;, see &lt;a href="https://gitlab.com/inkscape/inkscape-web/-/issues/486" title="Add an easy and parseable page to list and get download URLs of source tarballs" class="gfm gfm-issue" data-original="https://gitlab.com/inkscape/inkscape-web/-/issues/486" data-link="false" data-link-reference="true" data-issue="34047502" data-project="2313989" data-iid="486" data-namespace-path="inkscape/inkscape-web" data-project-path="inkscape/inkscape-web" data-issue-type="issue" data-container="body" data-placement="top" data-reference-type="issue"&gt;inkscape-web#486 (closed)&lt;/a&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="31:1-31:117"&gt;SHA256: &lt;code data-sourcepos="31:9-31:117"&gt;bf4f286b025e0169b8948cc14d5199a9b4c204d761c894c4b48496571ec76307  inkscape-1.3_2023-07-21_0e150ed6c4.tar.xz&lt;/code&gt;&lt;/p&gt;&amp;#x000A;&lt;/details&gt;</content>
+  <updated>2023-07-21T14:21:08+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_RC</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_RC"/>
+  <title>INKSCAPE_1_3_RC</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2023-07-16T19:53:50+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_BETA</id>
+  <link href="https://gitlab.com/inkscape/inkscape/-/tags/INKSCAPE_1_3_BETA"/>
+  <title>INKSCAPE_1_3_BETA</title>
+  <summary></summary>
+  <content type="html"></content>
+  <updated>2023-05-28T16:58:12+02:00</updated>
+  <media:thumbnail width="40" height="40" url="https://gitlab.com/assets/no_avatar-53242e3b7bd7df7a35b7dd4217f8035fb45ef06d9643de2ba01cca1399230620.png"/>
+  <author>
+    <name>Marc Jeanmougin</name>
+    <email></email>
+  </author>
+</entry>
+</feed>

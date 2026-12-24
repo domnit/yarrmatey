@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>PyPI newest packages</title>
+    <link>https://pypi.org/</link>
+    <description>Newest packages registered at the Python Package Index</description>
+    <language>en</language>    <item>
+      <title>atlas-risk-guard added to PyPI</title>
+      <link>https://pypi.org/project/atlas-risk-guard/</link>
+      <guid>https://pypi.org/project/atlas-risk-guard/</guid>
+      <description>Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)</description>
+      <pubDate>Thu, 24 Dec 2026 05:14:10 GMT</pubDate>
+    </item>    <item>
+      <title>feedback-widget added to PyPI</title>
+      <link>https://pypi.org/project/feedback-widget/</link>
+      <guid>https://pypi.org/project/feedback-widget/</guid>
+      <description>Server side for the @saugat2002/feedback-widget screenshot feedback button: Django and FastAPI endpoints that save the feedback and post it to Slack.</description>
+      <pubDate>Thu, 24 Dec 2026 05:12:44 GMT</pubDate>
+    </item>    <item>
+      <title>uae-holidays-announced added to PyPI</title>
+      <link>https://pypi.org/project/uae-holidays-announced/</link>
+      <guid>https://pypi.org/project/uae-holidays-announced/</guid>
+      <description>UAE public holidays as officially announced, for the federal government and the private sector, each date with its source</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 05:10:24 GMT</pubDate>
+    </item>    <item>
+      <title>darter added to PyPI</title>
+      <link>https://pypi.org/project/darter/</link>
+      <guid>https://pypi.org/project/darter/</guid>
+      <description>A small, fast, dead-easy async web framework for Python: HTTP, websockets, SSE, uploads, DI, config, with a Rust core.</description>
+      <pubDate>Thu, 24 Dec 2026 05:07:09 GMT</pubDate>
+    </item>    <item>
+      <title>platelet added to PyPI</title>
+      <link>https://pypi.org/project/platelet/</link>
+      <guid>https://pypi.org/project/platelet/</guid>
+      <description>A fast, lightweight, streaming-first DataFrame library for Python powered by Blood.</description>
+      <pubDate>Thu, 24 Dec 2026 05:02:52 GMT</pubDate>
+    </item>    <item>
+      <title>langchain-pline added to PyPI</title>
+      <link>https://pypi.org/project/langchain-pline/</link>
+      <guid>https://pypi.org/project/langchain-pline/</guid>
+      <description>LangChain integration for pline.ai: a document loader and agent tools to scrape, batch scrape, crawl, map and search the web</description>
+      <pubDate>Thu, 24 Dec 2026 05:01:04 GMT</pubDate>
+    </item>    <item>
+      <title>survey-tables added to PyPI</title>
+      <link>https://pypi.org/project/survey-tables/</link>
+      <guid>https://pypi.org/project/survey-tables/</guid>
+      <description>Three-line Excel frequency and crosstab tables for survey data, with Jupyter notebook display.</description>
+      <pubDate>Thu, 24 Dec 2026 04:59:52 GMT</pubDate>
+    </item>    <item>
+      <title>entailkit added to PyPI</title>
+      <link>https://pypi.org/project/entailkit/</link>
+      <guid>https://pypi.org/project/entailkit/</guid>
+      <description>Name registration for the EntailKit logic engine; no engine behavior</description>
+      <pubDate>Thu, 24 Dec 2026 04:53:15 GMT</pubDate>
+    </item>    <item>
+      <title>blitnoi added to PyPI</title>
+      <link>https://pypi.org/project/blitnoi/</link>
+      <guid>https://pypi.org/project/blitnoi/</guid>
+      <description>A Rust engine for your Streamlit apps: faster, built for scale, and doing more</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:50:19 GMT</pubDate>
+    </item>    <item>
+      <title>forge-site added to PyPI</title>
+      <link>https://pypi.org/project/forge-site/</link>
+      <guid>https://pypi.org/project/forge-site/</guid>
+      <description>Name reserved. forge-site is a private package of FYRE Forge and is not distributed on PyPI.</description>
+      <pubDate>Thu, 24 Dec 2026 04:47:59 GMT</pubDate>
+    </item>    <item>
+      <title>eikogram-pdf added to PyPI</title>
+      <link>https://pypi.org/project/eikogram-pdf/</link>
+      <guid>https://pypi.org/project/eikogram-pdf/</guid>
+      <description>Python bindings for eikogram-pdf: PDF document model (COS objects, pages, content streams), deterministic writer and Eikogram drawing projection</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:47:33 GMT</pubDate>
+    </item>    <item>
+      <title>sydrel added to PyPI</title>
+      <link>https://pypi.org/project/sydrel/</link>
+      <guid>https://pypi.org/project/sydrel/</guid>
+      <description>Sydrel: The Reliability Layer for AI — standalone ML drift, data quality, policy gating, incident diagnosis, and verified remediation.</description>
+      <pubDate>Thu, 24 Dec 2026 04:44:04 GMT</pubDate>
+    </item>    <item>
+      <title>eikogram-svg added to PyPI</title>
+      <link>https://pypi.org/project/eikogram-svg/</link>
+      <guid>https://pypi.org/project/eikogram-svg/</guid>
+      <description>Python bindings for eikogram-svg: the SVG model — byte-faithful decode and serialize plus the vector-manipulation engine</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:41:06 GMT</pubDate>
+    </item>    <item>
+      <title>eikogram-postscript added to PyPI</title>
+      <link>https://pypi.org/project/eikogram-postscript/</link>
+      <guid>https://pypi.org/project/eikogram-postscript/</guid>
+      <description>Python bindings for eikogram-postscript: PostScript/EPS tokenizer, DSC header parser, typed page model, serializer, and Eikogram Drawing Model projection</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:40:08 GMT</pubDate>
+    </item>    <item>
+      <title>reellint added to PyPI</title>
+      <link>https://pypi.org/project/reellint/</link>
+      <guid>https://pypi.org/project/reellint/</guid>
+      <description>ESLint for Reels, TikTok, Shorts &amp; AI video renders — zero-dependency CLI + MCP server for Claude Code, Codex, and Cursor.</description>
+      <pubDate>Thu, 24 Dec 2026 04:37:56 GMT</pubDate>
+    </item>    <item>
+      <title>unified-libs added to PyPI</title>
+      <link>https://pypi.org/project/unified-libs/</link>
+      <guid>https://pypi.org/project/unified-libs/</guid>
+      <description>Standalone, stdlib-only Python libraries for text, XML, OOXML, and spreadsheet processing.</description>
+      <pubDate>Thu, 24 Dec 2026 04:37:19 GMT</pubDate>
+    </item>    <item>
+      <title>fileable added to PyPI</title>
+      <link>https://pypi.org/project/fileable/</link>
+      <guid>https://pypi.org/project/fileable/</guid>
+      <description>Python SDK for the Fileable API: make every file ready.</description>
+      <pubDate>Thu, 24 Dec 2026 04:34:53 GMT</pubDate>
+    </item>    <item>
+      <title>nanobanana3-me added to PyPI</title>
+      <link>https://pypi.org/project/nanobanana3-me/</link>
+      <guid>https://pypi.org/project/nanobanana3-me/</guid>
+      <description>Nano Banana 3 AI image generator and photo editor reference CLI and prompt presets.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:33:08 GMT</pubDate>
+    </item>    <item>
+      <title>dlym added to PyPI</title>
+      <link>https://pypi.org/project/dlym/</link>
+      <guid>https://pypi.org/project/dlym/</guid>
+      <description>Загрузчик музыки с сервиса Яндекс.Музыка (форк mcmare/ymdl)</description>
+      <pubDate>Thu, 24 Dec 2026 04:32:53 GMT</pubDate>
+    </item>    <item>
+      <title>ivon-agent added to PyPI</title>
+      <link>https://pypi.org/project/ivon-agent/</link>
+      <guid>https://pypi.org/project/ivon-agent/</guid>
+      <description>A terminal coding agent with native project sandboxes</description>
+      <pubDate>Thu, 24 Dec 2026 04:32:13 GMT</pubDate>
+    </item>    <item>
+      <title>vn-payroll added to PyPI</title>
+      <link>https://pypi.org/project/vn-payroll/</link>
+      <guid>https://pypi.org/project/vn-payroll/</guid>
+      <description>Vietnam payroll under the 2026 rules: gross to net, net to gross, personal income tax, social insurance, retirement age and pension rate.</description>
+      <pubDate>Thu, 24 Dec 2026 04:29:07 GMT</pubDate>
+    </item>    <item>
+      <title>autopricing added to PyPI</title>
+      <link>https://pypi.org/project/autopricing/</link>
+      <guid>https://pypi.org/project/autopricing/</guid>
+      <description>Automated Machine Learning for Pricing</description>
+      <pubDate>Thu, 24 Dec 2026 04:28:20 GMT</pubDate>
+    </item>    <item>
+      <title>cctag-rs added to PyPI</title>
+      <link>https://pypi.org/project/cctag-rs/</link>
+      <guid>https://pypi.org/project/cctag-rs/</guid>
+      <description>Unofficial pure-Rust deterministic CCTag fiducial marker detector (3 &amp; 4 crowns) for Python and NumPy/OpenCV</description>
+      <pubDate>Thu, 24 Dec 2026 04:28:16 GMT</pubDate>
+    </item>    <item>
+      <title>bookbound added to PyPI</title>
+      <link>https://pypi.org/project/bookbound/</link>
+      <guid>https://pypi.org/project/bookbound/</guid>
+      <description>A tiny, private rich-text editor you open from the terminal. Local and bite-sized (byte-sized?).</description>
+      <pubDate>Thu, 24 Dec 2026 04:27:12 GMT</pubDate>
+    </item>    <item>
+      <title>forge-payments added to PyPI</title>
+      <link>https://pypi.org/project/forge-payments/</link>
+      <guid>https://pypi.org/project/forge-payments/</guid>
+      <description>Name reserved. forge-payments is a private package of FYRE Forge and is not distributed on PyPI.</description>
+      <pubDate>Thu, 24 Dec 2026 04:27:10 GMT</pubDate>
+    </item>    <item>
+      <title>forge-content added to PyPI</title>
+      <link>https://pypi.org/project/forge-content/</link>
+      <guid>https://pypi.org/project/forge-content/</guid>
+      <description>Name reserved. forge-content is a private package of FYRE Forge and is not distributed on PyPI.</description>
+      <pubDate>Thu, 24 Dec 2026 04:27:08 GMT</pubDate>
+    </item>    <item>
+      <title>forge-accounts added to PyPI</title>
+      <link>https://pypi.org/project/forge-accounts/</link>
+      <guid>https://pypi.org/project/forge-accounts/</guid>
+      <description>Name reserved. forge-accounts is a private package of FYRE Forge and is not distributed on PyPI.</description>
+      <pubDate>Thu, 24 Dec 2026 04:27:05 GMT</pubDate>
+    </item>    <item>
+      <title>france-indemnite-licenciement added to PyPI</title>
+      <link>https://pypi.org/project/france-indemnite-licenciement/</link>
+      <guid>https://pypi.org/project/france-indemnite-licenciement/</guid>
+      <description>Indemnités de rupture en France : indemnité légale, fiscalité 2026-2027 (PASS, case 0XX, CSG/CRDS), ISRC des agents publics et calendrier de rupture conventionnelle.</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:22:06 GMT</pubDate>
+    </item>    <item>
+      <title>omni-search-mcp added to PyPI</title>
+      <link>https://pypi.org/project/omni-search-mcp/</link>
+      <guid>https://pypi.org/project/omni-search-mcp/</guid>
+      <description>FastMCP-based server that provides comprehensive web search functionality for LLM clients through the Model Context Protocol</description>
+      <pubDate>Thu, 24 Dec 2026 04:18:03 GMT</pubDate>
+    </item>    <item>
+      <title>lab-sync-labware added to PyPI</title>
+      <link>https://pypi.org/project/lab-sync-labware/</link>
+      <guid>https://pypi.org/project/lab-sync-labware/</guid>
+      <description>Definitions of plates, tubes, racks and pipette tips, with every field precisely described.</description>
+      <pubDate>Thu, 24 Dec 2026 04:10:44 GMT</pubDate>
+    </item>    <item>
+      <title>sysregister added to PyPI</title>
+      <link>https://pypi.org/project/sysregister/</link>
+      <guid>https://pypi.org/project/sysregister/</guid>
+      <description>Python SDK for SysRegister, the enforced system of record.</description>
+      <pubDate>Thu, 24 Dec 2026 04:05:18 GMT</pubDate>
+    </item>    <item>
+      <title>kuih-tts added to PyPI</title>
+      <link>https://pypi.org/project/kuih-tts/</link>
+      <guid>https://pypi.org/project/kuih-tts/</guid>
+      <description>Malaysian rojak text-to-speech (Singlish/BM/Mandarin/Tamil/Hokkien/Cantonese) running locally with Kuih ONNX voices</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 04:03:17 GMT</pubDate>
+    </item>    <item>
+      <title>pillow-imagemaster added to PyPI</title>
+      <link>https://pypi.org/project/pillow-imagemaster/</link>
+      <guid>https://pypi.org/project/pillow-imagemaster/</guid>
+      <description>Amiga Imagemaster image plugin for Pillow</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 03:58:55 GMT</pubDate>
+    </item>    <item>
+      <title>businessaf-agent-sdk added to PyPI</title>
+      <link>https://pypi.org/project/businessaf-agent-sdk/</link>
+      <guid>https://pypi.org/project/businessaf-agent-sdk/</guid>
+      <description>Explicitly authorized x402 client and read-only MCP tools for Business AF and ChainPulse</description>
+      <pubDate>Thu, 24 Dec 2026 03:57:48 GMT</pubDate>
+    </item>    <item>
+      <title>pyoauthcage added to PyPI</title>
+      <link>https://pypi.org/project/pyoauthcage/</link>
+      <guid>https://pypi.org/project/pyoauthcage/</guid>
+      <description>Zero-dependency OAuth 2.0 and OpenID Connect security firewall</description>
+      <pubDate>Thu, 24 Dec 2026 03:53:40 GMT</pubDate>
+    </item>    <item>
+      <title>shadowzarr added to PyPI</title>
+      <link>https://pypi.org/project/shadowzarr/</link>
+      <guid>https://pypi.org/project/shadowzarr/</guid>
+      <description>Zarr stores that reference the bytes of existing files without copying them</description>
+      <pubDate>Thu, 24 Dec 2026 03:53:26 GMT</pubDate>
+    </item>    <item>
+      <title>open-ephemeris added to PyPI</title>
+      <link>https://pypi.org/project/open-ephemeris/</link>
+      <guid>https://pypi.org/project/open-ephemeris/</guid>
+      <description>Planet positions, houses, ayanamsas, eclipses and rise times. An MIT-licensed replacement for the Swiss Ephemeris API.</description>
+      <pubDate>Thu, 24 Dec 2026 03:47:38 GMT</pubDate>
+    </item>    <item>
+      <title>walkforward-referee added to PyPI</title>
+      <link>https://pypi.org/project/walkforward-referee/</link>
+      <guid>https://pypi.org/project/walkforward-referee/</guid>
+      <description>Does the best result of a parameter sweep hold up on data it was never fitted to?</description>
+      <pubDate>Thu, 24 Dec 2026 03:47:37 GMT</pubDate>
+    </item>    <item>
+      <title>shopify-payout-reconciler added to PyPI</title>
+      <link>https://pypi.org/project/shopify-payout-reconciler/</link>
+      <guid>https://pypi.org/project/shopify-payout-reconciler/</guid>
+      <description>Zero-dependency offline Shopify Payout CSV reconciler and Xero/QuickBooks journal generator</description>
+<author>someone@example.com</author>      <pubDate>Thu, 24 Dec 2026 03:47:22 GMT</pubDate>
+    </item>  </channel>
+</rss>

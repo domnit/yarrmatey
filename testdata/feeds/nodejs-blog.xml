@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+    <channel>
+        <title>Node.js Blog</title>
+        <link>https://nodejs.org/en</link>
+        <description></description>
+        <lastBuildDate>Thu, 24 Dec 2026 05:14:58 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator>https://github.com/jpmonette/feed</generator>
+        <language>en</language>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.5.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.5.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.5.0?1798042779644</guid>
+            <pubDate>Wed, 23 Dec 2026 16:19:39 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.4.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.4.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.4.0?1797528577550</guid>
+            <pubDate>Thu, 17 Dec 2026 17:29:37 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.15.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.15.1</link>
+            <guid isPermaLink="false">/blog/release/v26.15.1?1797520729512</guid>
+            <pubDate>Thu, 17 Dec 2026 15:18:49 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.15.1 fixes a critical vulnerability in JSON.parse]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability</link>
+            <guid isPermaLink="false">/blog/vulnerability/december-2026-json-parse-vulnerability?1797465600000</guid>
+            <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.3.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.3.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.3.0?1796860018349</guid>
+            <pubDate>Wed, 09 Dec 2026 23:46:58 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.15.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.15.0</link>
+            <guid isPermaLink="false">/blog/release/v26.15.0?1796806656078</guid>
+            <pubDate>Wed, 09 Dec 2026 08:57:36 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.24.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.24.0</link>
+            <guid isPermaLink="false">/blog/release/v24.24.0?1796806646532</guid>
+            <pubDate>Wed, 09 Dec 2026 08:57:26 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.24.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.24.0</link>
+            <guid isPermaLink="false">/blog/release/v22.24.0?1796806642493</guid>
+            <pubDate>Wed, 09 Dec 2026 08:57:22 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Wednesday, December 9, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/december-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/december-2026-security-releases?1796774400000</guid>
+            <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.23.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.23.0</link>
+            <guid isPermaLink="false">/blog/release/v24.23.0?1796080114608</guid>
+            <pubDate>Mon, 30 Nov 2026 23:08:34 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.14.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.14.0</link>
+            <guid isPermaLink="false">/blog/release/v26.14.0?1796080098588</guid>
+            <pubDate>Mon, 30 Nov 2026 23:08:18 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.2.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.2.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.2.0?1795689016201</guid>
+            <pubDate>Thu, 26 Nov 2026 10:30:16 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.1.1 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.1.1?1794904867602</guid>
+            <pubDate>Tue, 17 Nov 2026 08:41:07 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.1.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.1.0?1794490570130</guid>
+            <pubDate>Thu, 12 Nov 2026 13:36:10 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.13.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.13.1</link>
+            <guid isPermaLink="false">/blog/release/v26.13.1?1794415520703</guid>
+            <pubDate>Wed, 11 Nov 2026 16:45:20 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.22.3 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.22.3</link>
+            <guid isPermaLink="false">/blog/release/v24.22.3?1794415511877</guid>
+            <pubDate>Wed, 11 Nov 2026 16:45:11 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.5 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.5</link>
+            <guid isPermaLink="false">/blog/release/v22.23.5?1794415498310</guid>
+            <pubDate>Wed, 11 Nov 2026 16:44:58 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Wednesday, November 11, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/november-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/november-2026-security-releases?1794355200000</guid>
+            <pubDate>Wed, 11 Nov 2026 00:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Notable V8 changes from Node.js 26 to 27 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/announcements/notable-v8-changes-from-node-js-26-to-27-alpha</link>
+            <guid isPermaLink="false">/blog/announcements/notable-v8-changes-from-node-js-26-to-27-alpha?1793880000000</guid>
+            <pubDate>Thu, 05 Nov 2026 12:00:00 GMT</pubDate>
+            <dc:creator>Joyee Cheung</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 27.0.0-alpha.0.0.0 (Alpha)]]></title>
+            <link>https://nodejs.org/en/blog/release/v27.0.0-alpha.0.0.0</link>
+            <guid isPermaLink="false">/blog/release/v27.0.0-alpha.0.0.0?1793303549250</guid>
+            <pubDate>Thu, 29 Oct 2026 19:52:29 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.22.2 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.22.2</link>
+            <guid isPermaLink="false">/blog/release/v24.22.2?1793212814932</guid>
+            <pubDate>Wed, 28 Oct 2026 18:40:14 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.13.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.13.0</link>
+            <guid isPermaLink="false">/blog/release/v26.13.0?1793206720303</guid>
+            <pubDate>Wed, 28 Oct 2026 16:58:40 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Wednesday, October 21, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/october-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/october-2026-security-releases?1792620000000</guid>
+            <pubDate>Wed, 21 Oct 2026 22:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.12.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.12.1</link>
+            <guid isPermaLink="false">/blog/release/v26.12.1?1792579160400</guid>
+            <pubDate>Wed, 21 Oct 2026 10:39:20 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.22.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.22.1</link>
+            <guid isPermaLink="false">/blog/release/v24.22.1?1792579154786</guid>
+            <pubDate>Wed, 21 Oct 2026 10:39:14 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.4 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.4</link>
+            <guid isPermaLink="false">/blog/release/v22.23.4?1792579152420</guid>
+            <pubDate>Wed, 21 Oct 2026 10:39:12 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.22.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.22.0</link>
+            <guid isPermaLink="false">/blog/release/v24.22.0?1791991608742</guid>
+            <pubDate>Wed, 14 Oct 2026 15:26:48 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.12.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.12.0</link>
+            <guid isPermaLink="false">/blog/release/v26.12.0?1791991386239</guid>
+            <pubDate>Wed, 14 Oct 2026 15:23:06 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.11.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.11.1</link>
+            <guid isPermaLink="false">/blog/release/v26.11.1?1791417386441</guid>
+            <pubDate>Wed, 07 Oct 2026 23:56:26 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.11.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.11.0</link>
+            <guid isPermaLink="false">/blog/release/v26.11.0?1791384309757</guid>
+            <pubDate>Wed, 07 Oct 2026 14:45:09 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.3 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.3</link>
+            <guid isPermaLink="false">/blog/release/v22.23.3?1790187760940</guid>
+            <pubDate>Wed, 23 Sep 2026 18:22:40 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.10.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.10.0</link>
+            <guid isPermaLink="false">/blog/release/v26.10.0?1790067829095</guid>
+            <pubDate>Tue, 22 Sep 2026 09:03:49 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.9.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.9.0</link>
+            <guid isPermaLink="false">/blog/release/v26.9.0?1789582662027</guid>
+            <pubDate>Wed, 16 Sep 2026 18:17:42 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.8.2 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.8.2</link>
+            <guid isPermaLink="false">/blog/release/v26.8.2?1788970157773</guid>
+            <pubDate>Wed, 09 Sep 2026 16:09:17 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.21.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.21.0</link>
+            <guid isPermaLink="false">/blog/release/v24.21.0?1788954920945</guid>
+            <pubDate>Wed, 09 Sep 2026 11:55:20 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.8.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.8.1</link>
+            <guid isPermaLink="false">/blog/release/v26.8.1?1787782296332</guid>
+            <pubDate>Wed, 26 Aug 2026 22:11:36 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.8.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.8.0</link>
+            <guid isPermaLink="false">/blog/release/v26.8.0?1787754588258</guid>
+            <pubDate>Wed, 26 Aug 2026 14:29:48 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.20.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.20.0</link>
+            <guid isPermaLink="false">/blog/release/v24.20.0?1787754582505</guid>
+            <pubDate>Wed, 26 Aug 2026 14:29:42 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js Interactive 2026: A Recap]]></title>
+            <link>https://nodejs.org/en/blog/events/nodejs-interactive-2026</link>
+            <guid isPermaLink="false">/blog/events/nodejs-interactive-2026?1786665600000</guid>
+            <pubDate>Fri, 14 Aug 2026 00:00:00 GMT</pubDate>
+            <dc:creator>Aviv Keller</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.7.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.7.0</link>
+            <guid isPermaLink="false">/blog/release/v26.7.0?1785947155911</guid>
+            <pubDate>Wed, 05 Aug 2026 16:25:55 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.6.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.6.0</link>
+            <guid isPermaLink="false">/blog/release/v26.6.0?1785765089084</guid>
+            <pubDate>Mon, 03 Aug 2026 13:51:29 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.19.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.19.0</link>
+            <guid isPermaLink="false">/blog/release/v24.19.0?1785764979301</guid>
+            <pubDate>Mon, 03 Aug 2026 13:49:39 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.18.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.18.1</link>
+            <guid isPermaLink="false">/blog/release/v24.18.1?1785341947684</guid>
+            <pubDate>Wed, 29 Jul 2026 16:19:07 GMT</pubDate>
+            <dc:creator>Juan José</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.5.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.5.1</link>
+            <guid isPermaLink="false">/blog/release/v26.5.1?1785333819312</guid>
+            <pubDate>Wed, 29 Jul 2026 14:03:39 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.2 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.2</link>
+            <guid isPermaLink="false">/blog/release/v22.23.2?1785333695511</guid>
+            <pubDate>Wed, 29 Jul 2026 14:01:35 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Wednesday, July 29, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/july-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/july-2026-security-releases?1785283200000</guid>
+            <pubDate>Wed, 29 Jul 2026 00:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Check out the New Node.js API Documentation Preview]]></title>
+            <link>https://nodejs.org/en/blog/announcements/new-api-docs-beta</link>
+            <guid isPermaLink="false">/blog/announcements/new-api-docs-beta?1784919600000</guid>
+            <pubDate>Fri, 24 Jul 2026 19:00:00 GMT</pubDate>
+            <dc:creator>Guilherme Araújo</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.5.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.5.0</link>
+            <guid isPermaLink="false">/blog/release/v26.5.0?1783512035116</guid>
+            <pubDate>Wed, 08 Jul 2026 12:00:35 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.4.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.4.0</link>
+            <guid isPermaLink="false">/blog/release/v26.4.0?1782344347849</guid>
+            <pubDate>Wed, 24 Jun 2026 23:39:07 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.18.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.18.0</link>
+            <guid isPermaLink="false">/blog/release/v24.18.0?1782256361150</guid>
+            <pubDate>Tue, 23 Jun 2026 23:12:41 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.1</link>
+            <guid isPermaLink="false">/blog/release/v22.23.1?1782233121150</guid>
+            <pubDate>Tue, 23 Jun 2026 16:45:21 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.3.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.3.1</link>
+            <guid isPermaLink="false">/blog/release/v26.3.1?1781757519606</guid>
+            <pubDate>Thu, 18 Jun 2026 04:38:39 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.17.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.17.0</link>
+            <guid isPermaLink="false">/blog/release/v24.17.0?1781757518484</guid>
+            <pubDate>Thu, 18 Jun 2026 04:38:38 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.23.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.23.0</link>
+            <guid isPermaLink="false">/blog/release/v22.23.0?1781757499322</guid>
+            <pubDate>Thu, 18 Jun 2026 04:38:19 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Thursday, June 18, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/june-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/june-2026-security-releases?1781755200000</guid>
+            <pubDate>Thu, 18 Jun 2026 04:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.3.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.3.0</link>
+            <guid isPermaLink="false">/blog/release/v26.3.0?1780319508265</guid>
+            <pubDate>Mon, 01 Jun 2026 13:11:48 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.16.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.16.0</link>
+            <guid isPermaLink="false">/blog/release/v24.16.0?1779369943186</guid>
+            <pubDate>Thu, 21 May 2026 13:25:43 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.2.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.2.0</link>
+            <guid isPermaLink="false">/blog/release/v26.2.0?1779282208511</guid>
+            <pubDate>Wed, 20 May 2026 13:03:28 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.22.3 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.22.3</link>
+            <guid isPermaLink="false">/blog/release/v22.22.3?1778697903090</guid>
+            <pubDate>Wed, 13 May 2026 18:45:03 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.1.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.1.0</link>
+            <guid isPermaLink="false">/blog/release/v26.1.0?1778148555417</guid>
+            <pubDate>Thu, 07 May 2026 10:09:15 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 26.0.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v26.0.0</link>
+            <guid isPermaLink="false">/blog/release/v26.0.0?1777991169221</guid>
+            <pubDate>Tue, 05 May 2026 14:26:09 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Trip report: Node.js collaboration summit (2026 London)]]></title>
+            <link>https://nodejs.org/en/blog/events/collab-summit-2026-london</link>
+            <guid isPermaLink="false">/blog/events/collab-summit-2026-london?1776988800000</guid>
+            <pubDate>Fri, 24 Apr 2026 00:00:00 GMT</pubDate>
+            <dc:creator>Chengzhong Wu</dc:creator>
+            <dc:creator>Joyee Cheung</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.15.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.15.0</link>
+            <guid isPermaLink="false">/blog/release/v24.15.0?1776277031291</guid>
+            <pubDate>Wed, 15 Apr 2026 18:17:11 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Security Bug Bounty Program Paused Due to Loss of Funding]]></title>
+            <link>https://nodejs.org/en/blog/announcements/discontinuing-security-bug-bounties</link>
+            <guid isPermaLink="false">/blog/announcements/discontinuing-security-bug-bounties?1775131200000</guid>
+            <pubDate>Thu, 02 Apr 2026 12:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.9.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.9.0</link>
+            <guid isPermaLink="false">/blog/release/v25.9.0?1775054812356</guid>
+            <pubDate>Wed, 01 Apr 2026 14:46:52 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Developing a minimally HashDoS resistant, yet quickly reversible integer hash for V8]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/march-2026-hashdos</link>
+            <guid isPermaLink="false">/blog/vulnerability/march-2026-hashdos?1774385400000</guid>
+            <pubDate>Tue, 24 Mar 2026 20:50:00 GMT</pubDate>
+            <dc:creator>Joyee Cheung</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.8.2 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.8.2</link>
+            <guid isPermaLink="false">/blog/release/v25.8.2?1774385021861</guid>
+            <pubDate>Tue, 24 Mar 2026 20:43:41 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.14.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.14.1</link>
+            <guid isPermaLink="false">/blog/release/v24.14.1?1774385011943</guid>
+            <pubDate>Tue, 24 Mar 2026 20:43:31 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.22.2 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.22.2</link>
+            <guid isPermaLink="false">/blog/release/v22.22.2?1774385006981</guid>
+            <pubDate>Tue, 24 Mar 2026 20:43:26 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 20.20.2 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v20.20.2</link>
+            <guid isPermaLink="false">/blog/release/v20.20.2?1774384547550</guid>
+            <pubDate>Tue, 24 Mar 2026 20:35:47 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Tuesday, March 24, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/march-2026-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/march-2026-security-releases?1774321200000</guid>
+            <pubDate>Tue, 24 Mar 2026 03:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.8.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.8.1</link>
+            <guid isPermaLink="false">/blog/release/v25.8.1?1773219767690</guid>
+            <pubDate>Wed, 11 Mar 2026 09:02:47 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Evolving the Node.js Release Schedule]]></title>
+            <link>https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule</link>
+            <guid isPermaLink="false">/blog/announcements/evolving-the-nodejs-release-schedule?1773158400000</guid>
+            <pubDate>Tue, 10 Mar 2026 16:00:00 GMT</pubDate>
+            <dc:creator>Node.js Releasers</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.22.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.22.1</link>
+            <guid isPermaLink="false">/blog/release/v22.22.1?1772721382826</guid>
+            <pubDate>Thu, 05 Mar 2026 14:36:22 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 20.20.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v20.20.1</link>
+            <guid isPermaLink="false">/blog/release/v20.20.1?1772720561669</guid>
+            <pubDate>Thu, 05 Mar 2026 14:22:41 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.8.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.8.0</link>
+            <guid isPermaLink="false">/blog/release/v25.8.0?1772557665477</guid>
+            <pubDate>Tue, 03 Mar 2026 17:07:45 GMT</pubDate>
+            <dc:creator>Richard Lau</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.7.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.7.0</link>
+            <guid isPermaLink="false">/blog/release/v25.7.0?1771947526266</guid>
+            <pubDate>Tue, 24 Feb 2026 15:38:46 GMT</pubDate>
+            <dc:creator>Ruy Adorno</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.14.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.14.0</link>
+            <guid isPermaLink="false">/blog/release/v24.14.0?1771947499656</guid>
+            <pubDate>Tue, 24 Feb 2026 15:38:19 GMT</pubDate>
+            <dc:creator>Ruy Adorno</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[New HackerOne Signal Requirement for Vulnerability Reports]]></title>
+            <link>https://nodejs.org/en/blog/announcements/hackerone-signal-requirement</link>
+            <guid isPermaLink="false">/blog/announcements/hackerone-signal-requirement?1771502400000</guid>
+            <pubDate>Thu, 19 Feb 2026 12:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.6.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.6.1</link>
+            <guid isPermaLink="false">/blog/release/v25.6.1?1770730668605</guid>
+            <pubDate>Tue, 10 Feb 2026 13:37:48 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.13.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.13.1</link>
+            <guid isPermaLink="false">/blog/release/v24.13.1?1770730657426</guid>
+            <pubDate>Tue, 10 Feb 2026 13:37:37 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.6.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.6.0</link>
+            <guid isPermaLink="false">/blog/release/v25.6.0?1770118975906</guid>
+            <pubDate>Tue, 03 Feb 2026 11:42:55 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[OpenSSL Security Advisory Assessment, January 2026]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/openssl-fixes-in-regular-releases-jan2026</link>
+            <guid isPermaLink="false">/blog/vulnerability/openssl-fixes-in-regular-releases-jan2026?1769619600000</guid>
+            <pubDate>Wed, 28 Jan 2026 17:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.5.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.5.0</link>
+            <guid isPermaLink="false">/blog/release/v25.5.0?1769460048586</guid>
+            <pubDate>Mon, 26 Jan 2026 20:40:48 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.4.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.4.0</link>
+            <guid isPermaLink="false">/blog/release/v25.4.0?1768842370236</guid>
+            <pubDate>Mon, 19 Jan 2026 17:06:10 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Mitigating Denial-of-Service Vulnerability from Unrecoverable Stack Space Exhaustion for React, Next.js, and APM Users]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/january-2026-dos-mitigation-async-hooks</link>
+            <guid isPermaLink="false">/blog/vulnerability/january-2026-dos-mitigation-async-hooks?1768323600000</guid>
+            <pubDate>Tue, 13 Jan 2026 17:00:00 GMT</pubDate>
+            <dc:creator>Matteo Collina</dc:creator>
+            <dc:creator>Joyee Cheung</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 22.22.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v22.22.0</link>
+            <guid isPermaLink="false">/blog/release/v22.22.0?1768313889314</guid>
+            <pubDate>Tue, 13 Jan 2026 14:18:09 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.3.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.3.0</link>
+            <guid isPermaLink="false">/blog/release/v25.3.0?1768312729701</guid>
+            <pubDate>Tue, 13 Jan 2026 13:58:49 GMT</pubDate>
+            <dc:creator>Rafael Gonzaga</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.13.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.13.0</link>
+            <guid isPermaLink="false">/blog/release/v24.13.0?1768312690153</guid>
+            <pubDate>Tue, 13 Jan 2026 13:58:10 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 20.20.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v20.20.0</link>
+            <guid isPermaLink="false">/blog/release/v20.20.0?1768312573880</guid>
+            <pubDate>Tue, 13 Jan 2026 13:56:13 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Tuesday, January 13, 2026 Security Releases]]></title>
+            <link>https://nodejs.org/en/blog/vulnerability/december-2025-security-releases</link>
+            <guid isPermaLink="false">/blog/vulnerability/december-2025-security-releases?1768262400000</guid>
+            <pubDate>Tue, 13 Jan 2026 00:00:00 GMT</pubDate>
+            <dc:creator>The Node.js Project</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.12.0 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.12.0</link>
+            <guid isPermaLink="false">/blog/release/v24.12.0?1765385491743</guid>
+            <pubDate>Wed, 10 Dec 2025 16:51:31 GMT</pubDate>
+            <dc:creator>Michaël Zasso</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 20.19.6 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v20.19.6</link>
+            <guid isPermaLink="false">/blog/release/v20.19.6?1764073937526</guid>
+            <pubDate>Tue, 25 Nov 2025 12:32:17 GMT</pubDate>
+            <dc:creator>Marco Ippolito</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.2.1 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.2.1</link>
+            <guid isPermaLink="false">/blog/release/v25.2.1?1763372594200</guid>
+            <pubDate>Mon, 17 Nov 2025 09:43:14 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 24.11.1 (LTS)]]></title>
+            <link>https://nodejs.org/en/blog/release/v24.11.1</link>
+            <guid isPermaLink="false">/blog/release/v24.11.1?1762900548531</guid>
+            <pubDate>Tue, 11 Nov 2025 22:35:48 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+        <item xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <title><![CDATA[Node.js 25.2.0 (Current)]]></title>
+            <link>https://nodejs.org/en/blog/release/v25.2.0</link>
+            <guid isPermaLink="false">/blog/release/v25.2.0?1762900459839</guid>
+            <pubDate>Tue, 11 Nov 2025 22:34:19 GMT</pubDate>
+            <dc:creator>Antoine du Hamel</dc:creator>
+        </item>
+    </channel>
+</rss>

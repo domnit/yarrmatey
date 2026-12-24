@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Newly Submitted Packages</title>
+    <description>Latest packages submitted to Packagist.</description>
+    <pubDate>Thu, 24 Dec 2026 04:40:04 +0000</pubDate>
+    <generator>Packagist.org</generator>
+    <link>https://packagist.org/explore/</link>
+    <item>
+      <title>fileable/fileable-php</title>
+      <description><![CDATA[PHP SDK for the Fileable API: compress, convert, merge and finish files from your own code.]]></description>
+      <pubDate>Thu, 24 Dec 2026 04:40:04 +0000</pubDate>
+      <link>https://packagist.org/packages/fileable/fileable-php</link>
+      <guid isPermaLink="false">fileable/fileable-php</guid>
+    </item>
+    <item>
+      <title>easybdit/easysslcommerz</title>
+      <description><![CDATA[SSLCommerz payment gateway for Laravel 9, 10, 11, 12 and 13. Hosted checkout, IPN, payment validation, transaction query and refunds for Bangladesh (bKash, Nagad, Rocket, cards and net banking through SSLCommerz).]]></description>
+      <pubDate>Thu, 24 Dec 2026 04:14:09 +0000</pubDate>
+      <link>https://packagist.org/packages/easybdit/easysslcommerz</link>
+      <guid isPermaLink="false">easybdit/easysslcommerz</guid>
+    </item>
+    <item>
+      <title>psr-components/ext-http</title>
+      <description><![CDATA[The optional psr_http extension for PHP 8.5: accelerates psr-components/http-client, starting with HTTP/3 over QUIC through a bundled ngtcp2 and the system OpenSSL.]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:39:10 +0000</pubDate>
+      <link>https://packagist.org/packages/psr-components/ext-http</link>
+      <guid isPermaLink="false">psr-components/ext-http</guid>
+    </item>
+    <item>
+      <title>amidesfahani/filament-persian-chrono-picker</title>
+      <description><![CDATA[Solar Hijri (Jalali) and Imperial (Shahanshahi) calendars for Filament Chrono Picker, in Persian, with full control of the stored and displayed format.]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:24:25 +0000</pubDate>
+      <link>https://packagist.org/packages/amidesfahani/filament-persian-chrono-picker</link>
+      <guid isPermaLink="false">amidesfahani/filament-persian-chrono-picker</guid>
+    </item>
+    <item>
+      <title>adzercms/builder-projects</title>
+      <description><![CDATA[Sites users build in the page builder of their account: projects with pages and pictures, a template catalog after approval, transfer to another user and a project file]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:17:49 +0000</pubDate>
+      <link>https://packagist.org/packages/adzercms/builder-projects</link>
+      <guid isPermaLink="false">adzercms/builder-projects</guid>
+    </item>
+    <item>
+      <title>vetter/drupal-vetter</title>
+      <description><![CDATA[Refuses logins, form posts or the whole site to addresses on the Vetter IP blocklist.]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:10:00 +0000</pubDate>
+      <link>https://packagist.org/packages/vetter/drupal-vetter</link>
+      <guid isPermaLink="false">vetter/drupal-vetter</guid>
+    </item>
+    <item>
+      <title>vetter/openmage-blocklist</title>
+      <description><![CDATA[Vetter Blocklist for OpenMage (Magento 1 LTS): refuses logins and form submissions from IP addresses on the Vetter blocklist.]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:09:52 +0000</pubDate>
+      <link>https://packagist.org/packages/vetter/openmage-blocklist</link>
+      <guid isPermaLink="false">vetter/openmage-blocklist</guid>
+    </item>
+    <item>
+      <title>vetter/module-blocklist</title>
+      <description><![CDATA[Vetter blocklist for Magento 2 and Adobe Commerce: refuses logins, forms, API calls and card testing from addresses on the free Vetter IP list.]]></description>
+      <pubDate>Thu, 24 Dec 2026 03:09:32 +0000</pubDate>
+      <link>https://packagist.org/packages/vetter/module-blocklist</link>
+      <guid isPermaLink="false">vetter/module-blocklist</guid>
+    </item>
+    <item>
+      <title>seadanse/seadanse</title>
+      <description><![CDATA[Official PHP client for the Seadanse API: create AI videos from text or an image.]]></description>
+      <pubDate>Thu, 24 Dec 2026 02:35:14 +0000</pubDate>
+      <link>https://packagist.org/packages/seadanse/seadanse</link>
+      <guid isPermaLink="false">seadanse/seadanse</guid>
+    </item>
+    <item>
+      <title>eii/filament-pdf-viewer</title>
+      <description><![CDATA[A reusable PDF viewer for Laravel and Filament applications.]]></description>
+      <pubDate>Thu, 24 Dec 2026 02:17:58 +0000</pubDate>
+      <link>https://packagist.org/packages/eii/filament-pdf-viewer</link>
+      <guid isPermaLink="false">eii/filament-pdf-viewer</guid>
+    </item>
+    <item>
+      <title>sunrice/saas</title>
+      <description><![CDATA[Workspaces, plans, invoices and payments for SaaS products built on Sunrice. Single tenant until multi-tenant is turned on.]]></description>
+      <pubDate>Thu, 24 Dec 2026 02:01:07 +0000</pubDate>
+      <link>https://packagist.org/packages/sunrice/saas</link>
+      <guid isPermaLink="false">sunrice/saas</guid>
+    </item>
+    <item>
+      <title>greenter/cpe</title>
+      <description><![CDATA[Genera, firma y envía comprobantes electrónicos a SUNAT con una sola clase]]></description>
+      <pubDate>Thu, 24 Dec 2026 01:57:29 +0000</pubDate>
+      <link>https://packagist.org/packages/greenter/cpe</link>
+      <guid isPermaLink="false">greenter/cpe</guid>
+    </item>
+    <item>
+      <title>spaceinvoices/php-sdk</title>
+      <description><![CDATA[Official PHP SDK for the Space Invoices API]]></description>
+      <pubDate>Thu, 24 Dec 2026 01:31:28 +0000</pubDate>
+      <link>https://packagist.org/packages/spaceinvoices/php-sdk</link>
+      <guid isPermaLink="false">spaceinvoices/php-sdk</guid>
+    </item>
+    <item>
+      <title>drengi/php-sdk</title>
+      <description><![CDATA[PHP client for the Drengi v1 API]]></description>
+      <pubDate>Thu, 24 Dec 2026 01:28:50 +0000</pubDate>
+      <link>https://packagist.org/packages/drengi/php-sdk</link>
+      <guid isPermaLink="false">drengi/php-sdk</guid>
+    </item>
+    <item>
+      <title>progalaxyelabs/stonescriptphp-export</title>
+      <description><![CDATA[Presentation-only report export for StoneScriptPHP apps: renders already-calculated rows plus a language-neutral format spec into CSV (BOM, formula-injection guard) and A4 PDF tables with Indian number/date display. Never computes. Dependency-free.]]></description>
+      <pubDate>Thu, 24 Dec 2026 01:28:26 +0000</pubDate>
+      <link>https://packagist.org/packages/progalaxyelabs/stonescriptphp-export</link>
+      <guid isPermaLink="false">progalaxyelabs/stonescriptphp-export</guid>
+    </item>
+    <item>
+      <title>gregorlove/mf2-to-opml</title>
+      <description><![CDATA[Convert microformats2 h-card to OPML]]></description>
+      <pubDate>Thu, 24 Dec 2026 01:23:54 +0000</pubDate>
+      <link>https://packagist.org/packages/gregorlove/mf2-to-opml</link>
+      <guid isPermaLink="false">gregorlove/mf2-to-opml</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-campus-wayfinding</title>
+      <description><![CDATA[Accessible campus wayfinding for Statamic: a place directory, outdoor routes, floor plans and QR anchors.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:45:44 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-campus-wayfinding</link>
+      <guid isPermaLink="false">uams-web/aether-campus-wayfinding</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-filtered-list</title>
+      <description><![CDATA[A page builder block that shows a table as a searchable, filterable list of cards in UAMS branding.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:38:37 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-filtered-list</link>
+      <guid isPermaLink="false">uams-web/aether-filtered-list</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-map-embeds</title>
+      <description><![CDATA[Map embeds for UAMS Statamic sites: the map viewer partial, the static map URL tag, and the Map Page Builder block and Bard set.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:37:37 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-map-embeds</link>
+      <guid isPermaLink="false">uams-web/aether-map-embeds</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-frontend-users</title>
+      <description><![CDATA[A Statamic add-on for public-site member accounts: sign-in, password reset, member roles and gated content.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:34:59 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-frontend-users</link>
+      <guid isPermaLink="false">uams-web/aether-frontend-users</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-targeted-content</title>
+      <description><![CDATA[A Statamic page builder block that shows different content to a visitor depending on display conditions.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:33:10 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-targeted-content</link>
+      <guid isPermaLink="false">uams-web/aether-targeted-content</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-seo</title>
+      <description><![CDATA[SEO fields, head tags, document titles, robots.txt, sitemaps and a metadata audit for Aether sites.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:32:13 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-seo</link>
+      <guid isPermaLink="false">uams-web/aether-seo</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-sso</title>
+      <description><![CDATA[Single sign-on for Statamic, with just-in-time user registration for the Control Panel and front-end accounts.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:31:31 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-sso</link>
+      <guid isPermaLink="false">uams-web/aether-sso</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-email-builder</title>
+      <description><![CDATA[Email campaigns for Statamic: email-safe HTML built from page builder blocks, with preflight checks, preview and test sends.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:30:32 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-email-builder</link>
+      <guid isPermaLink="false">uams-web/aether-email-builder</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-infographic</title>
+      <description><![CDATA[An Infographic page builder block for Statamic: stat tiles and bar charts rendered as live text, each number with a source and an as-of date.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:28:33 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-infographic</link>
+      <guid isPermaLink="false">uams-web/aether-infographic</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-lms</title>
+      <description><![CDATA[Courses, lessons, topics, quizzes, enrollment, progress and certificates for UAMS Statamic sites.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:27:41 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-lms</link>
+      <guid isPermaLink="false">uams-web/aether-lms</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-flowchart</title>
+      <description><![CDATA[A Flowchart page builder block that shows a process as numbered steps and a chart, for UAMS Statamic sites.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:26:55 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-flowchart</link>
+      <guid isPermaLink="false">uams-web/aether-flowchart</guid>
+    </item>
+    <item>
+      <title>ruvelo/laravel-errors</title>
+      <description><![CDATA[Error tracking inside your Laravel app: production errors grouped by where they come from in your code, with the trace, request and release, resolve and regression alerts. Your own database, no service, no JavaScript build.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:14:01 +0000</pubDate>
+      <link>https://packagist.org/packages/ruvelo/laravel-errors</link>
+      <guid isPermaLink="false">ruvelo/laravel-errors</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-clinical-apis</title>
+      <description><![CDATA[A versioned, read-only clinical API registry for UAMS Statamic sites, with the UAMS Health app provider endpoints first.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:08:09 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-clinical-apis</link>
+      <guid isPermaLink="false">uams-web/aether-clinical-apis</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-media-embeds</title>
+      <description><![CDATA[Video and audio URL rules, RSS feed reading, a lite video facade and podcast episode sync for UAMS Statamic sites.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:04:50 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-media-embeds</link>
+      <guid isPermaLink="false">uams-web/aether-media-embeds</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-multisite-identities</title>
+      <description><![CDATA[Per-site identity globals, multisite tree helpers and logo tags for UAMS multisite Statamic installs.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:03:57 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-multisite-identities</link>
+      <guid isPermaLink="false">uams-web/aether-multisite-identities</guid>
+    </item>
+    <item>
+      <title>dg/fio-mcp</title>
+      <description><![CDATA[🏦 Fio MCP: an MCP server for the Fio banka API. Ask your AI assistant who paid you or whether an invoice was settled, and let it prepare payments that you then authorize in the bank.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:03:26 +0000</pubDate>
+      <link>https://packagist.org/packages/dg/fio-mcp</link>
+      <guid isPermaLink="false">dg/fio-mcp</guid>
+    </item>
+    <item>
+      <title>magna-cms/dms</title>
+      <description><![CDATA[Magna DMS — document management for Magna CMS: workspaces, folders, versions, per-file permissions, recycle bin, search, audit log and optional quotas.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:02:57 +0000</pubDate>
+      <link>https://packagist.org/packages/magna-cms/dms</link>
+      <guid isPermaLink="false">magna-cms/dms</guid>
+    </item>
+    <item>
+      <title>uams-web/aether-bynder</title>
+      <description><![CDATA[Browse a Bynder asset library from the Statamic Control Panel and bring its assets, metadata and credits into Statamic.]]></description>
+      <pubDate>Thu, 24 Dec 2026 00:01:09 +0000</pubDate>
+      <link>https://packagist.org/packages/uams-web/aether-bynder</link>
+      <guid isPermaLink="false">uams-web/aether-bynder</guid>
+    </item>
+    <item>
+      <title>atldays/sitemap-parser</title>
+      <description><![CDATA[PHP sitemap parser for XML sitemaps, nested sitemap indexes and gzip files. Read URLs and metadata from HTTP, XML strings or streams with XMLReader and PSR-18.]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:49:44 +0000</pubDate>
+      <link>https://packagist.org/packages/atldays/sitemap-parser</link>
+      <guid isPermaLink="false">atldays/sitemap-parser</guid>
+    </item>
+    <item>
+      <title>venshack/venshack-php</title>
+      <description><![CDATA[Official Venshack developer API library for PHP: electricity vending, access codes, meters and address checks.]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:40:47 +0000</pubDate>
+      <link>https://packagist.org/packages/venshack/venshack-php</link>
+      <guid isPermaLink="false">venshack/venshack-php</guid>
+    </item>
+    <item>
+      <title>ruvelo/laravel-generators</title>
+      <description><![CDATA[make:migration:schema and make:migration:pivot for Laravel 12 and 13: a drop-in successor to laracasts/generators. The same commands and --schema syntax, migrations in today's Laravel style, and foreign keys that roll back.]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:27:25 +0000</pubDate>
+      <link>https://packagist.org/packages/ruvelo/laravel-generators</link>
+      <guid isPermaLink="false">ruvelo/laravel-generators</guid>
+    </item>
+    <item>
+      <title>voku/transliterator-polyfill</title>
+      <description><![CDATA[transliterator_transliterate() / Transliterator polyfill for PHP without ext-intl: ICU's transliteration engine and ICU's rules in plain PHP.]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:18:22 +0000</pubDate>
+      <link>https://packagist.org/packages/voku/transliterator-polyfill</link>
+      <guid isPermaLink="false">voku/transliterator-polyfill</guid>
+    </item>
+    <item>
+      <title>voku/diridea</title>
+      <description><![CDATA[Diridea: A PHP library for working with directories]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:17:36 +0000</pubDate>
+      <link>https://packagist.org/packages/voku/diridea</link>
+      <guid isPermaLink="false">voku/diridea</guid>
+    </item>
+    <item>
+      <title>wearepixel/laravel-inlay</title>
+      <description><![CDATA[Let clients edit their Laravel site without letting them break it. Pages built from your own Blade sections.]]></description>
+      <pubDate>Wed, 23 Dec 2026 23:16:31 +0000</pubDate>
+      <link>https://packagist.org/packages/wearepixel/laravel-inlay</link>
+      <guid isPermaLink="false">wearepixel/laravel-inlay</guid>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#" version="2.0">
+  <channel xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#">
+    <title>7-Zip</title>
+    <link>https://sourceforge.net</link>
+    <description><![CDATA[Files from 7-Zip 7-Zip is a file archiver with a high compression ratio. 7-Zip works in Windows 11 / 10 / 8 / 7 / Vista / XP / 2022 / 2019 / 2016 / 2012 / 2008 / 2003 / 2000.
+You can use 7-Zip on any computer, including a computer in a commercial organization. You don&#39;t need to register or pay for 7-Zip.  And there is command line version for Linux and macOS. Most of the source code is under the GNU LGPL license. The unRAR code is under a mixed license with GNU LGPL + unRAR restrictions. Check the license for details.]]></description>
+    <pubDate>Thu, 24 Dec 2026 05:19:02 UT</pubDate>
+    <managingEditor>someone@example.com (SourceForge.net)</managingEditor>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-x64.msi]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.msi/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.msi/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:37 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-x64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636709</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.msi/download" filesize="2003456"><media:hash algo="md5">4fa70cff154b972c7396f414ed60bf3a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7zr.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7zr.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7zr.exe/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:37 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7zr.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636704</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7zr.exe/download" filesize="600064"><media:hash algo="md5">3ad0a9f1f5418701db7e1e97452e3b73</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-src.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:36 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-src.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636699</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.tar.xz/download" filesize="1567328"><media:hash algo="md5">a917b73a70d16bd784ba981ef1d4d763</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-x64.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.exe/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:36 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-x64.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636697</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32+ executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-x64.exe/download" filesize="1659704"><media:hash algo="md5">8ac81970cf3be1d03cc18328324287bc</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-src.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.7z/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:34 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-src.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636693</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.7z/download" filesize="1554409"><media:hash algo="md5">993e622231fc585c96a56b98be1ae21b</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-mac-x64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac-x64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac-x64.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:34 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-mac-x64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636692</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac-x64.tar.xz/download" filesize="1025228"><media:hash algo="md5">8d5cdca931973c9854a2725945380840</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-linux-x86.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x86.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x86.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:33 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-linux-x86.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636690</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x86.tar.xz/download" filesize="1709308"><media:hash algo="md5">b2e0f51400c29ec4afdff8de3f316249</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-mac.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:33 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-mac.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636691</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-mac.tar.xz/download" filesize="965712"><media:hash algo="md5">aabd94975ee879211218987594141124</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-linux-x64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x64.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:31 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-linux-x64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636684</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-x64.tar.xz/download" filesize="1575552"><media:hash algo="md5">0c57bfcc05660a5211f4888e6573245b</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-linux-arm64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm64.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:31 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-linux-arm64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636682</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm64.tar.xz/download" filesize="1326668"><media:hash algo="md5">c65d55d7349ff3430e642af0923147e7</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-extra.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-extra.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-extra.7z/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:07 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-extra.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636679</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-extra.7z/download" filesize="1758340"><media:hash algo="md5">b65ee794e4a4b7016eb1eab668a0e4ba</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-linux-arm.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm.tar.xz/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:47:07 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-linux-arm.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636678</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-linux-arm.tar.xz/download" filesize="1211336"><media:hash algo="md5">0060d51f11e5e0ef333d67444a4101e3</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-arm.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm.exe/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:46:54 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-arm.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636673</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm.exe/download" filesize="1662427"><media:hash algo="md5">18d0967a33b51d68d6687ad3f69cd33b</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606-arm64.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm64.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm64.exe/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:46:54 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606-arm64.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636674</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32+ executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-arm64.exe/download" filesize="1589681"><media:hash algo="md5">4a83a4963e1750e945df160439ca6e10</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.exe/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:46:52 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636669</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.exe/download" filesize="1359350"><media:hash algo="md5">5e661a80256c9641b232b47a9a7ba979</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.06/7z2606.msi]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.msi/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.msi/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:46:52 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.06/7z2606.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636670</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606.msi/download" filesize="1569792"><media:hash algo="md5">b28d0266610470ba751ef5b840f4c8c6</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/LZMA SDK/lzma2606.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2606.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2606.7z/download</guid>
+      <pubDate>Sun, 08 Nov 2026 09:46:10 UT</pubDate>
+      <description><![CDATA[/LZMA SDK/lzma2606.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68636592</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2606.7z/download" filesize="1784871"><media:hash algo="md5">27c3f6cf3c7619d49ab09172e9058354</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-x64.msi]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.msi/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.msi/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:29 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-x64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929250</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.msi/download" filesize="2008576"><media:hash algo="md5">c28d590b20a2e6c677063d2f18fa55bd</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7zr.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7zr.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7zr.exe/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:30 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7zr.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929251</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7zr.exe/download" filesize="602624"><media:hash algo="md5">1797060edbb8bdc36643965a2c61cb0f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-x64.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.exe/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:29 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-x64.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929249</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32+ executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-x64.exe/download" filesize="1663506"><media:hash algo="md5">aaa9c585d2b81045725bd3186f027ac8</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-src.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.7z/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:27 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-src.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929247</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.7z/download" filesize="1552479"><media:hash algo="md5">9c2756550a48f0adf354f8647fa0dbf1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-src.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:28 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-src.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929248</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-src.tar.xz/download" filesize="1565688"><media:hash algo="md5">991c338e5b746e2c145ec0ce6a37fade</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-linux-x86.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x86.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x86.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:26 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-linux-x86.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929245</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x86.tar.xz/download" filesize="1712924"><media:hash algo="md5">1467079b28bfb2a71535bbd5010c2939</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-mac.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-mac.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-mac.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:26 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-mac.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929246</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-mac.tar.xz/download" filesize="1868068"><media:hash algo="md5">5060eb0dde29def0ac46cc0e6a89f29e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-linux-arm64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm64.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:24 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-linux-arm64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929244</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm64.tar.xz/download" filesize="1317128"><media:hash algo="md5">35db4b4885a4544c8c3ad7481612799d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-linux-x64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x64.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:24 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-linux-x64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929243</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-x64.tar.xz/download" filesize="1579976"><media:hash algo="md5">3c1d42b9bd87ec16c08708fbf510836f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-extra.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-extra.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-extra.7z/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:22 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-extra.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929240</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-extra.7z/download" filesize="1763900"><media:hash algo="md5">6ee6e5476ed9a9446bfa538d878c90bc</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-linux-arm.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm.tar.xz/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:22 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-linux-arm.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929241</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-linux-arm.tar.xz/download" filesize="1217708"><media:hash algo="md5">c3ec858b3639016ea0902edf1c6384d5</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-arm.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm.exe/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:20 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-arm.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929238</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm.exe/download" filesize="1666731"><media:hash algo="md5">26e05e67544a69043b392e05b6533f36</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605-arm64.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm64.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm64.exe/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:20 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605-arm64.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929239</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32+ executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605-arm64.exe/download" filesize="1595161"><media:hash algo="md5">318e4781d653ee61ea743caed968b422</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.exe/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:18 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929236</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.exe/download" filesize="1362132"><media:hash algo="md5">00299eae3d762e3d9286da22bb962713</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.05/7z2605.msi]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.msi/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.msi/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:22:18 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.05/7z2605.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929237</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.05/7z2605.msi/download" filesize="1574400"><media:hash algo="md5">afd610e86a395c4ccb45ffe50942ce04</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/LZMA SDK/lzma2605.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2605.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2605.7z/download</guid>
+      <pubDate>Wed, 21 Oct 2026 13:21:43 UT</pubDate>
+      <description><![CDATA[/LZMA SDK/lzma2605.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67929217</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/LZMA%20SDK/lzma2605.7z/download" filesize="1786350"><media:hash algo="md5">95fee043cbad882ec3a344a5f3c4caf1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7zr.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7zr.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7zr.exe/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:32 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7zr.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405647</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7zr.exe/download" filesize="602624"><media:hash algo="md5">3f6ae12008d8964a87b06b113c99d695</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-x64.exe]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.exe/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.exe/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:30 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-x64.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405645</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32+ executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.exe/download" filesize="1664082"><media:hash algo="md5">5c9e2859bda0197a07ec1cdbc80a894c</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-x64.msi]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.msi/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.msi/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:31 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-x64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405646</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-x64.msi/download" filesize="2009088"><media:hash algo="md5">7dfc54dd13e1fd5c2d2c723ad8a09a78</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-src.7z]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.7z/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.7z/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:29 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-src.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405644</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.7z/download" filesize="1547607"><media:hash algo="md5">6f786a6eb60407eed2798c54f141bb5a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-src.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.tar.xz/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:29 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-src.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405643</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-src.tar.xz/download" filesize="1560440"><media:hash algo="md5">2da85411f27755f548ee9eb8b32522ed</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-linux-x86.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-x86.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-x86.tar.xz/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:28 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-linux-x86.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405641</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-x86.tar.xz/download" filesize="1712984"><media:hash algo="md5">3479ed2509d5d04c9f4d0f5b9cb49cb5</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-mac.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-mac.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-mac.tar.xz/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:28 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-mac.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405642</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-mac.tar.xz/download" filesize="1861928"><media:hash algo="md5">92e7e55922a4aad701b3ed966814ca05</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/7-Zip/26.04/7z2604-linux-arm64.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-arm64.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-arm64.tar.xz/download</guid>
+      <pubDate>Tue, 06 Oct 2026 08:18:26 UT</pubDate>
+      <description><![CDATA[/7-Zip/26.04/7z2604-linux-arm64.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67405639</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC32</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/sevenzip/files/7-Zip/26.04/7z2604-linux-arm64.tar.xz/download" filesize="1316372"><media:hash algo="md5">e278abd9bb2cd0bc3d82b3631389696d</media:hash></media:content>
+    </item>
+  </channel>
+</rss>

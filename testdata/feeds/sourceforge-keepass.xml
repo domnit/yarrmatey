@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#" version="2.0">
+  <channel xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#">
+    <title>KeePass</title>
+    <link>https://sourceforge.net</link>
+    <description><![CDATA[Files from KeePass KeePass Password Safe is a free, open source, lightweight, and easy-to-use password manager for Windows, Linux and Mac OS X, with ports for Android, iPhone/iPad and other mobile devices. With so many passwords to remember and the need to vary passwords to protect your valuable data, it’s nice to have KeePass to manage your passwords in a secure way. KeePass puts all your passwords in a highly encrypted database and locks them with one master key or a key file. As a result, you only have to remember one single master password or select the key file to unlock the whole database. And the databases are encrypted using the best and most secure encryption algorithms currently known, AES and Twofish. See our features page for details.]]></description>
+    <pubDate>Thu, 24 Dec 2026 05:19:31 UT</pubDate>
+    <managingEditor>someone@example.com (SourceForge.net)</managingEditor>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic-c.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-c.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-c.zip/download</guid>
+      <pubDate>Thu, 10 Dec 2026 17:55:41 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic-c.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">69979484</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-c.zip/download" filesize="45006"><media:hash algo="md5">3650f280c3751a998bb1a685590ab1c9</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Icelandic.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Icelandic.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Icelandic.zip/download</guid>
+      <pubDate>Thu, 10 Dec 2026 17:52:50 UT</pubDate>
+      <description><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Icelandic.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">69979373</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Icelandic.zip/download" filesize="18929"><media:hash algo="md5">a703287ebb139f4a56160e92c8de3471</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic-b.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-b.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-b.zip/download</guid>
+      <pubDate>Wed, 25 Nov 2026 18:36:20 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic-b.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">69369074</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic-b.zip/download" filesize="45370"><media:hash algo="md5">9fb33098a5e80a0d007299ef34f9219f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Korean.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Korean.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Korean.zip/download</guid>
+      <pubDate>Sat, 14 Nov 2026 18:17:10 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Korean.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68899476</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Korean.zip/download" filesize="45420"><media:hash algo="md5">f00fa75a09898a69a85ac9d7313d4765</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Thai.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Thai.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Thai.zip/download</guid>
+      <pubDate>Sat, 14 Nov 2026 15:52:24 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Thai.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68896789</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Thai.zip/download" filesize="48658"><media:hash algo="md5">9dbb51123db0d2c1a5d9cec9265c163f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Thai.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Thai.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Thai.zip/download</guid>
+      <pubDate>Sat, 14 Nov 2026 15:51:12 UT</pubDate>
+      <description><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Thai.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68896762</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Thai.zip/download" filesize="21967"><media:hash algo="md5">759f6d91bec825ef0945f4abdbebdfa1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic.zip/download</guid>
+      <pubDate>Tue, 10 Nov 2026 20:13:46 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Icelandic.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68740921</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Icelandic.zip/download" filesize="44974"><media:hash algo="md5">3f6d19ba02f1efd1bce63a22017d7d9f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 2.x/2.62/KeePass-2.62-Setup.exe]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Setup.exe/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Setup.exe/download</guid>
+      <pubDate>Wed, 04 Nov 2026 14:41:03 UT</pubDate>
+      <description><![CDATA[/KeePass 2.x/2.62/KeePass-2.62-Setup.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68483087</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Setup.exe/download" filesize="4598984"><media:hash algo="md5">5fa7a264025935afffaa7d635c1154e1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 2.x/2.62/KeePass-2.62.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 14:32:38 UT</pubDate>
+      <description><![CDATA[/KeePass 2.x/2.62/KeePass-2.62.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68482986</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.zip/download" filesize="2903148"><media:hash algo="md5">d121787d7d7988c163ef837fd32c941e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 2.x/2.62/KeePass-2.62.msi]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.msi/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.msi/download</guid>
+      <pubDate>Wed, 04 Nov 2026 14:27:14 UT</pubDate>
+      <description><![CDATA[/KeePass 2.x/2.62/KeePass-2.62.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68482921</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62.msi/download" filesize="3389440"><media:hash algo="md5">a929948e74a584db9b8022dc48a53e5d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 2.x/2.62/KeePass-2.62-Source.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Source.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Source.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 14:22:50 UT</pubDate>
+      <description><![CDATA[/KeePass 2.x/2.62/KeePass-2.62-Source.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68482894</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%202.x/2.62/KeePass-2.62-Source.zip/download" filesize="5339759"><media:hash algo="md5">fd740960f8d9a054234a85fa8a412da4</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Czech.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Czech.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Czech.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 13:26:51 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Czech.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68481090</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Czech.zip/download" filesize="46686"><media:hash algo="md5">c1e5197dad313036804f0daede51946c</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Serbian_Latin.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Latin.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Latin.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:19:27 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Serbian_Latin.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478940</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Latin.zip/download" filesize="45830"><media:hash algo="md5">b3d17e8dfa7352882bd1587c798746b6</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Slovak.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Slovak.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Slovak.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:19:27 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Slovak.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478941</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Slovak.zip/download" filesize="48668"><media:hash algo="md5">4ba4b81bf049ed888ae650fc0f0340fe</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Spanish.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Spanish.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Spanish.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:19:27 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Spanish.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478942</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Spanish.zip/download" filesize="46396"><media:hash algo="md5">8d65cc7155cd6b4017f7ae322ea76803</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Valencian.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Valencian.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Valencian.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:19:27 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Valencian.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478943</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Valencian.zip/download" filesize="45962"><media:hash algo="md5">951c77e895300a2936860bde71a22986</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Polish.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Polish.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Polish.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:14:22 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Polish.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478847</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Polish.zip/download" filesize="46503"><media:hash algo="md5">f6e68e0256c35ecd39d076d8969ad782</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Portuguese_PT.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Portuguese_PT.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Portuguese_PT.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:14:22 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Portuguese_PT.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478848</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Portuguese_PT.zip/download" filesize="46505"><media:hash algo="md5">50a30757ecb6d04244669f840c0137e3</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Russian.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Russian.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Russian.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:14:23 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Russian.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478849</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Russian.zip/download" filesize="50995"><media:hash algo="md5">eabca01cb1fda8109e4877ad5949c84d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Serbian_Cyrillic.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Cyrillic.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Cyrillic.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:14:23 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Serbian_Cyrillic.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478850</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Serbian_Cyrillic.zip/download" filesize="51360"><media:hash algo="md5">6e44103b3ddcf6afe636289b49342965</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Japanese.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Japanese.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Japanese.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:09:12 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Japanese.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478794</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Japanese.zip/download" filesize="47211"><media:hash algo="md5">0bd042801593ff85d30bcbb99c51ea42</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Kazakh.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Kazakh.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Kazakh.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:09:12 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Kazakh.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478792</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Kazakh.zip/download" filesize="50032"><media:hash algo="md5">d2c20738d45e8282d635bbe04d886ec1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Hungarian.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Hungarian.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Hungarian.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:09:12 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Hungarian.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478790</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Hungarian.zip/download" filesize="47457"><media:hash algo="md5">e1ba6bd48a2eb3c4b97f6e7ba2df0a7d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Italian.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Italian.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Italian.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:09:12 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Italian.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478791</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Italian.zip/download" filesize="45161"><media:hash algo="md5">5793f6bca051f5a6bbe61e1d6d34d828</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-French.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-French.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-French.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:06:31 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-French.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478749</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-French.zip/download" filesize="48903"><media:hash algo="md5">a6eea252ab466bad80d04ed2c52c504e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-German.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-German.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-German.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:06:31 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-German.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478748</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-German.zip/download" filesize="45805"><media:hash algo="md5">07dbf7bd01ac945c2809584cd1e41504</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Dutch.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Dutch.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Dutch.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:06:31 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Dutch.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478746</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Dutch.zip/download" filesize="45169"><media:hash algo="md5">b08a24e0de065bcfc6f1c87c0ccfcae1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Finnish.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Finnish.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Finnish.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:06:31 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Finnish.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478747</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Finnish.zip/download" filesize="46120"><media:hash algo="md5">9aa50f20184d9ec349c7902f6baf2229</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Catalan.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Catalan.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Catalan.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:03:37 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Catalan.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478664</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Catalan.zip/download" filesize="45704"><media:hash algo="md5">8c5cb5e9b9316416f411f30afd6ea4cc</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Chinese_Traditional.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Chinese_Traditional.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Chinese_Traditional.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:03:38 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Chinese_Traditional.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478665</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Chinese_Traditional.zip/download" filesize="54907"><media:hash algo="md5">0f43c1f2e5963ddcfc34e2a82a3f53f9</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Basque.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Basque.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Basque.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:03:36 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Basque.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478663</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Basque.zip/download" filesize="45263"><media:hash algo="md5">474fbfa945bae2c1a0b883b6d0daa896</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Bulgarian.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Bulgarian.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Bulgarian.zip/download</guid>
+      <pubDate>Wed, 04 Nov 2026 12:03:18 UT</pubDate>
+      <description><![CDATA[/Translations 2.x/2.62/KeePass-2.62-Bulgarian.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68478661</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%202.x/2.62/KeePass-2.62-Bulgarian.zip/download" filesize="50253"><media:hash algo="md5">a1d749c9b079111dfaa339fa260e02f6</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Dutch.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Dutch.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Dutch.zip/download</guid>
+      <pubDate>Tue, 03 Nov 2026 17:47:48 UT</pubDate>
+      <description><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Dutch.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68451074</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Dutch.zip/download" filesize="18301"><media:hash algo="md5">db4069455de09ace1f8bbed72314b52e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 1.x/1.44/KeePass-1.44-Setup.exe]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Setup.exe/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Setup.exe/download</guid>
+      <pubDate>Sun, 01 Nov 2026 12:39:03 UT</pubDate>
+      <description><![CDATA[/KeePass 1.x/1.44/KeePass-1.44-Setup.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68347524</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/vnd.microsoft.portable-executable; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Setup.exe/download" filesize="3506392"><media:hash algo="md5">2e2fd6e472739d06c4b177a218aba592</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 1.x/1.44/KeePass-1.44.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.zip/download</guid>
+      <pubDate>Sun, 01 Nov 2026 12:21:28 UT</pubDate>
+      <description><![CDATA[/KeePass 1.x/1.44/KeePass-1.44.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68347231</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.zip/download" filesize="1637904"><media:hash algo="md5">ebaddf424f19240816c1e60c5f59e7fb</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 1.x/1.44/KeePass-1.44.msi]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.msi/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.msi/download</guid>
+      <pubDate>Sun, 01 Nov 2026 12:14:48 UT</pubDate>
+      <description><![CDATA[/KeePass 1.x/1.44/KeePass-1.44.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68347191</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44.msi/download" filesize="1848320"><media:hash algo="md5">1f8cd7918d969c6991ccc623042ef98d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/KeePass 1.x/1.44/KeePass-1.44-Src.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Src.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Src.zip/download</guid>
+      <pubDate>Sun, 01 Nov 2026 12:03:17 UT</pubDate>
+      <description><![CDATA[/KeePass 1.x/1.44/KeePass-1.44-Src.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68347012</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/KeePass%201.x/1.44/KeePass-1.44-Src.zip/download" filesize="2006932"><media:hash algo="md5">c3d4fc61dc694cc24e86a9cb5a4d7439</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Spanish.zip]]></title>
+      <link>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Spanish.zip/download</link>
+      <guid>https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Spanish.zip/download</guid>
+      <pubDate>Sun, 01 Nov 2026 11:55:14 UT</pubDate>
+      <description><![CDATA[/Translations 1.x/1.44/KeePass-1.44-Spanish.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68346919</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/keepass/files/Translations%201.x/1.44/KeePass-1.44-Spanish.zip/download" filesize="19780"><media:hash algo="md5">ed155de87888c117d550ef0b5907b2ec</media:hash></media:content>
+    </item>
+  </channel>
+</rss>

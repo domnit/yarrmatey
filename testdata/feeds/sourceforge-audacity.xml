@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#" version="2.0">
+  <channel xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#">
+    <title>Audacity</title>
+    <link>https://sourceforge.net</link>
+    <description><![CDATA[Files from Audacity Audacity is a free, easy-to-use, multi-track audio editor and recorder for Windows, Mac OS X, GNU/Linux and other operating systems. 
+Audacity is free software, developed by a group of volunteers and distributed under the GNU General Public License (GPL).  Programs like Audacity are also called open source software, because their source code is available for anyone to study or use. There are thousands of other free and open source programs, including the Firefox web browser, the LibreOffice or Apache OpenOffice office suites and entire Linux-based operating systems such as Ubuntu]]></description>
+    <pubDate>Thu, 24 Dec 2026 05:19:31 UT</pubDate>
+    <managingEditor>someone@example.com (SourceForge.net)</managingEditor>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/README.md]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/README.md/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/README.md/download</guid>
+      <pubDate>Mon, 02 Nov 2026 07:41:59 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/README.md]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395314</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/README.md/download" filesize="1520"><media:hash algo="md5">632f64d925b9daca5d998d7a5cf9c0c1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/CHECKSUMS.txt]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/CHECKSUMS.txt/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/CHECKSUMS.txt/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:59:31 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/CHECKSUMS.txt]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395313</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/CHECKSUMS.txt/download" filesize="1632"><media:hash algo="md5">20b7c3de205307c9c8cf6423d89bd6de</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:59:14 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395308</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi/download" filesize="49823744"><media:hash algo="md5">dd0e34efc10b55d623fa887cebfc6f67</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-x86_64.7z]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.7z/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.7z/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:59:05 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-x86_64.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395306</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-x86_64.7z/download" filesize="44336109"><media:hash algo="md5">1ef2d60c3b88d9d8285de1f9be729a94</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-arm64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.msi/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:58:57 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-arm64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395305</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.msi/download" filesize="38240256"><media:hash algo="md5">df9ff7ae6e6c310bf38761f9981ef422</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-arm64.7z]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.7z/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.7z/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:58:51 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-win-4.0.2-arm64.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395304</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-win-4.0.2-arm64.7z/download" filesize="32843241"><media:hash algo="md5">4dfa5956ce97c955c20c109f5ccea7c3</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:58:11 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395298</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC64</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-sources-4.0.2.tar.xz/download" filesize="190743760"><media:hash algo="md5">883361a22eb7e2294a106767e84d6730</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-x86_64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-x86_64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-x86_64.dmg/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:58:01 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-x86_64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395292</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-x86_64.dmg/download" filesize="54394541"><media:hash algo="md5">b2855e15f31d006aa74c98425a5bc7a8</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-universal.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-universal.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-universal.dmg/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:57:43 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-universal.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395291</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-universal.dmg/download" filesize="91997209"><media:hash algo="md5">f76272bd4919888423773070e0ff1f49</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-arm64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-arm64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-arm64.dmg/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:57:31 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-macOS-4.0.2-arm64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395290</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-macOS-4.0.2-arm64.dmg/download" filesize="50030766"><media:hash algo="md5">9448bfb069b466d26b1d3fc29b5b4358</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:56:59 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395289</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, x86-64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage/download" filesize="73726456"><media:hash algo="md5">c326f152533e055130661e937a553f27</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage/download</guid>
+      <pubDate>Mon, 02 Nov 2026 09:56:26 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395288</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, ARM aarch64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage/download" filesize="70670856"><media:hash algo="md5">6ed08ef5334abbc758fbb511a1eeabd6</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/Audacity 4.0.2 source code.zip]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.zip/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.zip/download</guid>
+      <pubDate>Mon, 02 Nov 2026 07:41:59 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/Audacity 4.0.2 source code.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395287</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.zip/download" filesize="67420423"><media:hash algo="md5">af960e2c6b5860cb7ffc1432026ffe14</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.2/Audacity 4.0.2 source code.tar.gz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.tar.gz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.tar.gz/download</guid>
+      <pubDate>Mon, 02 Nov 2026 07:41:59 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.2/Audacity 4.0.2 source code.tar.gz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">68395286</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">gzip compressed data, original size modulo 2^32 201523200 gzip compressed data, unknown method, ASCII, has CRC, has comment, original size modulo 2^32 201523200</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/gzip; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.2/Audacity%204.0.2%20source%20code.tar.gz/download" filesize="64817771"><media:hash algo="md5">6af226288dd2f21d7c0d85046fba97ee</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/CHECKSUMS.txt]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/CHECKSUMS.txt/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/CHECKSUMS.txt/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:58:48 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/CHECKSUMS.txt]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219249</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/CHECKSUMS.txt/download" filesize="1632"><media:hash algo="md5">7756fd31ed58332b4eaffffca56e9c38</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-x86_64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.msi/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:58:37 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-x86_64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219248</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.msi/download" filesize="49795072"><media:hash algo="md5">7754e395c778f230b04e3b8c244a06eb</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-x86_64.7z]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.7z/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.7z/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:58:26 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-x86_64.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219247</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-x86_64.7z/download" filesize="44322940"><media:hash algo="md5">17b18c2e9e521f8a988d08ad21757945</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-arm64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.msi/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:58:14 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-arm64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219246</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.msi/download" filesize="38264832"><media:hash algo="md5">d88adacccbeaccee98ac0f7dc9e184b0</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-arm64.7z]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.7z/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.7z/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:58:06 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-win-4.0.1-arm64.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219245</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-7z-compressed; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-win-4.0.1-arm64.7z/download" filesize="32798863"><media:hash algo="md5">db1f7e62c3deeccc00ce1941b48d94ec</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:57:14 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219242</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC64</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-sources-4.0.1.tar.xz/download" filesize="190348052"><media:hash algo="md5">4763a35cb2463f36e7efb6c02236dd3c</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-x86_64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-x86_64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-x86_64.dmg/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:57:00 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-x86_64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219241</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-x86_64.dmg/download" filesize="54321871"><media:hash algo="md5">c2b1a88e73a7d1628f925694320fed0a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-universal.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-universal.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-universal.dmg/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:56:39 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-universal.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219240</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-universal.dmg/download" filesize="92003045"><media:hash algo="md5">6e49d863d606ef0a6f36949c8e39a86f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-arm64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-arm64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-arm64.dmg/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:56:27 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-macOS-4.0.1-arm64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219236</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-macOS-4.0.1-arm64.dmg/download" filesize="50034126"><media:hash algo="md5">058d96ecf41ce915f06a09de18d0ec6f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:56:07 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219234</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, x86-64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-x86_64.AppImage/download" filesize="73755128"><media:hash algo="md5">33cf4a53133f207e1277c76cec593bcb</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage/download</guid>
+      <pubDate>Wed, 30 Sep 2026 11:55:38 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219230</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, ARM aarch64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/audacity-linux-4.0.1-aarch64.AppImage/download" filesize="70666760"><media:hash algo="md5">142601933334db9dc163318e5dc971cf</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/Audacity-4.0.1 source code.tar.gz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.tar.gz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.tar.gz/download</guid>
+      <pubDate>Tue, 29 Sep 2026 16:50:04 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/Audacity-4.0.1 source code.tar.gz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219228</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">gzip compressed data, original size modulo 2^32 201461760 gzip compressed data, reserved method, has CRC, extra field, has comment, original size modulo 2^32 201461760</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/gzip; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.tar.gz/download" filesize="64802947"><media:hash algo="md5">5cf4f9e8cf94a123e41179b4a5bb352f</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/Audacity-4.0.1 source code.zip]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.zip/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.zip/download</guid>
+      <pubDate>Tue, 29 Sep 2026 16:50:04 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/Audacity-4.0.1 source code.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219229</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/Audacity-4.0.1%20source%20code.zip/download" filesize="67400178"><media:hash algo="md5">126503862d2a66a5125721bb73ffc69d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.1/README.md]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/README.md/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/README.md/download</guid>
+      <pubDate>Tue, 29 Sep 2026 16:50:04 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.1/README.md]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">67219250</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.1/README.md/download" filesize="3344"><media:hash algo="md5">602771834995d5d2ed0c53db8b5a3435</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/CHECKSUMS.txt]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/CHECKSUMS.txt/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/CHECKSUMS.txt/download</guid>
+      <pubDate>Thu, 03 Sep 2026 11:59:04 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/CHECKSUMS.txt]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464175</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/CHECKSUMS.txt/download" filesize="1360"><media:hash algo="md5">3fdafcfb2e8af134a821b546a6fb05f1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-sources-4.0.0.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-sources-4.0.0.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-sources-4.0.0.tar.xz/download</guid>
+      <pubDate>Thu, 03 Sep 2026 11:57:59 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-sources-4.0.0.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464166</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">XZ compressed data, checksum CRC64</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-sources-4.0.0.tar.xz/download" filesize="190040704"><media:hash algo="md5">731a1150873c54ae653a75ae271609b7</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-win-4.0.0-x86_64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-x86_64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-x86_64.msi/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:15:15 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-win-4.0.0-x86_64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464173</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-x86_64.msi/download" filesize="49532928"><media:hash algo="md5">79195dbd0ffc2601076e6f825450f4e3</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-win-4.0.0-arm64.msi]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-arm64.msi/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-arm64.msi/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:15:05 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-win-4.0.0-arm64.msi]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464169</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">Composite Document File V2 Document</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-msi; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-win-4.0.0-arm64.msi/download" filesize="37949440"><media:hash algo="md5">af5675c1abb7d78adcc8e684e95ffd34</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-x86_64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-x86_64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-x86_64.dmg/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:14:06 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-x86_64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464161</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-x86_64.dmg/download" filesize="51096331"><media:hash algo="md5">ea28586f37d4ecd267bce85b2cad52cc</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-universal.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-universal.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-universal.dmg/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:13:46 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-universal.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464158</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-universal.dmg/download" filesize="89186652"><media:hash algo="md5">3513c27530959d811138dcbbb96288a8</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-arm64.dmg]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-arm64.dmg/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-arm64.dmg/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:13:35 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-macOS-4.0.0-arm64.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464155</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">bzip2 compressed data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-macOS-4.0.0-arm64.dmg/download" filesize="46806707"><media:hash algo="md5">8eb44427f7ed2d77919797f1939d255a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-linux-4.0.0-x86_64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-x86_64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-x86_64.AppImage/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:13:21 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-linux-4.0.0-x86_64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464152</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, x86-64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-x86_64.AppImage/download" filesize="73415160"><media:hash algo="md5">94cac41541b3c0118507372621a08abb</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/audacity-linux-4.0.0-aarch64.AppImage]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-aarch64.AppImage/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-aarch64.AppImage/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:12:53 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/audacity-linux-4.0.0-aarch64.AppImage]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464149</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">ELF 64-bit LSB pie executable, ARM aarch64 (SYSV), static-pie linked</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-pie-executable; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/audacity-linux-4.0.0-aarch64.AppImage/download" filesize="70429192"><media:hash algo="md5">a604a8d58f8e298023ebd08cdd64c0d9</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/Audacity-4.0.0/Audacity-4.0.0 source code.tar.gz]]></title>
+      <link>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/Audacity-4.0.0%20source%20code.tar.gz/download</link>
+      <guid>https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/Audacity-4.0.0%20source%20code.tar.gz/download</guid>
+      <pubDate>Thu, 03 Sep 2026 09:10:01 UT</pubDate>
+      <description><![CDATA[/Audacity-4.0.0/Audacity-4.0.0 source code.tar.gz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">66464135</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">gzip compressed data, original size modulo 2^32 197365760 gzip compressed data, reserved method, ASCII, original size modulo 2^32 197365760</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/gzip; charset=binary" url="https://sourceforge.net/projects/audacity/files/Audacity-4.0.0/Audacity-4.0.0%20source%20code.tar.gz/download" filesize="64311877"><media:hash algo="md5">7624fc2ea71c11c30dcfeeca1e169923</media:hash></media:content>
+    </item>
+  </channel>
+</rss>

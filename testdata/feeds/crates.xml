@@ -1,0 +1,658 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:crates="https://crates.io/">
+    <channel>
+        <title>crates.io: recent updates</title>
+        <link>https://crates.io/</link>
+        <description>Recent version publishes on the crates.io package registry</description>
+        <language>en</language>
+        <atom:link href="https://static.crates.io/rss/updates.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title>New crate version published: sinew-serve v0.2.1</title>
+            <link>https://crates.io/crates/sinew-serve/0.2.1</link>
+            <description><![CDATA[Low-latency HTTP server for Sinew graphs and agents (LangGraph Platform / LangServe style), with an OpenAI-compatible facade and a typed client]]></description>
+            <guid>https://crates.io/crates/sinew-serve/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:32 +0000</pubDate>
+            <crates:name>sinew-serve</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: helixexpr v0.1.2</title>
+            <link>https://crates.io/crates/helixexpr/0.1.2</link>
+            <description><![CDATA[An embeddable expression language for structured data and the hxe command for TSV files]]></description>
+            <guid>https://crates.io/crates/helixexpr/0.1.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:26 +0000</pubDate>
+            <crates:name>helixexpr</crates:name>
+            <crates:version>0.1.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-harness v0.2.1</title>
+            <link>https://crates.io/crates/sinew-harness/0.2.1</link>
+            <description><![CDATA[Agent harness for Sinew: built-in tools, subagents, permissions, context compaction, budgets, guardrails and the sinew-agent CLI]]></description>
+            <guid>https://crates.io/crates/sinew-harness/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:25 +0000</pubDate>
+            <crates:name>sinew-harness</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-mcp v0.2.1</title>
+            <link>https://crates.io/crates/sinew-mcp/0.2.1</link>
+            <description><![CDATA[Model Context Protocol client and server for Sinew tools and agents]]></description>
+            <guid>https://crates.io/crates/sinew-mcp/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:17 +0000</pubDate>
+            <crates:name>sinew-mcp</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: asciidoc-parser v0.34.1</title>
+            <link>https://crates.io/crates/asciidoc-parser/0.34.1</link>
+            <description><![CDATA[Parser for AsciiDoc format]]></description>
+            <guid>https://crates.io/crates/asciidoc-parser/0.34.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:16 +0000</pubDate>
+            <crates:name>asciidoc-parser</crates:name>
+            <crates:version>0.34.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: kaeru v0.1.18</title>
+            <link>https://crates.io/crates/kaeru/0.1.18</link>
+            <description><![CDATA[Reopens your terminal tabs, and the coding agent sessions in them, after the terminal closes or the computer restarts.]]></description>
+            <guid>https://crates.io/crates/kaeru/0.1.18</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:16 +0000</pubDate>
+            <crates:name>kaeru</crates:name>
+            <crates:version>0.1.18</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-taint-trace v0.22.2</title>
+            <link>https://crates.io/crates/cgg-taint-trace/0.22.2</link>
+            <description><![CDATA[Python, JavaScript and TypeScript source-to-sink taint tracing over a saved cgg call graph (JSON or mermaid).]]></description>
+            <guid>https://crates.io/crates/cgg-taint-trace/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:16 +0000</pubDate>
+            <crates:name>cgg-taint-trace</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-checkpoint v0.2.1</title>
+            <link>https://crates.io/crates/sinew-checkpoint/0.2.1</link>
+            <description><![CDATA[Persistent checkpointers (SQLite, Postgres) for sinew-graph]]></description>
+            <guid>https://crates.io/crates/sinew-checkpoint/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:10 +0000</pubDate>
+            <crates:name>sinew-checkpoint</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg v0.22.2</title>
+            <link>https://crates.io/crates/cgg/0.22.2</link>
+            <description><![CDATA[Call graph generator — point at folders, get a graph.]]></description>
+            <guid>https://crates.io/crates/cgg/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:03 +0000</pubDate>
+            <crates:name>cgg</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: phi-ns v0.1.2</title>
+            <link>https://crates.io/crates/phi-ns/0.1.2</link>
+            <description><![CDATA[NamespaceProvider contract, built-in sh.* pack, and the shared audit Gate for the phi family]]></description>
+            <guid>https://crates.io/crates/phi-ns/0.1.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:03 +0000</pubDate>
+            <crates:name>phi-ns</crates:name>
+            <crates:version>0.1.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-a2a v0.2.1</title>
+            <link>https://crates.io/crates/sinew-a2a/0.2.1</link>
+            <description><![CDATA[Agent2Agent (A2A) protocol client and server for Sinew models and agent graphs]]></description>
+            <guid>https://crates.io/crates/sinew-a2a/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:18:02 +0000</pubDate>
+            <crates:name>sinew-a2a</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-graph v0.2.1</title>
+            <link>https://crates.io/crates/sinew-graph/0.2.1</link>
+            <description><![CDATA[Typed state-graph engine for LLM agents: loops, branching, checkpoints, human-in-the-loop]]></description>
+            <guid>https://crates.io/crates/sinew-graph/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:54 +0000</pubDate>
+            <crates:name>sinew-graph</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-eval v0.2.1</title>
+            <link>https://crates.io/crates/sinew-eval/0.2.1</link>
+            <description><![CDATA[Datasets, evaluators and experiments for Sinew (LangSmith-style evaluation)]]></description>
+            <guid>https://crates.io/crates/sinew-eval/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:47 +0000</pubDate>
+            <crates:name>sinew-eval</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: friedrich v0.8.0</title>
+            <link>https://crates.io/crates/friedrich/0.8.0</link>
+            <description><![CDATA[Gaussian Process Regression.]]></description>
+            <guid>https://crates.io/crates/friedrich/0.8.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:43 +0000</pubDate>
+            <crates:name>friedrich</crates:name>
+            <crates:version>0.8.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-trace v0.2.1</title>
+            <link>https://crates.io/crates/sinew-trace/0.2.1</link>
+            <description><![CDATA[Run tracing for Sinew graphs, models and tools]]></description>
+            <guid>https://crates.io/crates/sinew-trace/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:40 +0000</pubDate>
+            <crates:name>sinew-trace</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: bald-args-parse-b v23.0.0</title>
+            <link>https://crates.io/crates/bald-args-parse-b/23.0.0</link>
+            <description><![CDATA[External use not supported. This will break.]]></description>
+            <guid>https://crates.io/crates/bald-args-parse-b/23.0.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:36 +0000</pubDate>
+            <crates:name>bald-args-parse-b</crates:name>
+            <crates:version>23.0.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sinew-tools v0.2.1</title>
+            <link>https://crates.io/crates/sinew-tools/0.2.1</link>
+            <description><![CDATA[Built-in tools for Sinew agents: web search, web fetch, Wikipedia, calculator, date/time, HTTP requests and e-mail, one cargo feature per family]]></description>
+            <guid>https://crates.io/crates/sinew-tools/0.2.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:34 +0000</pubDate>
+            <crates:name>sinew-tools</crates:name>
+            <crates:version>0.2.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_fontgen v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_fontgen/0.3.0</link>
+            <description><![CDATA[Offline 4-bit anti-aliased .euf font subset baker for easy_ui]]></description>
+            <guid>https://crates.io/crates/easy_ui_fontgen/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:29 +0000</pubDate>
+            <crates:name>easy_ui_fontgen</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: vix-edit-sql v3.5.0</title>
+            <link>https://crates.io/crates/vix-edit-sql/3.5.0</link>
+            <description><![CDATA[The SQL edit surface: a statement-oriented view of a `.sql` buffer.]]></description>
+            <guid>https://crates.io/crates/vix-edit-sql/3.5.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:17 +0000</pubDate>
+            <crates:name>vix-edit-sql</crates:name>
+            <crates:version>3.5.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: codegraphen v0.5.3</title>
+            <link>https://crates.io/crates/codegraphen/0.5.3</link>
+            <description><![CDATA[Incremental multi-language code graph indexer, CLI, and MCP server built on HigherGraphen.]]></description>
+            <guid>https://crates.io/crates/codegraphen/0.5.3</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:11 +0000</pubDate>
+            <crates:name>codegraphen</crates:name>
+            <crates:version>0.5.3</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui/0.3.0</link>
+            <description><![CDATA[Unified facade crate for Easy UI — zero-dependency no_std embedded GUI with feature-gated renderers, images, and fonts]]></description>
+            <guid>https://crates.io/crates/easy_ui/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:03 +0000</pubDate>
+            <crates:name>easy_ui</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-resolve v0.22.2</title>
+            <link>https://crates.io/crates/cgg-resolve/0.22.2</link>
+            <description><![CDATA[ResolverService trait and scope-aware resolvers for the cgg call-graph generator.]]></description>
+            <guid>https://crates.io/crates/cgg-resolve/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:17:02 +0000</pubDate>
+            <crates:name>cgg-resolve</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: sorane-gov-xml v0.8.3</title>
+            <link>https://crates.io/crates/sorane-gov-xml/0.8.3</link>
+            <description><![CDATA[Clean-room Japanese official XML reader, pure-Rust XSLT 1.0 form renderer, and sorane-mark FenceRenderer adapter]]></description>
+            <guid>https://crates.io/crates/sorane-gov-xml/0.8.3</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:58 +0000</pubDate>
+            <crates:name>sorane-gov-xml</crates:name>
+            <crates:version>0.8.3</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: shoo v0.11.1</title>
+            <link>https://crates.io/crates/shoo/0.11.1</link>
+            <description><![CDATA[Blackjack simulation library for analyzing strategy or building games]]></description>
+            <guid>https://crates.io/crates/shoo/0.11.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:36 +0000</pubDate>
+            <crates:name>shoo</crates:name>
+            <crates:version>0.11.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_image v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_image/0.3.0</link>
+            <description><![CDATA[Static compile-time image! macro (PNG/JPG/BMP/SVG) and optional runtime decoders for easy_ui]]></description>
+            <guid>https://crates.io/crates/easy_ui_image/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:31 +0000</pubDate>
+            <crates:name>easy_ui_image</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-lang v0.22.2</title>
+            <link>https://crates.io/crates/cgg-lang/0.22.2</link>
+            <description><![CDATA[Language plugin trait, language detection and parser pool for the cgg call-graph generator.]]></description>
+            <guid>https://crates.io/crates/cgg-lang/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:12 +0000</pubDate>
+            <crates:name>cgg-lang</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: omega-cognitive-kernel v6.0.0</title>
+            <link>https://crates.io/crates/omega-cognitive-kernel/6.0.0</link>
+            <description><![CDATA[Online strategy-patch runtime: training-free RuleEffect adaptation with audit and rollback]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-kernel/6.0.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:11 +0000</pubDate>
+            <crates:name>omega-cognitive-kernel</crates:name>
+            <crates:version>6.0.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: omega-cognitive-cli v6.0.0</title>
+            <link>https://crates.io/crates/omega-cognitive-cli/6.0.0</link>
+            <description><![CDATA[v6.0 Bounded Autonomous Agent CLI (contract inspection, autonomy gate checks, PlanGraph validation)]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-cli/6.0.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:11 +0000</pubDate>
+            <crates:name>omega-cognitive-cli</crates:name>
+            <crates:version>6.0.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: omega-cognitive-agent v6.0.0</title>
+            <link>https://crates.io/crates/omega-cognitive-agent/6.0.0</link>
+            <description><![CDATA[v6.0 Bounded Autonomous Agent engine (AutonomyPolicy, signed AutonomyLease, PlanGraph) for Omega Cognitive Kernel]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-agent/6.0.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:09 +0000</pubDate>
+            <crates:name>omega-cognitive-agent</crates:name>
+            <crates:version>6.0.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: omega-cognitive-core v6.0.0</title>
+            <link>https://crates.io/crates/omega-cognitive-core/6.0.0</link>
+            <description><![CDATA[Portable no_std + alloc safety, contract, crypto, and anti-drift core for Omega Cognitive Kernel]]></description>
+            <guid>https://crates.io/crates/omega-cognitive-core/6.0.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:07 +0000</pubDate>
+            <crates:name>omega-cognitive-core</crates:name>
+            <crates:version>6.0.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmtalk v0.40.1</title>
+            <link>https://crates.io/crates/dcmtalk/0.40.1</link>
+            <description><![CDATA[DICOM network (DIMSE) CLI: echoscu/storescu/findscu/movescu/storescp]]></description>
+            <guid>https://crates.io/crates/dcmtalk/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:06 +0000</pubDate>
+            <crates:name>dcmtalk</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-cli v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-cli/0.40.1</link>
+            <description><![CDATA[DICOM read/write/transcode/render CLI]]></description>
+            <guid>https://crates.io/crates/dcmnorm-cli/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:06 +0000</pubDate>
+            <crates:name>dcmnorm-cli</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm/0.40.1</link>
+            <description><![CDATA[Fast DICOM toolkit: parse, render, transcode, reformat, de-identify and network (DIMSE) DICOM medical images.]]></description>
+            <guid>https://crates.io/crates/dcmnorm/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:04 +0000</pubDate>
+            <crates:name>dcmnorm</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-object v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-object/0.40.1</link>
+            <description><![CDATA[In-house DICOM in-memory object model and Part 10 file I/O, replacing dicom-object. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-object/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:02 +0000</pubDate>
+            <crates:name>dcmnorm-object</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-dimse v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-dimse/0.40.1</link>
+            <description><![CDATA[In-house DICOM Upper Layer Protocol (PS3.8) implementation, replacing dicom-ul. See lib.rs.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-dimse/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:01 +0000</pubDate>
+            <crates:name>dcmnorm-dimse</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-transcode v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-transcode/0.40.1</link>
+            <description><![CDATA[DICOM transfer-syntax registry and pixel codecs for dcmnorm, forked from dicom-transfer-syntax-registry 0.9.1. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-transcode/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:00 +0000</pubDate>
+            <crates:name>dcmnorm-transcode</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-parser v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-parser/0.40.1</link>
+            <description><![CDATA[DICOM dataset streaming reader/writer for dcmnorm, forked from dicom-parser 0.9.1. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-parser/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:16:00 +0000</pubDate>
+            <crates:name>dcmnorm-parser</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_ttf v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_ttf/0.3.0</link>
+            <description><![CDATA[Direct TTF/OTF/TTC anti-aliased FontProvider for easy_ui (no_std + alloc, based on fontdue)]]></description>
+            <guid>https://crates.io/crates/easy_ui_ttf/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:58 +0000</pubDate>
+            <crates:name>easy_ui_ttf</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-encoding v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-encoding/0.40.1</link>
+            <description><![CDATA[DICOM encoding/decoding primitives for dcmnorm, forked from dicom-encoding 0.9.1. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-encoding/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:58 +0000</pubDate>
+            <crates:name>dcmnorm-encoding</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-dictionary v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-dictionary/0.40.1</link>
+            <description><![CDATA[Standard DICOM data dictionary for dcmnorm, forked from dicom-dictionary-std 0.9.0. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-dictionary/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:56 +0000</pubDate>
+            <crates:name>dcmnorm-dictionary</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-elf-arm64be v3.1.0</title>
+            <link>https://crates.io/crates/mold-elf-arm64be/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm64be]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm64be/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:56 +0000</pubDate>
+            <crates:name>mold-elf-arm64be</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-video v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-video/0.40.1</link>
+            <description><![CDATA[Pure-Rust video for dcmnorm: MPEG-2 and H.264 decoding and encoding, HEVC decoding, MP4 and QuickTime movies, container readers and colour conversion (no unsafe, no DICOM types).]]></description>
+            <guid>https://crates.io/crates/dcmnorm-video/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:54 +0000</pubDate>
+            <crates:name>dcmnorm-video</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-jpegls v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-jpegls/0.40.1</link>
+            <description><![CDATA[Pure-Rust ITU-T T.87 JPEG-LS codec for dcmnorm, derived from pure_jpegls 2.1.0 (jpfielding/dicos.rs). See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-jpegls/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:53 +0000</pubDate>
+            <crates:name>dcmnorm-jpegls</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-jpeg2000 v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-jpeg2000/0.40.1</link>
+            <description><![CDATA[Pure-Rust JPEG 2000 Part 1 and HTJ2K Part 15 codecs for dcmnorm (backed by j2k), with an explicit threading policy.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-jpeg2000/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:53 +0000</pubDate>
+            <crates:name>dcmnorm-jpeg2000</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-jpeg v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-jpeg/0.40.1</link>
+            <description><![CDATA[JPEG baseline/extended/lossless decoder for dcmnorm, forked from jpeg-decoder 0.3.2. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-jpeg/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:52 +0000</pubDate>
+            <crates:name>dcmnorm-jpeg</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: dcmnorm-core v0.40.1</title>
+            <link>https://crates.io/crates/dcmnorm-core/0.40.1</link>
+            <description><![CDATA[DICOM core value/VR/tag types for dcmnorm, forked from dicom-core 0.9.1. See README.md.]]></description>
+            <guid>https://crates.io/crates/dcmnorm-core/0.40.1</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:52 +0000</pubDate>
+            <crates:name>dcmnorm-core</crates:name>
+            <crates:version>0.40.1</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: oliviadb-embedded v0.6.11</title>
+            <link>https://crates.io/crates/oliviadb-embedded/0.6.11</link>
+            <description><![CDATA[OliviaDB native aggregates in the test's own process: the server's handlers on a temporary directory, no socket and no container, with per-test tenants and an NDJSON fixture loader. For tests of a Rust service against its own schema; not a way to run production data]]></description>
+            <guid>https://crates.io/crates/oliviadb-embedded/0.6.11</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:51 +0000</pubDate>
+            <crates:name>oliviadb-embedded</crates:name>
+            <crates:version>0.6.11</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-elf-arm64 v3.1.0</title>
+            <link>https://crates.io/crates/mold-elf-arm64/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm64]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm64/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:49 +0000</pubDate>
+            <crates:name>mold-elf-arm64</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: vix-edit-outline v3.5.0</title>
+            <link>https://crates.io/crates/vix-edit-outline/3.5.0</link>
+            <description><![CDATA[The outline editor: hierarchical hide/show and restructuring for prose text.]]></description>
+            <guid>https://crates.io/crates/vix-edit-outline/3.5.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:49 +0000</pubDate>
+            <crates:name>vix-edit-outline</crates:name>
+            <crates:version>3.5.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-elf-arm32be v3.1.0</title>
+            <link>https://crates.io/crates/mold-elf-arm32be/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm32be]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm32be/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:42 +0000</pubDate>
+            <crates:name>mold-elf-arm32be</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: vix-edit-bytes v3.5.0</title>
+            <link>https://crates.io/crates/vix-edit-bytes/3.5.0</link>
+            <description><![CDATA[The byte editor: a hex/ASCII view for editing raw file bytes.]]></description>
+            <guid>https://crates.io/crates/vix-edit-bytes/3.5.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:41 +0000</pubDate>
+            <crates:name>vix-edit-bytes</crates:name>
+            <crates:version>3.5.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: herald-sdk v0.8.2</title>
+            <link>https://crates.io/crates/herald-sdk/0.8.2</link>
+            <description><![CDATA[Rust SDK for Herald — multi-tenant auth, billing & points API client]]></description>
+            <guid>https://crates.io/crates/herald-sdk/0.8.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:37 +0000</pubDate>
+            <crates:name>herald-sdk</crates:name>
+            <crates:version>0.8.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-elf-arm32 v3.1.0</title>
+            <link>https://crates.io/crates/mold-elf-arm32/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its ELF linker for arm32]]></description>
+            <guid>https://crates.io/crates/mold-elf-arm32/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:34 +0000</pubDate>
+            <crates:name>mold-elf-arm32</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: oliviadb-server v0.6.11</title>
+            <link>https://crates.io/crates/oliviadb-server/0.6.11</link>
+            <description><![CDATA[Internal crate of OliviaDB; no stability guarantee. Use `oliviadb-embedded` (Rust) or a client library. OliviaDB network API: agent memory and layer-1 reads over HTTPS (REST/JSON, server-sent events), OAuth 2.1 bearer tokens or API keys, the same tools and policies as the MCP server]]></description>
+            <guid>https://crates.io/crates/oliviadb-server/0.6.11</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:32 +0000</pubDate>
+            <crates:name>oliviadb-server</crates:name>
+            <crates:version>0.6.11</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_wgpu v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_wgpu/0.3.0</link>
+            <description><![CDATA[wgpu GPU-accelerated renderer backend for easy_ui (0 unsafe)]]></description>
+            <guid>https://crates.io/crates/easy_ui_wgpu/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:31 +0000</pubDate>
+            <crates:name>easy_ui_wgpu</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: bald-resolve-assign v1.1.0</title>
+            <link>https://crates.io/crates/bald-resolve-assign/1.1.0</link>
+            <description><![CDATA[External use not supported. This will break.]]></description>
+            <guid>https://crates.io/crates/bald-resolve-assign/1.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:30 +0000</pubDate>
+            <crates:name>bald-resolve-assign</crates:name>
+            <crates:version>1.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-coff-x86_64 v3.1.0</title>
+            <link>https://crates.io/crates/mold-coff-x86_64/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which instantiates its PE/COFF linker for x86_64]]></description>
+            <guid>https://crates.io/crates/mold-coff-x86_64/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:24 +0000</pubDate>
+            <crates:name>mold-coff-x86_64</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-macho v3.1.0</title>
+            <link>https://crates.io/crates/mold-macho/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which implements its Mach-O linker]]></description>
+            <guid>https://crates.io/crates/mold-macho/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:18 +0000</pubDate>
+            <crates:name>mold-macho</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-format v0.22.2</title>
+            <link>https://crates.io/crates/cgg-format/0.22.2</link>
+            <description><![CDATA[Output formatters (mermaid, json, dot, graphml) for the cgg call-graph generator.]]></description>
+            <guid>https://crates.io/crates/cgg-format/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:16 +0000</pubDate>
+            <crates:name>cgg-format</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-elf v3.1.0</title>
+            <link>https://crates.io/crates/mold-elf/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which implements its ELF linker]]></description>
+            <guid>https://crates.io/crates/mold-elf/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:11 +0000</pubDate>
+            <crates:name>mold-elf</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-walk v0.22.2</title>
+            <link>https://crates.io/crates/cgg-walk/0.22.2</link>
+            <description><![CDATA[Directory walker with built-in deny-list, .gitignore and .cggignore support for cgg.]]></description>
+            <guid>https://crates.io/crates/cgg-walk/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:07 +0000</pubDate>
+            <crates:name>cgg-walk</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-coff v3.1.0</title>
+            <link>https://crates.io/crates/mold-coff/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which implements its PE/COFF linker]]></description>
+            <guid>https://crates.io/crates/mold-coff/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:05 +0000</pubDate>
+            <crates:name>mold-coff</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cestmoi v1.1.0</title>
+            <link>https://crates.io/crates/cestmoi/1.1.0</link>
+            <description><![CDATA[moi — one binary that runs a Linux server: state capture, AI context, health checks, Uptime Kuma sync, backups and one-command rebuilds]]></description>
+            <guid>https://crates.io/crates/cestmoi/1.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:02 +0000</pubDate>
+            <crates:name>cestmoi</crates:name>
+            <crates:version>1.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_stm32_dma2d v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_stm32_dma2d/0.3.0</link>
+            <description><![CDATA[STM32 DMA2D hardware 2D acceleration adapter for easy_ui (no_std, 0 unsafe)]]></description>
+            <guid>https://crates.io/crates/easy_ui_stm32_dma2d/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:15:01 +0000</pubDate>
+            <crates:name>easy_ui_stm32_dma2d</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: mold-common v3.1.0</title>
+            <link>https://crates.io/crates/mold-common/3.1.0</link>
+            <description><![CDATA[An internal crate of the mold linker, which holds the code its linkers share]]></description>
+            <guid>https://crates.io/crates/mold-common/3.1.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:59 +0000</pubDate>
+            <crates:name>mold-common</crates:name>
+            <crates:version>3.1.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: cgg-core v0.22.2</title>
+            <link>https://crates.io/crates/cgg-core/0.22.2</link>
+            <description><![CDATA[Core IR, audit schema, and run-level types for the cgg call-graph generator.]]></description>
+            <guid>https://crates.io/crates/cgg-core/0.22.2</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:55 +0000</pubDate>
+            <crates:name>cgg-core</crates:name>
+            <crates:version>0.22.2</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: serv-cli v0.4.0</title>
+            <link>https://crates.io/crates/serv-cli/0.4.0</link>
+            <description><![CDATA[A fast, single-binary static file server with a built-in file browser and viewers]]></description>
+            <guid>https://crates.io/crates/serv-cli/0.4.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:55 +0000</pubDate>
+            <crates:name>serv-cli</crates:name>
+            <crates:version>0.4.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: easy_ui_eg v0.3.0</title>
+            <link>https://crates.io/crates/easy_ui_eg/0.3.0</link>
+            <description><![CDATA[embedded-graphics-core DrawTarget renderer adapter for easy_ui (no_std, 0 unsafe)]]></description>
+            <guid>https://crates.io/crates/easy_ui_eg/0.3.0</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:36 +0000</pubDate>
+            <crates:name>easy_ui_eg</crates:name>
+            <crates:version>0.3.0</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: oliviadb-sql v0.6.11</title>
+            <link>https://crates.io/crates/oliviadb-sql/0.6.11</link>
+            <description><![CDATA[Internal crate of OliviaDB; no stability guarantee. Use `oliviadb-embedded` (Rust) or a client library. OliviaDB: the SQL projection, read-only tables over the replica's hierarchical databases served over the PostgreSQL wire protocol]]></description>
+            <guid>https://crates.io/crates/oliviadb-sql/0.6.11</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:35 +0000</pubDate>
+            <crates:name>oliviadb-sql</crates:name>
+            <crates:version>0.6.11</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: reddb-io-mcu v1.62.25</title>
+            <link>https://crates.io/crates/reddb-io-mcu/1.62.25</link>
+            <description><![CDATA[Experimental RedDB integration package for bounded embedded storage hosts.]]></description>
+            <guid>https://crates.io/crates/reddb-io-mcu/1.62.25</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:30 +0000</pubDate>
+            <crates:name>reddb-io-mcu</crates:name>
+            <crates:version>1.62.25</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: reddb-io v1.62.25</title>
+            <link>https://crates.io/crates/reddb-io/1.62.25</link>
+            <description><![CDATA[Unified multi-model database: tables, documents, graphs, vectors, and key-value in one engine. Umbrella crate that hosts the `red` binary and re-exports the workspace.]]></description>
+            <guid>https://crates.io/crates/reddb-io/1.62.25</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:28 +0000</pubDate>
+            <crates:name>reddb-io</crates:name>
+            <crates:version>1.62.25</crates:version>
+        </item>
+        <item>
+            <title>New crate version published: fire-crab-wire v0.5.46</title>
+            <link>https://crates.io/crates/fire-crab-wire/0.5.46</link>
+            <description><![CDATA[The fire-crab server and a client: Firebird's wire protocol (src/remote/) in Rust over the converted engine, answering isql, gbak and the Firebird drivers, differentially tested against Firebird 6]]></description>
+            <guid>https://crates.io/crates/fire-crab-wire/0.5.46</guid>
+            <pubDate>Thu, 24 Dec 2026 05:14:27 +0000</pubDate>
+            <crates:name>fire-crab-wire</crates:name>
+            <crates:version>0.5.46</crates:version>
+        </item>
+    </channel>
+</rss>

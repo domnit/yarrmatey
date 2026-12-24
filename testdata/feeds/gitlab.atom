@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<title>gitlab-runner tags</title>
+<link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags?format=atom" rel="self" type="application/atom+xml"/>
+<link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags" rel="alternate" type="text/html"/>
+<id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags</id>
+<updated>2026-12-16T06:37:37+00:00</updated>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.6</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.6"/>
+  <title>v19.5.6</title>
+  <summary>Version v19.5.6</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.5.6/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-16T06:37:37+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.3</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.3"/>
+  <title>v19.6.3</title>
+  <summary>Version v19.6.3</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.6.3/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-16T06:36:45+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.7.0</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.7.0"/>
+  <title>v19.7.0</title>
+  <summary>Version v19.7.0</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.7.0/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-16T06:32:40+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.6</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.6"/>
+  <title>v19.4.6</title>
+  <summary>Version v19.4.6</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.4.6/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-02T20:51:19+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.2.7</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.2.7"/>
+  <title>v19.2.7</title>
+  <summary>Version v19.2.7</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.2.7/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-02T20:52:15+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.7</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.7"/>
+  <title>v19.3.7</title>
+  <summary>Version v19.3.7</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.3.7/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-02T20:52:08+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.5</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.5"/>
+  <title>v19.5.5</title>
+  <summary>Version v19.5.5</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.5.5/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-02T20:51:52+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.2</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.2"/>
+  <title>v19.6.2</title>
+  <summary>Version v19.6.2</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.6.2/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-12-02T20:51:15+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.5</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.5"/>
+  <title>v19.4.5</title>
+  <summary>Version v19.4.5</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.4.5/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-24T09:52:09+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.4</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.4"/>
+  <title>v19.5.4</title>
+  <summary>Version v19.5.4</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.5.4/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-24T09:49:55+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.1</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.1"/>
+  <title>v19.6.1</title>
+  <summary>Version v19.6.1</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.6.1/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-24T09:49:10+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.0</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.6.0"/>
+  <title>v19.6.0</title>
+  <summary>Version v19.6.0</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.6.0/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-17T02:56:02+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.6</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.6"/>
+  <title>v19.3.6</title>
+  <summary>Version v19.3.6</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.3.6/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-05T14:37:22+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.3</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.3"/>
+  <title>v19.5.3</title>
+  <summary>Version v19.5.3</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.5.3/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-05T14:38:04+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.4</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.4"/>
+  <title>v19.4.4</title>
+  <summary>Version v19.4.4</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.4.4/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-11-05T14:38:14+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.3</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.3"/>
+  <title>v19.4.3</title>
+  <summary>Version v19.4.3</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.4.3/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-10-28T23:11:09+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.5</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.5"/>
+  <title>v19.3.5</title>
+  <summary>Version v19.3.5</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.3.5/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-10-28T23:10:26+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.2</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.5.2"/>
+  <title>v19.5.2</title>
+  <summary>Version v19.5.2</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.5.2/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-10-28T15:35:07+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.4</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.3.4"/>
+  <title>v19.3.4</title>
+  <summary>Version v19.3.4</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.3.4/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-10-23T15:01:00+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+<entry>
+  <id>https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.2</id>
+  <link href="https://gitlab.com/gitlab-org/gitlab-runner/-/tags/v19.4.2"/>
+  <title>v19.4.2</title>
+  <summary>Version v19.4.2</summary>
+  <content type="html">&lt;p data-sourcepos="1:1-1:99" dir="auto"&gt;See &lt;a data-sourcepos="1:5-1:90" href="https://gitlab.com/gitlab-org/gitlab-runner/blob/v19.4.2/CHANGELOG.md"&gt;the changelog&lt;/a&gt; &lt;gl-emoji title="rocket" data-name="rocket" data-unicode-version="6.0"&gt;🚀&lt;/gl-emoji&gt;&lt;/p&gt;&amp;#x000A;&lt;p data-sourcepos="3:1-3:76" dir="auto"&gt;GitLab Runner documentation can be found at &lt;a data-sourcepos="3:45-3:75" href="https://docs.gitlab.com/runner/" rel="nofollow noreferrer noopener" target="_blank"&gt;https://docs.gitlab.com/runner/&lt;/a&gt;.&lt;/p&gt;</content>
+  <updated>2026-10-23T15:00:16+00:00</updated>
+  <media:thumbnail width="40" height="40" url="https://secure.gravatar.com/avatar/4c16e7099d46087073aa9c283fd3ac061fe924f39dc0fdd2f1b5bbea090e391b?s=80&amp;d=identicon"/>
+  <author>
+    <name>Auto Runner Releaser</name>
+    <email>someone@example.com</email>
+  </author>
+</entry>
+</feed>

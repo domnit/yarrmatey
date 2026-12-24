@@ -1,0 +1,814 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Rubygems | Latest Versions for rails</title>
+  <link rel="self" href="https://rubygems.org/gems.atom"/>
+  <link rel="alternate" href="https://rubygems.org/gems"/>
+  <id>https://rubygems.org/gems</id>
+  <updated>2026-11-04T02:48:05Z</updated>
+  <author>
+  </author>
+  <entry>
+    <title>rails (8.1.4.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.4.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.4.1</id>
+    <updated>2026-11-04T02:47:52Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.4"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.4</id>
+    <updated>2026-09-24T14:22:14Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.3.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.3.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.3.1</id>
+    <updated>2026-07-29T15:02:41Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.3"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.3</id>
+    <updated>2026-03-24T20:27:42Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.2.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.2.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.2.1</id>
+    <updated>2026-03-23T19:45:37Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.2"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.2</id>
+    <updated>2026-01-08T20:18:51Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.1</id>
+    <updated>2025-10-28T23:48:00Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.0)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.0"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.0</id>
+    <updated>2025-10-22T00:36:34Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.0.rc1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.0.rc1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.0.rc1</id>
+    <updated>2025-10-15T00:52:14Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.1.0.beta1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.1.0.beta1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.1.0.beta1</id>
+    <updated>2025-09-04T12:31:43Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.5.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.5.2"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.5.2</id>
+    <updated>2026-11-04T02:34:36Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.5.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.5.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.5.1</id>
+    <updated>2026-07-29T15:10:16Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.5)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.5"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.5</id>
+    <updated>2026-03-24T20:21:18Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.4.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.4.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.4.1</id>
+    <updated>2026-03-23T19:40:16Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.4"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.4</id>
+    <updated>2025-10-28T23:44:49Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.3"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.3</id>
+    <updated>2025-09-22T22:21:16Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.2.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.2.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.2.1</id>
+    <updated>2025-08-13T20:39:34Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.2"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.2</id>
+    <updated>2025-03-12T03:09:11Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.1</id>
+    <updated>2024-12-13T20:03:17Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.0.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0.1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.0.1</id>
+    <updated>2024-12-10T21:46:52Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.0)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.0</id>
+    <updated>2024-11-07T22:30:42Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.0.rc2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0.rc2"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.0.rc2</id>
+    <updated>2024-10-30T00:32:15Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.0.rc1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0.rc1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.0.rc1</id>
+    <updated>2024-10-19T01:43:46Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (8.0.0.beta1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0.beta1"/>
+    <id>https://rubygems.org/gems/rails/versions/8.0.0.beta1</id>
+    <updated>2024-09-26T15:05:47Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.4"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.4</id>
+    <updated>2026-09-24T19:09:02Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.3.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.3.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.3.2</id>
+    <updated>2026-07-29T15:08:39Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.3.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.3.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.3.1</id>
+    <updated>2026-03-23T19:34:38Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.3"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.3</id>
+    <updated>2025-10-28T23:25:41Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.2.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.2.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.2.2</id>
+    <updated>2025-08-13T20:35:14Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.2.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.2.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.2.1</id>
+    <updated>2024-12-10T21:42:51Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.2</id>
+    <updated>2024-10-31T01:47:42Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.1.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.1.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.1.2</id>
+    <updated>2024-10-23T22:35:04Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.1.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.1.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.1.1</id>
+    <updated>2024-10-15T20:46:58Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.1</id>
+    <updated>2024-08-22T19:48:01Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.0)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.0"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.0</id>
+    <updated>2024-08-09T23:47:31Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.0.rc1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.0.rc1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.0.rc1</id>
+    <updated>2024-08-06T17:06:51Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.0.beta3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.0.beta3"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.0.beta3</id>
+    <updated>2024-07-11T15:44:47Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.0.beta2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.0.beta2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.0.beta2</id>
+    <updated>2024-06-04T18:15:02Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.2.0.beta1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.2.0.beta1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.2.0.beta1</id>
+    <updated>2024-05-29T23:40:21Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.6)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.6"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.6</id>
+    <updated>2025-10-28T23:20:59Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.5.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.5.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.5.2</id>
+    <updated>2025-08-13T20:29:52Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.5.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.5.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.5.1</id>
+    <updated>2024-12-10T21:27:46Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.5)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.5"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.5</id>
+    <updated>2024-10-31T01:35:07Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.4.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.4.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.4.2</id>
+    <updated>2024-10-23T22:29:25Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.4.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.4.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.4.1</id>
+    <updated>2024-10-15T20:40:36Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.4"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.4</id>
+    <updated>2024-08-22T21:29:03Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.3.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.3.4"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.3.4</id>
+    <updated>2024-06-04T18:00:51Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.3.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.3.3"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.3.3</id>
+    <updated>2024-05-16T19:23:25Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.3.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.3.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.3.2</id>
+    <updated>2024-02-21T21:46:46Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.3.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.3.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.3.1</id>
+    <updated>2024-02-21T18:46:48Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.3"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.3</id>
+    <updated>2024-01-16T22:56:14Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.2</id>
+    <updated>2023-11-10T21:52:10Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.1</id>
+    <updated>2023-10-11T22:19:27Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.0)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.0"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.0</id>
+    <updated>2023-10-05T08:09:44Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.0.rc2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.0.rc2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.0.rc2</id>
+    <updated>2023-10-01T22:02:22Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.0.rc1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.0.rc1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.0.rc1</id>
+    <updated>2023-09-27T04:03:48Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.1.0.beta1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.1.0.beta1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.1.0.beta1</id>
+    <updated>2023-09-13T00:41:49Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.10)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.10"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.10</id>
+    <updated>2025-10-28T23:14:41Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.7)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.7"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.7</id>
+    <updated>2024-12-10T21:22:52Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.6)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.6"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.6</id>
+    <updated>2024-10-23T22:23:45Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.5)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.5"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.5</id>
+    <updated>2024-10-15T20:29:15Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.4)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.4"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.4</id>
+    <updated>2024-06-04T17:57:11Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.3)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.3"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.3</id>
+    <updated>2024-05-17T19:54:52Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.2</id>
+    <updated>2024-05-16T19:00:15Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8.1)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8.1"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8.1</id>
+    <updated>2024-02-21T18:43:18Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.8)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.8"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.8</id>
+    <updated>2023-09-09T19:15:48Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+  <entry>
+    <title>rails (7.0.7.2)</title>
+    <link rel="alternate" href="https://rubygems.org/gems/rails/versions/7.0.7.2"/>
+    <id>https://rubygems.org/gems/rails/versions/7.0.7.2</id>
+    <updated>2023-08-22T20:10:49Z</updated>
+    <author>
+      <name>David Heinemeier Hansson</name>
+    </author>
+    <summary>Full-stack web application framework.</summary>
+    <content type="html">
+Ruby on Rails is a full-stack web framework optimized for programmer happiness and sustainable productivity. It encourages beautiful code by favoring convention over configuration.    </content>
+  </entry>
+</feed>

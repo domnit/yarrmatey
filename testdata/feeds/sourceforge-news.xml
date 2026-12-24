@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Recent posts to news</title><link>https://sourceforge.net/p/sevenzip/news/</link><description>Recent posts to news</description><atom:link href="https://sourceforge.net/p/sevenzip/news/feed" rel="self"/><language>en</language><lastBuildDate>Fri, 15 Apr 2011 08:40:38 -0000</lastBuildDate><atom:link href="https://sourceforge.net/p/sevenzip/news/feed" rel="self" type="application/rss+xml"/><item><title>7-Zip 9.21 beta</title><link>https://sourceforge.net/p/sevenzip/news/2011/04/7-zip-921-beta/</link><description>7-Zip 9.21 beta was released.
+
+http://sourceforge.net/projects/sevenzip/forums/forum/45797/topic/4479433
+</description><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Igor Pavlov</dc:creator><pubDate>Fri, 15 Apr 2011 08:40:38 -0000</pubDate><guid isPermaLink="false">https://sourceforge.neta1d477e12a6dc0f37bd1242dad0b0515a69169b2</guid></item><item><title>7-Zip 9.20 was released</title><link>https://sourceforge.net/p/sevenzip/news/2010/11/7-zip-920-was-released/</link><description>7-Zip 9.20 was released.
+
+http://sourceforge.net/projects/sevenzip/forums/forum/45797/topic/3951676
+</description><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Igor Pavlov</dc:creator><pubDate>Fri, 19 Nov 2010 06:09:24 -0000</pubDate><guid isPermaLink="false">https://sourceforge.neta6cbfa532cba91f7c2bdb79aad2034c36623447e</guid></item><item><title>7-Zip 9.19 beta was released</title><link>https://sourceforge.net/p/sevenzip/news/2010/11/7-zip-919-beta-was-released/</link><description>7-Zip 9.19 beta was released.
+What's new:
+\- The console version now doesn't show entered password.
+\- Some bugs were fixed.
+</description><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Igor Pavlov</dc:creator><pubDate>Thu, 11 Nov 2010 17:04:59 -0000</pubDate><guid isPermaLink="false">https://sourceforge.net8e4f66a36333c2e84407cbca13c281e85c4cf075</guid></item><item><title>7-Zip 9.17 beta was released</title><link>https://sourceforge.net/p/sevenzip/news/2010/10/7-zip-917-beta-was-released/</link><description>7-Zip 9.17 beta was released.
+What's new:
+\- Disk fragmentation problem for ZIP archives created by 7-Zip was fixed.
+</description><dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">Igor Pavlov</dc:creator><pubDate>Mon, 04 Oct 2010 16:57:16 -0000</pubDate><guid isPermaLink="false">https://sourceforge.net03b7c5476aa02f23e077ea7a8aae1400faa932f2</guid></item></channel></rss>

@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#" version="2.0">
+  <channel xmlns:files="https://sourceforge.net/api/files.rdf#" xmlns:media="http://video.search.yahoo.com/mrss/" xmlns:doap="http://usefulinc.com/ns/doap#" xmlns:sf="https://sourceforge.net/api/sfelements.rdf#">
+    <title>VLC media player</title>
+    <link>https://sourceforge.net</link>
+    <description><![CDATA[Files from VLC media player VLC is an open source cross-platform multimedia player and framework, which plays most multimedia files, DVDs, Audio CDs, VCDs, and various streaming protocols. VLC media player is simple, fast, and powerful. It plays everything, files, discs, webcams, devices, and streams. VLC plays most codecs (MPEG-2, DivX, H.264, MKV, WebM, WMV, MP3, etc.) so no codec packs are needed. It runs on all platforms: Windows, Linux, Mac OS X, Unix, etc. And VLC is hassle free with no spyware, no ads, and no user tracking.]]></description>
+    <pubDate>Thu, 24 Dec 2026 05:19:31 UT</pubDate>
+    <managingEditor>someone@example.com (SourceForge.net)</managingEditor>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:58 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461878</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">empty (Zip archive data)</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/zip; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip/download" filesize="44608700"><media:hash algo="md5">c831063df97efd15884f04b254c29d57</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.asc/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461879</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.asc/download" filesize="190"><media:hash algo="md5">0eec2a6f85f9d81f61d51e0a11a4f497</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.md5/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461880</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.md5/download" filesize="54"><media:hash algo="md5">422caa148cc1168d8d723ba07663023a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha1/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:58 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461881</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha1/download" filesize="62"><media:hash algo="md5">42015a3d1eb20720268916b0063aa70b</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha256/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.zip.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461882</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.zip.sha256/download" filesize="86"><media:hash algo="md5">91bee5c280f6a4f02a3b4dc6f5334d87</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:11:21 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461873</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PE32 executable</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/octet-stream; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe/download" filesize="22948790"><media:hash algo="md5">43c35081ce0ac367267c5916ab25a817</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.asc/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461874</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.asc/download" filesize="190"><media:hash algo="md5">d7518ddbaf47ee6b35e9e961ccc87a56</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.md5/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461875</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.md5/download" filesize="54"><media:hash algo="md5">a1c1aa6581ca38fff6075b5b51eef2a1</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha1/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:11:07 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461876</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha1/download" filesize="62"><media:hash algo="md5">fa3997b86f6ecd31617ea05fe0845aab</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha256/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.exe.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461877</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.exe.sha256/download" filesize="86"><media:hash algo="md5">6b5446f420e6d01ca08441f8143de360</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha1/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:11:07 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461871</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha1/download" filesize="61"><media:hash algo="md5">1e51bc6abf1c8db53afa6e882d3ddf5c</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha256/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:35 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461872</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.sha256/download" filesize="85"><media:hash algo="md5">9b2aae00db42cb47ccf0aba756c6c1a4</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:11:07 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461868</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">7-zip archive data</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/octet-stream; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z/download" filesize="20599467"><media:hash algo="md5">1224fe946ab7d017d8cdf44d9fff1444</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.asc/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:10:58 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461869</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.asc/download" filesize="190"><media:hash algo="md5">3313ccc88f96d4e955d811f8acc5ba68</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.md5/download</guid>
+      <pubDate>Mon, 15 Apr 2013 17:11:07 UT</pubDate>
+      <description><![CDATA[/2.0.6/win32/vlc-2.0.6-win32.7z.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461870</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/win32/vlc-2.0.6-win32.7z.md5/download" filesize="53"><media:hash algo="md5">2b8d7f5f5117beb507c0f3cc5bc72f4c</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz/download</guid>
+      <pubDate>Fri, 12 Apr 2013 10:45:47 UT</pubDate>
+      <description><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461863</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">POSIX tar archive</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz/download" filesize="442280"><media:hash algo="md5">6b39a8e7739ef1b7cd83783a95a837e0</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.asc/download</guid>
+      <pubDate>Fri, 12 Apr 2013 10:45:47 UT</pubDate>
+      <description><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461864</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.asc/download" filesize="190"><media:hash algo="md5">8d077827705abb5dae28bf47867914f2</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.md5/download</guid>
+      <pubDate>Fri, 12 Apr 2013 10:45:47 UT</pubDate>
+      <description><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461865</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.md5/download" filesize="57"><media:hash algo="md5">7c4e716cf6f04194ecfd480cee6a04a3</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha1/download</guid>
+      <pubDate>Fri, 12 Apr 2013 10:45:47 UT</pubDate>
+      <description><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461866</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha1/download" filesize="65"><media:hash algo="md5">5f83285d9b0b4b4c3bf91230ed3c5e05</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha256/download</guid>
+      <pubDate>Fri, 12 Apr 2013 10:45:47 UT</pubDate>
+      <description><![CDATA[/2.0.6/npapi-vlc-2.0.6.tar.xz.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461867</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.6/npapi-vlc-2.0.6.tar.xz.sha256/download" filesize="89"><media:hash algo="md5">0da6865d0fdb35728034b08cdd5858c9</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha256/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:58 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461862</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha256/download" filesize="89"><media:hash algo="md5">ffe2c1897088379c0ca57046943e0b4a</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha1/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:58 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461861</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.sha1/download" filesize="65"><media:hash algo="md5">0fe20d9a88fb35bad840a15fdd9ff597</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.md5/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461860</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.md5/download" filesize="57"><media:hash algo="md5">8827b66e7e7cd9c7b043e70cb19a96d5</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.asc/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:58 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461859</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg.asc/download" filesize="190"><media:hash algo="md5">3bbe165d061553c0a4ec901a16d5d1e4</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:26:50 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-powerpc.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461858</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">data (bzip2 compressed data)</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-powerpc.dmg/download" filesize="33945421"><media:hash algo="md5">3fb6a4b088d982c26f4c9da4a6660bc4</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:26:25 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461853</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">data (bzip2 compressed data)</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-bzip2; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg/download" filesize="33591457"><media:hash algo="md5">d9735e0a8cbea5a4139bfa33c0568528</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.asc/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461854</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.asc/download" filesize="190"><media:hash algo="md5">14ca790b742f8188421da69bfc421794</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.md5/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461855</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.md5/download" filesize="57"><media:hash algo="md5">db36530ffe0944c5c28c15881ef20150</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha1/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461856</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha1/download" filesize="65"><media:hash algo="md5">553e7516196dd5b2ad24cca327c34221</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha256/download</guid>
+      <pubDate>Fri, 21 Feb 2014 17:31:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461857</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/macosx/vlc-2.0.10-intel32.dmg.sha256/download" filesize="89"><media:hash algo="md5">bfaa5955d8b2673bd2d1f4159b63c44e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/vlc-2.0.10.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz/download</guid>
+      <pubDate>Fri, 21 Feb 2014 16:24:59 UT</pubDate>
+      <description><![CDATA[/2.0.10/vlc-2.0.10.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461848</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">POSIX tar archive</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz/download" filesize="18747456"><media:hash algo="md5">2fe96f0d85b7075a0ca1a733c6d8027e</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.asc/download</guid>
+      <pubDate>Fri, 21 Feb 2014 16:24:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461849</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.asc/download" filesize="190"><media:hash algo="md5">a443a17f332287c66767c3c4c0917c63</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.md5/download</guid>
+      <pubDate>Fri, 21 Feb 2014 16:24:59 UT</pubDate>
+      <description><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461850</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.md5/download" filesize="52"><media:hash algo="md5">c3bc16a04a6b9563a2c6356a438de189</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha1/download</guid>
+      <pubDate>Fri, 21 Feb 2014 16:24:59 UT</pubDate>
+      <description><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461851</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha1/download" filesize="60"><media:hash algo="md5">573b2e224a100ef8096bc896516ef722</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha256/download</guid>
+      <pubDate>Fri, 21 Feb 2014 16:24:57 UT</pubDate>
+      <description><![CDATA[/2.0.10/vlc-2.0.10.tar.xz.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461852</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.0.10/vlc-2.0.10.tar.xz.sha256/download" filesize="84"><media:hash algo="md5">e7712155bd2be61c53ef525aac21d8b7</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.6/vlc-2.1.6.tar.xz]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz/download</guid>
+      <pubDate>Fri, 27 Feb 2015 11:19:19 UT</pubDate>
+      <description><![CDATA[/2.1.6/vlc-2.1.6.tar.xz]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461840</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">POSIX tar archive</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/x-xz; charset=binary" url="https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz/download" filesize="19437284"><media:hash algo="md5">6de050559fbb1456b35303f04705145d</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.asc]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.asc/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.asc/download</guid>
+      <pubDate>Fri, 27 Feb 2015 11:19:06 UT</pubDate>
+      <description><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.asc]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461841</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">PGP signature</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="application/pgp-signature; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.asc/download" filesize="181"><media:hash algo="md5">67710f3a95e9126237fc84c27d7ee810</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.md5]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.md5/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.md5/download</guid>
+      <pubDate>Fri, 27 Feb 2015 11:19:06 UT</pubDate>
+      <description><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.md5]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461842</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.md5/download" filesize="51"><media:hash algo="md5">89f55b57f9df200e56bb15a7fbb79774</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha1/download</guid>
+      <pubDate>Fri, 27 Feb 2015 11:19:06 UT</pubDate>
+      <description><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461843</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha1/download" filesize="59"><media:hash algo="md5">54b77391d19e10c26fe5e59894159693</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha256/download</guid>
+      <pubDate>Fri, 27 Feb 2015 11:19:19 UT</pubDate>
+      <description><![CDATA[/2.1.6/vlc-2.1.6.tar.xz.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461844</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.6/vlc-2.1.6.tar.xz.sha256/download" filesize="83"><media:hash algo="md5">8772d86668c1ac0750b441de285ebe90</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.5/win64/old/vlc-2.1.5.xpi.sha256]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha256/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha256/download</guid>
+      <pubDate>Wed, 30 Jul 2014 10:44:31 UT</pubDate>
+      <description><![CDATA[/2.1.5/win64/old/vlc-2.1.5.xpi.sha256]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461839</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha256/download" filesize="80"><media:hash algo="md5">a8c333dcbc3655516daeed59307b1a99</media:hash></media:content>
+    </item>
+    <item>
+      <title><![CDATA[/2.1.5/win64/old/vlc-2.1.5.xpi.sha1]]></title>
+      <link>https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha1/download</link>
+      <guid>https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha1/download</guid>
+      <pubDate>Wed, 30 Jul 2014 10:44:30 UT</pubDate>
+      <description><![CDATA[/2.1.5/win64/old/vlc-2.1.5.xpi.sha1]]></description>
+      <files:sf-file-id xmlns:files="https://sourceforge.net/api/files.rdf#">25461838</files:sf-file-id>
+      <files:extra-info xmlns:files="https://sourceforge.net/api/files.rdf#">text</files:extra-info>
+      <media:content xmlns:media="http://video.search.yahoo.com/mrss/" type="text/plain; charset=us-ascii" url="https://sourceforge.net/projects/vlc/files/2.1.5/win64/old/vlc-2.1.5.xpi.sha1/download" filesize="56"><media:hash algo="md5">5e63c89dd7a900e32c8dacbc5ceb77b8</media:hash></media:content>
+    </item>
+  </channel>
+</rss>
