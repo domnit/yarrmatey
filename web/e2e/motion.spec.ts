@@ -304,6 +304,30 @@ test.describe('holding a post', () => {
     expect(await page.locator('.feed').evaluate((e: Element) => e.scrollTop)).toBe(top)
   })
 
+  test("the phone's own long press doesn't take the finger away", async ({ page }) => {
+    const { post, f, y } = await hold(page, 'Friend post 5')
+    await expect(ring(page)).toBeVisible()
+    // Android sends this under a finger that's still down. Left alone, Chrome
+    // ends the touch, and sliding does nothing.
+    const stopped = () => page.evaluate(y => !document.elementFromPoint(200, y)!.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType: 'touch' })), y)
+    expect(await stopped()).toBe(true)
+    const to = await spot(page, 'Save to Read later')
+    await f.to(to.x, to.y)
+    expect(await stopped()).toBe(true)
+    await f.lift()
+    await expect(post).toContainText('Saved')
+    await expect(page.locator('.sheet')).toHaveCount(0)
+  })
+
+  test('opens soon enough to press and slide in one go', async ({ page }) => {
+    const { post, f } = await hold(page, 'Friend post 5')
+    await page.waitForTimeout(340) // sooner than Android's own long press, 400
+    const { x, y } = await spot(page, 'Save to Read later')
+    await f.to(x, y)
+    await f.lift()
+    await expect(post).toContainText('Saved')
+  })
+
   test('letting go without sliding leaves it open to tap', async ({ page }) => {
     const { post, f } = await hold(page, 'Friend post 5')
     await expect(ring(page)).toBeVisible()

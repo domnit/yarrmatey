@@ -5,13 +5,13 @@ import { buzz, holding, noClick, SLOP } from './gestures.ts'
 import { back, push } from './nav.ts'
 import { Icon, type MenuItem } from './parts.tsx'
 
-const HOLD = 400 // ms, a little before Android's own long press
+const HOLD = 300 // ms, well before Android's own long press, usually at 400
 
 export interface Choices { title: string; items: MenuItem[] }
 
 function Ring({ title, items, place }: Choices & { place: Place }) {
   return (
-    <div class="ring" role="dialog" aria-label={title}>
+    <div class="ring" role="dialog" aria-label={title} onContextMenu={e => e.preventDefault()}>
       {items.map((it, i) => (
         <button type="button" key={it.label} aria-label={it.label} onClick={() => back(it.run)}
           style={{ left: place.centre.x + 'px', top: place.centre.y + 'px', '--x': place.points[i].x - place.centre.x + 'px', '--y': place.points[i].y - place.centre.y + 'px' }}>
@@ -79,6 +79,11 @@ export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLEl
     // Only while the choices are up. Otherwise the browser scrolls as usual.
     const still = (e: TouchEvent) => { if (open && e.cancelable) e.preventDefault() }
 
+    // Android's long press comes while the finger is down, and lands on the
+    // choices now under it. Unless it's stopped, Chrome ends the touch there.
+    const own = (e: Event) => { if (open) { e.preventDefault(); e.stopPropagation() } }
+
+    addEventListener('contextmenu', own, { capture: true })
     root.addEventListener('pointerdown', down)
     root.addEventListener('pointermove', move)
     root.addEventListener('pointerup', up)
@@ -86,6 +91,7 @@ export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLEl
     root.addEventListener('touchmove', still, { passive: false })
     return () => {
       reset()
+      removeEventListener('contextmenu', own, { capture: true })
       root.removeEventListener('pointerdown', down)
       root.removeEventListener('pointermove', move)
       root.removeEventListener('pointerup', up)
