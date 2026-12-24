@@ -40,7 +40,7 @@ button:disabled { opacity: .45; cursor: default; }
 .layer { animation: slide 190ms ease-out; will-change: transform; }
 .layer.leaving { transform: translate3d(100%, 0, 0); transition: transform 180ms ease-in; animation: none; pointer-events: none; }
 @keyframes slide { from { transform: translate3d(100%, 0, 0); } }
-.layer.over { background: rgb(0 0 0 / .4); display: flex; flex-direction: column; justify-content: flex-end; animation: fade 120ms; }
+.layer.over { z-index: 6; background: rgb(0 0 0 / .4); display: flex; flex-direction: column; justify-content: flex-end; animation: fade 120ms; }
 .layer.over.leaving { transform: none; opacity: 0; transition: opacity 120ms; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .layer, .layer.over { animation: none; } }
@@ -61,7 +61,7 @@ li.swipe { content-visibility: auto; contain-intrinsic-size: auto 61px; }
 .sub { display: block; color: var(--quiet); font-size: .875rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 time { color: var(--quiet); font-size: .8125rem; white-space: nowrap; }
 .top time { margin-left: auto; padding-left: 6px; }
-.unread .name, .unread h3 { font-weight: 700; }
+.unread .name, .unread .post h3 { font-weight: 700; }
 .unread .sub { color: var(--ink); }
 .muted .name { color: var(--quiet); }
 .count { flex: none; min-width: 1.5em; text-align: right; color: var(--accent); font-weight: 700; font-size: .875rem; font-variant-numeric: tabular-nums; }
@@ -74,7 +74,7 @@ time { color: var(--quiet); font-size: .8125rem; white-space: nowrap; }
 .section h2 { font-size: .875rem; font-weight: 400; color: var(--quiet); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .section.unread h2 { font-weight: 700; color: var(--ink); }
 .section .go { font-size: .875rem; padding-right: 8px; }
-.section:last-child .main { padding-right: 8px; }
+.section .main:last-child { padding-right: 44px; }
 
 /* Feed */
 .post { padding: 12px 0 12px 16px; gap: 12px; cursor: pointer; }
@@ -151,6 +151,7 @@ audio, video { width: 100%; }
 .notice span { flex: 1 1 55%; }
 .notice button, .button { font-weight: 700; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
 .toast { position: fixed; inset: auto 12px calc(64px + var(--bottom)); z-index: 5; pointer-events: none; display: flex; justify-content: center; }
+#app:has(.tab:not(.off) .choices, .layer .choices, .layer .tools) .toast { bottom: calc(136px + var(--bottom)); }
 .toast > div { pointer-events: auto; max-width: 28rem; display: flex; align-items: center; min-height: 48px; background: var(--bar); color: var(--on-bar); border-radius: 6px; font-size: .9375rem; }
 .toast span { padding: 8px 16px; overflow-wrap: anywhere; }
 .toast span:empty { display: none; }

@@ -189,7 +189,7 @@ test.describe('catch up', () => {
 test.describe('safety', () => {
   test('nothing in a post runs', async ({ page }) => {
     const outside: string[] = []
-    page.on('request', r => { if (!new URL(r.url()).hostname === 'localhost') outside.push(r.url()) })
+    page.on('request', r => { if (new URL(r.url()).hostname !== 'localhost') outside.push(r.url()) })
     await start(page)
     await open(page, 'Hostile')
     await page.locator('article h3', { hasText: 'Hostile post 2' }).tap()

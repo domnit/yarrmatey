@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"os/exec"
 	"strconv"
-	"syscall"
+	"sync"
 	"time"
 )
 
@@ -36,14 +36,21 @@ type Platform interface {
 func New(name string) (Platform, error) {
 	switch name {
 	case "", "sprite":
-		return &sprite{sock: "/.sprite/api.sock", service: "reader", env: "/.sprite/bin/sprite-env"}, nil
+		return &sprite{sock: "/.sprite/api.sock", service: "http", env: "/.sprite/bin/sprite-env", wait: 5 * time.Second}, nil
 	case "local":
 		return local{}, nil
 	}
 	return nil, errors.New("unknown platform; use sprite or local")
 }
 
-type sprite struct{ sock, service, env string }
+type sprite struct {
+	// service is always "http": that's the one a Sprite's address reaches.
+	sock, service, env string
+	wait               time.Duration
+
+	mu    sync.Mutex
+	holds int
+}
 
 func (*sprite) Name() string                           { return "sprite" }
 func (*sprite) Listen(port int) string                 { return ":" + strconv.Itoa(port) }
@@ -60,33 +67,50 @@ func (p *sprite) Private() bool {
 			return d.DialContext(ctx, "unix", p.sock)
 		},
 	}}
-	res, err := c.Get("http://sprite/v1/services/" + p.service)
+	req, err := http.NewRequest("GET", "http://sprite/v1/services/"+p.service, nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Sprites-Api-Version", "2026-12-01") // without it, Sprites 1's shapes
+	res, err := c.Do(req)
 	if err != nil {
 		return false
 	}
 	defer res.Body.Close()
-	var s struct {
+	type service struct {
 		Exposure string `json:"exposure"`
 	}
-	return res.StatusCode == 200 && json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&s) == nil && s.Exposure == "authenticated"
+	var reply struct {
+		service
+		Data *service `json:"data"`
+	}
+	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&reply) != nil {
+		return false
+	}
+	if reply.Data != nil {
+		return reply.Data.Exposure == "authenticated"
+	}
+	return reply.Exposure == "authenticated"
 }
 
 func (p *sprite) KeepAwake() func() {
-	cmd := exec.Command(p.env, "keep-awake", "--for", "5m")
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	if cmd.Start() != nil {
-		return func() {} // worth fetching anyway; the daily run catches up
-	}
-	done := make(chan struct{})
-	go func() { cmd.Wait(); close(done) }()
-	return func() {
-		syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
-		select {
-		case <-done:
-		case <-time.After(2 * time.Second):
-			syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	p.mu.Lock()
+	p.holds++
+	p.keepAwake("--for", "5m") // a failure is fine; the daily run catches up
+	p.mu.Unlock()
+	return sync.OnceFunc(func() {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		if p.holds--; p.holds == 0 {
+			p.keepAwake("--release")
 		}
-	}
+	})
+}
+
+func (p *sprite) keepAwake(args ...string) {
+	ctx, cancel := context.WithTimeout(context.Background(), p.wait)
+	defer cancel()
+	exec.CommandContext(ctx, p.env, append([]string{"keep-awake"}, args...)...).Run()
 }
 
 type local struct{}

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestDefaultIsSprite(t *testing.T) {
@@ -20,7 +21,7 @@ func TestDefaultIsSprite(t *testing.T) {
 func TestSpritePrivacy(t *testing.T) {
 	reply, status := "", 200
 	sock := filepath.Join(t.TempDir(), "api.sock")
-	p := &sprite{sock: sock, service: "reader"}
+	p := &sprite{sock: sock, service: "http"}
 	if p.Private() {
 		t.Error("private with no control socket")
 	}
@@ -29,7 +30,7 @@ func TestSpritePrivacy(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v1/services/reader" {
+		if r.URL.Path != "/v1/services/http" {
 			t.Errorf("asked for %s", r.URL.Path)
 		}
 		w.WriteHeader(status)
@@ -43,6 +44,8 @@ func TestSpritePrivacy(t *testing.T) {
 		want   bool
 	}{
 		{`{"name":"reader","exposure":"authenticated"}`, 200, true},
+		{`{"data":{"exposure":"authenticated"}}`, 200, true}, {`{"data":{"exposure":"public"}}`, 200, false},
+		{`{"exposure":"authenticated","data":{"exposure":"public"}}`, 200, false},
 		{`{"exposure":"public"}`, 200, false}, {`{"exposure":""}`, 200, false}, {`{}`, 200, false}, {`nope`, 200, false},
 		{`{"exposure":"authenticated"}`, 500, false}, {`{"exposure":"AUTHENTICATED "}`, 200, false},
 	} {
@@ -53,24 +56,37 @@ func TestSpritePrivacy(t *testing.T) {
 	}
 }
 
+// The hold belongs to the whole Sprite, so it ends only with the last run.
 func TestSpriteKeepAwake(t *testing.T) {
 	dir := t.TempDir()
 	log := filepath.Join(dir, "log")
 	bin := filepath.Join(dir, "sprite-env")
-	os.WriteFile(bin, []byte("#!/bin/sh\necho \"$@\" >> "+log+"\nexec sleep 60\n"), 0o755)
-	p := &sprite{sock: "/none", env: bin}
-	release := p.KeepAwake()
-	for range 200 {
-		if b, _ := os.ReadFile(log); len(b) > 0 {
-			break
+	os.WriteFile(bin, []byte("#!/bin/sh\necho \"$@\" >> "+log+"\n"), 0o755)
+	p := &sprite{sock: "/none", env: bin, wait: 5 * time.Second}
+	logged := func(want string) {
+		t.Helper()
+		if b, _ := os.ReadFile(log); string(b) != want {
+			t.Errorf("%q, want %q", b, want)
 		}
-		waitABit()
 	}
-	release()
-	if b, _ := os.ReadFile(log); string(b) != "keep-awake --for 5m\n" {
-		t.Errorf("%q", b)
-	}
+	one := p.KeepAwake()
+	two := p.KeepAwake()
+	hold := "keep-awake --for 5m\n"
+	logged(hold + hold)
+	one()
+	logged(hold + hold)
+	two()
+	two()
+	logged(hold + hold + "keep-awake --release\n")
 	(&sprite{env: "/does/not/exist"}).KeepAwake()() // must not fail the fetch
+
+	stuck := filepath.Join(dir, "stuck")
+	os.WriteFile(stuck, []byte("#!/bin/sh\nexec sleep 60\n"), 0o755)
+	start := time.Now()
+	(&sprite{env: stuck, wait: 50 * time.Millisecond}).KeepAwake()()
+	if time.Since(start) > 5*time.Second {
+		t.Error("a stuck command held up the fetch")
+	}
 }
 
 func TestLocal(t *testing.T) {
