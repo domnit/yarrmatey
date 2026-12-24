@@ -1,7 +1,7 @@
 // The spec's limits, on a full-size copy: 300 sources and 10,000 posts.
 // A computer is faster than a phone, so these catch regressions only.
 import { expect, test } from '@playwright/test'
-import { open, start } from './help.ts'
+import { desk, open, start } from './help.ts'
 
 test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
   test.setTimeout(90000)
@@ -62,4 +62,37 @@ test('memory stays level after opening many feeds', async ({ page }) => {
   const before = await nodes()
   for (let i = 0; i < 12; i++) await visit()
   expect((await nodes()) - before).toBeLessThan(400)
+})
+
+test.describe('in a wide window', () => {
+  test.use(desk)
+
+  test('keys stay quick with 300 sources and 10,000 posts', async ({ page }) => {
+    test.setTimeout(90000)
+    await start(page, 'large')
+    await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(300)
+    await page.waitForTimeout(1500)
+    /** From the key to the picture after it, the slowest of a few but the worst. */
+    const time = async (key: string, shiftKey = false) => {
+      const all = await page.evaluate(async ([key, shiftKey]) => {
+        const took: number[] = []
+        for (let i = 0; i < 12; i++) {
+          const t = performance.now()
+          document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: key as string, shiftKey: shiftKey as boolean, bubbles: true, cancelable: true }))
+          await new Promise(r => requestAnimationFrame(() => setTimeout(r)))
+          took.push(performance.now() - t)
+          await new Promise(r => setTimeout(r, 230))
+        }
+        return took.sort((a, b) => a - b)
+      }, [key, shiftKey] as const)
+      return all.at(-2)!
+    }
+    const source = await time('J', true), post = await time('j')
+    await page.keyboard.press('Escape')
+    const row = await time('ArrowDown')
+    console.log(`source ${source.toFixed(0)} ms, post ${post.toFixed(0)} ms, row ${row.toFixed(0)} ms`)
+    expect(source).toBeLessThan(100)
+    expect(post).toBeLessThan(100)
+    expect(row).toBeLessThan(100)
+  })
 })

@@ -1,6 +1,6 @@
 // A wide window: the source list stays, and everything else opens beside it.
 import { expect, test, type Page } from '@playwright/test'
-import { click, cur, desk, front, menu, post, row, start, title } from './help.ts'
+import { click, cur, desk, drag, finger, front, menu, post, row, start, title } from './help.ts'
 
 test.use(desk)
 
@@ -333,6 +333,37 @@ test.describe('with a mouse', () => {
     expect((await box(page.locator('.card.front'))).x).toBe((await box(title(page))).x)
   })
 
+  test('settings line up with their heading, in any window', async ({ page }) => {
+    await start(page)
+    const off = async (inner: string) => (await box(page.locator('.layer:not(.leaving) ' + inner).first())).x - (await box(title(page))).x
+    for (const width of [1440, 920]) {
+      await page.setViewportSize({ width, height: 700 })
+      await page.getByLabel('Settings', { exact: true }).click()
+      await expect(title(page)).toHaveText('Settings')
+      expect(await off('.form > p')).toBe(0)
+      await page.getByLabel('Add a source').click()
+      await expect(title(page)).toHaveText('Add a source')
+      expect(await off('.form input')).toBe(0)
+      expect((await box(page.locator('.layer:not(.leaving) .form button').first())).width).toBeLessThan(200)
+    }
+  })
+
+  test('text can be selected, and stays so when the pointer goes on', async ({ page }) => {
+    await start(page)
+    await click(page, 'Friend')
+    const p = post(page, 'Friend post 4').locator('.body p').first(), b = await box(p)
+    await page.mouse.move(b.x + 2, b.y + 8)
+    await page.mouse.down()
+    await page.mouse.move(b.x + 200, b.y + 8, { steps: 5 })
+    await page.mouse.up()
+    const chosen = () => page.evaluate(() => String(getSelection()))
+    const text = await chosen()
+    expect(text.length).toBeGreaterThan(10)
+    await post(page, 'Friend post 6').hover()
+    await expect(cur(page)).toHaveText(['Friend post 6'])
+    expect(await chosen()).toBe(text)
+  })
+
   test('a press on a card still opens it', async ({ page }) => {
     await start(page)
     const first = await front(page)
@@ -348,5 +379,44 @@ test.describe('with a mouse', () => {
     await page.getByLabel('Mark Daily read').click()
     const t = await box(page.locator('.toast > div'))
     expect(Math.abs(t.x + t.width / 2 - (288 + 1440) / 2)).toBeLessThan(8)
+  })
+})
+
+test.describe('on a tablet', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true })
+
+  test('the gestures are still there', async ({ page }) => {
+    await start(page)
+    const r = await box(row(page, 'Friend'))
+    await drag(page, [r.x + 60, r.y + 16], [r.x + 270, r.y + 16])
+    await expect(page.locator('.toast')).toContainText('Marked Friend read')
+    await page.locator('.toast button').tap()
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+    await page.waitForTimeout(400)
+    await row(page, 'Friend').locator('.main').tap()
+    await expect(cur(page)).toHaveText(['Friend post 4'])
+    const p = await box(post(page, 'Friend post 5').locator('.post'))
+    await drag(page, [p.x + 500, p.y + 40], [p.x + 150, p.y + 44])
+    await expect(page.locator('.toast')).toContainText('Saved to Read later')
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await page.waitForTimeout(400)
+    const f = await finger(page, p.x + 200, p.y + 40)
+    await expect(page.locator('.ring')).toBeVisible()
+    await f.lift()
+    await expect(page.locator('.ring button').first()).toBeInViewport({ ratio: 1 })
+    await page.goBack()
+    await expect(page.locator('.ring')).toHaveCount(0)
+    // The whole source goes back to the right, off Catch up.
+    await drag(page, [p.x + 100, p.y + 300], [p.x + 640, p.y + 300])
+    await expect(title(page)).toHaveText('Catch up')
+  })
+
+  test('its rows show their buttons, with nothing to point with', async ({ page }) => {
+    await start(page)
+    await expect(row(page, 'Friend').getByLabel('Options for Friend')).toBeVisible()
+    await expect(row(page, 'Friend').locator('.tools')).toHaveCSS('opacity', '1')
+    await expect(row(page, 'Friend').locator('.count')).toBeVisible()
+    await row(page, 'Friend').getByLabel('Options for Friend').tap()
+    await expect(menu(page).getByText('Mark read')).toBeVisible()
   })
 })

@@ -4,7 +4,8 @@ import { click, cur, desk, focus, front, post, row, start, title } from './help.
 
 test.use(desk)
 
-const press = async (page: Page, ...keys: string[]) => { for (const k of keys) await page.keyboard.press(k) }
+/** Playwright types a capital without Shift, as Caps Lock does. A person holds it. */
+const press = async (page: Page, ...keys: string[]) => { for (const k of keys) await page.keyboard.press(/^[A-Z]$/.test(k) ? 'Shift+' + k : k) }
 const count = (page: Page, name: string) => row(page, name).locator('.count')
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving) span')
 const read = async (page: Page, name: string, first: string) => { await click(page, name); await expect(cur(page)).toHaveText([first]) }
@@ -206,6 +207,25 @@ test.describe('keys stay out of the way', () => {
     const top = () => page.locator('.scroll.feed').evaluate(e => e.scrollTop), was = await top()
     await press(page, 'Space')
     await expect.poll(top).toBeGreaterThan(was + 300)
+  })
+
+  test('Caps Lock changes nothing', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend', 'Friend post 4')
+    await page.keyboard.press('J') // without Shift
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await expect(title(page)).toHaveText('Friend')
+  })
+
+  test('going through many sources keeps none of them', async ({ page }) => {
+    await start(page)
+    const cdp = await page.context().newCDPSession(page)
+    const nodes = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Memory.getDOMCounters')).nodes }
+    const round = async (n: number) => { for (let i = 0; i < n; i++) { await press(page, 'J'); await expect(page.locator('.feed article').first()).toBeVisible() } }
+    await round(8)
+    const was = await nodes()
+    await round(24)
+    expect(await nodes()).toBeLessThan(was * 1.3)
   })
 
   test('they work in a small window too', async ({ page }) => {

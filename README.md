@@ -4,6 +4,9 @@ A quiet feed reader for one person. A small Go server checks your feeds once a
 day; an installable web app works from its own copy, so it opens at once and
 works offline.
 
+On a phone it works by touch. In a wide window the source list stays beside what
+you read, and everything has a key: press `?` to see them.
+
 ## Try it
 
 Needs Go 1.27, Node 22 and Make.

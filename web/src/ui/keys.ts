@@ -47,7 +47,8 @@ const again = new Set(['j', 'k', 'ArrowDown', 'ArrowUp']) // what holding a key 
 
 document.addEventListener('keydown', e => {
   const on = e.target as Element, ctrl = e.ctrlKey || e.metaKey
-  const key = !ctrl && !e.altKey ? e.key : ctrl && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' ? 'undo' : ''
+  const plain = /^[a-z]$/i.test(e.key) ? e.key[e.shiftKey ? 'toUpperCase' : 'toLowerCase']() : e.key // whatever Caps Lock says
+  const key = !ctrl && !e.altKey ? plain : ctrl && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' ? 'undo' : ''
   if (!key || e.defaultPrevented || e.isComposing || (typing(on) && key !== 'Escape')) return
   const run = key === 'Escape' ? leave() : find(key, on)
   if (!run) return
@@ -94,7 +95,7 @@ function leave(): Run {
 let last: HTMLElement | null = null // what had it last
 let place: HTMLElement | null = null // and last outside any menu
 let lastRow = { name: '', at: -1 } // where that was in the source list
-const openers = new Map<number, HTMLElement | null>() // what had it when each screen opened
+const openers = new Map<number, HTMLElement | null>() // what had it when each open screen opened
 let was: { layer?: Layer; tab: number; asked: number } = { tab: 0, asked: 0 }
 
 const give = (el: HTMLElement) => {
@@ -143,13 +144,15 @@ export function moved(now: typeof was) {
   const from = was
   was = now
   if (!wide.matches && !keyed) return
+  const opener = from.layer && openers.get(from.layer.key)
+  for (const key of openers.keys()) if (!nav.layers.some(l => l.key === key && !l.leaving)) openers.delete(key)
   if (now.layer && !openers.has(now.layer.key)) {
     openers.set(now.layer.key, place)
     return home()
   }
   if (!wide.matches && from.layer?.row && !now.layer && !now.tab) return toRow(rowOf(from.layer.row))
-  const opener = from.layer && from.layer !== now.layer && from.tab === now.tab && from.asked === now.asked && !(wide.matches && from.layer.row) ? openers.get(from.layer.key) : null
-  if (opener && reachable(opener)) give(opener)
+  const closed = from.layer !== now.layer && from.tab === now.tab && from.asked === now.asked
+  if (closed && opener && !(wide.matches && from.layer!.row) && reachable(opener)) give(opener)
   else home()
 }
 
@@ -157,7 +160,7 @@ export function moved(now: typeof was) {
  *  its place. */
 function recover() {
   const now = document.activeElement
-  if (!(last ? wide.matches || keyed : keyed) || (now && now !== document.body && reachable(now))) return
+  if (!(last ? wide.matches || keyed : keyed) || (now && now !== document.body && !now.closest('[inert]'))) return
   if (last && reachable(last)) return give(last) // it was only moved
   const all = rows().filter(reachable)
   const row = lastRow.at < 0 ? undefined : all.find(r => r.dataset.row === lastRow.name) ?? all[Math.min(lastRow.at, all.length - 1)]

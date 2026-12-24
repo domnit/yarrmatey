@@ -41,6 +41,19 @@ What the owner has asked for. Hold new work to it.
 - **Leave the browser what it does well**, such as its menu on a held picture.
 - **Few settings**, each a plain choice between things people would really pick.
 
+In a wide window, and with keys:
+
+- **The list stays, everything else opens beside it.** One readable column in
+  the middle, with the time and the buttons in its margins.
+- **Everything has a key**, and `web/src/ui/KeyList.tsx` lists it. Right is done
+  and left is keep, everywhere. A button's tooltip says its key.
+- **One post is current**, always one that shows. The pointer, scrolling and
+  keys all move it. Going on with `j` reads the post it leaves.
+- **The focus shows and is never lost.** What closes gives it back; when
+  something goes, it's on what took its place. The list is one stop for Tab.
+- **The browser keeps its keys and its menu**, but for Undo and for the menu on
+  a source.
+
 ## Working here
 
 - `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at
@@ -48,6 +61,9 @@ What the owner has asked for. Hold new work to it.
 - Write the failing test first.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
+- A window is wide from 900 px: `web/src/ui/wide.ts` and `style.css` must match.
+- A screen's keys go through `useKeys` in `web/src/ui/keys.ts`, never its own
+  listener.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.

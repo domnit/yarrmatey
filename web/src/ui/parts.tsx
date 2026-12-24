@@ -163,7 +163,7 @@ export function openMenu(title: string, items: (MenuItem | false | undefined | n
 function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
   const [v, set] = useState(value)
   const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); ref.current?.select() }, [])
+  useLayoutEffect(() => { ref.current?.focus({ preventScroll: true }); ref.current?.select() }, []) // before anything can be typed
   return (
     <Sheet title={title}><form onSubmit={e => { e.preventDefault(); back(() => save(v.trim())) }}>
       <h2>{title}</h2>
