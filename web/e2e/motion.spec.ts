@@ -1,7 +1,7 @@
 // How things move: they follow the finger, say what letting go will do, and
 // finish the movement the finger began.
 import { expect, test } from '@playwright/test'
-import { card, finger, place, seen, start } from './help.ts'
+import { card, drag, finger, open, place, row, seen, start, swipe } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 const counter = (page: any) => page.locator('.tab:not(.off) .deckbar span').first()
@@ -140,5 +140,102 @@ test.describe('catch up cards', () => {
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
     await expect(page.locator('.card.gone')).toHaveCount(0, { timeout: 60 })
     await expect(counter(page)).toHaveText('2 of 4')
+  })
+})
+
+test.describe('screens', () => {
+  const layers = (page: any) => page.locator('.layer')
+  const tabs = (page: any) => page.locator('.tabs')
+  const opened = async (page: any, n = 1) => { await expect(layers(page)).toHaveCount(n); await page.waitForTimeout(260) }
+
+  test('a screen follows the finger off to the right, uncovering what it lay on', async ({ page }) => {
+    await start(page)
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await opened(page)
+    const covered = await place(tabs(page))
+    const f = await finger(page, 100, 400)
+    await f.to(210, 400)
+    const left = await layers(page).evaluate((e: Element) => e.getBoundingClientRect().x)
+    expect(left).toBeGreaterThan(80)
+    expect(left).toBeLessThanOrEqual(110)
+    expect((await place(tabs(page))).x).toBeGreaterThan(covered.x + 5) // drifts back into place
+    const shade = await seen(page.locator('.shade'))
+    expect(shade).toBeGreaterThan(0.4)
+    expect(shade).toBeLessThan(0.95)
+    await f.to(120, 400) // changed my mind
+    await f.lift()
+    await page.waitForTimeout(260)
+    expect(await layers(page).evaluate((e: Element) => e.getBoundingClientRect().x)).toBe(0)
+    const g = await finger(page, 100, 400)
+    await g.to(300, 400)
+    await g.lift()
+    await expect(layers(page)).toHaveCount(0)
+    await page.waitForTimeout(260)
+    expect(await tabs(page).evaluate((e: HTMLElement) => [e.getBoundingClientRect().x, e.style.transform, e.style.transition])).toEqual([0, '', ''])
+    await expect(page.locator('.shade')).toHaveCount(0)
+  })
+
+  test('that works on every screen, wherever it was opened from', async ({ page }) => {
+    await start(page)
+    const away = async (y: number) => { await drag(page, [100, y], [340, y]); await expect(layers(page)).toHaveCount(0); await page.waitForTimeout(400) }
+    await page.getByLabel('Add a source').tap()
+    await opened(page)
+    await away(500)
+    await page.getByLabel('Options for Daily').tap()
+    await page.locator('.sheet').getByText('Settings').tap()
+    await expect(page.locator('.layer:not(.over) .address')).toBeVisible()
+    await opened(page)
+    await away(200) // over a button, which must not be pressed
+    await page.getByLabel(/^Catch up on People/).tap()
+    await opened(page)
+    await swipe(page, card(page), 'right') // the card, not the screen
+    await expect(layers(page)).toHaveCount(1)
+    await away(26) // by its title bar
+    await page.goto('/')
+    await open(page, 'Friend')
+    await opened(page)
+    await page.goBack() // the history still matches the screens
+    await expect(layers(page)).toHaveCount(0)
+  })
+
+  test('a menu rises from the bottom and can be pulled back down', async ({ page }) => {
+    await start(page)
+    await page.getByLabel('Options for Daily').tap()
+    await opened(page)
+    const sheet = page.locator('.sheet'), top = () => sheet.evaluate((e: Element) => e.getBoundingClientRect().y)
+    const from = await top()
+    const f = await finger(page, 200, from + 60)
+    await f.to(200, from + 120)
+    expect(await top() - from).toBeGreaterThan(40)
+    expect(await seen(page.locator('.shade'))).toBeLessThan(0.95)
+    await f.to(200, from + 80)
+    await f.lift()
+    await page.waitForTimeout(260)
+    expect(await top()).toBe(from)
+    const g = await finger(page, 200, from + 60)
+    await g.to(200, from + 300)
+    await g.lift()
+    await expect(layers(page)).toHaveCount(0)
+    await expect(row(page, 'Daily').locator('.count')).toHaveText('60') // nothing was chosen
+  })
+
+  test('a menu slides in and out instead of blinking', async ({ page }) => {
+    await start(page)
+    const path = (tap: string) => page.evaluate(tap => new Promise<number[]>(ok => {
+      const ys: number[] = [], t = performance.now()
+      document.querySelector<HTMLElement>(tap)!.click()
+      const look = () => {
+        const s = document.querySelector('.sheet')
+        if (s) ys.push(Math.round(s.getBoundingClientRect().y))
+        performance.now() - t < 400 ? requestAnimationFrame(look) : ok(ys)
+      }
+      requestAnimationFrame(look)
+    }), tap)
+    const inward = await path('li[data-feed] .icon')
+    expect(new Set(inward).size).toBeGreaterThan(3)
+    expect(inward[0]).toBeGreaterThan(inward.at(-1)! + 50)
+    const out = await path('.sheet button:last-child')
+    expect(new Set(out).size).toBeGreaterThan(3)
+    expect(out.at(-1)).toBeGreaterThan(out[0])
   })
 })

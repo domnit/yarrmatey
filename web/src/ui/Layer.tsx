@@ -1,0 +1,48 @@
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { hold, release, useDragDown, useGrip, useSwipe } from './gestures.ts'
+import { back, type Layer as Open } from './nav.ts'
+
+/** What a screen lies on: the screen before it, or the tabs. */
+function beneath(el: HTMLElement): HTMLElement | null {
+  let e = el.previousElementSibling
+  while (e && !e.matches('.tabs, .layer:not(.over, .leaving)')) e = e.previousElementSibling
+  return e as HTMLElement | null
+}
+
+/** One screen or menu over the rest. It leaves the way it came: a screen to
+ *  the right, a menu downwards, under a finger or without one. */
+export function Layer({ layer: l, active, covered }: { layer: Open; active: boolean; covered: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const shade = useRef<HTMLDivElement>(null)
+  const under = useRef<HTMLElement | null>(null)
+  const sheet = () => ref.current!.querySelector<HTMLElement>('.sheet')
+
+  // The stylesheet finishes what the finger began.
+  useLayoutEffect(() => {
+    if (l.leaving) release(ref.current, shade.current, under.current, sheet())
+    return () => release(under.current)
+  }, [l.leaving])
+
+  const paint = (x: number) => {
+    if (!x) return release(shade.current, under.current)
+    const left = 1 - Math.min(1, x / innerWidth)
+    hold(shade.current, '', left)
+    under.current = beneath(ref.current!)
+    hold(under.current, `translate3d(${-20 * left}%,0,0)`)
+  }
+  useSwipe(ref, (side, start) => (l.sheet || side === 'left' || start.closest('.card') ? null
+    : { el: ref.current!, host: ref.current!, paint, commit: () => { back(); return true } }))
+  useDragDown(ref, () => (l.sheet ? sheet() : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
+  useGrip(() => (l.sheet ? sheet() : null))
+
+  const state = (l.sheet ? ' over' : '') + (l.leaving ? ' leaving' : '')
+  return (
+    <>
+      <div class={'shade' + state} ref={shade} />
+      <div class={'layer' + state + (covered ? ' under' : '')} ref={ref} inert={!active}
+        onClick={l.sheet ? e => { if (e.target === e.currentTarget) back() } : undefined}>
+        {l.view()}
+      </div>
+    </>
+  )
+}

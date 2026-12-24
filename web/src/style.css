@@ -38,12 +38,24 @@ button:disabled { opacity: .45; cursor: default; }
 .bar .icon + h1 { padding-left: 4px; }
 .bar h1 button { max-width: 100%; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
 .state { color: var(--quiet); font-size: .8125rem; padding: 0 6px; }
-.layer { animation: slide 190ms ease-out; will-change: transform; }
-.layer.leaving { transform: translate3d(100%, 0, 0); transition: transform 180ms ease-in; animation: none; pointer-events: none; }
-@keyframes slide { from { transform: translate3d(100%, 0, 0); } }
-.layer.over { z-index: 6; background: rgb(0 0 0 / .4); display: flex; flex-direction: column; justify-content: flex-end; animation: fade 120ms; }
-.layer.over.leaving { transform: none; opacity: 0; transition: opacity 120ms; }
-@keyframes fade { from { opacity: 0; } }
+.layer { touch-action: pan-y; will-change: transform; box-shadow: 0 0 24px rgb(0 0 0 / .25); }
+.tabs, .layer { transition: transform var(--ease); }
+.under { transform: translate3d(-20%, 0, 0); }
+.layer.leaving { transform: translate3d(100%, 0, 0); pointer-events: none; }
+.shade { position: fixed; inset: 0; background: rgb(0 0 0 / .3); transition: opacity var(--ease); }
+.shade.leaving { opacity: 0; pointer-events: none; }
+.layer.over, .shade.over { z-index: 6; }
+.layer.over { background: none; box-shadow: none; display: flex; flex-direction: column; justify-content: flex-end; }
+.shade.over { background: rgb(0 0 0 / .4); }
+.layer.over.leaving { transform: none; }
+.sheet { transition: transform var(--ease); }
+.leaving .sheet { transform: translate3d(0, 100%, 0); }
+@starting-style {
+  .layer:not(.over) { transform: translate3d(100%, 0, 0); }
+  .shade { opacity: 0; }
+  .sheet { transform: translate3d(0, 100%, 0); }
+}
+.still :is(.tabs, .layer) { transition: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Lists */
@@ -177,6 +189,7 @@ audio, video { width: 100%; }
 
 /* Sheets and forms */
 .sheet { background: var(--bg); border-radius: 10px 10px 0 0; padding: 8px 0 calc(8px + var(--bottom)); max-height: 85%; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; }
+.sheet::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 2px; border-radius: 2px; background: var(--quiet); opacity: .5; }
 .sheet h2 { padding: 10px 20px; font-size: .875rem; color: var(--quiet); font-weight: 400; overflow-wrap: anywhere; }
 .sheet button { display: block; width: 100%; padding: 0 20px; min-height: 48px; }
 .sheet [aria-current=true] { font-weight: 700; }

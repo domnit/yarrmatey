@@ -3,7 +3,6 @@ import { fullDate } from '../core/format.ts'
 import { nameOf, type Item, type Saved } from '../core/types.ts'
 import { useSwipe } from './gestures.ts'
 import { Html } from './Html.tsx'
-import { backAfterSwipe } from './nav.ts'
 import { Header, Icon, openOriginal, save, share } from './parts.tsx'
 import { act, engine, useStore } from './store.ts'
 
@@ -24,7 +23,7 @@ export function ArticleView({ item }: { item: Item | Saved }) {
     if (html === undefined) void engine.body(item.feed, item.id).then(setHtml)
   }, [])
   useSwipe(ref, side => side === 'right'
-    ? { el: ref.current!.closest<HTMLElement>('.layer')!, leaves: true, commit: backAfterSwipe }
+    ? null
     : { el: ref.current!.querySelector<HTMLElement>('.scroll')!, commit: () => { if (!s.saved.has(item.id)) save(item, 'article') } })
   const feed = s.feeds.get(item.feed)
   const source = feed && !feed.deletedAt ? nameOf(feed) : 'feedTitle' in item ? item.feedTitle : ''

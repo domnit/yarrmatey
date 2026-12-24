@@ -15,7 +15,7 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
   const [busy, setBusy] = useState('')
   const input = useRef<HTMLInputElement>(null)
   // A shared address only fills the box. Nothing is fetched until you tap.
-  useEffect(() => { if (!address) input.current?.focus() }, [])
+  useEffect(() => { if (!address) input.current?.focus({ preventScroll: true }) }, [])
 
   const look = async (e: Event) => {
     e.preventDefault()

@@ -8,7 +8,7 @@ import { ArticleView } from './ArticleView.tsx'
 import { feedMenu, settings } from './feedactions.tsx'
 import { usePull, useSwipe } from './gestures.ts'
 import { Html } from './Html.tsx'
-import { backAfterSwipe, push } from './nav.ts'
+import { push } from './nav.ts'
 import { Header, IconButton, itemMenu, save, showBar } from './parts.tsx'
 import { act, engine, feedWindow, onFeeds, useStore } from './store.ts'
 
@@ -188,7 +188,7 @@ export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void)
   usePull(box, 'up', refresh)
   const find = (el: HTMLElement) => items?.find(i => i.id === Number(el.dataset.item))
   useSwipe(screen, (side, start) => {
-    if (side === 'right') return { el: screen.current!.closest<HTMLElement>('.layer')!, leaves: true, commit: backAfterSwipe }
+    if (side === 'right') return null // the whole screen's
     const a = start.closest<HTMLElement>('article')
     const item = a && find(a)
     return item ? { el: a.querySelector<HTMLElement>('.post')!, commit: () => save(item, 'feed') } : null

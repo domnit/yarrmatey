@@ -193,15 +193,70 @@ export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.s
 
 /** Leaves the browser only the scrolling there is room for, so that pulling
  *  past either end can move the whole thing instead. */
-export function useGrip(ref: RefObject<HTMLElement | null>) {
+export function useGrip(find: () => HTMLElement | null) {
   useEffect(() => {
-    const el = ref.current
+    const el = find()
     if (!el) return
     const set = () => { el.style.touchAction = atTop(el) ? (atEnd(el) ? 'none' : 'pan-down') : atEnd(el) ? 'pan-up' : '' }
     set()
     el.addEventListener('scroll', set, { passive: true })
     return () => el.removeEventListener('scroll', set)
   })
+}
+
+/** Lets a menu be pulled down off the display. `paint` gets how much is left. */
+export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTMLElement | null, paint: (left: number) => void, close: () => void) {
+  useEffect(() => {
+    const root = ref.current!
+    let id = -1, x0 = 0, y0 = 0, y = 0, height = 0, el: HTMLElement | null = null
+    let track: Track = []
+    const down = (e: PointerEvent) => {
+      const sheet = find(), start = e.target as HTMLElement
+      if (id !== -1 || !sheet?.contains(start) || !e.isPrimary || e.pointerType === 'mouse' || scrolls(start, sheet) || !atTop(sheet)) return
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY
+      track = [[e.timeStamp, x0, y0]]
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      track.push([e.timeStamp, e.clientX, e.clientY])
+      if (track.length > 8) track.shift()
+      if (!el) {
+        const dy = Math.abs(e.clientY - y0), dx = Math.abs(e.clientX - x0)
+        if (Math.max(dx, dy) < SLOP) return
+        if (dx > dy) { id = -1; return }
+        el = find()
+        if (!el) { id = -1; return }
+        root.setPointerCapture(id)
+        height = el.offsetHeight
+        y0 = e.clientY - new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
+      }
+      y = e.clientY - y0
+      hold(el, `translate3d(0,${Math.max(0, y)}px,0)`)
+      paint(1 - Math.max(0, y) / height)
+    }
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      id = -1
+      const sheet = el
+      el = null
+      if (!sheet) return
+      noClick()
+      const speed = flick(track, e.timeStamp).y
+      if (e.type === 'pointerup' && speed > -0.3 && (y > height * 0.3 || speed > 0.5)) return close()
+      release(sheet)
+      paint(1)
+    }
+    root.addEventListener('pointerdown', down)
+    root.addEventListener('pointermove', move)
+    root.addEventListener('pointerup', up)
+    root.addEventListener('pointercancel', up)
+    return () => {
+      root.removeEventListener('pointerdown', down)
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerup', up)
+      root.removeEventListener('pointercancel', up)
+    }
+  }, [])
 }
 
 const PULL = 90

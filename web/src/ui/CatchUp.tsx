@@ -184,7 +184,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: () => void;
   if (!gone) kept.current = now // a card on its way out doesn't change
   const feed = kept.current
   const text = useRef<HTMLDivElement>(null)
-  useGrip(text)
+  useGrip(() => text.current)
   useEffect(() => {
     let live = true
     void engine.headlines(feed.id).then(i => live && setItems(i))
