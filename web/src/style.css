@@ -117,6 +117,7 @@ article:not(.unread) h3 { color: var(--quiet); }
 .pull { display: block; width: 100%; padding: 14px; text-align: center; color: var(--quiet); font-size: .875rem; }
 .pullbox { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .pullbox > .scroll { background: var(--bg); transition: transform var(--ease); }
+.liftsign { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 6px; background: var(--bar); color: var(--on-bar); font-weight: 700; opacity: 0; pointer-events: none; transition: opacity var(--ease); }
 .pullsign { position: absolute; inset: 0 0 auto; padding: 12px; text-align: center; color: var(--quiet); opacity: 0; transition: opacity var(--ease); }
 .pullsign svg { display: block; margin: auto; transition: transform var(--ease); }
 [data-pull=ready] > .pullsign { color: var(--accent); }

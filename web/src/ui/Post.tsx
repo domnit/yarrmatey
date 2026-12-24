@@ -36,8 +36,10 @@ export interface PostProps {
   from?: string
   /** Starts open, because this is the one that was asked for. */
   start?: boolean
-  /** Always start closed, however short. */
-  brief?: boolean
+  /** It only ever shows how it begins here, and opens somewhere else. */
+  onOpen?: (item: Item) => void
+  /** It's the whole screen, so it's open and stays open. */
+  alone?: boolean
   hint: ComponentChildren
   /** Runs when the text opens (true) or closes, and when the original opens. */
   onRead?: (item: Item, inline: boolean) => void
@@ -46,9 +48,9 @@ export interface PostProps {
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, start, brief, hint, onRead, onMenu }: PostProps) {
-  const short = !brief && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
-  const [open, setOpen] = useState(!!start)
+export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onRead, onMenu }: PostProps) {
+  const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
+  const [open, setOpen] = useState(start || !!alone)
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
   const [html, setHtml] = useState<string | null | undefined>(item.html)
   const [cut, setCut] = useState(false)
@@ -57,7 +59,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
   const from0 = useRef<Map<Element, number> | null>(null)
 
   useEffect(() => {
-    if (start && html === undefined) void engine.body(item.feed, item.id).catch(() => null).then(setHtml)
+    if (open && html === undefined) void engine.body(item.feed, item.id).catch(() => null).then(setHtml)
   }, [])
 
   // Pictures can make even a short post tall, whenever they arrive.
@@ -76,6 +78,8 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
   }, [open])
 
   const turn = async (to: boolean) => {
+    if (alone) return
+    if (onOpen) return onOpen(item)
     if (to && html === undefined) setHtml(await engine.body(item.feed, item.id).catch(() => null))
     const el = root.current
     if (!el) return
@@ -116,7 +120,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
             </div>
           </div>
         )}
-        {(longer || open) && (
+        {(longer || open) && !alone && (
           <div class="ends">
             <button type="button" class="more" aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
           </div>

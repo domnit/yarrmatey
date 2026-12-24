@@ -323,7 +323,8 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
   }, [])
 }
 
-const PULL = 90, LIFT = 120
+const PULL = 90
+export const LIFT = 120
 
 /** Pulls a list down from its top, uncovering an arrow that turns with it. */
 export function usePull(ref: RefObject<HTMLElement | null>, go: () => void) {

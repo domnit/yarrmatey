@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { hold, release, settled, useDragDown, useGrip, useSwipe } from './gestures.ts'
+import { hold, LIFT, release, settled, useDragDown, useGrip, useSwipe } from './gestures.ts'
 import { back, type Layer as Open } from './nav.ts'
 
 /** What a screen lies on: the screen before it, or the tabs. */
@@ -9,16 +9,19 @@ function beneath(el: HTMLElement): HTMLElement | null {
   return e as HTMLElement | null
 }
 
-/** Lifts the screen this is in off what's beneath, which lies still. */
+/** Lifts the screen this is in off what's beneath, which lies still. If letting
+ *  go does more than close it, a sign below its edge fades in to say so. */
 export function lift(el: HTMLElement, d: number) {
   const layer = el.closest<HTMLElement>('.layer')!, shade = layer.previousElementSibling as HTMLElement, under = beneath(layer)
+  const sign = layer.querySelector<HTMLElement>('.liftsign')
   if (!d) {
-    release(layer, shade)
+    release(layer, shade, sign)
     return settled(() => { if (!layer.style.transform) release(under) }) // once it's covered again
   }
   hold(layer, `translate3d(0,${-d}px,0)`)
   hold(shade, '', 1 - Math.min(1, d / innerHeight))
   hold(under, 'none')
+  hold(sign, '', Math.min(1, d / LIFT))
 }
 
 /** Closes the screen this is in, upwards. */

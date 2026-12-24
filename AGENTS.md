@@ -30,8 +30,9 @@ What the owner has asked for. Hold new work to it.
   be taken back. Things leave the way they came, or the way they were pushed.
 - **One fluid motion.** Holding, sliding and letting go is a single gesture.
 - **Undo, not "Are you sure?"** Undo puts back exactly what was there.
-- **Read in place.** There is no screen for one post. Long ones start shorter
-  than the display and open where they are. The title goes to the original.
+- **Read in place.** Long posts start shorter than the display and open where
+  they are in their source. The title goes to the original. Only a saved post
+  opens as its own screen: back keeps it, lifting it away at its end removes it.
 - **Read means scrolled past.** Opening a source reads nothing, read posts turn
   grey, and any one can be put back. Catch up can mark a whole source read.
 - **Never move what's being read**, whatever arrives, loads or turns grey.

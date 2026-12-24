@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, drag, open, row, start, swipe, toEnd, undo } from './help.ts'
+import { card, drag, finger, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 /** Notes what the app asks the browser to open, instead of opening it. */
@@ -175,25 +175,73 @@ test.describe('reading', () => {
     expect(await opened(page)).toEqual(['https://example.com/3', 'https://example.com/3'])
   })
 
-  test('saved posts open in place too, and go when swiped away', async ({ page }) => {
+  test('a saved post opens; swiping right goes back, and pulling up past its end removes it', async ({ page }) => {
     await opens(page)
+    await start(page)
+    await open(page, 'Weekly')
+    for (const n of [4, 5]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left')
+    await page.goBack()
+    const layer = page.locator('.layer')
+    await expect(layer).toHaveCount(0)
+    await tab(page, 'Read later')
+    const list = page.locator('.tab:not(.off) article[data-item]'), saved = list.filter({ hasText: 'Weekly post 5' })
+    await expect(list).toHaveCount(2)
+    await expect(saved).toContainText('Weekly')
+    await saved.locator('h3 button').tap()
+    expect(await opened(page)).toEqual(['https://example.com/5'])
+    await expect(layer).toHaveCount(0)
+
+    await saved.locator('.excerpt').tap()
+    const post = layer.locator('article')
+    await expect(post.locator('.html')).toContainText('A second paragraph.')
+    await expect(post.getByRole('button', { name: /Show/ })).toHaveCount(0)
+    await page.waitForTimeout(300)
+    await swipe(page, post, 'right')
+    await expect(layer).toHaveCount(0)
+    await expect(list).toHaveCount(2)
+    await expect(undo(page)).toHaveCount(0)
+
+    await saved.locator('.excerpt').tap()
+    await expect(post.locator('.html')).toBeVisible()
+    await page.waitForTimeout(300)
+    const sign = layer.locator('.liftsign')
+    const f = await finger(page, 200, 600)
+    await f.to(200, 540)
+    await expect(sign).toHaveText('Remove')
+    const half = await seen(sign)
+    expect(half).toBeGreaterThan(0.2)
+    expect(half).toBeLessThan(0.8)
+    await f.to(200, 595) // or not
+    await f.lift()
+    await page.waitForTimeout(300)
+    await expect(layer).toHaveCount(1)
+    const g = await finger(page, 200, 600)
+    await g.to(200, 430)
+    expect(await seen(sign)).toBe(1)
+    const edge = await layer.evaluate((e: Element) => e.getBoundingClientRect().bottom)
+    expect((await sign.boundingBox())!.y).toBeCloseTo(edge + 12, 0) // in the space it uncovers
+    await g.lift()
+    await expect(layer).toHaveCount(0)
+    await expect(list).toHaveText([/Weekly post 4/])
+    await undo(page).tap()
+    await expect(list).toHaveCount(2)
+
+    await swipe(page, saved, 'right') // from the list, a swipe still removes it
+    await expect(saved).toHaveCount(0)
+  })
+
+  test('removing a saved post from its own menu closes it', async ({ page }) => {
     await start(page)
     await open(page, 'Weekly')
     await swipe(page, page.locator('article', { hasText: 'Weekly post 5' }), 'left')
     await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
     await tab(page, 'Read later')
-    const saved = page.locator('.tab:not(.off) article[data-item]')
-    await expect(saved.locator('h3')).toHaveText('Weekly post 5')
-    await expect(saved).toContainText('Weekly')
-    await saved.getByRole('button', { name: 'Show more' }).tap()
-    await expect(saved.locator('.html')).toContainText('A second paragraph.')
-    await saved.locator('h3 button').tap()
-    expect(await opened(page)).toEqual(['https://example.com/5'])
-    await swipe(page, saved, 'right')
-    await expect(saved).toHaveCount(0)
-    await undo(page).tap()
-    await expect(saved).toHaveCount(1)
+    await page.locator('.tab:not(.off) article .excerpt').tap()
+    await page.locator('.layer article').getByLabel(/Options/).tap()
+    await page.locator('.sheet').getByText('Remove from Read later').tap()
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await expect(page.locator('.tab:not(.off) article')).toHaveCount(0)
+    await expect(undo(page)).toBeVisible()
   })
 
   test('holding an image or a link is left to the browser', async ({ page }) => {
