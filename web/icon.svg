@@ -1,0 +1,24 @@
+<!-- The app's icon. The white pieces are the RSS symbol's own dot and two lines,
+     each only turned and moved: an eye, an eyebrow and a smile. A patch covers
+     the other eye. The face, without the strap, is centred.
+     web/public/icon-*.png are drawn from this. The maskable one is square, with
+     everything but the orange at 90%. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#f26522"/>
+    <g id="face">
+      <g fill="#fff">
+        <g transform="translate(144.8 260.1) rotate(-45) scale(1.04)">
+          <circle cx="24" cy="-24" r="24"/>
+          <path d="M116 0H82A82 82 0 0 0 0-82V-116A116 116 0 0 1 116 0Z"/>
+        </g>
+        <path id="smile" transform="translate(256 238.1) rotate(135) scale(1.04)" d="M175 0H140A140 140 0 0 0 0-140V-175A175 175 0 0 1 175 0Z"/>
+      </g>
+      <g transform="translate(360.8 138.1) rotate(13)" fill="#17191c" stroke="#17191c">
+        <path id="strap" d="M-600 0H600" stroke-width="35"/>
+        <path d="M-68-7Q0-21 68-7C72 69 39 120 0 120S-72 69-68-7Z" stroke-width="48" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

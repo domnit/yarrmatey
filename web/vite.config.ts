@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 
+// Files in public/ that the service worker stores too.
+const extra = ['manifest.webmanifest', 'icon-192.png']
+
 // Writes the list of files the service worker stores, and a version that
 // changes whenever any of them does.
 function appShell(): Plugin {
@@ -17,10 +20,10 @@ function appShell(): Plugin {
           const b = bundle[f]
           hash.update(f).update(b.type === 'chunk' ? b.code : b.source)
         }
-        hash.update(readFileSync('public/manifest.webmanifest'))
+        for (const f of extra) hash.update(readFileSync('public/' + f))
         const sw = bundle['sw.js']
         if (sw?.type !== 'chunk') throw new Error('no service worker')
-        const list = ['/', ...files.filter(f => f !== 'index.html').map(f => '/' + f), '/manifest.webmanifest', '/icon-192.png']
+        const list = ['/', ...[...files.filter(f => f !== 'index.html'), ...extra].map(f => '/' + f)]
         sw.code = `self.__SHELL={version:${JSON.stringify(hash.digest('hex').slice(0, 12))},files:${JSON.stringify(list)}};` + sw.code
       },
     },
