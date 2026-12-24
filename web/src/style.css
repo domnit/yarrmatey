@@ -34,7 +34,11 @@ button:disabled { opacity: .45; cursor: default; }
 .tabbar { position: absolute; inset: auto 0 0; height: calc(52px + var(--bottom)); padding-bottom: var(--bottom); display: flex; border-top: 1px solid var(--line); background: var(--bg); }
 .tabbar button { flex: 1; text-align: center; color: var(--quiet); font-size: .875rem; }
 .tabbar [aria-current] { color: var(--accent); font-weight: 700; }
-.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; position: relative; overflow-anchor: none; }
+/* The room at the end is where the message shows, so it never covers the last thing there. */
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; position: relative; overflow-anchor: none; padding-bottom: 72px; }
+.layer .scroll { padding-bottom: calc(72px + var(--bottom)); }
+.layer .card .scroll { padding-bottom: 72px; }
+.screen:has(> .fresh) > .feed { padding-bottom: calc(124px + var(--bottom)); }
 .bar { display: flex; align-items: center; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--line); flex: none; }
 .bar h1 { flex: 1; min-width: 0; padding-left: 12px; font-size: 1.125rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar .icon + h1 { padding-left: 4px; }
@@ -206,7 +210,9 @@ audio, video { width: 100%; }
 .notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: .875rem; }
 .notice span { flex: 1 1 55%; }
 .notice button, .button { font-weight: 700; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
-.toast { position: fixed; inset: auto 12px calc(64px + var(--bottom)); z-index: 5; pointer-events: none; display: flex; justify-content: center; }
+.toast { position: fixed; inset: auto 12px calc(64px + var(--bottom)); z-index: 5; pointer-events: none; display: flex; justify-content: center; transition: transform var(--ease); }
+/* Down where the tabs would be, on a screen that covers them. */
+#app:has(.layer:not(.over, .leaving)):not(:has(.layer .fresh)) .toast { transform: translate3d(0, 52px, 0); }
 #app:has(.tab:not(.off) .choices, .layer .choices) .toast { bottom: calc(136px + var(--bottom)); }
 .toast > div { pointer-events: auto; max-width: 28rem; display: flex; align-items: center; min-height: 48px; background: var(--bar); color: var(--on-bar); border-radius: 6px; font-size: .9375rem; }
 .toast > div { touch-action: pan-y; transition: transform var(--ease), opacity var(--ease); }
@@ -243,7 +249,7 @@ audio, video { width: 100%; }
 @media (pointer: coarse) { .post, .headlines { -webkit-user-select: none; user-select: none; } }
 
 input[type=text], select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: 6px; }
-.form { padding: 16px; }
+.form { padding: 16px 16px 0; }
 .form > * + *, .form form > * + * { margin-top: 12px; }
 .form > label, .form form label { display: block; font-size: .875rem; color: var(--quiet); }
 .form h2 { margin-top: 24px; }

@@ -179,7 +179,7 @@ test.describe('reading', () => {
     await opens(page)
     await start(page)
     await open(page, 'Weekly')
-    for (const n of [5, 4]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left') // from the bottom up, or the message is in the way
+    for (const n of [4, 5]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left')
     await page.goBack()
     const layer = page.locator('.layer')
     await expect(layer).toHaveCount(0)
@@ -292,6 +292,65 @@ test.describe('reading', () => {
     await page.locator('article', { hasText: 'Friend post 5' }).getByLabel(/Options/).tap()
     await page.locator('.sheet').getByText('Open original').tap() // still what it says
     await expect.poll(() => opened(page)).toEqual(['https://example.com/5'])
+  })
+})
+
+test.describe('the message at the bottom', () => {
+  const bar = (page: any) => page.locator('.toast > div:not(.leaving)')
+  const edges = (l: any) => l.evaluate((e: Element) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom } })
+  /** Scrolled as far as it goes, the last thing there is in the clear. */
+  const clear = async (page: any, list: string, last: string) => {
+    await page.waitForTimeout(300)
+    await expect(bar(page)).toBeVisible()
+    await page.locator(list).evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
+    expect((await edges(page.locator(list).locator(last).last())).bottom).toBeLessThanOrEqual((await edges(bar(page))).top)
+  }
+
+  test('never covers the last post, which can be swiped right after the one before', async ({ page }) => {
+    await start(page)
+    await open(page, 'Weekly')
+    const post = (n: number) => page.locator('.feed article', { hasText: `Weekly post ${n}` })
+    await expect(post(5)).toBeVisible()
+    await page.waitForTimeout(300)
+    await swipe(page, post(4), 'left')
+    await clear(page, '.feed', 'article')
+    const { top, bottom } = await edges(post(5))
+    await drag(page, [250, (top + bottom) / 2], [60, (top + bottom) / 2])
+    await expect(post(5)).toContainText('Saved')
+    await expect(post(4)).toContainText('Saved')
+  })
+
+  test('nor the last source, saved post or headline', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 420 })
+    await start(page)
+    await swipe(page, row(page, 'Daily'), 'right')
+    await clear(page, '#sources', 'li')
+    await open(page, 'Weekly')
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
+    for (const n of [1, 2, 3]) {
+      const post = page.locator('.feed article', { hasText: `Weekly post ${n}` })
+      await post.evaluate((e: Element) => e.scrollIntoView({ block: 'center' }))
+      await swipe(page, post, 'left')
+      await expect(post).toContainText('Saved')
+    }
+    await page.goBack()
+    await tab(page, 'Read later')
+    await clear(page, '.tab:not(.off) .scroll', 'article')
+    await tab(page, 'Catch up')
+    await clear(page, '.card.front .scroll', '.headlines li')
+  })
+
+  test('leaves the button for new posts alone', async ({ page }) => {
+    await start(page)
+    await open(page, 'Weekly')
+    const id = await page.locator('li[data-feed]', { hasText: 'Weekly' }).getAttribute('data-feed')
+    await page.request.get(`/test/post?feed=${id}&title=Late+news`)
+    await page.locator('.layer').getByLabel('Source options').tap()
+    await page.locator('.sheet').getByText('Refresh').tap()
+    await expect(page.locator('.fresh')).toBeVisible()
+    await swipe(page, page.locator('.feed article', { hasText: 'Weekly post 3' }), 'left')
+    await clear(page, '.feed', 'article')
+    expect((await edges(bar(page))).bottom).toBeLessThanOrEqual((await edges(page.locator('.fresh'))).top)
   })
 })
 
