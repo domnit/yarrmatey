@@ -4,12 +4,11 @@ import { errorText } from '../core/format.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
 import { feedMenu, settings } from './feedactions.tsx'
-import { atEnd, usePull, useSwipe } from './gestures.ts'
-import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, type MenuItem } from './parts.tsx'
+import { atEnd, useLift, useSwipe } from './gestures.ts'
+import { Header, Hint, IconButton, itemChoices, itemMenu, save, type MenuItem } from './parts.tsx'
 import { browsersOwn, Post } from './Post.tsx'
-import { backUp } from './Layer.tsx'
+import { backUp, lift } from './Layer.tsx'
 import { byFinger, useHold } from './Ring.tsx'
-import { learned, Tip } from './Tip.tsx'
 import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
 
 const REST = 1000 // ms at the end before what shows there is read
@@ -79,7 +78,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     }
     read(past)
   }
-  const ended = () => !!box.current?.querySelector('.pull') && atEnd(box.current)
+  const ended = () => !!items && !newer && atEnd(box.current!)
   /** Puts the list somewhere, which isn't scrolling. */
   const put = (y: number) => {
     const el = box.current!, was = reach.still
@@ -183,17 +182,16 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     })
   }
 
-  const close = () => {
+  useLift(box, d => lift(box.current!, d), () => {
     reach.still = -1 // past the end counts as scrolling
-    return backUp(box.current!)
-  }
-  usePull(box, 'up', close, ended)
+    backUp(box.current!)
+  }, ended)
   const find = (el: HTMLElement) => items?.find(i => i.id === Number(el.dataset.item))
   useSwipe(screen, (side, start) => {
     if (side === 'right') return null // the whole screen's
     const a = start.closest<HTMLElement>('article')
     const item = a && find(a)
-    return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => { learned('feed'); save(item, 'feed') } } : null
+    return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => save(item, 'feed') } : null
   })
 
   const latest = useRef(look)
@@ -229,7 +227,6 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" onClick={() => feedMenu(id)} /></Header>
-      <div class="pullbox">
       <div class="scroll feed" ref={box} onScroll={onScroll} onContextMenu={e => {
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
@@ -243,14 +240,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
             <Post item={i} start={i.id === at} unread={isUnread(feed, i.id)} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu} />
           </Fragment>
         ))}
-        {items && !newer && (
-          <button type="button" class="pull" onClick={close}>
-            <Icon name="up" /><span class="idle">Pull up to close</span><span class="ready">Let go to close</span>
-          </button>
-        )}
       </div>
-      </div>
-      {!!items?.length && <Tip name="feed">Swipe a post left to save it, or hold it for more. Swipe right to go back.</Tip>}
       {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}
     </div>
   )

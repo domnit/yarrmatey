@@ -11,7 +11,6 @@ import { push } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
-import { learned, Tip } from './Tip.tsx'
 
 const DAY = 86400
 const failing = (f: Feed) => !!f.error && (f.error === 'http_410' || Date.now() / 1000 - (f.errorSince ?? 0) > 3 * DAY)
@@ -129,14 +128,14 @@ async function update() {
 export const SourceList = memo(function SourceList() {
   const s = useStore()
   const list = useRef<HTMLDivElement>(null)
-  usePull(list, 'down', refreshAll)
+  usePull(list, refreshAll)
   useSwipe(list, (side, start) => {
     const li = start.closest<HTMLElement>('li[data-feed]')
     const f = li && state.feeds.get(Number(li.dataset.feed))
     if (!f) return null
     const el = li.querySelector<HTMLElement>('.row')!
     if (side === 'right' ? !f.unread : f.prevMarker >= f.marker) return { el, label: side === 'right' ? 'Already read' : 'Nothing to put back' }
-    return { el, label: side === 'right' ? 'Mark read' : 'Back to unread', commit: () => { learned('list'); (side === 'right' ? markRead : markUnread)(f) } }
+    return { el, label: side === 'right' ? 'Mark read' : 'Back to unread', commit: () => (side === 'right' ? markRead : markUnread)(f) }
   })
   const updated = [...s.pending].filter(id => { const f = s.feeds.get(id); return f && !f.muted && !f.deletedAt }).length
   const touch = () => { s.touched = true }
@@ -165,7 +164,7 @@ export const SourceList = memo(function SourceList() {
         </button>
       )}
       <div class="pullbox">
-      <p class="pullsign" aria-hidden="true"><Icon name="down" /><span class="idle">Pull to refresh</span><span class="ready">Let go to refresh</span></p>
+      <p class="pullsign" aria-hidden="true"><Icon name="refresh" /></p>
       <div ref={list} class="scroll" id="sources" onScroll={touch} onPointerDown={touch}
         onContextMenu={e => {
           const el = e.target as HTMLElement
@@ -197,7 +196,6 @@ export const SourceList = memo(function SourceList() {
         })}
       </div>
       </div>
-      {!empty && <Tip name="list">Swipe a source right to mark it read, or left to put it back. Hold it for more.</Tip>}
     </>
   )
 })

@@ -477,13 +477,13 @@ test.describe('pulling', () => {
     const f = await finger(page, 200, 300)
     await f.to(200, 350)
     expect((await place(list)).y - top).toBeGreaterThan(12)
-    await expect(sign).toContainText('Pull to refresh')
+    await expect(sign).toHaveText('') // an icon turning says enough
     expect(await seen(sign)).toBeLessThan(0.9)
     await f.to(200, 440)
-    await expect(sign).toContainText('Let go to refresh')
+    await expect(page.locator('[data-pull=ready] .pullsign')).toBeAttached()
     expect(await seen(sign)).toBe(1)
     await f.to(200, 340) // or not
-    await expect(sign).toContainText('Pull to refresh')
+    await expect(page.locator('[data-pull=ready]')).toHaveCount(0)
     await f.lift()
     await page.waitForTimeout(260)
     expect((await place(list)).y).toBeCloseTo(top, 0)
@@ -501,32 +501,33 @@ test.describe('pulling', () => {
     await expect(page.locator('.toast')).toContainText('No new posts')
   })
 
-  test('pulling up past the end of a feed closes it, and it leaves that way', async ({ page }) => {
+  test('pulling up past the end of a feed lifts it off what is underneath, and closes it', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    const feed = page.locator('.feed'), layer = page.locator('.layer')
-    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
+    const feed = page.locator('.feed'), layer = page.locator('.layer'), under = page.locator('.tabs')
+    const bottom = () => feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
+    const y = () => layer.evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
+    await bottom()
     await page.waitForTimeout(300)
-    const top = (await place(feed)).y
     const f = await finger(page, 200, 600)
-    await f.to(200, 560)
-    await expect(page.locator('.pull .idle')).toHaveText('Pull up to close')
-    await f.to(200, 460)
-    expect(top - (await place(feed)).y).toBeGreaterThan(25)
-    await expect(page.locator('.pull .ready')).toHaveText('Let go to close')
+    await f.to(200, 540)
+    expect(Math.abs((await y()) + 50)).toBeLessThan(3) // along with the finger, once past the slop
+    expect((await place(under)).x).toBeCloseTo((await place(layer)).x, 0) // it lies right there, not off to a side
+    expect(await seen(page.locator('.shade'))).toBeLessThan(0.98)
+    await f.to(200, 400)
+    expect(Math.abs((await y()) + 190)).toBeLessThan(3)
     await f.to(200, 580) // or not
     await f.lift()
     await page.waitForTimeout(300)
     await expect(layer).toHaveCount(1)
-    expect((await place(feed)).y).toBeCloseTo(top, 0)
-    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight }) // going back down also scrolled it
+    expect(await y()).toBe(0)
+    expect(await feed.evaluate((e: Element) => e.scrollHeight - e.clientHeight - e.scrollTop)).toBeLessThan(2) // still at the end
     const g = await finger(page, 200, 600)
-    await g.to(200, 460)
-    await expect(page.locator('.pull .ready')).toBeVisible()
-    const from = (await place(feed)).y
+    await g.to(200, 440)
+    const from = await y()
     const going = page.evaluate(async () => {
       const at: number[][] = []
-      for (let e = document.querySelector('.feed'); e?.isConnected; await new Promise(requestAnimationFrame)) { const b = e.getBoundingClientRect(); at.push([b.x, b.y + b.height / 2]) }
+      for (let e = document.querySelector('.layer'); e?.isConnected; await new Promise(requestAnimationFrame)) { const b = e.getBoundingClientRect(); at.push([b.x, b.y]) }
       return at
     })
     await g.lift()
@@ -536,36 +537,20 @@ test.describe('pulling', () => {
     await expect(layer).toHaveCount(0)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
     await expect(page.locator('.toast > div')).toHaveCount(0)
+    expect(await under.evaluate((e: Element) => e.getBoundingClientRect().x)).toBe(0)
     await open(page, 'Friend') // the next one comes in as usual
-    await expect(feed).toBeVisible()
     await page.waitForTimeout(300)
-    expect((await place(feed)).x).toBeCloseTo(200, -2)
-    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
-    await page.locator('.pull').tap()
-    await expect(layer).toHaveCount(0)
+    expect(await layer.evaluate((e: Element) => [e.getBoundingClientRect().x, e.getBoundingClientRect().y])).toEqual([0, 0])
   })
 })
 
-test.describe('tips', () => {
-  const tip = (page: any) => page.locator('.tip:visible')
-
-  test('say what a swipe does until it has been done once', async ({ page }) => {
-    await start(page)
-    await expect(tip(page)).toContainText('Swipe a source right to mark it read')
-    await swipe(page, row(page, 'Friend'), 'right')
-    await expect(tip(page)).toHaveCount(0)
-    await page.reload()
-    await expect(row(page, 'Friend')).toBeVisible()
-    await expect(tip(page)).toHaveCount(0)
-    await open(page, 'Daily')
-    await expect(page.locator('.layer .tip')).toContainText('Swipe a post left to save it')
-    await page.getByRole('button', { name: 'Got it' }).tap()
-    await expect(tip(page)).toHaveCount(0)
-  })
-
-  test('there are none before there is anything to swipe', async ({ page }) => {
-    await start(page, 'empty')
-    await expect(page.locator('.empty').first()).toBeVisible()
-    await expect(tip(page)).toHaveCount(0)
-  })
+test('nothing on the screen explains how to use it', async ({ page }) => {
+  await start(page)
+  const said = /\b(swipe|pull|hold|let go|got it)\b/i
+  await expect(page.locator('body')).not.toContainText(said)
+  await open(page, 'Friend')
+  await expect(page.locator('.feed article').first()).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(said)
+  // The last post is the last thing there.
+  expect(await page.locator('.feed > :last-child').evaluate((e: Element) => e.tagName)).toBe('ARTICLE')
 })

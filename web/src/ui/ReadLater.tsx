@@ -47,7 +47,7 @@ export const ReadLater = memo(function ReadLater() {
     <>
       <header class="bar"><h1>Read later</h1></header>
       <div class="scroll" ref={list} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f && !browsersOwn(e.target as Element)) { e.preventDefault(); if (!byFinger(e)) menu(f.item) } }}>
-        {items && !shown.length && <p class="empty">Nothing saved. Swipe a post left to keep it here.</p>}
+        {items && !shown.length && <p class="empty">Nothing saved.</p>}
         {shown.map(i => <Post key={i.id} item={i} brief from={`${i.feedTitle} · saved ${ago(i.savedAt / 1000)}`} hint={hint} onMenu={menu} />)}
       </div>
     </>

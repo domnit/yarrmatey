@@ -26,6 +26,8 @@ its owner).
 - Write the failing test first.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
+- Nothing on the screen explains how to use it: no tips, no "pull to refresh".
+  Show what a gesture does by moving the real thing.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.

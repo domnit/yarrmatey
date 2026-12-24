@@ -323,14 +323,31 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
   }, [])
 }
 
-const PULL = 90
+const PULL = 90, LIFT = 120
 
-/** Pulling past the top ("down") or the bottom ("up") of a scrolling list. The
- *  list comes along, uncovering the sign that says when letting go acts. `go`
- *  returns true to finish the movement itself. `can` says if this is the end. */
-export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', go: () => void | true, can = () => true) {
-  const latest = useRef({ go, can })
-  latest.current = { go, can }
+/** Pulls a list down from its top, uncovering an arrow that turns with it. */
+export function usePull(ref: RefObject<HTMLElement | null>, go: () => void) {
+  usePast(ref, 'down', PULL, d => {
+    const el = ref.current!, sign = el.parentElement!.querySelector<HTMLElement>('.pullsign')!
+    const turn = sign.firstElementChild as HTMLElement
+    if (!d) return release(el, sign, turn)
+    hold(el, `translate3d(0,${resist(d, 140)}px,0)`)
+    hold(sign, '', Math.min(1, d / PULL))
+    hold(turn, `rotate(${d * 3}deg)`)
+  }, go)
+}
+
+/** Lifts a whole screen from the end of what it scrolls. `go` finishes the
+ *  movement. `can` says whether this is really the end. */
+export const useLift = (ref: RefObject<HTMLElement | null>, paint: (d: number) => void, go: () => void, can: () => boolean) =>
+  usePast(ref, 'up', LIFT, paint, () => { go(); return true }, can)
+
+/** Follows a finger on past the top or the bottom of a scrolling list. `paint`
+ *  gets how far. `go` runs if it's let go beyond `enough`, and returns true to
+ *  finish the movement itself. */
+function usePast(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', enough: number, paint: (d: number) => void, go: () => void | true, can = () => true) {
+  const latest = useRef({ paint, go, can })
+  latest.current = { paint, go, can }
   useEffect(() => {
     const el = ref.current!, host = el.parentElement!
     let from: number | null = null, pulled = false, ready = false
@@ -341,30 +358,25 @@ export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', 
       host.dataset.pull = v ? 'ready' : ''
       if (v) buzz()
     }
-    const paint = (d: number) => {
-      const sign = host.querySelector<HTMLElement>('.pullsign')
-      if (d <= 0) {
-        if (pulled) release(el, sign)
-        pulled = false
-        return mark(false)
-      }
-      pulled = true
-      hold(el, `translate3d(0,${resist(way === 'down' ? d : -d, 140)}px,0)`)
-      hold(sign, '', Math.min(1, d / PULL))
-      mark(d > PULL)
+    const to = (d: number) => {
+      if (d > 0 || pulled) latest.current.paint(Math.max(0, d))
+      pulled = d > 0
+      mark(d > enough)
     }
     const start = (e: TouchEvent) => { from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
     const move = (e: TouchEvent) => {
       if (holding.id !== -1) return
       const y = e.touches[0].clientY
-      if (!there() || host.querySelector(':scope [data-swipe]')) { from = null; return paint(0) }
+      if (!there() || host.querySelector(':scope [data-swipe]')) { from = null; return to(0) }
       from ??= y
-      paint((way === 'down' ? y - from : from - y) - SLOP)
+      const d = (way === 'down' ? y - from : from - y) - SLOP
+      if (d > 0 && way === 'up' && e.cancelable) e.preventDefault() // or coming back down would scroll as well
+      to(d)
     }
-    const end = () => { from = null; if (!ready || latest.current.go() !== true) paint(0) }
-    const cancel = () => { paint(0); from = null }
+    const end = () => { from = null; if (!ready || latest.current.go() !== true) to(0) }
+    const cancel = () => { to(0); from = null }
     el.addEventListener('touchstart', start, { passive: true })
-    el.addEventListener('touchmove', move, { passive: true })
+    el.addEventListener('touchmove', move, { passive: way === 'down' })
     el.addEventListener('touchend', end)
     el.addEventListener('touchcancel', cancel)
     return () => {

@@ -9,15 +9,26 @@ function beneath(el: HTMLElement): HTMLElement | null {
   return e as HTMLElement | null
 }
 
+/** Lifts the screen this is in off what's beneath, which lies still. */
+export function lift(el: HTMLElement, d: number) {
+  const layer = el.closest<HTMLElement>('.layer')!, shade = layer.previousElementSibling as HTMLElement, under = beneath(layer)
+  if (!d) {
+    release(layer, shade)
+    return settled(() => { if (!layer.style.transform) release(under) }) // once it's covered again
+  }
+  hold(layer, `translate3d(0,${-d}px,0)`)
+  hold(shade, '', 1 - Math.min(1, d / innerHeight))
+  hold(under, 'none')
+}
+
 /** Closes the screen this is in, upwards. */
-export function backUp(el: HTMLElement): true {
+export function backUp(el: HTMLElement) {
   el.closest<HTMLElement>('.layer')!.dataset.out = 'up'
   back()
-  return true
 }
 
 /** One screen or menu over the rest. It leaves the way it came: a screen to
- *  the right, a menu downwards, under a finger or without one. Pulled past its
+ *  the right, a menu downwards, under a finger or without one. Lifted at its
  *  end, a screen goes on up. */
 export function Layer({ layer: l, active, covered }: { layer: Open; active: boolean; covered: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
