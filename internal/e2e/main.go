@@ -1,0 +1,183 @@
+// Command e2e serves the real app with made-up sources, for the browser
+// tests. Its fetches read from memory; it never makes an outside request and
+// is never part of the reader binary.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/domnit/yarrmatey/internal/api"
+	"github.com/domnit/yarrmatey/internal/clean"
+	"github.com/domnit/yarrmatey/internal/fetch"
+	"github.com/domnit/yarrmatey/internal/job"
+	"github.com/domnit/yarrmatey/internal/platform"
+	"github.com/domnit/yarrmatey/internal/store"
+	"github.com/domnit/yarrmatey/internal/webapp"
+)
+
+type world struct {
+	store   *store.Store
+	mu      sync.Mutex
+	waiting map[int64][]fetch.Item // found by the next refresh
+	previews,
+	posts int
+}
+
+func item(feed string, n int, title, html string) fetch.Item {
+	src := html
+	if src == "" {
+		src = fmt.Sprintf("<p>This is the text of post %d in %s. %s</p><p>A second paragraph.</p>", n, feed, strings.Repeat("It goes on for a while so that it wraps. ", 1+n%4))
+	}
+	r := clean.HTML(src, "https://example.com/")
+	return fetch.Item{
+		Key: fmt.Sprintf("%s-%d", feed, n), Title: title, Link: fmt.Sprintf("https://example.com/%d", n),
+		Published: time.Now().Add(time.Duration(n-1000) * time.Hour),
+		HTML:      r.HTML, Excerpt: r.Excerpt, TextLen: r.TextLen, Removed: r.Removed,
+	}
+}
+
+func (w *world) add(name, section string, posts, read int, html func(int) string) int64 {
+	id := must(w.store.Subscribe("https://"+strings.ReplaceAll(strings.ToLower(name), " ", "-")+".example/feed", name, section))
+	f := &fetch.Feed{Title: name, Site: "https://example.com/"}
+	for n := 1; n <= posts; n++ {
+		body := ""
+		if html != nil {
+			body = html(n)
+		}
+		f.Items = append(f.Items, item(name, n, fmt.Sprintf("%s post %d", name, n), body))
+	}
+	must(w.store.Ingest(id, f))
+	page := must(w.store.Sync(0))
+	for _, row := range page.Feeds {
+		if row.ID == id {
+			m := row.LatestID - int64(posts-read)
+			check(w.store.Apply(store.Op{ID: "seed-" + name, Type: "marker", Feed: id, Marker: m, Prev: &m, At: 1}))
+		}
+	}
+	return id
+}
+
+const hostile = `<p>Before</p><script>window.pwned=1</script><img src="x" onerror="window.pwned=2"><svg onload="window.pwned=3"></svg><a href="javascript:window.pwned=4">bad link</a><style>body{display:none}</style><p onclick="window.pwned=5">After</p>`
+
+func wide(int) string {
+	return "<p>" + strings.Repeat("Some words to read first. ", 40) + "</p><table><tr>" + strings.Repeat("<td>a wide table cell</td>", 14) + "</tr></table><p>" + strings.Repeat("More words. ", 80) + "</p>"
+}
+
+func seed(dir, profile string) *world {
+	w := &world{store: must(store.Open(filepath.Join(dir, "reader.db"))), waiting: map[int64][]fetch.Item{}}
+	for i, n := range []string{"News", "People"} {
+		check(w.store.Apply(store.Op{ID: "section-" + n, Type: "section", Section: section(i + 1), Name: &n, Position: ptr(float64(i + 1))}))
+	}
+	switch profile {
+	case "empty":
+	case "large":
+		for i := range 300 {
+			posts := 33
+			if i == 0 {
+				posts = 200
+			}
+			w.add(fmt.Sprintf("Source %03d", i), section(i%3), posts, posts-i%7, nil)
+		}
+	default:
+		w.add("Daily", section(1), 80, 20, nil)
+		w.add("Weekly", section(1), 5, 5, nil)
+		w.add("Friend", section(2), 6, 3, nil)
+		w.add("Tables", "", 3, 1, wide)
+		w.add("Hostile", "", 2, 0, func(int) string { return hostile })
+	}
+	return w
+}
+
+func (w *world) Refresh(_ context.Context, _ store.DueMode, one int64, emit func(job.Line)) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for id, items := range w.waiting {
+		if one != 0 && one != id {
+			continue
+		}
+		n, err := w.store.Ingest(id, &fetch.Feed{Items: items})
+		check(err)
+		check(w.store.SetFetched(id, store.FetchResult{}))
+		emit(job.Line{Feed: id, Changed: n > 0})
+		delete(w.waiting, id)
+	}
+	return nil
+}
+
+func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, error) {
+	w.mu.Lock()
+	w.previews++
+	w.mu.Unlock()
+	if strings.Contains(addr, "nothing") {
+		return nil, fetch.Error("not_feed")
+	}
+	return []fetch.Candidate{{URL: "https://new.example/feed", Title: "New Source",
+		Items: []fetch.PreviewItem{{Title: "A first post", Published: time.Now().Unix()}}}}, nil
+}
+
+func main() {
+	port := flag.Int("port", 8099, "")
+	flag.Parse()
+	p := must(platform.New("local"))
+	var mu sync.RWMutex
+	var now *world
+	var app http.Handler
+	var dir string
+	reset := func(profile string) {
+		mu.Lock()
+		defer mu.Unlock()
+		if now != nil {
+			now.store.Close()
+			os.RemoveAll(dir)
+		}
+		dir = must(os.MkdirTemp("", "yarrmatey-e2e-"))
+		now = seed(dir, profile)
+		app = api.New(api.Config{Store: now.store, Platform: p, Origin: p.Origin("", *port), Assets: webapp.Files(), Child: now})
+	}
+	reset("small")
+	http.HandleFunc("/test/reset", func(_ http.ResponseWriter, r *http.Request) { reset(r.FormValue("profile")) })
+	http.HandleFunc("/test/post", func(_ http.ResponseWriter, r *http.Request) { // the next refresh finds a post
+		now.mu.Lock()
+		defer now.mu.Unlock()
+		id := must(strconv.ParseInt(r.FormValue("feed"), 10, 64))
+		now.posts++
+		now.waiting[id] = append(now.waiting[id], item("late", 1000+now.posts, r.FormValue("title"), ""))
+	})
+	http.HandleFunc("/test/previews", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, now.previews) })
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		mu.RLock()
+		defer mu.RUnlock()
+		app.ServeHTTP(w, r)
+	})
+	log.Fatal(http.ListenAndServe(p.Listen(*port), nil))
+}
+
+func section(n int) string {
+	if n == 0 {
+		return ""
+	}
+	return fmt.Sprintf("00000000-0000-4000-8000-%012d", n)
+}
+
+func ptr[T any](v T) *T { return &v }
+
+func must[T any](v T, err error) T {
+	check(err)
+	return v
+}
+
+func check(err error) {
+	if err != nil {
+		log.Panic(err)
+	}
+}

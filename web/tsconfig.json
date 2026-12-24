@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "jsxImportSource": "preact", "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
     "skipLibCheck": true, "noUnusedLocals": true, "noImplicitReturns": true, "allowImportingTsExtensions": true, "types": ["node"]
   },
-  "include": ["src", "e2e", "*.ts"]
+  "include": ["src", "e2e", "*.config.ts"],
 }

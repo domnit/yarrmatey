@@ -1,0 +1,66 @@
+// The spec's limits, on a full-size copy: 300 sources and 10,000 posts.
+// A computer is faster than a phone, so these catch regressions only.
+import { expect, test } from '@playwright/test'
+import { open, start } from './help.ts'
+
+test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
+  test.setTimeout(90000)
+  await start(page, 'large')
+  await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(300)
+  await page.waitForTimeout(1500)
+
+  const shift = await page.evaluate(async () => {
+    let total = 0
+    new PerformanceObserver(l => { for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) total += e.value }).observe({ type: 'layout-shift' })
+    const el = document.querySelector('#sources')!
+    for (let i = 0; i < 40; i++) { el.scrollTop += 300; await new Promise(requestAnimationFrame) }
+    el.scrollTop = 0
+    await new Promise(r => setTimeout(r, 200))
+    return total
+  })
+  expect(shift).toBeLessThan(0.01)
+
+  const time = (tap: string, shown: string) => page.evaluate(async ([tap, shown]) => {
+    const el = document.querySelector<HTMLElement>(tap)!
+    const t = performance.now()
+    el.click()
+    while (!document.querySelector(shown)) await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return performance.now() - t
+  }, [tap, shown])
+  const feed = await time('li[data-feed] .unread .main', '.feed article')
+  const post = await time('.feed article h3 button', '.article h1')
+  console.log(`feed ${feed.toFixed(0)} ms, article ${post.toFixed(0)} ms`)
+  expect(feed).toBeLessThan(100)
+  expect(post).toBeLessThan(100)
+  await page.goBack()
+  await page.goBack()
+
+  await page.reload()
+  const list = await page.evaluate(async () => {
+    while (!document.querySelector('li[data-feed]')) await new Promise(requestAnimationFrame)
+    return performance.now()
+  })
+  console.log(`list on launch ${list.toFixed(0)} ms`)
+  expect(list).toBeLessThan(1000)
+})
+
+test('memory stays level after opening many feeds', async ({ page }) => {
+  test.setTimeout(60000)
+  await start(page)
+  const nodes = async () => {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('HeapProfiler.collectGarbage')
+    return (await cdp.send('Memory.getDOMCounters')).nodes
+  }
+  const visit = async () => {
+    await open(page, 'Friend')
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await page.goBack()
+    await expect(page.locator('.layer')).toHaveCount(0)
+  }
+  for (let i = 0; i < 3; i++) await visit()
+  const before = await nodes()
+  for (let i = 0; i < 12; i++) await visit()
+  expect((await nodes()) - before).toBeLessThan(400)
+})
