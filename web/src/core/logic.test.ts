@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { groupFeeds, sectionUnread } from './order.ts'
 import { catchUpOrder, record, score } from './catchup.ts'
-import { swipeResult, canStart, COMMIT } from './swipe.ts'
+import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { keepOffer, openVisit, reopen, see, setMarker } from './visit.ts'
 import { ago, errorText } from './format.ts'
 import type { Feed, Section } from './types.ts'
@@ -60,6 +60,28 @@ describe('swipes', () => {
   })
   test('leaves both edges to Android', () => {
     expect([10, 23, 24, 200, 376, 377, 395].map(x => canStart(x, 400))).toEqual([false, false, true, true, true, false, false])
+  })
+  test('progress reaches 1 exactly where letting go acts', () => {
+    expect(progress(0, 400)).toBe(0)
+    expect(progress(70, 400)).toBeCloseTo(0.5)
+    expect(progress(-70, 400)).toBeCloseTo(0.5)
+    expect(progress(140, 400)).toBe(1)
+    expect(progress(400, 400)).toBe(1)
+  })
+  test('resistance starts gently, never passes its limit, and works both ways', () => {
+    expect(resist(0, 100)).toBe(0)
+    expect(resist(20, 100)).toBeGreaterThan(8)
+    expect(resist(20, 100)).toBeLessThan(20)
+    expect(resist(200, 100)).toBeGreaterThan(resist(100, 100))
+    expect(resist(5000, 100)).toBeLessThan(100)
+    expect(resist(-50, 100)).toBe(-resist(50, 100))
+  })
+  test('a flick counts only along its main direction', () => {
+    const track: [number, number, number][] = [[0, 0, 0], [50, 40, 10], [100, 80, 20]]
+    expect(flick(track, 100)).toEqual({ x: 0.8, y: 0 })
+    expect(flick(track.map(([t, x, y]) => [t, y, x]), 100)).toEqual({ x: 0, y: 0.8 })
+    expect(flick(track, 400)).toEqual({ x: 0, y: 0 }) // held still before letting go
+    expect(flick([], 0)).toEqual({ x: 0, y: 0 })
   })
 })
 

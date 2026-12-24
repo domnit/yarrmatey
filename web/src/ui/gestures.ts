@@ -1,12 +1,26 @@
 import type { RefObject } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
-import { canStart, COMMIT, swipeResult, type Side } from '../core/swipe.ts'
+import { canStart, flick, progress, resist, swipeResult, type Side, type Track } from '../core/swipe.ts'
+
+/** How long anything takes to settle. style.css has the same number. */
+export const SETTLE = 200
+const SLOP = 10
 
 export interface Target {
   el: HTMLElement
-  /** The screen or row leaves, instead of springing back in place. */
+  /** Holds the signs (data-side) that say what will happen. The parent, unless given. */
+  host?: HTMLElement
+  /** What the sign says. */
+  label?: string
+  /** Moves up and down with the finger as well. */
+  free?: boolean
+  /** Goes off the display before it commits, instead of springing back. */
   leaves?: boolean
-  commit: () => void
+  /** Runs as it moves, for anything that moves along. */
+  paint?: (x: number, p: number) => void
+  /** Without one there is nothing to do, so it resists and springs back.
+   *  Returning true means the commit finishes the movement itself. */
+  commit?: (speed: number) => void | true
 }
 
 type Resolve = (side: Side, start: HTMLElement) => Target | null
@@ -20,27 +34,78 @@ function scrolls(el: HTMLElement | null, root: HTMLElement): boolean {
   return false
 }
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-export function settle(el: HTMLElement, x: string, then: () => void) {
-  if (reduced.matches) return void (el.style.transform = '', then())
-  el.style.transition = 'transform 160ms ease-out'
-  el.style.transform = `translate3d(${x},0,0)`
-  setTimeout(then, 165)
+/** Runs f once whatever was let go has settled. */
+export const settled = (f: () => void) => (reduced.matches ? f() : void setTimeout(f, SETTLE))
+
+const buzz = () => navigator.vibrate?.(8)
+
+/** Hands an element back to the stylesheet, which moves it into place. */
+export function release(...els: (HTMLElement | null | undefined)[]) {
+  for (const el of els) if (el) el.style.transition = el.style.transform = el.style.opacity = el.style.willChange = ''
 }
 
-/** Follows a finger sideways. Nothing re-renders until it lifts. */
-export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve) {
-  const latest = useRef(resolve)
-  latest.current = resolve
+/** Follows the finger exactly, with no easing. */
+export function hold(el: HTMLElement | null | undefined, transform: string, opacity?: number) {
+  if (!el) return
+  el.style.transition = 'none'
+  el.style.transform = transform
+  if (opacity !== undefined) el.style.opacity = String(opacity)
+}
+
+const signs = (host: HTMLElement, side: Side) => host.querySelectorAll<HTMLElement>(`:scope [data-side=${side}]`)
+
+/** Fades in the sign for one side; at 1 it turns solid. */
+export function sign(host: HTMLElement, side: Side, p: number, armed = p >= 1, label?: string) {
+  host.dataset.swipe = side
+  if (armed) host.dataset.armed = side
+  else delete host.dataset.armed
+  for (const el of signs(host, side)) {
+    el.style.transition = 'scale 120ms' // the fade keeps up with the finger
+    el.style.opacity = String(p)
+    const text = label && el.querySelector<HTMLElement>('.label')
+    if (text && text.textContent !== label) text.textContent = label!
+  }
+}
+
+function unsign(host: HTMLElement) {
+  delete host.dataset.armed
+  for (const s of ['left', 'right'] as const) for (const el of signs(host, s)) el.style.opacity = el.style.transition = ''
+}
+
+const resting = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
+
+/** Springs back: the sign fades and what's behind stays until it's covered. */
+export function rest(t: Pick<Target, 'el' | 'host'>) {
+  const host = t.host ?? t.el.parentElement!
+  release(t.el)
+  unsign(host)
+  clearTimeout(resting.get(host))
+  resting.set(host, setTimeout(() => { delete host.dataset.swipe }, reduced.matches ? 0 : SETTLE))
+}
+
+const stop = (e: Event) => { e.stopPropagation(); e.preventDefault() }
+
+/** The tap that ends a drag isn't a tap. */
+function noClick() {
+  addEventListener('click', stop, { capture: true, once: true })
+  setTimeout(() => removeEventListener('click', stop, { capture: true }), 50)
+}
+
+/** Follows a finger sideways. Nothing re-renders until it lifts.
+ *  `lift` lets a drag that starts straight up or down pick the thing up too. */
+export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, lift?: (start: HTMLElement, way: 'up' | 'down') => boolean) {
+  const latest = useRef({ resolve, lift })
+  latest.current = { resolve, lift }
   useEffect(() => {
     const root = ref.current!
     let id = -1, x0 = 0, y0 = 0, width = 0, side: Side | null = null, target: Target | null = null
-    let past = false, start: HTMLElement | null = null
-    let track: [number, number][] = []
+    let armed = false, start: HTMLElement | null = null, x = 0, y = 0
+    let track: Track = []
 
-    const clear = () => { id = -1; side = null; target = null; past = false; track = [] }
-    const rest = (el: HTMLElement) => { el.style.transition = el.style.transform = el.style.willChange = ''; delete el.dataset.swipe }
+    const clear = () => { id = -1; side = null; target = null; armed = false; track = [] }
+    const hostOf = (t: Target) => t.host ?? t.el.parentElement!
 
     const down = (e: PointerEvent) => {
       if (id !== -1 || !e.isPrimary || e.pointerType === 'mouse') return
@@ -48,45 +113,67 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve) {
       start = e.target as HTMLElement
       if (!canStart(e.clientX, width) || scrolls(start, root)) return
       id = e.pointerId; x0 = e.clientX; y0 = e.clientY
-      track = [[e.timeStamp, 0]]
+      track = [[e.timeStamp, x0, y0]]
+    }
+    const grab = (e: PointerEvent, way: Side) => {
+      target = latest.current.resolve(way, start!)
+      if (!target) return clear()
+      side = way
+      root.setPointerCapture(id)
+      clearTimeout(resting.get(hostOf(target)))
+      // Catch it where it is, if it was still moving.
+      const now = new DOMMatrixReadOnly(getComputedStyle(target.el).transform)
+      x0 = e.clientX - now.m41
+      y0 = e.clientY - now.m42
+      target.el.style.willChange = 'transform'
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
-      const dx = e.clientX - x0
-      if (!side) {
-        const dy = Math.abs(e.clientY - y0)
-        if (dy > 10 && dy > Math.abs(dx)) return clear()
-        if (Math.abs(dx) < 10) return
-        side = dx > 0 ? 'right' : 'left'
-        target = latest.current(side, start!)
-        if (!target) return clear()
-        root.setPointerCapture(id)
-        target.el.style.willChange = 'transform'
-        target.el.dataset.swipe = side
-      }
-      const shown = side === 'right' ? Math.max(0, dx) : Math.min(0, dx)
-      target!.el.style.transform = `translate3d(${shown}px,0,0)`
-      track.push([e.timeStamp, dx])
+      track.push([e.timeStamp, e.clientX, e.clientY])
       if (track.length > 8) track.shift()
-      const now = Math.abs(shown) >= width * COMMIT
-      if (now !== past) { past = now; if (now) navigator.vibrate?.(8) }
+      if (!side) {
+        const dx = e.clientX - x0, dy = e.clientY - y0
+        const upright = Math.abs(dy) > Math.abs(dx)
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP) return
+        if (upright && !latest.current.lift?.(start!, dy > 0 ? 'down' : 'up')) return clear()
+        return grab(e, dx < 0 ? 'left' : 'right')
+      }
+      x = e.clientX - x0
+      y = e.clientY - y0
+      const way: Side = x > 0 ? 'right' : x < 0 ? 'left' : side
+      if (way !== side) { // back across the middle: the other action, if it has one
+        const other = latest.current.resolve(way, start!)
+        if (other?.el === target!.el) {
+          unsign(hostOf(target!))
+          target = other
+          side = way
+        } else x = 0
+      }
+      const t = target!
+      if (!t.commit) x = resist(x, width / 4)
+      const p = t.commit ? progress(x, width) : Math.min(1, Math.abs(x) / 40)
+      const now = !!t.commit && p >= 1
+      if (now !== armed) { armed = now; if (now) buzz() }
+      hold(t.el, t.free ? `translate3d(${x}px,${y}px,0) rotate(${(x / width) * 5}deg)` : `translate3d(${x}px,0,0)`)
+      sign(hostOf(t), side, p, now, t.label)
+      t.paint?.(x, p)
     }
     const up = (e: PointerEvent) => {
       if (e.pointerId !== id) return
       const t = target, s = side
-      const dx = e.clientX - x0
-      const recent = track.find(p => e.timeStamp - p[0] < 90) ?? track[0]
-      const v = (dx - recent[1]) / Math.max(1, e.timeStamp - recent[0])
-      const cancelled = e.type === 'pointercancel'
+      const speed = flick(track, e.timeStamp).x
+      const over = e.type === 'pointercancel' || !t?.commit || swipeResult(x, width, speed) !== s
       clear()
       if (!t || !s) return
-      addEventListener('click', stop, { capture: true, once: true })
-      setTimeout(() => removeEventListener('click', stop, { capture: true }), 50)
-      if (cancelled || swipeResult(dx, width, v) !== s) return settle(t.el, '0', () => rest(t.el))
-      if (t.leaves) settle(t.el, s === 'right' ? '100%' : '-100%', () => { t.commit(); setTimeout(() => rest(t.el), 0) })
-      else { t.commit(); settle(t.el, '0', () => rest(t.el)) }
+      noClick()
+      if (over) { t.paint?.(0, 0); return rest(t) }
+      sign(hostOf(t), s, 1, true, t.label)
+      if (t.leaves) {
+        t.el.style.transition = ''
+        t.el.style.transform = `translate3d(${s === 'right' ? 100 : -100}%,0,0)`
+        settled(() => { t.commit!(speed); setTimeout(() => rest(t)) })
+      } else if (t.commit!(speed) !== true) rest(t)
     }
-    const stop = (e: Event) => { e.stopPropagation(); e.preventDefault() }
 
     root.addEventListener('pointerdown', down)
     root.addEventListener('pointermove', move)
@@ -101,6 +188,22 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve) {
   }, [])
 }
 
+export const atTop = (el: HTMLElement) => el.scrollTop <= 0
+export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+
+/** Leaves the browser only the scrolling there is room for, so that pulling
+ *  past either end can move the whole thing instead. */
+export function useGrip(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const set = () => { el.style.touchAction = atTop(el) ? (atEnd(el) ? 'none' : 'pan-down') : atEnd(el) ? 'pan-up' : '' }
+    set()
+    el.addEventListener('scroll', set, { passive: true })
+    return () => el.removeEventListener('scroll', set)
+  })
+}
+
 const PULL = 90
 
 /** Pulling past the top ("down") or the bottom ("up") of a scrolling list. */
@@ -111,17 +214,17 @@ export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', 
     const el = ref.current!
     let from: number | null = null
     let ready = false
-    const atEnd = () => (way === 'down' ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1)
+    const there = () => (way === 'down' ? atTop(el) : atEnd(el))
     const mark = (v: boolean) => {
       if (v === ready) return
       ready = v
       el.dataset.pull = v ? 'ready' : ''
       if (v) navigator.vibrate?.(8)
     }
-    const start = (e: TouchEvent) => { from = e.touches.length === 1 && atEnd() ? e.touches[0].clientY : null }
+    const start = (e: TouchEvent) => { from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
     const move = (e: TouchEvent) => {
       const y = e.touches[0].clientY
-      if (!atEnd()) { from = null; return mark(false) }
+      if (!there()) { from = null; return mark(false) }
       from ??= y
       const d = way === 'down' ? y - from : from - y
       mark(d > PULL)

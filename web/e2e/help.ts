@@ -29,3 +29,33 @@ export async function swipe(page: Page, on: Locator, way: 'left' | 'right') {
 export const row = (page: Page, name: string) => page.locator('li[data-feed]', { has: page.locator('.name', { hasText: new RegExp(`^${name}$`) }) })
 export const open = (page: Page, name: string) => row(page, name).locator('.main').tap()
 export const undo = (page: Page) => page.locator('.toast button')
+
+/** The tab's current card, not the ones behind it or flying away. */
+export const card = (page: Page) => page.locator('.card.front')
+
+/** Holds a finger down so a test can look at the screen half way through. */
+export async function finger(page: Page, x: number, y: number) {
+  const cdp = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: [number, number]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at[0], y: at[1], id: 1 }] : [] })
+  let now: [number, number] = [x, y]
+  await send('touchStart', now)
+  return {
+    /** Moves there in small steps, then rests, so letting go is not a flick. */
+    async to(x: number, y: number) {
+      const from = now
+      for (let i = 1; i <= 8; i++) {
+        await send('touchMove', now = [from[0] + ((x - from[0]) * i) / 8, from[1] + ((y - from[1]) * i) / 8])
+        await page.waitForTimeout(16)
+      }
+      await page.waitForTimeout(130)
+      await send('touchMove', now)
+      await page.waitForTimeout(40)
+    },
+    lift: () => send('touchEnd'),
+  }
+}
+
+/** Where something is drawn, transforms included. */
+export const place = (l: Locator) => l.evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height } })
+export const seen = (l: Locator) => l.evaluate(e => Number(getComputedStyle(e).opacity))

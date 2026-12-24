@@ -1,16 +1,23 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { catchUpOrder } from '../core/catchup.ts'
 import { ago } from '../core/format.ts'
+import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { ArticleView } from './ArticleView.tsx'
 import { feedMenu, openFeed } from './feedactions.tsx'
-import { useSwipe } from './gestures.ts'
-import { Header, itemMenu, SiteIcon } from './parts.tsx'
+import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
+import { Header, Icon, itemMenu, SiteIcon } from './parts.tsx'
 import { push } from './nav.ts'
 import { act, engine, state, useStore } from './store.ts'
 
-interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; marker: number; prev: number; event?: Promise<string> }
-interface Deck { ids: number[]; at: number; browse: boolean; choices: Choice[] }
+interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; event?: Promise<string> }
+interface Deck {
+  ids: number[]
+  at: number
+  browse: boolean
+  choices: Choice[]
+  gone: number[] // places in ids whose cards are still leaving the display
+}
 
 const inSection = (section: string | undefined) => (f: Feed) => {
   if (section === undefined) return true
@@ -23,37 +30,76 @@ function deal(section?: string): Deck {
   let deck = catchUpOrder(feeds)
   const browse = !deck.length && section !== undefined
   if (browse) deck = catchUpOrder(feeds, true)
-  return { ids: deck.map(f => f.id), at: 0, browse, choices: [] }
+  return { ids: deck.map(f => f.id), at: 0, browse, choices: [], gone: [] }
+}
+
+/** The next place in the deck, past any source handled somewhere else meanwhile. */
+function following(d: Deck, at: number): number {
+  for (at++; at < d.ids.length; at++) {
+    const f = state.feeds.get(d.ids[at])
+    if (f && (d.browse || f.unread)) break
+  }
+  return at
+}
+
+const inFlight = new WeakMap<HTMLElement, Animation>()
+
+/** Sends a card off the display, carrying on from wherever it is. */
+function fly(el: HTMLElement, to: Side, speed: number, then: () => void) {
+  const from = getComputedStyle(el).transform
+  const x = (to === 'right' ? 1 : -1) * innerWidth
+  const y = new DOMMatrixReadOnly(from).m42
+  sign(el, to, 1)
+  const left = innerWidth - Math.abs(new DOMMatrixReadOnly(from).m41)
+  const a = el.animate([{ transform: from }, { transform: `translate3d(${x * 1.1}px,${y * 1.4}px,0) rotate(${to === 'right' ? 8 : -8}deg)` }], {
+    duration: Math.max(120, Math.min(SETTLE, left / Math.max(0.1, Math.abs(speed)))), easing: 'cubic-bezier(.3,.3,.6,1)', fill: 'forwards',
+  })
+  inFlight.set(el, a)
+  a.onfinish = then
+}
+
+/** Brings a card back from the side it left by. */
+function comeBack(el: HTMLElement, side: Side) {
+  const away = inFlight.get(el)
+  const from = away ? getComputedStyle(el).transform : `translate3d(${side === 'right' ? 110 : -110}%,0,0) rotate(${side === 'right' ? 8 : -8}deg)`
+  away?.cancel()
+  inFlight.delete(el)
+  sign(el, side, 1)
+  rest({ el, host: el })
+  if (!reduced.matches) el.animate([{ transform: from }, { transform: 'none' }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' })
 }
 
 /** Everything, or one section; the same screen either way. */
 export function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {
   const s = useStore()
   const [deck, setDeck] = useState<Deck>(() => deal(section))
-  const card = useRef<HTMLDivElement>(null)
-  const root = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const cards = useRef(new Map<number, HTMLElement>()).current
+  const returning = useRef<{ at: number; side: Side } | null>(null)
   const over = deck.at >= deck.ids.length
 
-  useEffect(() => { // a fresh deck, unless one is under way
-    if (shown && (over || !deck.choices.length)) setDeck(deal(section))
-  }, [shown, shown && !deck.choices.length && s.layout])
+  // A fresh deck on coming back to a finished one, or while none is under way.
+  useEffect(() => { if (shown && over) setDeck(deal(section)) }, [shown])
+  useEffect(() => { if (shown && !deck.choices.length) setDeck(deal(section)) }, [shown, s.layout])
 
   const feed = s.feeds.get(deck.ids[deck.at])
+  const behind = following(deck, deck.at)
 
-  const next = (c: Choice) => {
-    let at = deck.at + 1
-    // Skip any that were handled somewhere else meanwhile.
-    while (at < deck.ids.length && !deck.browse && !(state.feeds.get(deck.ids[at])?.unread)) at++
-    setDeck({ ...deck, at, choices: [...deck.choices, c] })
+  const next = (c: Choice, speed = 0) => {
+    const el = cards.get(c.at)
+    const leaves = c.to && el && !reduced.matches
+    if (leaves) fly(el, c.to!, speed, () => setDeck(d => ({ ...d, gone: d.gone.filter(x => x !== c.at) })))
+    release(cards.get(behind))
+    setDeck(d => ({ ...d, at: following(d, c.at), choices: [...d.choices, c], gone: leaves ? [...d.gone, c.at] : d.gone }))
   }
-  const choose = (kind: Choice['kind']) => {
+  const choose = (kind: Choice['kind'], to: Side, speed?: number) => {
     if (!feed) return
-    const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, marker: feed.marker, prev: feed.prevMarker }
+    const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, marker: feed.marker, prev: feed.prevMarker }
     if (!deck.browse) {
       if (kind === 'read') void act({ type: 'marker', feed: feed.id, marker: feed.latestId, prev: feed.marker })
       c.event = act({ type: 'event', feed: feed.id, action: kind === 'read' ? 'marked read' : 'skipped', screen: 'catchup' })
     }
-    next(c)
+    next(c, speed)
   }
   const open = () => {
     if (!feed) return
@@ -66,48 +112,79 @@ export function CatchUp({ section, name, shown = true }: { section?: string; nam
     if (!c) return
     if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev })
     void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
-    setDeck({ ...deck, at: c.at, choices: deck.choices.slice(0, -1) })
+    if (c.to) returning.current = { at: c.at, side: c.to }
+    setDeck(d => ({ ...d, at: c.at, choices: d.choices.slice(0, -1), gone: d.gone.filter(x => x !== c.at) }))
   }
+  useLayoutEffect(() => {
+    const r = returning.current, el = r && cards.get(r.at)
+    returning.current = null
+    if (el) comeBack(el, r.side)
+  }, [deck.at])
 
-  useSwipe(root, side => (feed && card.current ? { el: card.current, leaves: true, commit: () => choose(side === 'right' ? 'read' : 'skipped') } : null))
+  useSwipe(box, (side, start) => {
+    const el = start.closest<HTMLElement>('.card.front')
+    if (!el || !feed) return null
+    return {
+      el, host: el, free: true,
+      // The next card comes forward as this one goes.
+      paint: (_, p) => (p ? hold(cards.get(behind), `translate3d(0,${10 - 10 * p}px,0) scale(${0.95 + 0.05 * p})`) : release(cards.get(behind))),
+      commit: speed => { choose(side === 'right' ? 'read' : 'skipped', side, speed); return true },
+    }
+  }, (start, way) => {
+    const text = start.closest<HTMLElement>('.card.front')?.querySelector<HTMLElement>('.scroll')
+    return !!text && (way === 'down' ? atTop(text) : atEnd(text))
+  })
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
   return (
-    <div class="screen" ref={root}>
+    <div class="screen stack">
       {name !== undefined ? <Header title={name} /> : <header class="bar"><h1>Catch up</h1></header>}
       <div class="deckbar">
         <span>{!over && deck.ids.length > 0 && `${deck.at + 1} of ${deck.ids.length}`}</span>
         <button type="button" class="link" onClick={undo} disabled={!deck.choices.length}>Undo</button>
       </div>
-      {feed ? (
-        <>
-          <div class="card scroll" ref={card} key={feed.id + ':' + deck.at}>
-            <Card feed={feed} open={open} browse={deck.browse} />
+      <div class="deck" ref={box}>
+        {!feed && (
+          <div class="scroll end">
+            <p class="empty">{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p>
+            {skipped.length > 0 && (
+              <>
+                <h2>Skipped</h2>
+                <ul>{skipped.map(f => (
+                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id)}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span>{f.unread > 0 && <span class="count">{f.unread}</span>}</button></li>
+                ))}</ul>
+              </>
+            )}
           </div>
-          <div class="choices">
-            <button type="button" onClick={() => choose('skipped')}>{deck.browse ? 'Next' : 'Skip'}</button>
-            {!deck.browse && <button type="button" onClick={() => choose('read')}>Mark read</button>}
-          </div>
-        </>
-      ) : (
-        <div class="scroll end">
-          <p class="empty">{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p>
-          {skipped.length > 0 && (
-            <>
-              <h2>Skipped</h2>
-              <ul>{skipped.map(f => (
-                <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id)}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span>{f.unread > 0 && <span class="count">{f.unread}</span>}</button></li>
-              ))}</ul>
-            </>
-          )}
+        )}
+        {/* In deck order, so a card keeps its element as it moves up the pile. */}
+        {[...deck.gone, deck.at, behind].sort((a, b) => a - b).map(at => {
+          const f = s.feeds.get(deck.ids[at])
+          const role = at === deck.at ? 'front' : at === behind ? 'next' : 'gone'
+          return f && (
+            <div key={f.id + ':' + at} class={'card ' + role} inert={role !== 'front'} ref={el => { if (el) cards.set(at, el); else cards.delete(at) }}>
+              <Card feed={f} open={open} browse={deck.browse} gone={role === 'gone'} />
+            </div>
+          )
+        })}
+      </div>
+      {feed && (
+        <div class="choices">
+          <button type="button" data-to="left" onClick={() => choose('skipped', 'left')}><Icon name="toLeft" />{deck.browse ? 'Next' : 'Skip'}</button>
+          {!deck.browse && <button type="button" data-to="right" onClick={() => choose('read', 'right')}>Mark read<Icon name="toRight" /></button>}
         </div>
       )}
     </div>
   )
 }
 
-function Card({ feed, open, browse }: { feed: Feed; open: () => void; browse: boolean }) {
+function Card({ feed: now, open, browse, gone }: { feed: Feed; open: () => void; browse: boolean; gone: boolean }) {
   const [items, setItems] = useState<Item[]>([])
+  const kept = useRef(now)
+  if (!gone) kept.current = now // a card on its way out doesn't change
+  const feed = kept.current
+  const text = useRef<HTMLDivElement>(null)
+  useGrip(text)
   useEffect(() => {
     let live = true
     void engine.headlines(feed.id).then(i => live && setItems(i))
@@ -116,6 +193,7 @@ function Card({ feed, open, browse }: { feed: Feed; open: () => void; browse: bo
   const more = feed.unread - items.length
   return (
     <>
+      <div class="scroll" ref={text}>
       <button type="button" class="title" onClick={open} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id) }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>
@@ -130,6 +208,16 @@ function Card({ feed, open, browse }: { feed: Feed; open: () => void; browse: bo
         ))}
       </ul>
       {more > 0 && <button type="button" class="pull" onClick={open}>{more} more</button>}
+      </div>
+      {browse ? <Stamps right="Next" left="Next" /> : <Stamps right="Mark read" left="Skip" note="Stays unread" />}
     </>
   )
 }
+
+/** Says on the card itself what letting go will do. */
+const Stamps = ({ right, left, note }: { right: string; left: string; note?: string }) => (
+  <>
+    <span class="stamp" data-side="right" aria-hidden="true"><Icon name={note ? 'check' : 'toRight'} />{right}</span>
+    <span class="stamp" data-side="left" aria-hidden="true"><Icon name={note ? 'later' : 'toLeft'} /><span>{left}{note && <small>{note}</small>}</span></span>
+  </>
+)

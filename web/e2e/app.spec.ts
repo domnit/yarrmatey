@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { drag, open, row, start, swipe, undo } from './help.ts'
+import { card, drag, open, row, start, swipe, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 const feedBox = (page: any) => page.locator('.scroll.feed')
@@ -161,13 +161,13 @@ test.describe('catch up', () => {
     await tab(page, 'Catch up')
     const counter = page.locator('.tab:not(.off) .deckbar span')
     await expect(counter).toHaveText('1 of 4')
-    const first = await page.locator('.card h2').textContent()
-    await swipe(page, page.locator('.card'), 'right')
+    const first = await card(page).locator('h2').textContent()
+    await swipe(page, card(page), 'right')
     await expect(counter).toHaveText('2 of 4')
     await page.locator('.deckbar button').tap()
     await expect(counter).toHaveText('1 of 4')
-    await expect(page.locator('.card h2')).toHaveText(first!)
-    await swipe(page, page.locator('.card'), 'left')
+    await expect(card(page).locator('h2')).toHaveText(first!)
+    await swipe(page, card(page), 'left')
     await page.getByRole('button', { name: 'Mark read' }).tap()
     await page.getByRole('button', { name: 'Skip' }).tap()
     await page.getByRole('button', { name: 'Mark read' }).tap()
@@ -179,10 +179,21 @@ test.describe('catch up', () => {
     await start(page)
     await swipe(page, row(page, 'Friend'), 'right')
     await page.getByLabel(/^Catch up on People/).tap()
-    await expect(page.locator('.layer .card h2')).toHaveText('Friend')
+    await expect(page.locator('.layer .card.front h2')).toHaveText('Friend')
     await expect(page.getByRole('button', { name: 'Mark read' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Next' }).tap()
+    await page.waitForTimeout(400)
     await expect(page.locator('.layer .end')).toBeVisible()
+  })
+
+  test('a deck of one ends too, and can be undone', async ({ page }) => {
+    await start(page)
+    await page.getByLabel(/^Catch up on People/).tap()
+    await page.getByRole('button', { name: 'Skip' }).tap()
+    await page.waitForTimeout(400)
+    await expect(page.locator('.layer .end li')).toHaveText(/Friend/)
+    await page.locator('.layer .deckbar button').tap()
+    await expect(page.locator('.layer .card.front h2')).toHaveText('Friend')
   })
 })
 
