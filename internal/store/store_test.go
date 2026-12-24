@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -326,6 +327,32 @@ func TestSavedSurviveEverything(t *testing.T) {
 		fmt.Sprintf(`{"id":"3","type":"save","item":%d,"at":%d}`, id, ms(0))) // older save loses
 	if p := syncAll(t, s, 0); p.Saved[0].RemovedAt == 0 {
 		t.Error("older save won")
+	}
+}
+
+func TestPostsKeptUnread(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	ingest(t, s, f, batch(1, 80))
+	top := feedRow(t, s, f).LatestID
+	mark := func(n int, kept string, marker int64) FeedRow {
+		apply(t, s, fmt.Sprintf(`{"id":"%d","type":"marker","feed":%d,"marker":%d,"prev":0%s,"at":%d}`, n, f, marker, kept, ms(time.Duration(n)*time.Second)))
+		return feedRow(t, s, f)
+	}
+	s.Now = func() time.Time { return t0.Add(time.Hour) }
+	r := mark(1, fmt.Sprintf(`,"kept":[%d,%d,%d,-4,%d]`, top-3, top-70, top-3, top+9), top)
+	if r.Unread != 2 || !slices.Equal(r.Kept, []int64{top - 70, top - 3}) {
+		t.Errorf("sorted, once each, none past the marker: %+v", r)
+	}
+	// A new phone gets everything from the first unread one on, without gaps.
+	if n := len(syncAll(t, s, 0).Items); n != 71 {
+		t.Errorf("%d items", n)
+	}
+	if r = mark(2, "", top-10); r.Unread != 11 || !slices.Equal(r.Kept, []int64{top - 70}) {
+		t.Errorf("a marker alone leaves the rest be: %+v", r)
+	}
+	if r = mark(3, `,"kept":[]`, top); r.Unread != 0 || len(r.Kept) != 0 {
+		t.Errorf("mark read: %+v", r)
 	}
 }
 

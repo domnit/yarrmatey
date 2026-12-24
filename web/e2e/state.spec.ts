@@ -1,7 +1,7 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, open, place, row, start, swipe, undo } from './help.ts'
+import { card, open, place, row, start, swipe, toEnd, undo } from './help.ts'
 
 const tab = (page: Page, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
@@ -70,14 +70,29 @@ test('new posts elsewhere never swap the card you are looking at', async ({ page
   expect(await title(page).textContent()).toBe(first)
 })
 
-test('a sync while reading from the first card skips nothing, and Undo goes back to it', async ({ page }) => {
+test('a sync while reading from the first card changes nothing about the deck', async ({ page }) => {
   await start(page)
+  const daily = await row(page, 'Daily').getAttribute('data-feed')
+  await page.request.get(`/test/post?feed=${daily}&title=Late+news`)
+  await page.getByLabel('Refresh all').tap()
+  await expect(row(page, 'Daily').locator('.count')).toHaveText('61')
   await tab(page, 'Catch up')
+  await expect(title(page)).toHaveText('Daily') // a long one
   const first = await title(page).textContent()
   const second = await page.locator('.tab:not(.off) .card.next h2').textContent()
-  await card(page).locator('.title').tap()
-  await expect(page.locator('.feed article').first()).toBeVisible()
-  await page.waitForTimeout(300)
+  const read = async () => {
+    await card(page).locator('.title').tap()
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await page.waitForTimeout(300)
+  }
+  await read()
+  await away(page)
+  await page.goBack()
+  await expect(page.locator('.layer')).toHaveCount(0)
+  await expect(counter(page)).toHaveText('1 of 4') // not finished with
+  expect(await title(page).textContent()).toBe(first)
+  await read()
+  await toEnd(page)
   await away(page)
   await page.goBack()
   await expect(page.locator('.layer')).toHaveCount(0)

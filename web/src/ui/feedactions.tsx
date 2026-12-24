@@ -1,4 +1,4 @@
-import { nameOf, type Feed } from '../core/types.ts'
+import { nameOf, type Feed, type OpBody } from '../core/types.ts'
 import { FeedView } from './FeedView.tsx'
 import { SourceSettings } from './Settings.tsx'
 import { push } from './nav.ts'
@@ -12,11 +12,14 @@ export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list',
   push(() => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
 }
 
-const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker }, f.unread)
+const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [] }, f.unread)
+
+/** Everything read. What went back to unread before still can, if this was only odd posts. */
+export const allRead = (f: Feed): OpBody => ({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker < f.latestId ? f.marker : f.prevMarker, kept: [] })
 
 export function markRead(f: Feed) {
   if (!f.unread) return
-  void act({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker })
+  void act(allRead(f))
   void act({ type: 'event', feed: f.id, action: 'marked read', screen: 'list' })
   undo(`Marked ${nameOf(f)} read`, restore(f))
 }
@@ -24,7 +27,7 @@ export function markRead(f: Feed) {
 export function markAllRead(feeds: Feed[], what: string) {
   const unread = feeds.filter(f => f.unread)
   if (!unread.length) return
-  for (const f of unread) void act({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker })
+  for (const f of unread) void act(allRead(f))
   undo(`Marked ${what} read`, () => unread.forEach(f => restore(f)()))
 }
 

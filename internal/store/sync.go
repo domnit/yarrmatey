@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"encoding/base64"
+	"encoding/json"
 	"sort"
 )
 
@@ -16,28 +17,29 @@ var (
 
 // FeedRow is one source as the phone sees it.
 type FeedRow struct {
-	ID         int64  `json:"id"`
-	URL        string `json:"url,omitempty"`
-	OldURL     string `json:"oldUrl,omitempty"`
-	Site       string `json:"site,omitempty"`
-	Title      string `json:"title"`
-	Name       string `json:"name,omitempty"`
-	Icon       string `json:"icon,omitempty"`
-	Section    string `json:"section,omitempty"`
-	Muted      bool   `json:"muted,omitempty"`
-	Private    bool   `json:"private,omitempty"`
-	Marker     int64  `json:"marker"`
-	MarkerAt   int64  `json:"markerAt"`
-	PrevMarker int64  `json:"prevMarker"`
-	Unread     int    `json:"unread"`
-	LatestID   int64  `json:"latestId"`
-	OldestID   int64  `json:"oldestId"`
-	Error      string `json:"error,omitempty"`
-	ErrorSince int64  `json:"errorSince,omitempty"`
-	MissedAt   int64  `json:"missedAt,omitempty"`
-	CatchUp    string `json:"catchUp"` // last 20 appearances, 1 for opened
-	DeletedAt  int64  `json:"deletedAt,omitempty"`
-	Erased     bool   `json:"erased,omitempty"`
+	ID         int64   `json:"id"`
+	URL        string  `json:"url,omitempty"`
+	OldURL     string  `json:"oldUrl,omitempty"`
+	Site       string  `json:"site,omitempty"`
+	Title      string  `json:"title"`
+	Name       string  `json:"name,omitempty"`
+	Icon       string  `json:"icon,omitempty"`
+	Section    string  `json:"section,omitempty"`
+	Muted      bool    `json:"muted,omitempty"`
+	Private    bool    `json:"private,omitempty"`
+	Marker     int64   `json:"marker"`
+	MarkerAt   int64   `json:"markerAt"`
+	PrevMarker int64   `json:"prevMarker"`
+	Kept       []int64 `json:"kept,omitempty"` // unread, though the marker is past them
+	Unread     int     `json:"unread"`
+	LatestID   int64   `json:"latestId"`
+	OldestID   int64   `json:"oldestId"`
+	Error      string  `json:"error,omitempty"`
+	ErrorSince int64   `json:"errorSince,omitempty"`
+	MissedAt   int64   `json:"missedAt,omitempty"`
+	CatchUp    string  `json:"catchUp"` // last 20 appearances, 1 for opened
+	DeletedAt  int64   `json:"deletedAt,omitempty"`
+	Erased     bool    `json:"erased,omitempty"`
 }
 
 type SectionRow struct {
@@ -190,11 +192,11 @@ func (s *Store) Sync(since int64) (*SyncPage, error) {
 	return p, nil
 }
 
-// itemRefs finds changed items the phone keeps: unread ones and the latest
-// 50 of each source.
+// itemRefs finds changed items the phone keeps: from the first unread one on,
+// without gaps, and at least the latest 50 of each source.
 func itemRefs(t *sql.Tx, since int64, refs *[]ref) error {
 	windows := map[int64]window{}
-	rows, err := t.Query(`SELECT id, marker,
+	rows, err := t.Query(`SELECT id, min(marker, coalesce((SELECT min(value) - 1 FROM json_each(kept)), marker)),
 		coalesce((SELECT id FROM items WHERE feed = feeds.id AND removed = 0 ORDER BY id DESC LIMIT 1 OFFSET ?), 0),
 		coalesce((SELECT id FROM items WHERE feed = feeds.id AND removed = 0 ORDER BY id DESC LIMIT 1 OFFSET ?), 0)
 		FROM feeds WHERE erased = 0`, latest, fullText)
@@ -239,14 +241,19 @@ func itemRefs(t *sql.Tx, since int64, refs *[]ref) error {
 
 func readFeed(t *sql.Tx, id int64) (f FeedRow, err error) {
 	var icon []byte
-	err = t.QueryRow(`SELECT id, url, old_url, site, title, name, icon, section, muted, private, marker, marker_at, prev_marker,
-		(SELECT count(*) FROM items WHERE feed = feeds.id AND removed = 0 AND id > marker),
+	var kept string
+	err = t.QueryRow(`SELECT id, url, old_url, site, title, name, icon, section, muted, private, marker, marker_at, prev_marker, kept,
+		(SELECT count(*) FROM items WHERE feed = feeds.id AND removed = 0 AND id > marker)
+			+ (SELECT count(*) FROM items WHERE id IN (SELECT value FROM json_each(kept)) AND feed = feeds.id AND removed = 0),
 		coalesce((SELECT max(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		coalesce((SELECT min(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		error, error_since, missed_at, deleted_at, erased,
 		coalesce((SELECT group_concat(x, '') FROM (SELECT x FROM (SELECT action = 'opened' AS x, at, rowid AS r FROM events WHERE feed = feeds.id AND screen = 'catchup' ORDER BY at DESC, rowid DESC LIMIT 20) ORDER BY at, r)), '')
 		FROM feeds WHERE id = ?`, id).Scan(&f.ID, &f.URL, &f.OldURL, &f.Site, &f.Title, &f.Name, &icon, &f.Section, &f.Muted, &f.Private,
-		&f.Marker, &f.MarkerAt, &f.PrevMarker, &f.Unread, &f.LatestID, &f.OldestID, &f.Error, &f.ErrorSince, &f.MissedAt, &f.DeletedAt, &f.Erased, &f.CatchUp)
+		&f.Marker, &f.MarkerAt, &f.PrevMarker, &kept, &f.Unread, &f.LatestID, &f.OldestID, &f.Error, &f.ErrorSince, &f.MissedAt, &f.DeletedAt, &f.Erased, &f.CatchUp)
+	if err == nil {
+		err = json.Unmarshal([]byte(kept), &f.Kept)
+	}
 	if len(icon) > 0 {
 		f.Icon = "data:image/png;base64," + base64.StdEncoding.EncodeToString(icon)
 	}

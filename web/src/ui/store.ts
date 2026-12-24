@@ -4,7 +4,7 @@ import { useEffect, useReducer } from 'preact/hooks'
 import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
 import { groupFeeds, surface } from '../core/order.ts'
-import type { Delta, Feed, OpBody, Section, Status, Visit, Window } from '../core/types.ts'
+import type { Delta, Feed, OpBody, Section, Status, Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
 
@@ -98,7 +98,7 @@ function merge(d: Delta) {
   if (ids.size) for (const f of [...feedListeners]) f(ids, !!d.remote)
 }
 
-export async function reload(): Promise<Visit | null> {
+export async function reload(): Promise<void> {
   const s = await engine.snapshot()
   state.feeds = new Map(s.feeds.map(f => [f.id, ahead.reduce(foresee, f)]))
   state.sections = s.sections
@@ -108,7 +108,6 @@ export async function reload(): Promise<Visit | null> {
   state.ready = true
   windows.clear()
   adopt()
-  return s.visit
 }
 
 worker.onmessage = (e: MessageEvent<{ n?: number; value?: unknown; failed?: boolean; delta?: Delta }>) => {
@@ -123,7 +122,7 @@ worker.onmessage = (e: MessageEvent<{ n?: number; value?: unknown; failed?: bool
  *  `unread` is how many posts a marker leaves unread, when that's known. */
 export async function act(op: OpBody, unread?: number): Promise<string> {
   const mine: Ahead = { op, unread }
-  if (op.type === 'marker') {
+  if (op.type === 'marker' || op.type === 'read' || op.type === 'unread') {
     const f = state.feeds.get(op.feed)
     if (f) state.feeds.set(f.id, foresee(f, mine))
     windows.delete(op.feed)

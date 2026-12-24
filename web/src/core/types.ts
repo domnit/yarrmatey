@@ -9,7 +9,8 @@ export interface Feed {
   section?: string
   muted?: boolean
   private?: boolean
-  marker: number // id of the last item read; everything after it is unread
+  marker: number // everything after this item is unread
+  kept?: number[] // unread though the marker is past them, in order
   markerAt: number
   prevMarker: number
   unread: number
@@ -44,8 +45,8 @@ export interface Item {
 
 export interface Saved extends Item { feedTitle: string; savedAt: number; removedAt?: number }
 
-export type OpBody =
-  | { type: 'marker'; feed: number; marker: number; prev: number }
+type Change =
+  | { type: 'marker'; feed: number; marker: number; prev: number; kept?: number[] }
   | { type: 'save' | 'unsave'; item: number }
   | { type: 'mute' | 'private'; feed: number; on: boolean }
   | { type: 'rename'; feed: number; name: string }
@@ -56,15 +57,13 @@ export type OpBody =
   | { type: 'event'; feed: number; action: 'opened' | 'skipped' | 'marked read' | 'saved'; screen: 'list' | 'feed' | 'article' | 'catchup' | 'saved' }
   | { type: 'event_undo'; event: string; feed: number }
 
-export type Op = OpBody & { id: string; at: number }
+/** What the screen can ask for. The first two reach the server as markers. */
+export type OpBody =
+  | { type: 'read'; feed: number; items: number[]; from: number } // `from` is the marker to go back to
+  | { type: 'unread'; feed: number; item: number }
+  | Change
 
-export interface Visit {
-  feed: number
-  from: number // marker before the visit
-  to: number // newest item when it opened
-  seen: number // furthest item scrolled into view
-  final: boolean // the marker was set by hand
-}
+export type Op = Change & { id: string; at: number }
 
 export interface Status {
   syncing: boolean
@@ -79,7 +78,7 @@ export interface Status {
   queued: number
 }
 
-export interface Snapshot { feeds: Feed[]; sections: Section[]; saved: number[]; status: Status; visit: Visit | null; lastExport: number }
+export interface Snapshot { feeds: Feed[]; sections: Section[]; saved: number[]; status: Status; lastExport: number }
 
 export interface Delta { feeds?: Feed[]; sections?: Section[]; saved?: number[]; status?: Status; remote?: boolean; reset?: boolean }
 

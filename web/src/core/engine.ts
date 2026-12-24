@@ -2,8 +2,9 @@
 // from here, and nothing here makes the screen wait for the network.
 import { record } from './catchup.ts'
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
+import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
-import type { Candidate, Delta, Feed, Item, Op, OpBody, Saved, Section, Snapshot, Status, Visit, Window } from './types.ts'
+import type { Candidate, Delta, Feed, Item, Op, OpBody, Saved, Section, Snapshot, Status, Window } from './types.ts'
 
 export interface Options { fetch: Fetch; now: () => number; emit: (d: Delta) => void; dbName?: string; sendDelay?: number }
 
@@ -63,11 +64,11 @@ export class Engine {
 
   snapshot(): Promise<Snapshot> {
     return tx(this.db, ['feeds', 'sections', 'saved', 'kv'], 'readonly', async s => {
-      const [feeds, sections, saved, visit, lastExport] = await Promise.all([
+      const [feeds, sections, saved, lastExport] = await Promise.all([
         done(s('feeds').getAll()) as Promise<Feed[]>, done(s('sections').getAll()) as Promise<Section[]>, this.savedIds(s),
-        done(s('kv').get('visit')) as Promise<Visit | undefined>, done(s('kv').get('lastExport')) as Promise<number | undefined>,
+        done(s('kv').get('lastExport')) as Promise<number | undefined>,
       ])
-      return { feeds, sections, saved, status: this.status, visit: visit ?? null, lastExport: lastExport ?? 0 }
+      return { feeds, sections, saved, status: this.status, lastExport: lastExport ?? 0 }
     })
   }
 
@@ -75,23 +76,53 @@ export class Engine {
 
   // --- Changes made here ---
 
-  /** Applies a change to the copy and queues it. Returns the change's id. */
+  /** Applies a change to the copy and queues it. Returns the change's id, or
+   *  nothing if it changes nothing. */
   async act(body: OpBody): Promise<string> {
-    const op = { ...body, id: crypto.randomUUID(), at: this.opts.now() } as Op
-    const delta = await tx(this.db, DATA, 'readwrite', async s => {
+    const id = crypto.randomUUID()
+    const made = await tx(this.db, DATA, 'readwrite', async s => {
+      const change = body.type === 'read' || body.type === 'unread' ? await this.settleOn(s, body) : body
+      if (!change) return null
+      const op = { ...change, id, at: this.opts.now() } as Op
       // Whoever made it saw how things were, so it's newer, whatever the clocks say.
       if (op.type === 'marker') op.at = Math.max(op.at, ((await done(s('feeds').get(op.feed))) as Feed | undefined)?.markerAt ?? 0)
       const d = await this.apply(s, op)
       s('queue').add(op)
-      return d
+      const far = body.type === 'unread' && !(await done(s('items').getKey(body.item)))
+      return { op, delta: d, far }
     })
+    if (!made) return ''
+    const { op, delta, far } = made
     this.opts.emit(delta)
     this.setStatus({ queued: this.status.queued + 1 })
     clearTimeout(this.timer)
-    // Only the server has a post saved from far back, so ask for it.
-    const elsewhere = op.type === 'save' && !delta.saved
+    // Only the server has a post saved or kept from far back, so ask for it.
+    const elsewhere = far || (op.type === 'save' && !delta.saved)
     this.timer = setTimeout(() => void (elsewhere ? this.sync() : this.flush()), this.opts.sendDelay ?? 1500)
     return op.id
+  }
+
+  /** Where the marker goes, and which posts before it stay unread, once some
+   *  posts are read or one is put back. */
+  private async settleOn(s: Get, body: OpBody & { type: 'read' | 'unread' }): Promise<Omit<Op & { type: 'marker' }, 'id' | 'at'> | null> {
+    const f = (await done(s('feeds').get(body.feed))) as Feed | undefined
+    if (!f) return null
+    let now: { marker: number; kept: number[] } | null
+    if (body.type === 'unread') now = afterKeeping(f, body.item)
+    else {
+      const last = Math.max(...body.items)
+      now = afterReading(f, body.items, last > f.marker ? ((await done(s('items').index('feed').getAllKeys(range(f.id, f.marker, last)))) as number[]) : [])
+    }
+    return now && { type: 'marker', feed: f.id, ...now, prev: body.type === 'read' && now.marker > f.marker ? Math.min(body.from, f.marker) : f.prevMarker }
+  }
+
+  /** How many posts of a source are unread, of those the copy has. */
+  private async countUnread(s: Get, f: Feed): Promise<number> {
+    const [past, ...kept] = await Promise.all([
+      done(s('items').index('feed').count(range(f.id, f.marker))),
+      ...(f.kept ?? []).map(id => done(s('items').count(id))),
+    ])
+    return kept.reduce((n, x) => n + x, past)
   }
 
   /** The effect of a change on the copy, by the same rules as the server. */
@@ -108,8 +139,8 @@ export class Engine {
       case 'marker': {
         const feed = (await done(s('feeds').get(op.feed))) as Feed | undefined
         if (!feed || op.at < feed.markerAt) return {}
-        Object.assign(feed, { marker: op.marker, prevMarker: op.prev, markerAt: op.at })
-        feed.unread = await done(s('items').index('feed').count(range(op.feed, op.marker)))
+        Object.assign(feed, { marker: op.marker, prevMarker: op.prev, markerAt: op.at, kept: keptUpTo(op.kept ?? feed.kept ?? [], op.marker) })
+        feed.unread = await this.countUnread(s, feed)
         s('feeds').put(feed)
         return { feeds: [feed] }
       }
@@ -296,9 +327,9 @@ export class Engine {
     const last = recent.at(-1)
     if (last) f.latest = { title: last.title || last.excerpt || '', published: last.published ?? 0 }
     else delete f.latest
-    f.unread = await done(s('items').index('feed').count(range(id, f.marker)))
+    f.unread = await this.countUnread(s, f)
     s('feeds').put(f)
-    if (recent.length === KEEP) await this.drop(s, id, Math.min(recent[0].id - 1, f.marker, f.prevMarker))
+    if (recent.length === KEEP) await this.drop(s, id, Math.min(recent[0].id - 1, before(f), f.prevMarker))
     return f
   }
 
@@ -317,21 +348,21 @@ export class Engine {
         const need = await tx(this.db, ['feeds', 'items'], 'readonly', async s => {
           const f = (await done(s('feeds').get(id))) as Feed | undefined
           const first = (await done(s('items').index('feed').getKey(range(id, 0)))) as number | undefined
-          return f && !f.deletedAt && first && f.oldestId < first && f.marker < first - 1 ? { before: first, marker: f.marker } : null
+          return f && !f.deletedAt && first && f.oldestId < first && before(f) < first - 1 ? { before: first, upTo: before(f) } : null
         })
         if (!need) break
         const got = await this.history(id, need.before)
         if (!got?.length) break
         const f = await tx(this.db, ['feeds', 'items', 'bodies'], 'readwrite', async s => {
           for (const { html, ...it } of got) {
-            if (it.id <= need.marker) continue
+            if (it.id <= need.upTo) continue
             s('items').put(it)
             s('bodies').put({ id: it.id, feed: id, html })
           }
           return this.summarize(s, id)
         })
         if (f) this.opts.emit({ feeds: [f], remote: true })
-        if (got[0].id <= need.marker) break
+        if (got[0].id <= need.upTo) break
       }
     }
   }
@@ -346,7 +377,7 @@ export class Engine {
   private async reset() {
     await tx(this.db, STORES, 'readwrite', async s => {
       for (const n of ['feeds', 'sections', 'items', 'bodies', 'saved'] as const) s(n).clear()
-      for (const k of ['since', 'epoch', 'visit']) s('kv').delete(k)
+      for (const k of ['since', 'epoch']) s('kv').delete(k)
       const [keys, ops] = await Promise.all([done(s('queue').getAllKeys()), done(s('queue').getAll()) as Promise<Op[]>])
       ops.forEach((op, i) => {
         if (op.type === 'marker' || op.type === 'save' || op.type === 'unsave') s('queue').delete(keys[i])
@@ -383,14 +414,16 @@ export class Engine {
 
   // --- Reading ---
 
-  /** About 50 items around the first unread one. */
-  window(feed: number): Promise<Window> {
+  /** About 50 items around one post, or else the first new one, or else the
+   *  first one kept unread. */
+  window(feed: number, at?: number): Promise<Window> {
     return tx(this.db, ['feeds', 'items'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
       if (!f) return { items: [], hasOlder: false, hasNewer: false }
-      const after = (await done(s('items').index('feed').getAll(range(feed, f.marker), AFTER + 1))) as Item[]
-      const before = await reversed(s, feed, f.marker + 1, after.length ? BEFORE : BEFORE + AFTER)
-      const items = [...before, ...after.slice(0, AFTER)]
+      const from = at ? at - 1 : f.latestId > f.marker ? f.marker : before(f)
+      const after = (await done(s('items').index('feed').getAll(range(feed, from), AFTER + 1))) as Item[]
+      const earlier = await reversed(s, feed, from + 1, after.length ? BEFORE : BEFORE + AFTER)
+      const items = [...earlier, ...after.slice(0, AFTER)]
       return { items, hasOlder: items.length > 0 && f.oldestId < items[0].id, hasNewer: after.length > AFTER }
     })
   }
@@ -429,7 +462,8 @@ export class Engine {
   headlines = (feed: number, limit = 8): Promise<Item[]> =>
     tx(this.db, ['items', 'feeds'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
-      const unread = (await done(s('items').index('feed').getAll(range(feed, f?.marker ?? 0), limit))) as Item[]
+      const kept = (await Promise.all((f?.kept ?? []).slice(0, limit).map(id => done(s('items').get(id))))).filter(i => !!i) as Item[]
+      const unread = [...kept, ...((await done(s('items').index('feed').getAll(range(feed, f?.marker ?? 0), limit))) as Item[])].slice(0, limit)
       return unread.length ? unread : reversed(s, feed, Infinity, limit)
     })
 
@@ -437,8 +471,6 @@ export class Engine {
 
   savedList = (): Promise<Saved[]> =>
     tx(this.db, ['saved'], 'readonly', async s => ((await done(s('saved').getAll())) as Saved[]).sort((a, b) => b.savedAt - a.savedAt))
-
-  setVisit = (v: Visit | null) => tx(this.db, ['kv'], 'readwrite', async s => { v ? s('kv').put(v, 'visit') : s('kv').delete('visit') })
 
   setLastExport = (at: number) => tx(this.db, ['kv'], 'readwrite', async s => { s('kv').put(at, 'lastExport') })
 

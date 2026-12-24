@@ -78,9 +78,6 @@ export function showBar(b: Bar | null, ms = 5000, slide = true) {
   barChanged()
 }
 
-/** To see later whether anything was said since. */
-export const barNow = () => bar
-
 /** Says something that isn't worth losing an Undo for. */
 export const mention = (text: string) => { if (!bar) showBar({ text }, 2500) }
 

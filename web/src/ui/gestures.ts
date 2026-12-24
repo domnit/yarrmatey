@@ -326,14 +326,15 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
 const PULL = 90
 
 /** Pulling past the top ("down") or the bottom ("up") of a scrolling list. The
- *  list comes along, uncovering the sign that says when letting go acts. */
-export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', go: () => void) {
-  const latest = useRef(go)
-  latest.current = go
+ *  list comes along, uncovering the sign that says when letting go acts. `go`
+ *  returns true to finish the movement itself. `can` says if this is the end. */
+export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', go: () => void | true, can = () => true) {
+  const latest = useRef({ go, can })
+  latest.current = { go, can }
   useEffect(() => {
     const el = ref.current!, host = el.parentElement!
     let from: number | null = null, pulled = false, ready = false
-    const there = () => (way === 'down' ? atTop(el) : atEnd(el))
+    const there = () => (way === 'down' ? atTop(el) : atEnd(el)) && latest.current.can()
     const mark = (v: boolean) => {
       if (v === ready) return
       ready = v
@@ -360,7 +361,7 @@ export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', 
       from ??= y
       paint((way === 'down' ? y - from : from - y) - SLOP)
     }
-    const end = () => { const act = ready; paint(0); from = null; if (act) latest.current() }
+    const end = () => { from = null; if (!ready || latest.current.go() !== true) paint(0) }
     const cancel = () => { paint(0); from = null }
     el.addEventListener('touchstart', start, { passive: true })
     el.addEventListener('touchmove', move, { passive: true })

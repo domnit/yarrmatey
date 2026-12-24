@@ -497,21 +497,48 @@ test.describe('pulling', () => {
     await expect(page.locator('.toast')).toContainText('No new posts')
   })
 
-  test('the end of a feed comes up with the finger', async ({ page }) => {
+  test('pulling up past the end of a feed closes it, and it leaves that way', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    const feed = page.locator('.feed')
+    const feed = page.locator('.feed'), layer = page.locator('.layer')
     await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
     await page.waitForTimeout(300)
     const top = (await place(feed)).y
     const f = await finger(page, 200, 600)
+    await f.to(200, 560)
+    await expect(page.locator('.pull .idle')).toHaveText('Pull up to close')
     await f.to(200, 460)
     expect(top - (await place(feed)).y).toBeGreaterThan(25)
-    await expect(page.locator('.pull .ready')).toBeVisible()
+    await expect(page.locator('.pull .ready')).toHaveText('Let go to close')
+    await f.to(200, 580) // or not
     await f.lift()
-    await expect(page.locator('.toast')).toContainText('No new posts')
-    await page.waitForTimeout(260)
+    await page.waitForTimeout(300)
+    await expect(layer).toHaveCount(1)
     expect((await place(feed)).y).toBeCloseTo(top, 0)
+    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight }) // going back down also scrolled it
+    const g = await finger(page, 200, 600)
+    await g.to(200, 460)
+    await expect(page.locator('.pull .ready')).toBeVisible()
+    const from = (await place(feed)).y
+    const going = page.evaluate(async () => {
+      const at: number[][] = []
+      for (let e = document.querySelector('.feed'); e?.isConnected; await new Promise(requestAnimationFrame)) { const b = e.getBoundingClientRect(); at.push([b.x, b.y + b.height / 2]) }
+      return at
+    })
+    await g.lift()
+    const way = await going
+    expect(new Set(way.map(p => p[1])).size).toBeGreaterThan(4)
+    for (const [x, y] of way) { expect(x).toBeCloseTo(0, 0); expect(y).toBeLessThan(from + 2) } // up, and never back down first
+    await expect(layer).toHaveCount(0)
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+    await expect(page.locator('.toast > div')).toHaveCount(0)
+    await open(page, 'Friend') // the next one comes in as usual
+    await expect(feed).toBeVisible()
+    await page.waitForTimeout(300)
+    expect((await place(feed)).x).toBeCloseTo(200, -2)
+    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
+    await page.locator('.pull').tap()
+    await expect(layer).toHaveCount(0)
   })
 })
 

@@ -269,6 +269,86 @@ describe('changes made on the phone', () => {
   })
 })
 
+describe('reading post by post', () => {
+  test('posts read leave the count, and the ones passed over stay', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'read', feed: 1, items: [3, 4, 5], from: 0 })
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 5, prevMarker: 0, kept: [1, 2], unread: 17 })
+    await e.act({ type: 'read', feed: 1, items: [1, 6], from: 0 })
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 6, prevMarker: 0, kept: [2], unread: 15 })
+    await e.act({ type: 'unread', feed: 1, item: 5 })
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 6, kept: [2, 5], unread: 16 })
+    expect((await e.headlines(1, 4)).map(i => i.id)).toEqual([2, 5, 7, 8])
+    await e.sync()
+    expect(server.feeds.get(1)).toMatchObject({ marker: 6, kept: [2, 5], unread: 16 })
+    expect(new Set(server.applied.map(o => o.type))).toEqual(new Set(['marker'])) // the server needs to know no other kind
+    expect(await feedOf(e, 1)).toMatchObject({ kept: [2, 5], unread: 16 })
+  })
+
+  test('nothing new to say is not said', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'read', feed: 2, items: [21, 22], from: 25 })
+    await e.act({ type: 'unread', feed: 2, item: 27 })
+    expect((await e.snapshot()).status.queued).toBe(0)
+  })
+
+  test('marking all read and undoing it brings back exactly what was unread', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'read', feed: 1, items: [3, 4, 5], from: 0 })
+    await e.act({ type: 'marker', feed: 1, marker: 20, prev: 5, kept: [] })
+    expect((await feedOf(e, 1)).unread).toBe(0)
+    await e.act({ type: 'marker', feed: 1, marker: 5, prev: 0, kept: [1, 2] })
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 5, kept: [1, 2], unread: 17 })
+  })
+
+  test('an old post kept unread stays on the phone, and one kept elsewhere arrives', async () => {
+    server.addFeed(3, { marker: 400 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'unread', feed: 3, item: 360 })
+    server.addItems(3, 401, 460)
+    await e.act({ type: 'marker', feed: 3, marker: 400, prev: 400, kept: [360] })
+    await e.sync()
+    expect(await feedOf(e, 3)).toMatchObject({ unread: 61 })
+    expect((await e.idsAfter(3, 359)).length).toBe(101) // no gaps
+    Object.assign(server.feeds.get(3)!, { kept: [150, 360], markerAt: clock + 5 })
+    server.touch(3)
+    await e.sync()
+    expect(await feedOf(e, 3)).toMatchObject({ unread: 62 })
+    expect((await e.window(3, 150)).items.map(i => i.id)).toContain(150)
+  })
+
+  test('a post from before the copy begins can be kept too', async () => {
+    server.addFeed(3, { marker: 400 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make('early', 5)
+    await e.sync()
+    await e.act({ type: 'unread', feed: 3, item: 200 })
+    await vi.waitFor(async () => expect(await feedOf(e, 3)).toMatchObject({ kept: [200], unread: 1 }))
+    expect((await e.window(3)).items.map(i => i.id)).toContain(200)
+  })
+
+  test('a feed opens at what is new, or else at the first post kept, or where it is told', async () => {
+    server.addItems(2, 31, 90)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    const middle = async (at?: number) => (await e.window(2, at)).items.map(i => i.id)
+    expect(await middle()).toContain(26)
+    expect(await middle(80)).toEqual(expect.arrayContaining([75, 80, 90]))
+    await e.act({ type: 'marker', feed: 2, marker: 90, prev: 25, kept: [30, 60] })
+    const w = await middle()
+    expect(w).toEqual(expect.arrayContaining([29, 30, 60]))
+    expect(w).not.toContain(90)
+  })
+})
+
 describe('a restored server', () => {
   test('a new epoch rebuilds everything and drops changes that name items', async () => {
     const e = await make()
@@ -354,12 +434,6 @@ describe('reading', () => {
     const items = (await e.window(1)).items
     expect(items.find(i => i.id === 31)!.html).toBe('<p>b31</p>')
     expect(items.find(i => i.id === 20)!.html).toBeUndefined()
-  })
-
-  test('a visit is remembered across launches', async () => {
-    const e = await make()
-    await e.setVisit({ feed: 1, from: 0, to: 20, seen: 4, final: false })
-    expect((await (await make()).snapshot()).visit).toMatchObject({ seen: 4 })
   })
 
   test('refresh streams results and ends with a sync', async () => {

@@ -68,3 +68,12 @@ export async function finger(page: Page, x: number, y: number) {
 /** Where something is drawn, transforms included. */
 export const place = (l: Locator) => l.evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height } })
 export const seen = (l: Locator) => l.evaluate(e => Number(getComputedStyle(e).opacity))
+
+/** Scrolls a feed to its end, a little at a time, as more of it loads. */
+export const toEnd = (page: Page) => page.locator('.scroll.feed').evaluate(async (e: Element) => {
+  for (let same = 0, last = -1; same < 8; await new Promise(r => setTimeout(r, 30))) {
+    e.scrollTop += e.clientHeight * 0.8
+    same = e.scrollTop === last ? same + 1 : 0
+    last = e.scrollTop
+  }
+})

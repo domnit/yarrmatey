@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { hold, release, useDragDown, useGrip, useSwipe } from './gestures.ts'
+import { hold, release, settled, useDragDown, useGrip, useSwipe } from './gestures.ts'
 import { back, type Layer as Open } from './nav.ts'
 
 /** What a screen lies on: the screen before it, or the tabs. */
@@ -9,8 +9,16 @@ function beneath(el: HTMLElement): HTMLElement | null {
   return e as HTMLElement | null
 }
 
+/** Closes the screen this is in, upwards. */
+export function backUp(el: HTMLElement): true {
+  el.closest<HTMLElement>('.layer')!.dataset.out = 'up'
+  back()
+  return true
+}
+
 /** One screen or menu over the rest. It leaves the way it came: a screen to
- *  the right, a menu downwards, under a finger or without one. */
+ *  the right, a menu downwards, under a finger or without one. Pulled past its
+ *  end, a screen goes on up. */
 export function Layer({ layer: l, active, covered }: { layer: Open; active: boolean; covered: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const shade = useRef<HTMLDivElement>(null)
@@ -19,7 +27,14 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
 
   // The stylesheet finishes what the finger began.
   useLayoutEffect(() => {
-    if (l.leaving) release(ref.current, shade.current, under.current, sheet())
+    if (l.leaving) {
+      release(ref.current, shade.current, under.current, sheet())
+      if (ref.current!.dataset.out) { // going up, so what's beneath doesn't come in from the side
+        const u = beneath(ref.current!)
+        hold(u, 'none')
+        settled(() => release(u))
+      }
+    }
     return () => release(under.current)
   }, [l.leaving])
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { card, drag, open, row, start, swipe, undo } from './help.ts'
+import { card, drag, open, row, start, swipe, toEnd, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 /** Notes what the app asks the browser to open, instead of opening it. */
@@ -8,31 +8,63 @@ const opened = (page: any) => page.evaluate(() => (window as any).opened)
 const feedBox = (page: any) => page.locator('.scroll.feed')
 
 test.describe('reading', () => {
-  test('a feed opens at the New line and is read; leaving early can be undone', async ({ page }) => {
+  test('a feed opens at the New line, and posts are read as they are scrolled past', async ({ page }) => {
     await start(page)
-    await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
+    const count = row(page, 'Daily').locator('.count'), post = (n: number) => page.locator(`.feed article:has-text("Daily post ${n}")`)
+    await expect(count).toHaveText('60')
     await open(page, 'Daily')
     const line = page.locator('.newline')
     await expect(line).toBeInViewport()
     expect((await line.boundingBox())!.y).toBeLessThan(200)
     await expect(page.locator('.newline + article h3')).toHaveText('Daily post 21')
     await page.waitForTimeout(400)
+    await expect(post(21)).toHaveClass(/unread/)
+    const ink = (n: number) => post(n).locator('h3').evaluate((e: Element) => getComputedStyle(e).color)
+    const before = await ink(23)
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 25'))!.offsetTop })
+    await expect(post(24)).not.toHaveClass(/unread/)
+    await expect(post(21)).not.toHaveClass(/unread/)
+    await expect(post(25)).toHaveClass(/unread/)
+    await expect.poll(() => ink(23)).not.toBe(before)
+    await expect(line).toBeAttached() // it stays where it was
     await page.goBack()
-    await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
-    const keep = undo(page)
-    await expect(keep).toHaveText(/^Keep 5\d unread$/)
-    const n = (await keep.textContent())!.match(/\d+/)![0]
-    await keep.tap()
-    await expect(row(page, 'Daily').locator('.count')).toHaveText(n)
+    await expect(count).toHaveText('56')
+    await expect(undo(page)).toHaveCount(0) // nothing to keep, since nothing else was read
+    await swipe(page, row(page, 'Daily'), 'left')
+    await expect(count).toHaveText('60')
   })
 
-  test('the Keep offer survives the app being closed inside a feed', async ({ page }) => {
+  test('opening a feed and leaving reads nothing', async ({ page }) => {
     await start(page)
     await open(page, 'Daily')
     await expect(page.locator('.newline')).toBeVisible()
-    await page.waitForTimeout(700)
-    await page.reload()
-    await expect(undo(page)).toHaveText(/^Keep 5\d unread$/)
+    await page.waitForTimeout(400)
+    await page.goBack()
+    await page.waitForTimeout(400)
+    await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
+  })
+
+  test('where nothing is left to scroll, what was on the screen has been read', async ({ page }) => {
+    await start(page)
+    await open(page, 'Friend')
+    await expect(page.locator('.feed article.unread')).toHaveCount(3)
+    await expect(page.locator('.feed article.unread')).toHaveCount(0) // after a moment, and it shows
+    await page.goBack()
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+  })
+
+  test('greying a post never moves what you are reading', async ({ page }) => {
+    await start(page)
+    await open(page, 'Daily')
+    const last = page.locator('.feed article', { hasText: 'Daily post 30' })
+    await expect(last).toBeAttached()
+    await page.waitForTimeout(300)
+    const at = () => last.evaluate((e: HTMLElement) => e.offsetTop)
+    const before = await at()
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop += 700 })
+    await expect(page.locator('.feed article', { hasText: 'Daily post 22' })).not.toHaveClass(/unread/)
+    await page.waitForTimeout(250)
+    expect(await at()).toBe(before)
   })
 
   test('scrolling loads both ways and never moves what you are reading', async ({ page }) => {
@@ -51,27 +83,50 @@ test.describe('reading', () => {
     await expect(undo(page)).toHaveCount(0)
   })
 
-  test('mark unread from here sticks', async ({ page }) => {
+  test('one post can be marked unread, and stays that way', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    await page.locator('article', { hasText: 'Friend post 5' }).getByLabel(/Options/).tap()
-    await page.getByText('Mark unread from here').tap()
+    const post = page.locator('.feed article', { hasText: 'Friend post 5' })
+    await expect(post).toHaveClass(/unread/)
+    await expect(page.locator('.feed article.unread')).toHaveCount(0)
+    await post.getByLabel(/Options/).tap()
+    await expect(page.getByText('from here')).toHaveCount(0)
+    await page.locator('.sheet').getByText('Mark unread').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)
+    await expect(post).toHaveClass(/unread/)
+    await expect(page.locator('.feed article.unread')).toHaveCount(1)
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
+    await toEnd(page)
+    await expect(post).toHaveClass(/unread/) // scrolling past again doesn't undo what was asked
     await page.goBack()
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('2')
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
+    await page.reload()
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
+    await tab(page, 'Catch up')
+    while (await card(page).locator('h2').textContent() !== 'Friend') {
+      await page.getByRole('button', { name: 'Skip' }).tap()
+      await page.waitForTimeout(300)
+    }
+    await expect(card(page).locator('.headlines li')).toHaveText([/Friend post 5/])
+    await page.getByRole('button', { name: 'Mark read' }).tap()
+    await tab(page, 'Sources')
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
   test('new posts wait behind a button', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
     await expect(page.locator('.newline')).toBeVisible()
+    await toEnd(page)
     const friend = await row(page, 'Friend').getAttribute('data-feed')
     await page.request.get(`/test/post?feed=${friend}&title=Late+news`)
-    await page.getByText('Pull up to refresh').tap()
+    await page.locator('.layer').getByLabel('Source options').tap()
+    await page.locator('.sheet').getByText('Refresh').tap()
     await expect(page.locator('.fresh')).toHaveText('1 new')
     await expect(page.locator('article', { hasText: 'Late news' })).toHaveCount(0)
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
+    await expect(page.locator('.feed article.unread')).toHaveCount(0)
     await page.goBack()
     await page.waitForTimeout(300)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
@@ -282,8 +337,28 @@ test.describe('catch up', () => {
     expect((await post.boundingBox())!.y - top).toBeLessThan(20)
     expect((await post.boundingBox())!.y - top).toBeGreaterThanOrEqual(0)
     await expect(page.locator('.feed article.open')).toHaveCount(1)
-    await page.goBack() // and coming back moves on, as before
-    await expect(card(page).locator('h2')).not.toHaveText('Tables')
+    await page.goBack()
+    await expect(page.locator('.layer')).toHaveCount(0)
+    // One post was read. The card waits for a decision about the other.
+    await expect(card(page).locator('h2')).toHaveText('Tables')
+    await expect(card(page)).toContainText('1 unread')
+    await expect(card(page).locator('.headlines li')).toHaveText([/Tables post 2/])
+    await page.getByRole('button', { name: 'Mark read' }).tap()
+    await tab(page, 'Sources')
+    await expect(row(page, 'Tables').locator('.count')).toHaveCount(0)
+  })
+
+  test('a card read to the end moves on, and Undo brings it all back', async ({ page }) => {
+    await start(page)
+    await page.getByLabel(/^Catch up on People/).tap()
+    await page.waitForTimeout(300)
+    await card(page).last().locator('.title').tap()
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await expect(page.locator('.feed article.unread')).toHaveCount(0)
+    await page.goBack()
+    await expect(page.locator('.layer .end')).toBeVisible()
+    await page.locator('.layer .deckbar button').tap()
+    await expect(page.locator('.layer .card.front')).toContainText('3 unread')
   })
 
   test('a deck of one ends too, and can be undone', async ({ page }) => {
@@ -343,6 +418,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
   await open(page, 'Friend')
   await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
+  await expect(page.locator('.feed article.unread')).toHaveCount(0)
   await page.goBack()
   await swipe(page, row(page, 'Weekly'), 'right')
   await swipe(page, row(page, 'Daily'), 'right')

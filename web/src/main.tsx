@@ -1,9 +1,7 @@
 import { render } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { reopen } from './core/visit.ts'
 import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
-import { offerKeep } from './ui/FeedView.tsx'
 import { Layer } from './ui/Layer.tsx'
 import { back, depth, push, useNav } from './ui/nav.ts'
 import { BottomBar } from './ui/parts.tsx'
@@ -46,13 +44,11 @@ async function start() {
   const q = new URLSearchParams(location.search)
   if (path !== '/') history.replaceState({ depth: 0 }, '', '/')
   render(<App />, document.getElementById('app')!)
-  const visit = reopen(await reload())
+  await reload()
   if (path === '/share') {
     const text = [q.get('url'), q.get('text'), q.get('title')].join(' ')
     const address = text.match(/https?:\/\/\S+/)?.[0] ?? ''
     push(() => <AddSource address={address} />)
-  } else if (visit) {
-    void offerKeep(visit)
   }
   if (!state.lastExport) {
     state.lastExport = Date.now()

@@ -120,4 +120,7 @@ CREATE TABLE removals (
 	last_seen INTEGER NOT NULL,
 	PRIMARY KEY (feed, kind, site)
 );
+`, `
+-- Items unread though the marker is past them, as a sorted JSON list.
+ALTER TABLE feeds ADD COLUMN kept TEXT NOT NULL DEFAULT '[]';
 `}

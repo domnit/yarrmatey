@@ -4,13 +4,13 @@ import { catchUpOrder } from '../core/catchup.ts'
 import { ago } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
-import { feedMenu, openFeed } from './feedactions.tsx'
+import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon } from './parts.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
-interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; unread: number; event?: Promise<string> }
+interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
 interface Deck {
   ids: number[]
   at: number
@@ -49,6 +49,9 @@ function following(d: Deck, at: number): number {
   return at
 }
 
+/** What's read of a source, to go back to. */
+const reach = (f: Feed) => ({ marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [], unread: f.unread })
+
 const inFlight = new WeakMap<HTMLElement, Animation>()
 
 /** Sends a card off the display, carrying on from wherever it is. */
@@ -84,6 +87,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   const cards = useRef(new Map<number, HTMLElement>()).current
   const returning = useRef<{ at: number; side: Side } | null>(null)
   const reading = useRef(false) // a feed opened from here lies over it
+  const visited = useRef<{ at: number; event?: Promise<string> } | null>(null) // the front card, opened and not yet decided
   const over = deck.at >= deck.ids.length
 
   // A fresh deck on coming back to a finished one, or while none is under way.
@@ -101,27 +105,35 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     release(cards.get(behind))
     setDeck(d => ({ ...d, at: following(d, c.at), choices: [...d.choices, c], gone: leaves ? [...d.gone, c.at] : d.gone }))
   }
+  const opened = () => (visited.current?.at === deck.at ? visited.current.event : undefined)
   const choose = (kind: Choice['kind'], to: Side, speed?: number) => {
     if (!feed) return
-    const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, marker: feed.marker, prev: feed.prevMarker, unread: feed.unread }
+    const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, ...reach(feed) }
     if (!deck.browse) {
-      if (kind === 'read') void act({ type: 'marker', feed: feed.id, marker: feed.latestId, prev: feed.marker })
-      c.event = act({ type: 'event', feed: feed.id, action: kind === 'read' ? 'marked read' : 'skipped', screen: 'catchup' })
+      if (kind === 'read') void act(allRead(feed))
+      // Opened first, it counts as opened.
+      c.event = opened() ?? act({ type: 'event', feed: feed.id, action: kind === 'read' ? 'marked read' : 'skipped', screen: 'catchup' })
     }
     next(c, speed)
   }
   const open = (item?: Item) => {
     if (!feed) return
-    const c: Choice = { id: feed.id, at: deck.at, kind: 'opened', marker: feed.marker, prev: feed.prevMarker, unread: feed.unread }
-    if (!deck.browse) c.event = act({ type: 'event', feed: feed.id, action: 'opened', screen: 'catchup' })
+    const c: Choice = { id: feed.id, at: deck.at, kind: 'opened', ...reach(feed) }
+    if (!deck.browse) c.event = opened() ?? act({ type: 'event', feed: feed.id, action: 'opened', screen: 'catchup' })
     reading.current = true
-    openFeed(feed.id, 'catchup', () => { reading.current = false; next(c) }, item?.id)
+    openFeed(feed.id, 'catchup', () => {
+      reading.current = false
+      // With posts left, the card stays, to mark them read or skip them.
+      if (!deck.browse && state.feeds.get(feed.id)?.unread) visited.current = { at: deck.at, event: c.event }
+      else next(c)
+    }, item?.id)
   }
   const undo = () => {
     const c = deck.choices.at(-1)
     if (!c) return
-    if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev }, c.unread)
-    showBar(null) // "Keep 12 unread" is settled by this
+    if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
+    showBar(null)
+    visited.current = null
     void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
     if (c.to) returning.current = { at: c.at, side: c.to }
     setDeck(d => ({ ...d, at: c.at, choices: d.choices.slice(0, -1), gone: d.gone.filter(x => x !== c.at) }))
@@ -206,7 +218,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
     let live = true
     void engine.headlines(feed.id).then(i => live && setItems(i))
     return () => { live = false }
-  }, [feed.id, feed.latestId, feed.marker])
+  }, [feed.id, feed.latestId, feed.marker, feed.kept?.join()])
   const more = feed.unread - items.length
   return (
     <>
