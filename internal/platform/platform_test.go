@@ -21,7 +21,7 @@ func TestDefaultIsSprite(t *testing.T) {
 func TestSpritePrivacy(t *testing.T) {
 	reply, status := "", 200
 	sock := filepath.Join(t.TempDir(), "api.sock")
-	p := &sprite{sock: sock, service: "http"}
+	p := &sprite{sock: sock}
 	if p.Private() {
 		t.Error("private with no control socket")
 	}
@@ -30,7 +30,7 @@ func TestSpritePrivacy(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v1/services/http" {
+		if r.URL.Path != "/info" {
 			t.Errorf("asked for %s", r.URL.Path)
 		}
 		w.WriteHeader(status)
@@ -43,11 +43,14 @@ func TestSpritePrivacy(t *testing.T) {
 		status int
 		want   bool
 	}{
-		{`{"name":"reader","exposure":"authenticated"}`, 200, true},
-		{`{"data":{"exposure":"authenticated"}}`, 200, true}, {`{"data":{"exposure":"public"}}`, 200, false},
-		{`{"exposure":"authenticated","data":{"exposure":"public"}}`, 200, false},
-		{`{"exposure":"public"}`, 200, false}, {`{"exposure":""}`, 200, false}, {`{}`, 200, false}, {`nope`, 200, false},
-		{`{"exposure":"authenticated"}`, 500, false}, {`{"exposure":"AUTHENTICATED "}`, 200, false},
+		// As a Sprite running 2.0.20 answers.
+		{`{"cluster_id":"default","name":"r","services":{"http":{"desired_state":"running","endpoint":{"port":8080,"protocol":"http"},"exposure":"authenticated","grants":[],"restart":"always"}},"status":"running","version":"2.0.20"}`, 200, true},
+		{`{"services":{"http":{"exposure":"authenticated"},"db":{"exposure":"internal"}}}`, 200, true},
+		{`{"services":{"http":{"exposure":"public"}}}`, 200, false},
+		{`{"services":{"http":{"exposure":"authenticated"},"other":{"exposure":"public"}}}`, 200, false},
+		{`{"services":{"http":{"exposure":"AUTHENTICATED "}}}`, 200, false},
+		{`{"services":{"http":{}}}`, 200, false}, {`{"services":{}}`, 200, false}, {`{}`, 200, false}, {`nope`, 200, false},
+		{`{"services":{"http":{"exposure":"authenticated"}}}`, 500, false},
 	} {
 		reply, status = c.reply, c.status
 		if got := p.Private(); got != c.want {
