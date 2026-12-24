@@ -1,9 +1,11 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { intentLink } from '../core/links.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { act, state, useStore } from './store.ts'
 import { back, push } from './nav.ts'
+import { pref } from './prefs.ts'
 
 const paths = {
   back: 'M15 5l-7 7 7 7', more: 'M12 5.5v.01M12 12v.01M12 18.5v.01', plus: 'M12 5v14M5 12h14',
@@ -145,7 +147,7 @@ export const pickSection = (feed: number) => push(() => <SectionPicker feed={fee
 
 // --- Things you can do with an item ---
 
-export function save(item: Item, screen: 'feed' | 'article' | 'catchup') {
+export function save(item: Item, screen: 'feed' | 'catchup') {
   if (state.saved.has(item.id)) {
     void act({ type: 'unsave', item: item.id })
     return undo('Removed from Read later', () => void act({ type: 'save', item: item.id }))
@@ -164,13 +166,24 @@ export async function copy(link: string) {
   }
 }
 
-export async function share(item: Item) {
+export async function share(item: Pick<Item, 'title' | 'link'>) {
   if (!item.link) return
   if (!navigator.share) return copy(item.link)
   try { await navigator.share({ title: item.title, url: item.link }) } catch { /* cancelled */ }
 }
 
-export const openOriginal = (link: string) => void window.open(link, '_blank', 'noopener,noreferrer')
+/** Opens a post in the browser chosen in Settings, or in Chrome's own tab. */
+export function openOriginal(link: string) {
+  const app = pref('openIn')
+  if (app === 'share') return void share({ link })
+  const intent = app && intentLink(link, app)
+  if (!intent) return void window.open(link, '_blank', 'noopener,noreferrer')
+  const a = document.createElement('a')
+  a.href = intent
+  document.body.append(a)
+  a.click()
+  a.remove()
+}
 
 export const itemMenu = (item: Item, screen: 'feed' | 'catchup', first?: MenuItem) =>
   openMenu(item.title || item.excerpt || 'Post', [

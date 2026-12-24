@@ -29,11 +29,10 @@ test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
     return performance.now() - t
   }, [tap, shown])
   const feed = await time('li[data-feed] .unread .main', '.feed article')
-  const post = await time('.feed article h3 button', '.article h1')
-  console.log(`feed ${feed.toFixed(0)} ms, article ${post.toFixed(0)} ms`)
+  const post = await time('.feed article .more', '.feed article .body .html')
+  console.log(`feed ${feed.toFixed(0)} ms, post ${post.toFixed(0)} ms`)
   expect(feed).toBeLessThan(100)
   expect(post).toBeLessThan(100)
-  await page.goBack()
   await page.goBack()
 
   await page.reload()

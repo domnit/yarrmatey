@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ago } from '../core/format.ts'
-import type { Saved } from '../core/types.ts'
-import { ArticleView } from './ArticleView.tsx'
+import type { Item, Saved } from '../core/types.ts'
 import { useSwipe } from './gestures.ts'
-import { push } from './nav.ts'
-import { copy, IconButton, openMenu, openOriginal, share, undo } from './parts.tsx'
+import { copy, openMenu, openOriginal, share, undo } from './parts.tsx'
+import { browsersOwn, Post } from './Post.tsx'
 import { act, engine, useStore } from './store.ts'
+
+const hint = <span class="hint" aria-hidden="true"><b>Remove</b><b /></span>
 
 export function ReadLater() {
   const s = useStore()
@@ -17,41 +18,31 @@ export function ReadLater() {
     return () => { live = false }
   }, [s.saved, s.ready])
   const shown = items?.filter(i => s.saved.has(i.id)) ?? []
-  const remove = (i: Saved) => {
+  const remove = (i: Item) => {
     void act({ type: 'unsave', item: i.id })
     undo('Removed from Read later', () => void act({ type: 'save', item: i.id }))
   }
-  const menu = (i: Saved) => openMenu(i.title || 'Post', [
+  const menu = (i: Item) => openMenu(i.title || 'Post', [
     { label: 'Remove', run: () => remove(i) },
     i.link && { label: 'Share', run: () => void share(i) },
     i.link && { label: 'Copy link', run: () => void copy(i.link!) },
     i.link && { label: 'Open original', run: () => openOriginal(i.link!) },
   ])
   const find = (el: HTMLElement) => {
-    const li = el.closest<HTMLElement>('li[data-item]')
-    const item = li && shown.find(i => i.id === Number(li.dataset.item))
-    return item ? { li, item } : null
+    const a = el.closest<HTMLElement>('article')
+    const item = a && shown.find(i => i.id === Number(a.dataset.item))
+    return item ? { a, item } : null
   }
   useSwipe(list, (side, start) => {
     const f = side === 'right' && find(start)
-    return f ? { el: f.li.querySelector<HTMLElement>('.row')!, leaves: true, commit: () => remove(f.item) } : null
+    return f ? { el: f.a.querySelector<HTMLElement>('.post')!, leaves: true, commit: () => remove(f.item) } : null
   })
   return (
     <>
       <header class="bar"><h1>Read later</h1></header>
-      <div class="scroll" ref={list} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f) { e.preventDefault(); menu(f.item) } }}>
+      <div class="scroll" ref={list} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f && !browsersOwn(e.target as Element)) { e.preventDefault(); menu(f.item) } }}>
         {items && !shown.length && <p class="empty">Nothing saved. Swipe a post left to keep it here.</p>}
-        <ul>{shown.map(i => (
-          <li key={i.id} class="swipe" data-item={i.id}>
-            <span class="hint" aria-hidden="true"><b>Remove</b><b /></span>
-            <div class="row">
-              <button type="button" class="main" onClick={() => push(() => <ArticleView item={i} />)}>
-                <span class="text"><span class="name">{i.title || i.excerpt || 'Untitled'}</span><span class="sub">{i.feedTitle} · saved {ago(i.savedAt / 1000)}</span></span>
-              </button>
-              <IconButton icon="more" label={`Options for ${i.title || 'this post'}`} onClick={() => menu(i)} />
-            </div>
-          </li>
-        ))}</ul>
+        {shown.map(i => <Post key={i.id} item={i} brief from={`${i.feedTitle} · saved ${ago(i.savedAt / 1000)}`} hint={hint} onMenu={menu} />)}
       </div>
     </>
   )

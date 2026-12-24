@@ -1,10 +1,12 @@
 import { useState } from 'preact/hooks'
 import { ago, errorText, fullDate } from '../core/format.ts'
+import { browsers } from '../core/links.ts'
 import { nameOf, type Feed } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { mute, rename, unsubscribe } from './feedactions.tsx'
 import { back, push } from './nav.ts'
 import { Header, newSection, pickSection, showBar } from './parts.tsx'
+import { usePref } from './prefs.ts'
 import { act, changed, engine, state, useStore } from './store.ts'
 
 const WEEK = 7 * 86400
@@ -62,6 +64,7 @@ export function AppSettings() {
   const s = useStore()
   const [report, setReport] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  const [openIn, setOpenIn] = usePref('openIn')
   const removed = [...s.feeds.values()].filter((f: Feed) => f.deletedAt && Date.now() / 1000 - f.deletedAt < WEEK)
   const load = async (file: File | undefined) => {
     if (!file) return
@@ -89,6 +92,19 @@ export function AppSettings() {
       <div class="scroll form">
         <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button></div>
+        {/Android/.test(navigator.userAgent) && (
+          <>
+            <h2>Reading</h2>
+            <div class="list">
+              <label><span>Open posts in<small>Chrome can’t tell which browser is your default, so name it here</small></span>
+                <select aria-label="Open posts in" value={openIn} onChange={e => setOpenIn(e.currentTarget.value)}>
+                  <option value="">Chrome</option>
+                  {browsers.map(([name, app]) => <option key={app} value={app}>{name}</option>)}
+                  <option value="share">Ask each time</option>
+                </select></label>
+            </div>
+          </>
+        )}
         <h2>Subscriptions</h2>
         <div class="list">
           <label class={busy ? 'disabled' : ''}><span>Import a list<small>An OPML file from another reader</small></span>

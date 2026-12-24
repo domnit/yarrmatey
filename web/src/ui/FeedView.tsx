@@ -1,18 +1,17 @@
 import { Fragment } from 'preact'
-import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ago, errorText } from '../core/format.ts'
+import { errorText } from '../core/format.ts'
 import { nameOf, type Item, type Visit } from '../core/types.ts'
 import { keepOffer, openVisit, see, setMarker } from '../core/visit.ts'
-import { ArticleView } from './ArticleView.tsx'
 import { feedMenu, settings } from './feedactions.tsx'
 import { usePull, useSwipe } from './gestures.ts'
-import { Html } from './Html.tsx'
-import { push } from './nav.ts'
 import { Header, IconButton, itemMenu, save, showBar } from './parts.tsx'
+import { browsersOwn, Post } from './Post.tsx'
 import { act, engine, feedWindow, onFeeds, useStore } from './store.ts'
 
 const KEEP_BAR = 10000
+
+const hints = ['Read later', 'Remove'].map(t => <span class="hint" aria-hidden="true"><b /><b>{t}</b></span>)
 
 /** Offers to put back what a visit didn't reach. */
 export async function offerKeep(v: Visit) {
@@ -25,30 +24,6 @@ export async function offerKeep(v: Visit) {
     run: () => { used = true; void act({ type: 'marker', feed: v.feed, marker: offer.marker, prev: v.from }); void engine.setVisit(null) },
     done: () => { if (!used) void engine.setVisit(null) },
   }, KEEP_BAR)
-}
-
-const Post = memo(function Post({ item, unread, saved, onOpen, onMenu }: { item: Item; unread: boolean; saved: boolean; onOpen: (i: Item) => void; onMenu: (i: Item) => void }) {
-  const full = item.html !== undefined && (item.textLen ?? 0) < 600
-  const open = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('a,button.icon')) onOpen(item) }
-  return (
-    <article class={'swipe' + (unread ? ' unread' : '')} data-item={item.id}>
-      <span class="hint" aria-hidden="true"><b /><b>{saved ? 'Remove' : 'Read later'}</b></span>
-      <div class="post" onClick={open}>
-        <div class="text">
-          <h3><button type="button" class="plain">{item.title || item.excerpt?.slice(0, 80) || 'Untitled'}</button></h3>
-          <p class="meta"><time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
-          {full ? <Html html={item.html!} class="short" /> : item.title && item.excerpt && <p class="excerpt">{item.excerpt}</p>}
-        </div>
-        {item.thumbnail && !full && <Thumb src={item.thumbnail} />}
-        <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} onClick={() => onMenu(item)} />
-      </div>
-    </article>
-  )
-})
-
-function Thumb({ src }: { src: string }) {
-  const [ok, set] = useState(true)
-  return <span class="thumb">{ok && <img src={src} alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => set(false)} />}</span>
 }
 
 export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void) => void }) {
@@ -194,10 +169,14 @@ export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void)
     return item ? { el: a.querySelector<HTMLElement>('.post')!, commit: () => save(item, 'feed') } : null
   })
 
+  const latest = useRef(look)
+  latest.current = look
   const actions = useRef({
-    open: (item: Item) => {
+    // Reading a post reaches it, however far below the screen it ends.
+    read: (item: Item) => {
+      visit.current = see(visit.current, item.id)
       void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' })
-      push(() => <ArticleView item={item} />)
+      requestAnimationFrame(() => latest.current())
     },
     menu: (item: Item) => itemMenu(item, 'feed', {
       label: 'Mark unread from here',
@@ -221,13 +200,13 @@ export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void)
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
         const item = a && find(a)
-        if (item) { e.preventDefault(); actions.menu(item) }
+        if (item && !browsersOwn(t)) { e.preventDefault(); actions.menu(item) }
       }}>
         {items && !items.length && <p class="empty">{feed.error ? errorText(feed.error) : 'Nothing here yet.'}</p>}
         {items?.map(i => (
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
-            <Post item={i} unread={i.id > line} saved={s.saved.has(i.id)} onOpen={actions.open} onMenu={actions.menu} />
+            <Post item={i} unread={i.id > line} saved={s.saved.has(i.id)} hint={hints[Number(s.saved.has(i.id))]} onRead={actions.read} onMenu={actions.menu} />
           </Fragment>
         ))}
         {items && !newer && (

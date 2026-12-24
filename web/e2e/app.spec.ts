@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test'
 import { card, drag, open, row, start, swipe, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
+/** Notes what the app asks the browser to open, instead of opening it. */
+const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
+const opened = (page: any) => page.evaluate(() => (window as any).opened)
 const feedBox = (page: any) => page.locator('.scroll.feed')
 
 test.describe('reading', () => {
@@ -74,23 +77,101 @@ test.describe('reading', () => {
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
-  test('an article opens, saves and closes', async ({ page }) => {
+  const long = (page: any) => page.locator('.feed article', { hasText: 'Tables post 3' })
+
+  test('a long post starts shorter than the screen and opens in place', async ({ page }) => {
+    await start(page)
+    await open(page, 'Tables')
+    const post = long(page), tall = () => post.evaluate((e: Element) => e.getBoundingClientRect().height)
+    await expect(post).toBeVisible()
+    await page.waitForTimeout(300)
+    const before = await tall()
+    expect(before).toBeLessThan(page.viewportSize()!.height * 0.6)
+    const above = await post.evaluate((e: Element) => e.getBoundingClientRect().y)
+    await post.locator('.excerpt').tap()
+    await expect(post.locator('.html')).toContainText('More words.')
+    await expect(page.locator('.layer')).toHaveCount(1) // still the feed
+    expect(await tall()).toBeGreaterThan(before * 2)
+    expect(await post.evaluate((e: Element) => e.getBoundingClientRect().y)).toBeCloseTo(above, 0)
+    await post.getByRole('button', { name: 'Show less' }).tap()
+    await expect(post.locator('.html')).toHaveCount(0)
+    await expect(post.locator('h3')).toBeInViewport() // not left somewhere further down
+    expect(await tall()).toBe(before)
+  })
+
+  test('only a title opens the original, from an open post too', async ({ page }) => {
+    await opens(page)
+    await start(page)
+    await open(page, 'Tables')
+    await long(page).locator('h3 button').tap()
+    expect(await opened(page)).toEqual(['https://example.com/3'])
+    await expect(long(page).locator('.html')).toHaveCount(0) // it didn't open here as well
+    const title = await long(page).locator('h3').evaluate((e: Element) => parseFloat(getComputedStyle(e).fontSize))
+    expect(title).toBeGreaterThan(16)
+    expect((await long(page).locator('h3 button').boundingBox())!.height).toBeGreaterThanOrEqual(36)
+    await long(page).locator('.excerpt').tap()
+    await long(page).locator('.html p').first().tap()
+    expect(await opened(page)).toHaveLength(1)
+    // Far down an open post, holding the text still reaches the original.
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop += 400 })
+    await expect(long(page).locator('h3')).not.toBeInViewport()
+    await long(page).locator('.html p').last().dispatchEvent('contextmenu')
+    await page.locator('.layer:not(.leaving)').getByText('Open original').tap()
+    expect(await opened(page)).toEqual(['https://example.com/3', 'https://example.com/3'])
+  })
+
+  test('saved posts open in place too, and go when swiped away', async ({ page }) => {
+    await opens(page)
     await start(page)
     await open(page, 'Weekly')
-    await page.locator('article h3', { hasText: 'Weekly post 5' }).tap()
-    await expect(page.locator('.article h1')).toHaveText('Weekly post 5')
-    await expect(page.locator('.article .html')).toContainText('A second paragraph.')
-    await page.locator('.tools').getByText('Read later').tap()
-    await expect(page.locator('.tools').getByText('Saved')).toBeVisible()
-    await page.goBack()
+    await swipe(page, page.locator('article', { hasText: 'Weekly post 5' }), 'left')
     await page.goBack()
     await expect(page.locator('.layer')).toHaveCount(0)
     await tab(page, 'Read later')
-    await expect(page.locator('li[data-item] .name')).toHaveText('Weekly post 5')
-    await swipe(page, page.locator('li[data-item]'), 'right')
-    await expect(page.locator('li[data-item]')).toHaveCount(0)
+    const saved = page.locator('.tab:not(.off) article[data-item]')
+    await expect(saved.locator('h3')).toHaveText('Weekly post 5')
+    await expect(saved).toContainText('Weekly')
+    await saved.getByRole('button', { name: 'Show more' }).tap()
+    await expect(saved.locator('.html')).toContainText('A second paragraph.')
+    await saved.locator('h3 button').tap()
+    expect(await opened(page)).toEqual(['https://example.com/5'])
+    await swipe(page, saved, 'right')
+    await expect(saved).toHaveCount(0)
     await undo(page).tap()
-    await expect(page.locator('li[data-item]')).toHaveCount(1)
+    await expect(saved).toHaveCount(1)
+  })
+
+  test('holding an image or a link is left to the browser', async ({ page }) => {
+    await page.route('https://example.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="2000"/>' }))
+    await start(page)
+    await open(page, 'Pictures')
+    const post = page.locator('.feed article').first()
+    await expect(post.locator('.html img')).toHaveAttribute('alt', 'A cat asleep on a keyboard')
+    // However tall the picture, a closed post leaves room for the next one.
+    expect(await post.evaluate((e: Element) => e.getBoundingClientRect().height)).toBeLessThan(page.viewportSize()!.height * 0.8)
+    await expect(post.getByRole('button', { name: 'Show more' })).toBeVisible()
+    const held = (on: string) => post.locator(on).first().evaluate((e: Element) => {
+      const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+      e.dispatchEvent(ev)
+      return ev.defaultPrevented
+    })
+    expect(await held('.html img')).toBe(false)
+    expect(await held('.html a')).toBe(false)
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    expect(await held('.html p')).toBe(true)
+  })
+
+  test('posts can be sent to another browser', async ({ page }) => {
+    await opens(page)
+    await start(page)
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await page.getByLabel('Open posts in').selectOption({ label: 'Firefox' })
+    await page.reload()
+    await open(page, 'Friend')
+    const went = page.evaluate(() => new Promise(ok => addEventListener('click', e => { const a = (e.target as Element).closest('a'); if (a?.href.startsWith('intent:')) { e.preventDefault(); ok(a.href) } }, true)))
+    await page.locator('.feed article h3 button', { hasText: 'Friend post 5' }).tap()
+    expect(await went).toMatch(/^intent:\/\/example\.com\/5#Intent;.*package=org\.mozilla\.firefox;/)
+    expect(await opened(page)).toEqual([])
   })
 })
 
@@ -123,24 +204,24 @@ test.describe('gestures', () => {
   test('swiping right closes a feed; left on a post saves it', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    const post = page.locator('article', { hasText: 'Friend post 4' })
+    const post = page.locator('.feed article', { hasText: 'Friend post 4' })
     await swipe(page, post, 'left')
     await expect(post).toContainText('Saved')
     await swipe(page, post, 'right')
     await expect(page.locator('.layer')).toHaveCount(0)
   })
 
-  test('a wide table scrolls instead of closing the article', async ({ page }) => {
+  test('a wide table scrolls instead of closing the feed', async ({ page }) => {
     await start(page)
     await open(page, 'Tables')
-    await page.locator('article h3', { hasText: 'Tables post 3' }).tap()
-    const box = page.locator('.article .wide')
+    await page.locator('article', { hasText: 'Tables post 3' }).getByRole('button', { name: 'Show more' }).tap()
+    const box = page.locator('.feed .wide')
     await box.scrollIntoViewIfNeeded()
     await swipe(page, box, 'left')
     await page.waitForTimeout(300)
     expect(await box.evaluate((e: Element) => e.scrollLeft)).toBeGreaterThan(50)
     await swipe(page, box, 'right')
-    await expect(page.locator('.layer')).toHaveCount(2)
+    await expect(page.locator('.layer')).toHaveCount(1)
   })
 
   test('sideways page scroll never appears', async ({ page }) => {
@@ -203,10 +284,9 @@ test.describe('safety', () => {
     page.on('request', r => { if (new URL(r.url()).hostname !== 'localhost') outside.push(r.url()) })
     await start(page)
     await open(page, 'Hostile')
-    await page.locator('article h3', { hasText: 'Hostile post 2' }).tap()
-    await expect(page.locator('.article')).toContainText('After')
+    await expect(page.locator('.feed article').last()).toContainText('After')
     expect(await page.evaluate(() => (window as any).pwned)).toBeUndefined()
-    expect(await page.locator('.article script, .article style, .article svg:not(.tools svg), .article [onclick]').count()).toBe(0)
+    expect(await page.locator('.feed .html :is(script, style, svg, [onclick])').count()).toBe(0)
   })
 
   test('the policy stops injected script', async ({ page }) => {
@@ -243,9 +323,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await page.reload()
   await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
   await open(page, 'Friend')
-  await page.locator('article h3', { hasText: 'Friend post 6' }).tap()
-  await expect(page.locator('.article .html')).toContainText('A second paragraph.')
-  await page.goBack()
+  await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
   await page.goBack()
   await swipe(page, row(page, 'Weekly'), 'right')
   await swipe(page, row(page, 'Daily'), 'right')

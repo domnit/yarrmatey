@@ -73,6 +73,14 @@ func wide(int) string {
 	return "<p>" + strings.Repeat("Some words to read first. ", 40) + "</p><table><tr>" + strings.Repeat("<td>a wide table cell</td>", 14) + "</tr></table><p>" + strings.Repeat("More words. ", 80) + "</p>"
 }
 
+func long(n int) string {
+	return fmt.Sprintf("<h2>Part %d</h2><p>%s</p><blockquote>%s</blockquote><p>%s</p>", n, strings.Repeat("Some words to read. ", 30), strings.Repeat("Quoted words. ", 10), strings.Repeat("More words. ", 30))
+}
+
+func pictures(int) string {
+	return `<p>Look at <a href="https://example.com/cats">this</a>.</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
+}
+
 func seed(dir, profile string) *world {
 	w := &world{store: must(store.Open(filepath.Join(dir, "reader.db"))), waiting: map[int64][]fetch.Item{}}
 	for i, n := range []string{"News", "People"} {
@@ -86,7 +94,7 @@ func seed(dir, profile string) *world {
 			if i == 0 {
 				posts = 200
 			}
-			w.add(fmt.Sprintf("Source %03d", i), section(i%3), posts, posts-i%7, nil)
+			w.add(fmt.Sprintf("Source %03d", i), section(i%3), posts, posts-i%7, long)
 		}
 	default:
 		w.add("Daily", section(1), 80, 20, nil)
@@ -94,6 +102,7 @@ func seed(dir, profile string) *world {
 		w.add("Friend", section(2), 6, 3, nil)
 		w.add("Tables", "", 3, 1, wide)
 		w.add("Hostile", "", 2, 0, func(int) string { return hostile })
+		w.add("Pictures", "", 2, 2, pictures)
 	}
 	return w
 }

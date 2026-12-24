@@ -191,6 +191,24 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
 export const atTop = (el: HTMLElement) => el.scrollTop <= 0
 export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1
 
+/** Where the things after `el` are, so they can slide from there. */
+export function spots(el: Element): Map<Element, number> {
+  const at = new Map<Element, number>()
+  for (let e = el.nextElementSibling; e && at.size < 12; e = e.nextElementSibling) at.set(e, e.getBoundingClientRect().y)
+  return at
+}
+
+/** Slides things to where they are now from where they were. */
+export function slideFrom(before: Map<Element, number>) {
+  if (reduced.matches) return
+  const far = innerHeight
+  for (const [el, was] of before) {
+    const now = el.getBoundingClientRect().y
+    if (now === was || !el.isConnected || (was > far && now > far)) continue
+    el.animate([{ transform: `translate3d(0,${Math.max(-far, Math.min(far, was - now))}px,0)` }, { transform: 'none' }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' })
+  }
+}
+
 /** Leaves the browser only the scrolling there is room for, so that pulling
  *  past either end can move the whole thing instead. */
 export function useGrip(find: () => HTMLElement | null) {

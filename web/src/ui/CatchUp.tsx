@@ -3,11 +3,9 @@ import { catchUpOrder } from '../core/catchup.ts'
 import { ago } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
-import { ArticleView } from './ArticleView.tsx'
 import { feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
-import { Header, Icon, itemMenu, SiteIcon } from './parts.tsx'
-import { push } from './nav.ts'
+import { Header, Icon, itemMenu, openOriginal, SiteIcon } from './parts.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
 interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; event?: Promise<string> }
@@ -200,7 +198,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: () => void;
       <ul class="headlines">
         {items.map(i => (
           <li key={i.id}>
-            <button type="button" onClick={browse ? () => push(() => <ArticleView item={i} />) : open} onContextMenu={e => { e.preventDefault(); itemMenu(i, 'catchup') }}>
+            <button type="button" onClick={browse && i.link ? () => openOriginal(i.link!) : open} onContextMenu={e => { e.preventDefault(); itemMenu(i, 'catchup') }}>
               <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}</span>
               {i.title && i.excerpt && <span class="excerpt">{i.excerpt}</span>}
             </button>
