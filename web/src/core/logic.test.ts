@@ -1,0 +1,109 @@
+import { describe, expect, test } from 'vitest'
+import { groupFeeds, sectionUnread } from './order.ts'
+import { catchUpOrder, record, score } from './catchup.ts'
+import { swipeResult, canStart, COMMIT } from './swipe.ts'
+import { keepOffer, openVisit, reopen, see, setMarker } from './visit.ts'
+import { ago, errorText } from './format.ts'
+import type { Feed, Section } from './types.ts'
+
+const feed = (id: number, over: Partial<Feed> = {}): Feed => ({
+  id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: id, oldestId: 1, catchUp: '', ...over,
+})
+const section = (id: string, position: number, over: Partial<Section> = {}): Section => ({ id, name: id, position, collapsed: false, ...over })
+
+describe('source list order', () => {
+  test('unread first by newest arrival, then read by latest item', () => {
+    const g = groupFeeds([feed(1), feed(2, { unread: 1 }), feed(3), feed(4, { unread: 9 })], [])
+    expect(g).toHaveLength(1)
+    expect(g[0].section).toBeNull()
+    expect(g[0].feeds.map(f => f.id)).toEqual([4, 2, 3, 1])
+  })
+  test('muted sources never move up', () => {
+    const g = groupFeeds([feed(1, { unread: 1 }), feed(9, { unread: 5, muted: true })], [])
+    expect(g[0].feeds.map(f => f.id)).toEqual([1, 9])
+    expect(sectionUnread(g[0].feeds)).toBe(1)
+  })
+  test('sections keep their order, Other is last, empty sections stay, deleted sources go', () => {
+    const g = groupFeeds([feed(1), feed(2, { section: 'b' }), feed(3, { section: 'gone' }), feed(4, { deletedAt: 5 })], [section('a', 2), section('b', 1)])
+    expect(g.map(x => x.section?.id ?? 'other')).toEqual(['b', 'a', 'other'])
+    expect(g[2].feeds.map(f => f.id)).toEqual([3, 1])
+  })
+})
+
+describe('catch up order', () => {
+  test('new sources first, then by share opened, ties to the newest', () => {
+    const fs = [
+      feed(1, { unread: 1, catchUp: '00000' }), feed(2, { unread: 1, catchUp: '11111' }), feed(3, { unread: 1, catchUp: '1' }),
+      feed(4, { unread: 1, catchUp: '10101' }), feed(5, { unread: 1, catchUp: '11011' }), feed(6, { unread: 0 }), feed(7, { unread: 3, muted: true }), feed(8, { unread: 1, catchUp: '1111111111' }),
+    ]
+    expect(catchUpOrder(fs).map(f => f.id)).toEqual([3, 8, 2, 5, 4, 1])
+  })
+  test('scores use the last twenty', () => {
+    let s = ''
+    for (let i = 0; i < 25; i++) s = record(s, i >= 20)
+    expect(s).toHaveLength(20)
+    expect(score(s)).toBe(0.25)
+    expect(score('1111')).toBeNull()
+  })
+})
+
+describe('swipes', () => {
+  test('commits past 35% or on a flick, else springs back', () => {
+    expect(COMMIT).toBe(0.35)
+    expect(swipeResult(150, 400, 0)).toBe('right')
+    expect(swipeResult(-150, 400, 0)).toBe('left')
+    expect(swipeResult(130, 400, 0)).toBe(null)
+    expect(swipeResult(60, 400, 0.8)).toBe('right')
+    expect(swipeResult(-60, 400, -0.8)).toBe('left')
+    expect(swipeResult(60, 400, -0.8)).toBe(null) // flicked back
+    expect(swipeResult(10, 400, 2)).toBe(null) // too short to mean anything
+  })
+  test('leaves both edges to Android', () => {
+    expect([10, 23, 24, 200, 376, 377, 395].map(x => canStart(x, 400))).toEqual([false, false, true, true, true, false, false])
+  })
+})
+
+describe('a visit to a feed', () => {
+  const ids = [11, 12, 13, 14, 15]
+  test('leaving early offers what was not reached', () => {
+    let v = openVisit(1, 10, 15, 0)
+    expect(v.from).toBe(10)
+    v = see(v, 12)
+    v = see(v, 11)
+    expect(keepOffer(v, ids)).toEqual({ marker: 12, count: 3 })
+  })
+  test('reaching the end offers nothing', () => {
+    expect(keepOffer(see(openVisit(1, 10, 15, 0), 15), ids)).toBeNull()
+  })
+  test('nothing unread offers nothing', () => {
+    expect(keepOffer(openVisit(1, 15, 15, 0), [])).toBeNull()
+  })
+  test('nothing seen puts everything back', () => {
+    expect(keepOffer(openVisit(1, 10, 15, 0), ids)).toEqual({ marker: 10, count: 5 })
+  })
+  test('mark unread from here is final', () => {
+    expect(keepOffer(setMarker(see(openVisit(1, 10, 15, 0), 12)), ids)).toBeNull()
+  })
+  test('late arrivals are not part of the offer', () => {
+    const v = see(openVisit(1, 10, 15, 0), 15)
+    expect(keepOffer(v, [...ids, 16])).toBeNull()
+  })
+  test('survives the app closing', () => {
+    const v = see(openVisit(1, 10, 15, 0), 12)
+    expect(keepOffer(reopen(JSON.parse(JSON.stringify(v)))!, ids)).toEqual({ marker: 12, count: 3 })
+    expect(reopen(undefined)).toBeNull()
+  })
+})
+
+test('times and errors in plain words', () => {
+  const now = Date.UTC(2026, 11, 24, 12) / 1000
+  expect(ago(now - 20, now)).toBe('now')
+  expect(ago(now - 600, now)).toBe('10m')
+  expect(ago(now - 7200, now)).toBe('2h')
+  expect(ago(now - 3 * 86400, now)).toBe('3d')
+  expect(ago(now - 40 * 86400, now)).toMatch(/14/)
+  expect(errorText('http_403')).toMatch(/refusing requests/)
+  expect(errorText('http_404')).toMatch(/isn’t at this address/)
+  expect(errorText('http_410')).toMatch(/ended/)
+  expect(errorText('whatever')).toMatch(/couldn’t/i)
+})

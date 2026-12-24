@@ -1,0 +1,304 @@
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import { beforeEach, describe, expect, test } from 'vitest'
+import { Engine } from './engine.ts'
+import { FakeServer } from './fakeserver.ts'
+import type { Delta } from './types.ts'
+
+let server: FakeServer
+let clock: number
+let deltas: Delta[]
+
+const make = async (name = 'reader') => {
+  const e = new Engine({ fetch: server.fetch, now: () => clock, emit: d => deltas.push(d), dbName: name, sendDelay: 1e9 })
+  await e.open()
+  return e
+}
+const feedOf = async (e: Engine, id: number) => (await e.snapshot()).feeds.find(f => f.id === id)!
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory()
+  server = new FakeServer()
+  clock = 1_000_000
+  deltas = []
+  server.addFeed(1)
+  server.addItems(1, 1, 20)
+  server.addFeed(2, { marker: 25 })
+  server.addItems(2, 21, 30)
+})
+
+describe('syncing', () => {
+  test('builds the copy page by page and keeps one summary per source', async () => {
+    const e = await make()
+    await e.sync()
+    const s = await e.snapshot()
+    expect(s.feeds.map(f => [f.id, f.unread, f.latest?.title])).toEqual([[1, 20, 't20'], [2, 5, 't30']])
+    expect(s.status).toMatchObject({ synced: true, offline: false, signedOut: false, lastRun: 9 })
+    const n = server.requests.length
+    await e.sync()
+    expect(server.requests.length - n).toBe(1)
+  })
+
+  test('the copy is there on the next launch, offline', async () => {
+    await (await make()).sync()
+    server.mode = 'offline'
+    const e = await make()
+    expect((await e.snapshot()).feeds).toHaveLength(2)
+    await e.sync()
+    expect((await e.snapshot()).status.offline).toBe(true)
+    expect((await e.window(2)).items.map(i => i.id)).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
+    expect(await e.body(1, 7)).toBe('<p>b7</p>')
+  })
+
+  test('a redirect means signed out, and nothing is lost', async () => {
+    const e = await make()
+    await e.sync()
+    server.mode = 'redirect'
+    await e.act({ type: 'marker', feed: 1, marker: 20, prev: 0 })
+    await e.sync()
+    let s = await e.snapshot()
+    expect(s.status).toMatchObject({ signedOut: true, queued: 1 })
+    expect(s.feeds[0].unread).toBe(0)
+    server.mode = 'ok'
+    await e.sync()
+    s = await e.snapshot()
+    expect(s.status).toMatchObject({ signedOut: false, queued: 0 })
+    expect(server.feeds.get(1)!.marker).toBe(20)
+  })
+
+  test('reports only what changed', async () => {
+    const e = await make()
+    await e.sync()
+    deltas = []
+    server.addItems(1, 31, 33)
+    await e.sync()
+    const remote = deltas.filter(d => d.remote && d.feeds?.length)
+    expect(remote.flatMap(d => d.feeds!.map(f => f.id))).toEqual([1])
+    expect(remote.at(-1)!.feeds![0].unread).toBe(23)
+  })
+
+  test('removed items and erased sources go away', async () => {
+    const e = await make()
+    await e.sync()
+    Object.assign(server.items.get(20)!, { removed: true, rev: ++server.rev })
+    server.touch(1)
+    Object.assign(server.feeds.get(2)!, { erased: true, rev: ++server.rev })
+    await e.sync()
+    const s = await e.snapshot()
+    expect(s.feeds.map(f => [f.id, f.unread, f.latest?.title])).toEqual([[1, 19, 't19']])
+    expect(await e.countItems(2)).toBe(0)
+  })
+
+  test('trims read items but keeps the last batch', async () => {
+    server.addFeed(3)
+    server.addItems(3, 101, 220)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'marker', feed: 3, marker: 220, prev: 120 })
+    await e.sync()
+    expect(await e.countItems(3)).toBe(100)
+    clock++
+    await e.act({ type: 'marker', feed: 3, marker: 220, prev: 220 })
+    await e.sync()
+    expect(await e.countItems(3)).toBe(50)
+  })
+
+  test('an app too old to sync still sends its queue, then asks to reload', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'mute', feed: 1, on: true })
+    server.mode = 'old'
+    await e.sync()
+    expect(server.applied).toHaveLength(1)
+    expect((await e.snapshot()).status.reload).toBe(true)
+  })
+})
+
+describe('changes made on the phone', () => {
+  test('show at once and queue', async () => {
+    const e = await make()
+    await e.sync()
+    server.mode = 'offline'
+    await e.act({ type: 'marker', feed: 1, marker: 15, prev: 0 })
+    await e.act({ type: 'rename', feed: 1, name: 'Mine' })
+    await e.act({ type: 'section', section: 's1', name: 'News', position: 1 })
+    await e.act({ type: 'move', feed: 1, section: 's1' })
+    await e.act({ type: 'save', item: 3 })
+    const s = await e.snapshot()
+    expect(s.feeds[0]).toMatchObject({ unread: 5, marker: 15, prevMarker: 0, name: 'Mine', section: 's1' })
+    expect(s.sections[0].name).toBe('News')
+    expect(s.saved).toEqual([3])
+    expect((await e.savedList())[0]).toMatchObject({ id: 3, html: '<p>b3</p>', feedTitle: 'Mine' })
+    server.mode = 'ok'
+    await e.sync()
+    expect(server.feeds.get(1)).toMatchObject({ marker: 15, section: 's1' })
+    expect(server.saved.has(3)).toBe(true)
+  })
+
+  test('are sent again if the reply is lost, and apply once', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'marker', feed: 1, marker: 15, prev: 0 })
+    server.mode = 'drop-reply'
+    await e.sync()
+    expect((await e.snapshot()).status.queued).toBe(1)
+    server.mode = 'ok'
+    await e.sync()
+    expect(server.applied).toHaveLength(1)
+    expect((await e.snapshot()).status.queued).toBe(0)
+  })
+
+  test('survive a sync that carries older server data', async () => {
+    const e = await make()
+    await e.sync()
+    server.addItems(1, 31, 32)
+    const inFlight = e.sync()
+    await e.act({ type: 'marker', feed: 1, marker: 20, prev: 0 })
+    await inFlight
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 20, unread: 2 })
+  })
+
+  test('older actions lose to newer ones from another device', async () => {
+    const e = await make()
+    await e.sync()
+    Object.assign(server.feeds.get(1)!, { marker: 18, markerAt: clock + 1000 })
+    server.touch(1)
+    await e.act({ type: 'marker', feed: 1, marker: 2, prev: 0 })
+    await e.sync()
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 18, unread: 2 })
+  })
+
+  test('deleting a section clears its sources', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'section', section: 's1', name: 'News', position: 1 })
+    await e.act({ type: 'move', feed: 1, section: 's1' })
+    await e.act({ type: 'section_delete', section: 's1' })
+    const s = await e.snapshot()
+    expect(s.sections).toHaveLength(0)
+    expect(s.feeds[0].section).toBe('')
+  })
+
+  test('catch up scores update offline, and undo reverses them', async () => {
+    const e = await make()
+    await e.sync()
+    const id = await e.act({ type: 'event', feed: 1, action: 'opened', screen: 'catchup' })
+    expect((await feedOf(e, 1)).catchUp).toBe('1')
+    await e.act({ type: 'event_undo', feed: 1, event: id })
+    expect((await feedOf(e, 1)).catchUp).toBe('')
+  })
+
+  test('unsubscribing queues, and can be undone', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'unsubscribe', feed: 1 })
+    expect((await feedOf(e, 1)).deletedAt).toBeGreaterThan(0)
+    await e.sync()
+    expect(server.requests).toContain('DELETE /api/feeds/1')
+    await e.act({ type: 'restore', feed: 1 })
+    expect((await feedOf(e, 1)).deletedAt).toBe(0)
+    expect((await feedOf(e, 1)).unread).toBe(20)
+  })
+})
+
+describe('a restored server', () => {
+  test('a new epoch rebuilds everything and drops changes that name items', async () => {
+    const e = await make()
+    await e.sync()
+    await e.act({ type: 'marker', feed: 1, marker: 20, prev: 0 })
+    await e.act({ type: 'save', item: 3 })
+    await e.act({ type: 'mute', feed: 1, on: true })
+    server.epoch = 'e2'
+    server.items.clear()
+    server.addItems(1, 1, 4)
+    server.touch(2)
+    await e.sync()
+    expect(server.applied.map(o => o.type)).toEqual(['mute'])
+    const s = await e.snapshot()
+    expect(s.saved).toEqual([])
+    expect(s.feeds.map(f => [f.id, f.marker, f.unread])).toEqual([[1, 0, 4], [2, 25, 0]])
+  })
+
+  test('a phone ahead of the server rebuilds too', async () => {
+    const e = await make()
+    await e.sync()
+    server.rev = 5
+    server.page = 1000
+    for (const m of [server.feeds, server.items]) for (const r of m.values()) r.rev = 3
+    server.items.delete(20)
+    server.touch(1)
+    await e.sync()
+    expect(await feedOf(e, 1)).toMatchObject({ unread: 19 })
+  })
+})
+
+describe('reading', () => {
+  test('a feed opens around the first unread item and pages both ways', async () => {
+    server.addFeed(3, { marker: 200 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    const w = await e.window(3)
+    expect(w.items[0].id).toBeLessThanOrEqual(201) // read context may still be on the server
+    expect(w.hasOlder).toBe(true)
+    expect(w.items.some(i => i.id === 201)).toBe(true)
+    expect(w.items.length).toBeLessThanOrEqual(60)
+    expect(w.hasNewer).toBe(true)
+    const next = await e.newer(3, w.items.at(-1)!.id)
+    expect(next.items[0].id).toBe(w.items.at(-1)!.id + 1)
+    const old = await e.older(3, w.items[0].id)
+    expect(old.items.at(-1)!.id).toBe(w.items[0].id - 1)
+    expect(await e.idsAfter(3, 398)).toEqual([399, 400])
+  })
+
+  test('older items come from the server when the phone runs out', async () => {
+    server.addFeed(3, { marker: 400 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    expect(await e.countItems(3)).toBe(50)
+    const old = await e.older(3, 351)
+    expect(old.items.map(i => i.id)).toEqual(Array.from({ length: 50 }, (_, i) => 301 + i))
+    expect(old.hasOlder).toBe(true)
+    server.mode = 'offline'
+    expect((await e.older(3, 351)).items).toEqual([])
+  })
+
+  test('another device marking unread further back fills the gap', async () => {
+    server.addFeed(3, { marker: 400 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make()
+    await e.sync()
+    Object.assign(server.feeds.get(3)!, { marker: 300, markerAt: clock + 5 })
+    server.touch(3)
+    await e.sync()
+    expect(await feedOf(e, 3)).toMatchObject({ unread: 100, marker: 300 })
+    expect((await e.window(3)).items.some(i => i.id === 301)).toBe(true)
+  })
+
+  test('short posts arrive with their text', async () => {
+    server.addItems(1, 31, 31, { textLen: 40 })
+    const e = await make()
+    await e.sync()
+    const items = (await e.window(1)).items
+    expect(items.find(i => i.id === 31)!.html).toBe('<p>b31</p>')
+    expect(items.find(i => i.id === 20)!.html).toBeUndefined()
+  })
+
+  test('a visit is remembered across launches', async () => {
+    const e = await make()
+    await e.setVisit({ feed: 1, from: 0, to: 20, seen: 4, final: false })
+    expect((await (await make()).snapshot()).visit).toMatchObject({ seen: 4 })
+  })
+
+  test('refresh streams results and ends with a sync', async () => {
+    const e = await make()
+    await e.refresh('manual')
+    expect((await e.snapshot()).feeds).toHaveLength(2)
+    expect((await e.snapshot()).status.refreshing).toBe(false)
+  })
+})
