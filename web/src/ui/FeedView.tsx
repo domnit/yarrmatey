@@ -5,8 +5,9 @@ import { nameOf, type Item, type Visit } from '../core/types.ts'
 import { keepOffer, openVisit, see, setMarker } from '../core/visit.ts'
 import { feedMenu, settings } from './feedactions.tsx'
 import { usePull, useSwipe } from './gestures.ts'
-import { Header, IconButton, itemMenu, save, showBar } from './parts.tsx'
+import { Header, IconButton, itemChoices, itemMenu, save, showBar, type MenuItem } from './parts.tsx'
 import { browsersOwn, Post } from './Post.tsx'
+import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, feedWindow, onFeeds, useStore } from './store.ts'
 
 const KEEP_BAR = 10000
@@ -171,6 +172,20 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
 
   const latest = useRef(look)
   latest.current = look
+  const unreadFrom = (item: Item): MenuItem => ({
+    icon: 'unread', label: 'Mark unread from here', short: 'Unread from here',
+    run: () => {
+      visit.current = setMarker(visit.current)
+      void engine.setVisit(null)
+      nowOpen.current = false
+      void act({ type: 'marker', feed: id, marker: item.id - 1, prev: visit.current.from })
+      showBar({ text: 'Unread from this post on' })
+    },
+  })
+  useHold(box, start => {
+    const a = start.closest<HTMLElement>('article'), item = a && !browsersOwn(start) && find(a)
+    return item ? itemChoices(item, 'feed', unreadFrom(item)) : null
+  })
   const actions = useRef({
     // Reading a post reaches it, however far below the screen it ends.
     read: (item: Item) => {
@@ -178,16 +193,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' })
       requestAnimationFrame(() => latest.current())
     },
-    menu: (item: Item) => itemMenu(item, 'feed', {
-      label: 'Mark unread from here',
-      run: () => {
-        visit.current = setMarker(visit.current)
-        void engine.setVisit(null)
-        nowOpen.current = false
-        void act({ type: 'marker', feed: id, marker: item.id - 1, prev: visit.current.from })
-        showBar({ text: 'Unread from this post on' })
-      },
-    }),
+    menu: (item: Item) => itemMenu(item, 'feed', unreadFrom(item)),
   }).current
 
   if (!feed) return <><Header title="" /><p class="empty">This source is gone.</p></>
@@ -200,7 +206,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
         const item = a && find(a)
-        if (item && !browsersOwn(t)) { e.preventDefault(); actions.menu(item) }
+        if (item && !browsersOwn(t)) { e.preventDefault(); if (!byFinger(e)) actions.menu(item) }
       }}>
         {items && !items.length && <p class="empty">{feed.error ? errorText(feed.error) : 'Nothing here yet.'}</p>}
         {items?.map(i => (

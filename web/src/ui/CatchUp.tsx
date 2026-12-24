@@ -5,7 +5,8 @@ import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
-import { Header, Icon, itemMenu, SiteIcon } from './parts.tsx'
+import { Header, Icon, itemChoices, itemMenu, SiteIcon } from './parts.tsx'
+import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
 interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; event?: Promise<string> }
@@ -183,6 +184,10 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   const feed = kept.current
   const text = useRef<HTMLDivElement>(null)
   useGrip(() => text.current)
+  useHold(text, start => {
+    const li = start.closest<HTMLElement>('li[data-item]'), i = li && items.find(x => x.id === Number(li.dataset.item))
+    return i ? itemChoices(i, 'catchup') : null
+  })
   useEffect(() => {
     let live = true
     void engine.headlines(feed.id).then(i => live && setItems(i))
@@ -197,8 +202,8 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
       </button>
       <ul class="headlines">
         {items.map(i => (
-          <li key={i.id}>
-            <button type="button" onClick={() => open(i)} onContextMenu={e => { e.preventDefault(); itemMenu(i, 'catchup') }}>
+          <li key={i.id} data-item={i.id}>
+            <button type="button" onClick={() => open(i)} onContextMenu={e => { e.preventDefault(); if (!byFinger(e)) itemMenu(i, 'catchup') }}>
               <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}</span>
               {i.title && i.excerpt && <span class="excerpt">{i.excerpt}</span>}
             </button>

@@ -4,7 +4,10 @@ import { canStart, flick, progress, resist, swipeResult, type Side, type Track }
 
 /** How long anything takes to settle. style.css has the same number. */
 export const SETTLE = 200
-const SLOP = 10
+export const SLOP = 10
+
+/** The finger that has a menu open under it, if any. Nothing else follows it. */
+export const holding = { id: -1 }
 
 export interface Target {
   el: HTMLElement
@@ -39,7 +42,7 @@ export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 /** Runs f once whatever was let go has settled. */
 export const settled = (f: () => void) => (reduced.matches ? f() : void setTimeout(f, SETTLE))
 
-const buzz = () => navigator.vibrate?.(8)
+export const buzz = () => navigator.vibrate?.(8)
 
 /** Hands an element back to the stylesheet, which moves it into place. */
 export function release(...els: (HTMLElement | null | undefined)[]) {
@@ -88,7 +91,7 @@ export function rest(t: Pick<Target, 'el' | 'host'>) {
 const stop = (e: Event) => { e.stopPropagation(); e.preventDefault() }
 
 /** The tap that ends a drag isn't a tap. */
-function noClick() {
+export function noClick() {
   addEventListener('click', stop, { capture: true, once: true })
   setTimeout(() => removeEventListener('click', stop, { capture: true }), 50)
 }
@@ -129,6 +132,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
+      if (e.pointerId === holding.id) return clear()
       track.push([e.timeStamp, e.clientX, e.clientY])
       if (track.length > 8) track.shift()
       if (!side) {
@@ -296,6 +300,7 @@ export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', 
     }
     const start = (e: TouchEvent) => { from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
     const move = (e: TouchEvent) => {
+      if (holding.id !== -1) return
       const y = e.touches[0].clientY
       if (!there()) { from = null; return mark(false) }
       from ??= y

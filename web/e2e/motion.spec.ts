@@ -241,3 +241,71 @@ test.describe('screens', () => {
     expect(out.at(-1)).toBeGreaterThan(out[0])
   })
 })
+
+test.describe('holding a post', () => {
+  const ring = (page: any) => page.locator('.layer:not(.leaving) .ring')
+  const hold = async (page: any, name: string) => {
+    await start(page)
+    await open(page, 'Friend')
+    const post = page.locator('.feed article', { hasText: name })
+    await expect(post).toBeVisible()
+    await page.waitForTimeout(300)
+    const at = await place(post.locator('.html'))
+    const f = await finger(page, 200, at.y)
+    return { post, f, y: at.y }
+  }
+  const spot = (page: any, name: string) => place(ring(page).getByRole('button', { name }).locator('i'))
+
+  test('opens a menu around the finger; sliding to a choice and letting go makes it', async ({ page }) => {
+    const { post, f } = await hold(page, 'Friend post 5')
+    const top = await page.locator('.feed').evaluate((e: Element) => e.scrollTop)
+    await expect(ring(page)).toBeVisible({ timeout: 700 })
+    await page.waitForTimeout(260)
+    const to = await spot(page, 'Save to Read later')
+    await f.to(to.x, to.y)
+    await expect(ring(page).locator('[data-on]')).toHaveAttribute('aria-label', 'Save to Read later')
+    await f.lift()
+    await expect(post).toContainText('Saved')
+    await expect(ring(page)).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1) // the feed neither scrolled nor closed
+    expect(await page.locator('.feed').evaluate((e: Element) => e.scrollTop)).toBe(top)
+  })
+
+  test('letting go without sliding leaves it open to tap', async ({ page }) => {
+    const { post, f } = await hold(page, 'Friend post 5')
+    await expect(ring(page)).toBeVisible()
+    await f.lift()
+    await page.waitForTimeout(400)
+    await expect(ring(page).getByRole('button')).toHaveCount(5)
+    await ring(page).getByRole('button', { name: 'Save to Read later' }).tap()
+    await expect(post).toContainText('Saved')
+    await expect(ring(page)).toHaveCount(0)
+  })
+
+  test('sliding back to the middle calls it off, and so does the back button', async ({ page }) => {
+    const { f, y } = await hold(page, 'Friend post 5')
+    await expect(ring(page)).toBeVisible()
+    const to = await spot(page, 'Share')
+    await f.to(to.x, to.y)
+    await f.to(200, y)
+    await expect(ring(page).locator('[data-on]')).toHaveCount(0)
+    await f.lift()
+    await expect(ring(page)).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1)
+    await page.waitForTimeout(400)
+    const g = await finger(page, 200, y)
+    await expect(ring(page)).toBeVisible()
+    await g.lift()
+    await page.goBack()
+    await expect(ring(page)).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1)
+  })
+
+  test('scrolling and swiping never open it', async ({ page }) => {
+    const { f, y } = await hold(page, 'Friend post 5')
+    await f.to(170, y)
+    await page.waitForTimeout(600)
+    await expect(ring(page)).toHaveCount(0)
+    await f.lift()
+  })
+})

@@ -12,6 +12,7 @@ const paths = {
   refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
   save: 'M7 4h10v16l-5-4-5 4z', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', open: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5',
   down: 'M6 9l6 6 6-6', right: 'M9 6l6 6-6 6', close: 'M6 6l12 12M18 6L6 18',
+  copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
@@ -83,7 +84,7 @@ export const undo = (text: string, run: () => void) => showBar({ text, action: '
 
 // --- Menus and prompts ---
 
-export interface MenuItem { label: string; run: () => void; danger?: boolean }
+export interface MenuItem { label: string; run: () => void; danger?: boolean; icon?: keyof typeof paths; short?: string }
 
 export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[]) {
   push(() => (
@@ -185,11 +186,19 @@ export function openOriginal(link: string) {
   a.remove()
 }
 
-export const itemMenu = (item: Item, screen: 'feed' | 'catchup', first?: MenuItem) =>
-  openMenu(item.title || item.excerpt || 'Post', [
-    first,
-    { label: state.saved.has(item.id) ? 'Remove from Read later' : 'Save to Read later', run: () => save(item, screen) },
-    item.link && { label: 'Share', run: () => void share(item) },
-    item.link && { label: 'Copy link', run: () => void copy(item.link!) },
-    item.link && { label: 'Open original', run: () => openOriginal(item.link!) },
-  ])
+/** What can be done with a post, for the menu and for the ring. */
+export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem) => ({
+  title: item.title || item.excerpt || 'Post',
+  items: [
+    { icon: 'save', ...(state.saved.has(item.id) ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen) },
+    item.link && { icon: 'copy', label: 'Copy link', run: () => void copy(item.link!) },
+    item.link && { icon: 'open', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
+    item.link && { icon: 'share', label: 'Share', run: () => void share(item) },
+    extra,
+  ].filter(i => !!i) as MenuItem[],
+})
+
+export function itemMenu(item: Item, screen: 'feed' | 'catchup', extra?: MenuItem) {
+  const { title, items } = itemChoices(item, screen, extra)
+  openMenu(title, items)
+}
