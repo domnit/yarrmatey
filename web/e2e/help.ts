@@ -77,3 +77,25 @@ export const toEnd = (page: Page) => page.locator('.scroll.feed').evaluate(async
     last = e.scrollTop
   }
 })
+
+// --- In a wide window, with a mouse and keys ---
+
+export const desk = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }
+const pane = '.pane:not([inert])'
+export const title = (page: Page) => page.locator(pane + ' .bar h1').last()
+export const click = (page: Page, name: string) => row(page, name).locator('.main').click()
+export const post = (page: Page, text: string) => page.locator(pane + ' article', { hasText: text })
+/** The current post's title. */
+export const cur = (page: Page) => page.locator(pane + ' article.cur h3')
+export const front = async (page: Page) => (await page.locator('.card.front h2').textContent())!
+export const menu = (page: Page) => page.locator('.layer:not(.leaving) .sheet')
+/** What has the focus, in a word or two. */
+export const focus = (page: Page) => page.evaluate(() => {
+  const e = document.activeElement as HTMLElement
+  if (e === document.body) return 'nothing'
+  if (e.closest('[inert]')) return 'something out of reach'
+  if (e.classList.contains('swipe')) return 'post ' + e.querySelector('h3')!.textContent
+  if (e.classList.contains('title')) return 'card ' + e.querySelector('h2')!.textContent
+  if (e.dataset.row) return 'row ' + (e.querySelector('h2, .name') ?? e).textContent
+  return e.getAttribute('aria-label') ?? (e.classList.contains('scroll') ? 'screen' : e.textContent)
+})

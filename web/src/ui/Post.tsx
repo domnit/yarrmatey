@@ -121,7 +121,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   return (
-    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1}>
+    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1} aria-label={cur === undefined ? undefined : name}>
       {hint}
       <div class="post" onClick={tap}>
         <div class="text">
@@ -132,7 +132,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
-        {!desk ? <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} onClick={() => onMenu(item)} /> : (
+        {!desk ? <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} /> : (
           <div class="acts"><div>
             <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} tabIndex={tab} onClick={() => onSave?.(item)} />
             {item.link && <IconButton icon="copy" label="Copy link" tabIndex={tab} onClick={() => void copy(item.link!)} />}

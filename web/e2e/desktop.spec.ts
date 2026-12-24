@@ -1,14 +1,10 @@
 // A wide window: the source list stays, and everything else opens beside it.
 import { expect, test, type Page } from '@playwright/test'
-import { row, start } from './help.ts'
+import { click, cur, desk, front, menu, post, row, start, title } from './help.ts'
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 })
+test.use(desk)
 
 const list = (page: Page) => page.locator('#sources')
-/** What the pane beside the list shows. */
-const title = (page: Page) => page.locator('.pane:not([inert]) .bar h1').last()
-const click = (page: Page, name: string) => row(page, name).locator('.main').click()
-const front = async (page: Page) => (await page.locator('.card.front h2').textContent())!
 const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 
 test.describe('side by side', () => {
@@ -110,8 +106,6 @@ test.describe('side by side', () => {
 })
 
 test.describe('reading', () => {
-  const post = (page: Page, text: string) => page.locator('.pane:not([inert]) article', { hasText: text })
-  const cur = (page: Page) => page.locator('.pane:not([inert]) article.cur h3')
   const acts = (page: Page) => page.locator('.pane:not([inert]) article.cur .acts')
   const feed = (page: Page) => page.locator('.scroll.feed')
   const read = async (page: Page, name: string) => { await click(page, name); await expect(page.locator('.feed article').first()).toBeVisible(); await page.mouse.move(700, 5) }
@@ -222,7 +216,6 @@ test.describe('reading', () => {
   })
 })
 
-const menu = (page: Page) => page.locator('.layer:not(.leaving) .sheet')
 const inside = async (page: Page, l: ReturnType<Page['locator']>) => {
   const b = await box(l), v = page.viewportSize()!
   return b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width && b.y + b.height <= v.height

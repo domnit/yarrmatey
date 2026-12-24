@@ -1,18 +1,28 @@
+import { nextSource } from '../core/order.ts'
 import { nameOf, type Feed, type OpBody } from '../core/types.ts'
 import { FeedView } from './FeedView.tsx'
 import { SourceSettings } from './Settings.tsx'
-import { open, push } from './nav.ts'
+import { open, push, spot } from './nav.ts'
 import { openMenu, pickSection, prompt, undo } from './parts.tsx'
 import { act, engine, state } from './store.ts'
 
 /** `item` opens the feed at that post, already open, instead of at the New line. */
-export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list', onClose?: () => void, item?: number) {
-  if (screen === 'list') void act({ type: 'event', feed: id, action: 'opened', screen })
+export function openFeed(id: number, screen: 'list' | 'catchup' = 'list', onClose?: () => void, item?: number, instead = false) {
+  if (screen === 'list' && spot().row !== 's' + id) void act({ type: 'event', feed: id, action: 'opened', screen })
   const close = { run: () => {} }
   const view = () => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />
   const done = () => { close.run(); onClose?.() }
   if (screen === 'catchup') push(view, { onClose: done })
-  else open(view, { row: 's' + id, onClose: done })
+  else open(view, { row: 's' + id, onClose: done, instead })
+}
+
+/** The source that's open, or on the card being decided. */
+export const here = () => { const { row, card } = spot(); return row[0] === 's' ? Number(row.slice(1)) : card }
+
+/** Goes on to the next source with something new, or back to the one before. */
+export function nextFeed(way: 1 | -1) {
+  const id = nextSource(state.layout, state.feeds, here(), way)
+  if (id) openFeed(id, 'list', undefined, undefined, true)
 }
 
 const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [] }, f.unread)

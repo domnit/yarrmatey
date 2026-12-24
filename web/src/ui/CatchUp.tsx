@@ -6,7 +6,8 @@ import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
-import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon } from './parts.tsx'
+import { useKeys } from './keys.ts'
+import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, takeBack } from './parts.tsx'
 import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
@@ -161,6 +162,17 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     const text = start.closest<HTMLElement>('.card')?.querySelector<HTMLElement>('.scroll')
     return !!text && (way === 'down' ? atTop(text) : atEnd(text))
   }, true)
+
+  /** Moves among the headlines, from the source's name above them. */
+  const line = (way: 1 | -1) => {
+    const all = [...box.current!.querySelectorAll<HTMLElement>(':is(.card.front, .end) button')], at = all.indexOf(document.activeElement as HTMLElement)
+    ;(all[at < 0 ? (way > 0 && feed ? 1 : 0) : at + way] ?? all[at] ?? all[0])?.focus()
+  }
+  useKeys(box, () => ({
+    ArrowRight: () => choose('read', 'right'), ArrowLeft: () => choose('skipped', 'left'),
+    ArrowDown: () => line(1), ArrowUp: () => line(-1), j: () => line(1), k: () => line(-1),
+    Enter: () => open(), undo: () => { if (!takeBack()) undo() },
+  }))
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
   return (

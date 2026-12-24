@@ -1,12 +1,14 @@
 import { render } from 'preact'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
+import { nextFeed } from './ui/feedactions.tsx'
+import { keepFocus, moved, nowOpen, useKeys } from './ui/keys.ts'
 import { Layer } from './ui/Layer.tsx'
-import { back, depth, goTab, nav, push, useNav } from './ui/nav.ts'
-import { BottomBar } from './ui/parts.tsx'
+import { goTab, nav, push, useNav } from './ui/nav.ts'
+import { BottomBar, takeBack } from './ui/parts.tsx'
 import { ReadLater } from './ui/ReadLater.tsx'
-import { SourceList } from './ui/SourceList.tsx'
+import { refreshAll, SourceList } from './ui/SourceList.tsx'
 import { adopt, engine, reload, state, useStore } from './ui/store.ts'
 import { useWide } from './ui/wide.ts'
 
@@ -20,15 +22,17 @@ function App() {
   const top = layers.filter(l => !l.leaving).at(-1)
   // Whether a whole screen, not just a menu, lies over the one before `i`.
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && depth()) back() }
-    addEventListener('keydown', key as EventListener)
-    return () => removeEventListener('keydown', key as EventListener)
-  }, [])
+  useKeys(useRef(document.body), () => ({
+    J: () => nextFeed(1), K: () => nextFeed(-1), 1: () => goTab(1), 2: () => goTab(2),
+    r: () => { if (!state.status.refreshing) refreshAll() }, undo: takeBack,
+  }), true)
+  useEffect(() => keepFocus(document.getElementById('app')!), [])
+  const first = useRef(true)
+  useLayoutEffect(() => { if (!first.current) moved(nowOpen()); first.current = false }, [top?.key, nav.tab, nav.asked])
   return (
     <>
       <div class={hidden(0) ? 'tabs under' : 'tabs'} inert={wide ? !!top?.sheet : !!top}>
-        {[<SourceList />, <CatchUp shown={tab === 1 && state.ready} />, <ReadLater />].map((view, i) => (
+        {[<SourceList />, <CatchUp shown={tab === 1 && state.ready} />, <ReadLater shown={tab === 2} />].map((view, i) => (
           <main key={tabs[i]} class={(i ? 'tab pane' : 'tab side') + (i === tab || (wide && !i) ? '' : ' off')} inert={wide ? !!i && (i !== tab || hidden(0)) : i !== tab}>{view}</main>
         ))}
         <nav class="tabbar" aria-label="Main">

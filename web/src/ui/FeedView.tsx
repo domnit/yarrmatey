@@ -4,9 +4,10 @@ import { errorText } from '../core/format.ts'
 import { nextSource } from '../core/order.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
-import { useCurrent } from './current.ts'
-import { feedMenu, openFeed, settings } from './feedactions.tsx'
+import { postKeys, useCurrent } from './current.ts'
+import { feedMenu, nextFeed, settings } from './feedactions.tsx'
 import { atEnd, useLift, useSwipe } from './gestures.ts'
+import { useKeys } from './keys.ts'
 import { Header, Hint, IconButton, itemChoices, itemMenu, save, SiteIcon, type MenuItem } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
@@ -23,7 +24,8 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const feed = s.feeds.get(id)
   const desk = useWide()
   const box = useRef<HTMLDivElement>(null)
-  const { cur, set: setCur, look: lookCur } = useCurrent(box, desk)
+  const { cur, on, set: setCur, look: lookCur, go, find: article } = useCurrent(box)
+  const onward = useRef(false) // j was pressed at the end of what's loaded
   const screen = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Item[] | null>(null)
   const [older, setOlder] = useState(false)
@@ -102,7 +104,8 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       if (at) read([at])
     })
     const off = onFeeds(ids => {
-      if (ids.has(id)) void engine.idsAfter(id, limit.current).then(n => live && setFresh(n.length))
+      const past = limit.current // they may be shown before the answer comes
+      if (ids.has(id)) void engine.idsAfter(id, past).then(n => live && past === limit.current && setFresh(n.length))
     })
     onLeave(() => {
       latest.current(true)
@@ -139,6 +142,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       jump.current = 0
       look()
     }
+    if (onward.current) { onward.current = false; step(1) }
   }, [items])
 
   const loadOlder = () => {
@@ -220,6 +224,24 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     const a = start.closest<HTMLElement>('article'), item = a && !browsersOwn(start) && find(a)
     return item ? itemChoices(item, 'feed', turn(item)) : null
   })
+  /** On to the next post, which reads this one, or back to the one before. */
+  const step = (way: 1 | -1) => {
+    if (!items?.length) return
+    const at = items.findIndex(i => i.id === cur), to = items[at + way]
+    if (way > 0 && at >= 0) read([cur])
+    if (to) return go(to.id)
+    if (way < 0) return
+    if (newer) { onward.current = true; void loadNewer(items) }
+    else if (fresh) void showFresh()
+    else nextFeed(1)
+  }
+  const item = items?.find(i => i.id === cur)
+  useKeys(screen, () => ({
+    ...postKeys(article(cur), item),
+    j: () => step(1), k: () => step(-1),
+    Enter: () => article(cur)?.querySelector<HTMLElement>('.more')?.click(),
+    s: !!item && (() => save(item, 'feed')), u: !!item && (() => turn(item).run()),
+  }))
   const actions = useRef({
     read: (item: Item) => {
       read([item.id])
@@ -249,10 +271,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
             <Post item={i} start={i.id === at} unread={isUnread(feed, i.id)} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu}
-              desk={desk} cur={desk ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
+              desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
-        {next && <button type="button" class="nextup" onClick={() => openFeed(next.id)}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
+        {next && <button type="button" class="nextup" onClick={() => nextFeed(1)}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
       </div>
       {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}
     </div>

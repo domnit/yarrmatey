@@ -98,7 +98,7 @@ export function BottomBar() {
       {b && (
         <div key={barKeys.get(b)} class={bar ? '' : 'leaving'} inert={!bar}>
           <span>{b.text}</span>
-          {b.action && <button type="button" onClick={() => { if (bar === b) showBar(null); b.run?.() }}>{b.action}</button>}
+          {b.action && <button type="button" onClick={takeBack}>{b.action}</button>}
         </div>
       )}
     </div>
@@ -106,6 +106,15 @@ export function BottomBar() {
 }
 
 export const undo = (text: string, run: () => void) => showBar({ text, action: 'Undo', run })
+
+/** Does what Undo on the bar would. Without one there's nothing to do. */
+export function takeBack(): boolean {
+  const b = bar
+  if (!b?.action) return false
+  showBar(null)
+  b.run?.()
+  return true
+}
 
 // --- Menus and prompts ---
 

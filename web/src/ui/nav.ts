@@ -15,12 +15,15 @@ interface Options {
   aside?: boolean
   /** The source a menu is about. */
   held?: number
+  /** Takes the place of what's open in a small window too. */
+  instead?: boolean
 }
 export interface Layer extends Options { key: number; view: () => ComponentChildren; sheet: boolean; leaving: boolean }
 
 export const nav = {
   layers: [] as Layer[],
   tab: 0,
+  asked: 0, // times something was asked for by name, even if it was open already
   cards: { all: 0, section: 0 }, // the source on the front card of each deck
 }
 const listeners = new Set<() => void>()
@@ -42,6 +45,7 @@ export function useNav() {
 }
 
 const live = () => nav.layers.filter(l => !l.leaving)
+export const top = () => live().at(-1)
 const layer = (view: Layer['view'], opts: Options): Layer => ({ ...opts, key: ++keys, view, sheet: !!opts.sheet, leaving: false })
 
 export function push(view: Layer['view'], opts: Options = {}) {
@@ -57,9 +61,11 @@ export function push(view: Layer['view'], opts: Options = {}) {
 export function open(view: Layer['view'], opts: Options): void {
   if (waiting) return void waiting.push(() => open(view, opts))
   const from = opts.aside ? live().findIndex(l => l.aside) : 0
-  if (!wide.matches || from < 0 || !depth()) return push(view, opts)
+  nav.asked++
+  if (!(wide.matches || opts.instead) || from < 0 || !depth()) return push(view, opts)
   if (depth() > from + 1) return down(from + 1, () => open(view, opts))
   const old = live()[from]
+  if (opts.row && old.row === opts.row) return notify() // it's open, where it was left
   old.onClose?.()
   nav.layers = [...live().slice(0, from), layer(view, opts)]
   notify()
@@ -68,6 +74,7 @@ export function open(view: Layer['view'], opts: Options): void {
 export function goTab(tab: number): void {
   if (waiting) return void waiting.push(() => goTab(tab))
   if (depth()) return down(0, () => goTab(tab))
+  nav.asked++
   nav.tab = tab
   notify()
 }

@@ -50,6 +50,23 @@ export function release(...els: (HTMLElement | null | undefined)[]) {
   for (const el of els) if (el) el.style.transition = el.style.transform = el.style.opacity = el.style.willChange = ''
 }
 
+const glides = new WeakMap<HTMLElement, number>()
+
+/** Scrolls until `to` is at the top. Asked again on the way, it goes on from
+ *  where it is, and so it does if things load meanwhile. */
+export function scrollTo(list: HTMLElement, to: HTMLElement, then: () => void) {
+  cancelAnimationFrame(glides.get(list) ?? 0)
+  const goal = () => Math.max(0, Math.min(to.offsetTop - 8, list.scrollHeight - list.clientHeight))
+  const far = goal() - list.scrollTop, t0 = performance.now()
+  const go = (t: number) => {
+    const left = reduced.matches ? 0 : 1 - Math.min(1, Math.max(0, (t - t0) / SETTLE))
+    list.scrollTop = goal() - far * left ** 3
+    if (left) glides.set(list, requestAnimationFrame(go))
+    else then()
+  }
+  go(t0)
+}
+
 /** Follows the finger exactly, with no easing. */
 export function hold(el: HTMLElement | null | undefined, transform: string, opacity?: number) {
   if (!el) return

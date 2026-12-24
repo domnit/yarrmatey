@@ -1,23 +1,45 @@
 import type { RefObject } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { current } from '../core/current.ts'
+import type { Item } from '../core/types.ts'
+import { scrollTo } from './gestures.ts'
+import { useKeyed, type Keys } from './keys.ts'
+import { copy } from './parts.tsx'
 
-/** Keeps track of the current post in a list. The pointer moves it, and so
- *  does focus; scrolling only once it's out of sight. */
-export function useCurrent(box: RefObject<HTMLElement | null>, on: boolean) {
+/** Keeps track of the current post in a list. The pointer moves it, and so do
+ *  focus and `go`; scrolling only once it's out of sight. */
+export function useCurrent(box: RefObject<HTMLElement | null>) {
+  const on = useKeyed()
   const [cur, set] = useState(0)
   const now = useRef(cur)
   now.current = cur
-  const look = () => {
+  const going = useRef(false) // on the way to one that may not show yet
+  const wanted = useRef(false)
+  const find = (id: number) => box.current?.querySelector<HTMLElement>(`article[data-item="${id}"]`)
+  /** `fresh` takes the first that shows, whatever was current. */
+  const look = (fresh = false) => {
     const el = box.current
-    if (!on || !el) return
+    if (!on || !el || going.current) return
     const { top, bottom } = el.getBoundingClientRect()
     const spots = [...el.querySelectorAll<HTMLElement>('article')].map(a => {
       const b = a.getBoundingClientRect()
       return { id: Number(a.dataset.item), top: b.top, bottom: b.bottom, title: a.querySelector('h3')!.getBoundingClientRect().top }
     })
-    set(current(now.current, spots, top, bottom))
+    set(current(fresh ? 0 : now.current, spots, top, bottom))
   }
+  const go = (id: number) => {
+    going.current = wanted.current = true
+    set(id)
+    const a = find(id)!
+    a.focus({ preventScroll: true })
+    scrollTo(box.current!, a, () => { going.current = false })
+  }
+  // Focus goes with it, so Tab goes on from there.
+  useLayoutEffect(() => {
+    const has = document.activeElement, a = find(cur)
+    if (a && (wanted.current || has === box.current || (box.current!.contains(has) && has!.closest('article') && !a.contains(has)))) a.focus({ preventScroll: true })
+    wanted.current = false
+  }, [cur])
   useEffect(() => {
     const el = box.current
     if (!on || !el) return
@@ -27,7 +49,7 @@ export function useCurrent(box: RefObject<HTMLElement | null>, on: boolean) {
       if (a) set(Number(a.dataset.item))
     }
     // Things scrolling along under a pointer that lies still aren't pointed at.
-    const move = (e: PointerEvent) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) to(e) }
+    const move = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !e.buttons && (e.movementX || e.movementY)) to(e) }
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerdown', to)
     el.addEventListener('focusin', to)
@@ -37,5 +59,11 @@ export function useCurrent(box: RefObject<HTMLElement | null>, on: boolean) {
       el.removeEventListener('focusin', to)
     }
   }, [on])
-  return { cur, set, look }
+  return { cur, on, set, look, go, find }
 }
+
+/** What keys do with any post that's current. */
+export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined): Keys => ({
+  o: !!a && (() => a.querySelector<HTMLElement>('h3 .plain')!.click()),
+  c: !!item?.link && (() => void copy(item.link!)),
+})
