@@ -404,13 +404,13 @@ export class Engine {
   idsAfter = (feed: number, after: number): Promise<number[]> =>
     tx(this.db, ['items'], 'readonly', async s => (await done(s('items').index('feed').getAllKeys(range(feed, after)))) as number[])
 
-  /** Headlines for one Catch up screen: the newest unread, or just the newest. */
+  /** Headlines for one Catch up card, oldest first like the feed itself: the
+   *  first unread ones, or just the latest. */
   headlines = (feed: number, limit = 8): Promise<Item[]> =>
     tx(this.db, ['items', 'feeds'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
-      const items = (await reversed(s, feed, Infinity, limit)).reverse()
-      const unread = items.filter(i => i.id > (f?.marker ?? 0))
-      return unread.length ? unread : items
+      const unread = (await done(s('items').index('feed').getAll(range(feed, f?.marker ?? 0), limit))) as Item[]
+      return unread.length ? unread : reversed(s, feed, Infinity, limit)
     })
 
   countItems = (feed: number) => tx(this.db, ['items'], 'readonly', s => done(s('items').index('feed').count(range(feed, 0))))

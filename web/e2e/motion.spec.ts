@@ -119,6 +119,8 @@ test.describe('catch up cards', () => {
       await page.getByRole('button', { name: 'Skip' }).tap()
       await page.waitForTimeout(300)
     }
+    await expect(card(page).locator('.headline').first()).toHaveText('Daily post 21') // oldest first
+    await expect(card(page).locator('.pull')).toHaveText('52 more')
     const from = await place(card(page))
     const f = await finger(page, 200, 500)
     await f.to(200, 300)

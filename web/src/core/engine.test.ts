@@ -77,6 +77,18 @@ describe('syncing', () => {
     expect(remote.at(-1)!.feeds![0].unread).toBe(23)
   })
 
+  test('headlines run forward in time, from the first unread', async () => {
+    const e = await make()
+    await e.sync()
+    const ids = async (n: number) => (await e.headlines(n)).map(i => i.id)
+    const { marker } = (await e.snapshot()).feeds.find(f => f.id === 1)!
+    expect(await ids(1)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map(n => marker + n))
+    await e.act({ type: 'marker', feed: 1, marker: 18, prev: marker })
+    expect(await ids(1)).toEqual([19, 20])
+    await e.act({ type: 'marker', feed: 1, marker: 20, prev: 18 })
+    expect(await ids(1)).toEqual([13, 14, 15, 16, 17, 18, 19, 20]) // nothing unread: the latest, same direction
+  })
+
   test('removed items and erased sources go away', async () => {
     const e = await make()
     await e.sync()
