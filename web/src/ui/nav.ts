@@ -1,12 +1,26 @@
 // Screens stack over the tabs, one browser history entry each, so Android's
-// back gesture closes the top one.
+// back gesture closes the top one. In a wide window they stack beside the
+// source list instead, and what's opened from the list replaces the stack.
 import { useEffect, useReducer } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
 import { reduced, SETTLE } from './gestures.ts'
+import { wide } from './wide.ts'
 
-export interface Layer { key: number; view: () => ComponentChildren; sheet: boolean; leaving: boolean; onClose?: () => void }
+interface Options {
+  sheet?: boolean
+  onClose?: () => void
+  /** The row of the source list that opens it. */
+  row?: string
+  /** Lies over what's open rather than taking its place, one of these at a time. */
+  aside?: boolean
+}
+export interface Layer extends Options { key: number; view: () => ComponentChildren; sheet: boolean; leaving: boolean }
 
-export const nav = { layers: [] as Layer[] }
+export const nav = {
+  layers: [] as Layer[],
+  tab: 0,
+  cards: { all: 0, section: 0 }, // the source on the front card of each deck
+}
 const listeners = new Set<() => void>()
 let keys = 0
 // While the browser is on its way back, whatever comes next waits for it.
@@ -25,25 +39,65 @@ export function useNav() {
   return nav.layers
 }
 
-const open = () => nav.layers.filter(l => !l.leaving)
+const live = () => nav.layers.filter(l => !l.leaving)
+const layer = (view: Layer['view'], opts: Options): Layer => ({ ...opts, key: ++keys, view, sheet: !!opts.sheet, leaving: false })
 
-export function push(view: Layer['view'], opts: { sheet?: boolean; onClose?: () => void } = {}) {
+export function push(view: Layer['view'], opts: Options = {}) {
   if (waiting) return void waiting.push(() => push(view, opts))
-  nav.layers = [...nav.layers, { key: ++keys, view, sheet: !!opts.sheet, leaving: false, onClose: opts.onClose }]
+  nav.layers = [...nav.layers, layer(view, opts)]
   document.documentElement.classList.remove('still')
-  history.pushState({ depth: open().length }, '')
+  history.pushState({ depth: depth() }, '')
   notify()
 }
 
-export const depth = () => open().length
+/** Opens something from the source list. Beside it, that takes the place of
+ *  what was open. */
+export function open(view: Layer['view'], opts: Options): void {
+  if (waiting) return void waiting.push(() => open(view, opts))
+  const from = opts.aside ? live().findIndex(l => l.aside) : 0
+  if (!wide.matches || from < 0 || !depth()) return push(view, opts)
+  if (depth() > from + 1) return down(from + 1, () => open(view, opts))
+  const old = live()[from]
+  old.onClose?.()
+  nav.layers = [...live().slice(0, from), layer(view, opts)]
+  notify()
+}
+
+export function goTab(tab: number): void {
+  if (waiting) return void waiting.push(() => goTab(tab))
+  if (depth()) return down(0, () => goTab(tab))
+  nav.tab = tab
+  notify()
+}
+
+/** Where the source list is, in a wide window: the row that's open, and the
+ *  source being decided or read from a card. */
+export function spot(): { row: string; card: number } {
+  const first = live().find(l => !l.sheet && !l.aside)
+  const row = first?.row ?? (nav.tab === 2 ? 'later' : 'catch')
+  return { row, card: row === 'catch' ? nav.cards.all : row[0] === 'g' ? nav.cards.section : 0 }
+}
+
+export function setCard(deck: keyof typeof nav.cards, feed: number) {
+  if (nav.cards[deck] === feed) return
+  nav.cards[deck] = feed
+  notify()
+}
+
+export const depth = () => live().length
 
 /** Closes the top screen, then runs f. Asked again before it has closed, it
  *  does nothing: that was meant for the same screen. */
 export function back(f?: () => void) {
   if (waiting || !depth()) return
+  down(depth() - 1, f)
+}
+
+/** Goes back until only `to` screens are open. */
+function down(to: number, f?: () => void) {
   waiting = f ? [f] : []
   giveUp = setTimeout(arrived, 1000)
-  history.back()
+  history.go(to - depth())
 }
 
 function arrived() {
@@ -59,7 +113,7 @@ addEventListener('popstate', ev => {
   // Android has already moved the screen, or nothing should move.
   const still = reduced.matches || !!e.hasUAVisualTransition
   document.documentElement.classList.toggle('still', still)
-  const closing = open().slice(want)
+  const closing = live().slice(want)
   if (still) nav.layers = nav.layers.filter(l => !closing.includes(l))
   else {
     nav.layers = nav.layers.map(l => (closing.includes(l) ? { ...l, leaving: true } : l))

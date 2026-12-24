@@ -13,7 +13,7 @@ const paths = {
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
-  toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
+  deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
 
 export function Icon({ name, filled }: { name: keyof typeof paths; filled?: boolean }) {

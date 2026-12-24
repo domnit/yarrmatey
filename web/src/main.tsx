@@ -1,20 +1,22 @@
 import { render } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect } from 'preact/hooks'
 import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
 import { Layer } from './ui/Layer.tsx'
-import { back, depth, push, useNav } from './ui/nav.ts'
+import { back, depth, goTab, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar } from './ui/parts.tsx'
 import { ReadLater } from './ui/ReadLater.tsx'
 import { SourceList } from './ui/SourceList.tsx'
 import { adopt, engine, reload, state, useStore } from './ui/store.ts'
+import { useWide } from './ui/wide.ts'
 
 const tabs = ['Sources', 'Catch up', 'Read later'] as const
 
 function App() {
   useStore()
   const layers = useNav()
-  const [tab, setTab] = useState(0)
+  const wide = useWide()
+  const tab = wide && !nav.tab ? 1 : nav.tab // the list is always there, so Catch up is what's beside it
   const top = layers.filter(l => !l.leaving).at(-1)
   // Whether a whole screen, not just a menu, lies over the one before `i`.
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
@@ -25,12 +27,12 @@ function App() {
   }, [])
   return (
     <>
-      <div class={hidden(0) ? 'tabs under' : 'tabs'} inert={!!top}>
+      <div class={hidden(0) ? 'tabs under' : 'tabs'} inert={wide ? !!top?.sheet : !!top}>
         {[<SourceList />, <CatchUp shown={tab === 1 && state.ready} />, <ReadLater />].map((view, i) => (
-          <main key={tabs[i]} class={i === tab ? 'tab' : 'tab off'} inert={i !== tab}>{view}</main>
+          <main key={tabs[i]} class={(i ? 'tab pane' : 'tab side') + (i === tab || (wide && !i) ? '' : ' off')} inert={wide ? !!i && (i !== tab || hidden(0)) : i !== tab}>{view}</main>
         ))}
         <nav class="tabbar" aria-label="Main">
-          {tabs.map((t, i) => <button type="button" key={t} aria-current={i === tab ? 'page' : undefined} onClick={() => { if (i === tab && i === 0) document.getElementById('sources')?.scrollTo({ top: 0 }); setTab(i) }}>{t}</button>)}
+          {tabs.map((t, i) => <button type="button" key={t} aria-current={i === tab ? 'page' : undefined} onClick={() => { if (i === tab && i === 0) document.getElementById('sources')?.scrollTo({ top: 0 }); goTab(i) }}>{t}</button>)}
         </nav>
       </div>
       {layers.map((l, i) => <Layer key={l.key} layer={l} active={l === top} covered={hidden(i + 1)} />)}

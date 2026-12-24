@@ -64,11 +64,11 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
   useDragDown(ref, () => (l.sheet ? sheet() : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
   useGrip(() => (l.sheet ? sheet() : null))
 
-  const state = (l.sheet ? ' over' : '') + (l.leaving ? ' leaving' : '')
+  const state = (l.sheet ? ' over' : ' pane') + (l.leaving ? ' leaving' : '')
   return (
     <>
       <div class={'shade' + state} ref={shade} />
-      <div class={'layer' + state + (covered ? ' under' : '')} ref={ref} inert={!active}
+      <div class={'layer' + state + (covered ? ' under' : '')} ref={ref} inert={!active} data-row={l.row}
         onClick={l.sheet ? e => { if (e.target === e.currentTarget) back() } : undefined}>
         {l.view()}
       </div>

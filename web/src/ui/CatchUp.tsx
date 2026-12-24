@@ -7,6 +7,7 @@ import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon } from './parts.tsx'
+import { setCard } from './nav.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
@@ -96,6 +97,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
 
   const feed = s.feeds.get(deck.ids[deck.at])
   const behind = following(deck, deck.at)
+  useEffect(() => setCard(section === undefined ? 'all' : 'section', feed?.id ?? 0), [feed?.id])
 
   const next = (c: Choice, speed = 0) => {
     showBar(null) // its Undo would be for something before this

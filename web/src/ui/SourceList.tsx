@@ -7,35 +7,46 @@ import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
 import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
-import { push } from './nav.ts'
+import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
+import { useWide } from './wide.ts'
 
 const DAY = 86400
 const failing = (f: Feed) => !!f.error && (f.error === 'http_410' || Date.now() / 1000 - (f.errorSince ?? 0) > 3 * DAY)
 
 const Warn = ({ text }: { text: string }) => <span class="warn" title={text}>!</span>
 
-const Row = memo(function Row({ feed: f }: { feed: Feed }) {
+/** What's open beside the list. `card` is a source being gone through in Catch up. */
+interface Beside { wide: boolean; row: string; card: number }
+
+const Row = memo(function Row({ feed: f, wide, here, card }: { feed: Feed; wide: boolean; here: boolean; card: boolean }) {
   const bold = isBold(f)
   const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
   return (
-    <li class="swipe" data-feed={f.id}>
+    <li class={'swipe' + (here ? ' here' : card ? ' at' : '')} data-feed={f.id}>
       <Hint right="check" left="undo" />
       <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
-        <button type="button" class="main" aria-label={label} onClick={() => openFeed(f.id)}>
+        <button type="button" class="main" aria-label={label} aria-current={here ? 'page' : undefined} onClick={() => openFeed(f.id)}>
           <SiteIcon feed={f} />
           <span class="name">{nameOf(f)}</span>
           {failing(f) && <Warn text={errorText(f.error!)} />}
           {f.latest && <time>{ago(f.latest.published)}</time>}
           {f.unread > 0 && <span class="count">{f.unread}</span>}
         </button>
-        <IconButton icon="more" label={`Options for ${nameOf(f)}`} onClick={() => feedMenu(f.id)} />
+        <span class="tools">
+          {wide && f.unread > 0 && <IconButton icon="check" label={`Mark ${nameOf(f)} read`} onClick={() => markRead(f)} />}
+          <IconButton icon="more" label={`Options for ${nameOf(f)}`} onClick={() => feedMenu(f.id)} />
+        </span>
       </div>
     </li>
   )
 })
+
+const Rows = ({ feeds, beside: { wide, row, card } }: { feeds: Feed[]; beside: Beside }) => (
+  <>{feeds.map(f => <Row key={f.id} feed={f} wide={wide} here={wide && row === 's' + f.id} card={wide && card === f.id} />)}</>
+)
 
 function sectionMenu(s: Section, feeds: Feed[]) {
   const order = [...state.sections].sort((a, b) => a.position - b.position)
@@ -63,16 +74,16 @@ function sectionMenu(s: Section, feeds: Feed[]) {
   ])
 }
 
-function SectionHeader({ section: s, feeds, collapsed, toggle }: { section: Section | null; feeds: Feed[]; collapsed: boolean; toggle: () => void }) {
+function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section: Section | null; feeds: Feed[]; collapsed: boolean; here: boolean; toggle: () => void }) {
   const unread = sectionUnread(feeds)
   const name = s?.name ?? 'Other'
-  const catchUp = () => push(() => <CatchUp section={s?.id ?? ''} name={name} />)
+  const catchUp = () => openBeside(() => <CatchUp section={s?.id ?? ''} name={name} />, { row: 'g' + (s?.id ?? '') })
   return (
-    <div class={'section' + (collapsed && unread ? ' unread' : '')} data-section={s?.id ?? ''}>
+    <div class={'section' + (collapsed && unread ? ' unread' : '') + (here ? ' here' : '')} data-section={s?.id ?? ''}>
       <button type="button" class="icon turn" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
         <Icon name="down" />
       </button>
-      <button type="button" class="main" onClick={catchUp} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
+      <button type="button" class="main" onClick={catchUp} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
         <h2>{name}</h2>
         {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
       </button>
@@ -86,14 +97,14 @@ const unfolded = new Set<string>() // groups showing their read sources, until t
 
 /** Stands for the sources with nothing new. They open below it, so it stays
  *  under the finger. */
-function Rest({ feeds, open, toggle }: { feeds: Feed[]; open: boolean; toggle: () => void }) {
+function Rest({ feeds, open, beside, toggle }: { feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
   const bad = !open && feeds.some(failing)
   return (
     <>
       <button type="button" class="rest turn" aria-expanded={open} onClick={toggle}>
         <Icon name="down" /><span>{feeds.length} more</span>{bad && <Warn text="One of these isn’t updating" />}
       </button>
-      {open && <ul class="unfolded">{feeds.map(f => <Row key={f.id} feed={f} />)}</ul>}
+      {open && <ul class="unfolded"><Rows feeds={feeds} beside={beside} /></ul>}
     </>
   )
 }
@@ -125,8 +136,20 @@ async function update() {
   location.reload()
 }
 
+/** Where the other two tabs went. */
+const Places = ({ row }: { row: string }) => (
+  <div class="places">
+    {([['catch', 'Catch up', 'deck'], ['later', 'Read later', 'save']] as const).map(([key, name, icon], i) => (
+      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
+    ))}
+  </div>
+)
+
 export const SourceList = memo(function SourceList() {
   const s = useStore()
+  const wide = useWide()
+  useNav()
+  const beside: Beside = { wide, ...spot() }
   const list = useRef<HTMLDivElement>(null)
   usePull(list, refreshAll)
   useSwipe(list, (side, start) => {
@@ -151,12 +174,13 @@ export const SourceList = memo(function SourceList() {
   return (
     <>
       <header class="bar">
-        <h1>Sources</h1>
+        <h1>{wide ? 'YarrMatey' : 'Sources'}</h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
         <IconButton icon="refresh" label="Refresh all" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
-        <IconButton icon="plus" label="Add a source" onClick={() => push(() => <AddSource />)} />
-        <IconButton icon="gear" label="Settings" onClick={() => push(() => <AppSettings />)} />
+        <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
+        <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
       </header>
+      {wide && <Places row={beside.row} />}
       <Notices />
       {updated > 0 && (
         <button type="button" class="updated" onClick={() => { s.touched = false; adopt(); list.current!.scrollTop = 0 }}>
@@ -188,9 +212,9 @@ export const SourceList = memo(function SourceList() {
           const collapsed = headers && (live ? live.collapsed : otherCollapsed)
           return (
             <section key={g.section?.id ?? 'other'}>
-              {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} toggle={() => toggle(live, collapsed)} />}
-              {!collapsed && <ul>{g.feeds.slice(0, g.feeds.length - g.rest.length).map(f => <Row key={f.id} feed={f} />)}</ul>}
-              {!collapsed && g.rest.length > 0 && <Rest feeds={g.rest} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
+              {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} here={wide && beside.row === 'g' + (g.section?.id ?? '')} toggle={() => toggle(live, collapsed)} />}
+              {!collapsed && <ul><Rows feeds={g.feeds.slice(0, g.feeds.length - g.rest.length)} beside={beside} /></ul>}
+              {!collapsed && g.rest.length > 0 && <Rest feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
             </section>
           )
         })}

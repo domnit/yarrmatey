@@ -1,11 +1,11 @@
 :root {
   color-scheme: light dark;
-  --bg: #fff; --ink: #17191c; --quiet: #5d6369; --line: #e2e4e7; --press: #eff1f3; --accent: #0b5cad; --on-accent: #fff; --danger: #b3261e; --bar: #24272b; --on-bar: #fff; --under: #e6e8eb; --card: #fff; --choice: #fff; --shadow: 0 1px 2px rgb(0 0 0 / .12), 0 6px 20px rgb(0 0 0 / .12);
+  --bg: #fff; --ink: #17191c; --quiet: #5d6369; --line: #e2e4e7; --press: #eff1f3; --accent: #0b5cad; --on-accent: #fff; --danger: #b3261e; --bar: #24272b; --on-bar: #fff; --under: #e6e8eb; --card: #fff; --choice: #fff; --side: #f6f7f8; --here: #e1e4e8; --shadow: 0 1px 2px rgb(0 0 0 / .12), 0 6px 20px rgb(0 0 0 / .12);
   --ease: 200ms cubic-bezier(.2, .8, .3, 1); /* SETTLE in gestures.ts */
   --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #121314; --ink: #e6e7e9; --quiet: #9ba1a8; --line: #2a2d30; --press: #1f2123; --accent: #7db7f5; --on-accent: #0c1a29; --danger: #ff9a90; --bar: #e6e7e9; --on-bar: #17191c; --under: #08090a; --card: #1b1d1f; --choice: #3a3e42; --shadow: 0 1px 2px rgb(0 0 0 / .6), 0 6px 20px rgb(0 0 0 / .5); }
+  :root { --bg: #121314; --ink: #e6e7e9; --quiet: #9ba1a8; --line: #2a2d30; --press: #1f2123; --accent: #7db7f5; --on-accent: #0c1a29; --danger: #ff9a90; --bar: #e6e7e9; --on-bar: #17191c; --under: #08090a; --card: #1b1d1f; --choice: #3a3e42; --side: #0c0d0e; --here: #26292c; --shadow: 0 1px 2px rgb(0 0 0 / .6), 0 6px 20px rgb(0 0 0 / .5); }
 }
 * { box-sizing: border-box; margin: 0; }
 html { font: 100%/1.4 system-ui, sans-serif; -webkit-text-size-adjust: none; text-size-adjust: none; }
@@ -81,6 +81,7 @@ li.swipe { content-visibility: auto; contain-intrinsic-size: auto 45px; }
 .row { align-items: center; min-height: 44px; padding-right: 2px; }
 .row .main { min-height: 44px; padding-block: 0; }
 .row .name { flex: 1; }
+.tools { display: contents; }
 .rest { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--quiet); font-size: .875rem; }
 .rest svg { transition: rotate var(--ease); }
 .unfolded { animation: appear var(--ease); }
@@ -268,3 +269,43 @@ fieldset { border: 0; padding: 0; }
 .error button { border: 1px solid; border-radius: 6px; padding: 0 14px; margin-top: 8px; }
 .address { overflow-wrap: anywhere; font-size: .875rem; user-select: all; }
 .disabled { opacity: .5; }
+
+/* A wide window keeps the source list beside what's open. wide.ts has the same number. */
+@media (min-width: 900px) {
+  :root { --list: 288px; }
+  .tabbar { display: none; }
+  .tab { bottom: 0; }
+  .side { right: auto; width: var(--list); background: var(--side); font-size: .875rem; }
+  .pane { left: var(--list); overflow: clip; border-left: 1px solid var(--line); }
+  .under { transform: none; }
+  .layer.pane { box-shadow: none; }
+  .shade:not(.over) { left: var(--list); }
+  .layer[data-row] > .screen > .bar > .icon[aria-label=Back] { display: none; }
+  /* What's opened is there at once, unless a finger pushed the last thing away. */
+  .layer.pane.leaving:not([data-out]), .shade.leaving:not(.over):not(:has(+ .layer[data-out])) { display: none; }
+  @starting-style { .layer.pane { transform: none; } .shade:not(.over) { opacity: 1; } }
+
+  .side .bar { min-height: 52px; padding: 0 6px 0 4px; border: 0; }
+  .side .bar h1 { font-size: 1rem; }
+  .side .icon { width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: 6px; }
+  .side svg { width: 20px; height: 20px; }
+  .side .pullbox > .scroll, .side section, .side .row { background: none; }
+  .side .scroll { scrollbar-width: thin; padding-bottom: 16px; }
+  .places { flex: none; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .side .main, .side .row, .side .section, .side .rest { min-height: 32px; height: 32px; border: 0; padding-block: 0; }
+  .side li.swipe { border: 0; contain-intrinsic-size: auto 32px; }
+  .side .main { gap: 10px; padding-inline: 16px 12px; width: 100%; }
+  .side .row, .side .section { position: relative; padding: 0; }
+  .side .site { width: 20px; height: 20px; font-size: .6875rem; }
+  .side time { font-size: .75rem; }
+  .side .count { font-size: .8125rem; min-width: 1.25em; }
+  .side section { padding-top: 10px; }
+  .side .section .main { padding: 0 12px 0 0; }
+  .side .section .turn { margin-left: 8px; }
+  .side .turn svg { width: 16px; height: 16px; }
+  .side .rest { padding: 0 18px; }
+  .side :is(.row, .main, .section, .rest):hover, .side .at .row { background: var(--press); }
+  .side .main:hover { background: none; }
+  .side .places .main:hover { background: var(--press); }
+  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
+}

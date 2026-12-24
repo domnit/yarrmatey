@@ -1,7 +1,7 @@
 import { nameOf, type Feed, type OpBody } from '../core/types.ts'
 import { FeedView } from './FeedView.tsx'
 import { SourceSettings } from './Settings.tsx'
-import { push } from './nav.ts'
+import { open, push } from './nav.ts'
 import { openMenu, pickSection, prompt, undo } from './parts.tsx'
 import { act, engine, state } from './store.ts'
 
@@ -9,7 +9,10 @@ import { act, engine, state } from './store.ts'
 export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list', onClose?: () => void, item?: number) {
   if (screen === 'list') void act({ type: 'event', feed: id, action: 'opened', screen })
   const close = { run: () => {} }
-  push(() => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
+  const view = () => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />
+  const done = () => { close.run(); onClose?.() }
+  if (screen === 'catchup') push(view, { onClose: done })
+  else open(view, { row: 's' + id, onClose: done })
 }
 
 const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [] }, f.unread)
