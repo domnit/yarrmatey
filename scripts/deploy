@@ -5,14 +5,22 @@
   scripts/deploy my-reader --create      make the Sprite first
   scripts/deploy my-reader --hourly      check feeds hourly, not daily
   scripts/deploy my-reader --restore v3  go back to a checkpoint, data included
+  scripts/deploy --here                  update the Sprite this runs on
 
 Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
 and flyctl. Restoring a checkpoint also rewinds the database.
+
+--here needs no login: it's for something that can only run commands on the
+Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
+command.
 """
 import argparse
+import atexit
 import hashlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,7 +43,10 @@ class Failed(Exception):
 
 
 def run(cmd, name="", **kw):
-    r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, **kw)
+    try:
+        r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, **kw)
+    except FileNotFoundError:
+        raise Failed(f"`{cmd[0]}` isn't installed here") from None
     if r.returncode:
         raise Failed(name or f"`{' '.join(cmd[:4])}` failed")
     return r.stdout
@@ -61,11 +72,71 @@ class Sprite:
                         name="a step on the Sprite failed; its message is above")
 
 
+class Here(Sprite):
+    """The Sprite this runs on. Says what `fly` is told in sprite-env's words."""
+
+    def __init__(self):
+        super().__init__(json.loads(run(["sprite-env", "info"]))["name"])
+
+    def json(self, *args):
+        if args[0] == "info":
+            http = self.json("services", "list")["services"].get("http")
+            if not http:
+                raise Failed("the app isn't on this Sprite yet. Make the first deploy from your computer")
+            argv = http["process"]["argv"]
+            return {"url": argv[argv.index("--origin") + 1]}
+        got = json.loads(self.fly(*args))
+        return {"automations": got["data"]} if args[0] == "automations" else got
+
+    def fly(self, *args, name=""):
+        what, rest = args[:2], list(args[2:])
+        if what[0] == "exec":
+            return run(rest[1:], name)
+        if what == ("file", "push"):
+            return run(["cp", *rest], name)
+        if what[0] == "automations":
+            verb = what[1]
+            if verb == "create":
+                if any(a["name"] == rest[0] for a in self.json("automations", "list")["automations"]):
+                    verb = "update"
+                rest[rest.index("--timeout") + 1] = "1800"  # in seconds here
+            return run(["sprite-env", "automation", verb, *rest], name)
+        verb = "create" if what == ("services", "register") else what[1]
+        return run(["sprite-env", what[0], verb, *rest], name)
+
+
+def ask(url):
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.load(r)
+    except (OSError, ValueError):
+        raise Failed("GitHub didn't say whether this commit passed CI") from None
+
+
+def passed():
+    """Stops unless this commit is on main and passed CI."""
+    git = lambda *a, name="": run(["git", *a], name, cwd=ROOT).strip()
+    commit = git("rev-parse", "HEAD")
+    git("merge-base", "--is-ancestor", commit, "origin/main", name="this commit isn't on main")
+    repo = re.search(r"github\.com[/:]([^/]+/[^/]+?)(\.git)?$", git("remote", "get-url", "origin"))
+    if not repo:
+        raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
+    runs = ask(f"https://api.github.com/repos/{repo[1]}/commits/{commit}/check-runs")["check_runs"]
+    if not runs:
+        raise Failed("CI hasn't started on this commit")
+    if any(r["status"] != "completed" for r in runs):
+        raise Failed("CI is still running on this commit")
+    if any(r["conclusion"] != "success" for r in runs):
+        raise Failed("this commit failed CI")
+
+
 def build():
     if run(["git", "status", "--porcelain"], cwd=ROOT).strip():
         raise Failed("there are uncommitted changes; the Sprite only runs what was built from a commit")
     commit = run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT).strip()
-    out = os.path.join(tempfile.mkdtemp(prefix="yarrmatey-"), "reader")
+    folder = tempfile.mkdtemp(prefix="yarrmatey-")
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    out = os.path.join(folder, "reader")
     run(["make", "release", f"OUT={out}"], cwd=ROOT)
     with open(out, "rb") as f:
         return commit, out, hashlib.sha256(f.read()).hexdigest()
@@ -92,13 +163,16 @@ sudo mv -T {APP}/next {APP}/current
 """
 
 # Asks through the real access checks, so it also proves the app can confirm
-# that its address is private.
+# that its address is private. A restart can be put off for a moment, so an
+# answer counts only once the process giving it is the current version.
 HEALTHY = f"""
 for i in $(seq 40); do
   code=$(curl -s -o /dev/null -w '%{{http_code}}' -H 'X-Reader: 1' -H "X-App-Version: $1" http://localhost:{PORT}/api/sync || true)
-  [ "$code" = 200 ] && exit 0
+  now=$(sudo -n readlink "/proc/$(pgrep -u reader -f '^{APP}/current/reader serve' | head -1)/exe" || true)
+  [ "$code" = 200 ] && [ "$now" = "$(readlink -f {APP}/current/reader)" ] && exit 0
   sleep 0.5
 done
+[ "$code" != 200 ] || code="$code, but from the old version"
 echo "the app answered $code" >&2
 exit 1
 """
@@ -207,14 +281,22 @@ def restore(s, checkpoint, say):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("sprite")
+    p.add_argument("sprite", nargs="?")
+    p.add_argument("--here", action="store_true")
     p.add_argument("--create", action="store_true")
     p.add_argument("--hourly", action="store_true")
     p.add_argument("--restore", metavar="CHECKPOINT")
     a = p.parse_args()
+    if bool(a.sprite) == a.here:
+        p.error("name a Sprite, or use --here on the Sprite itself")
+    if a.here and (a.create or a.restore):
+        p.error("--create and --restore only work from your computer")
     say = lambda m: print(m, flush=True)
     try:
-        if a.restore:
+        if a.here:
+            passed()
+            deploy(Here(), False, HOURLY if a.hourly else DAILY, say)
+        elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
         else:
             deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say)

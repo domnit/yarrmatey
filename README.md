@@ -31,6 +31,9 @@ start.
 | Check feeds hourly | `scripts/deploy my-reader --hourly` |
 | Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
 
+An agent with only Fly's MCP tools can update it too, without your login; see
+[AGENTS.md](AGENTS.md).
+
 The Sprite must stay private: Fly's sign-in is the only lock. If its address is
 made public, the app stops serving.
 

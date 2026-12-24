@@ -2,6 +2,9 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deploy")
@@ -84,9 +87,114 @@ class Deploy(unittest.TestCase):
         d.restore(s, "v3", lambda m: None)
         self.assertEqual(s.log, ["restore v3 --yes", "exec", "services restart http", "HEALTHY 1"])
 
+    def test_says_what_is_missing(self):
+        with self.assertRaisesRegex(d.Failed, "`no-such-tool` isn't installed here"):
+            d.run(["no-such-tool", "x"])
+
     def test_versions_match(self):
         with open(os.path.join(d.ROOT, "internal/api/api.go")) as f:
             self.assertIn(f"const Version = {d.app_version()}\n", f.read())
+
+
+SHA = "abc123" * 6 + "abcd"
+GREEN = {"name": "check", "status": "completed", "conclusion": "success"}
+
+
+class OnTheSprite(unittest.TestCase):
+    """`--here` runs the same steps on the Sprite itself, through sprite-env."""
+
+    def setUp(self):
+        self.log, self.automations = [], [{"name": "fetch"}]
+        serve = ["sudo", "reader", "serve", "--origin", "https://r.sprites.app", "--data", "x"]
+        self.services = {"http": {**HTTP, "process": {"argv": serve}}}
+        self.addCleanup(setattr, d, "run", d.run)
+        self.addCleanup(setattr, d, "ask", d.ask)
+        d.run = self.run_
+        d.build = lambda: ("abc123", "/build/reader", "f00d")
+        d.signed_out = lambda u: True
+
+    def run_(self, cmd, name="", **kw):
+        self.log.append(cmd)
+        return json.dumps({
+            "info": {"name": "r"}, "services": {"services": self.services}, "automation": {"data": self.automations},
+        }.get(cmd[1], {})) if cmd[0] == "sprite-env" else ""
+
+    def did(self):
+        return [" ".join(c[:4]) for c in self.log if c[0] != "bash" and "list" not in c and "info" not in c]
+
+    def test_same_steps_without_a_login(self):
+        d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+        self.assertNotIn("fly", [c[0] for c in self.log])
+        self.assertEqual(self.did(), [
+            "sprite-env checkpoint create --comment", "cp /build/reader /tmp/yarrmatey-abc123",
+            "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
+        scripts = [c[2] for c in self.log if c[0] == "bash"]
+        self.assertEqual([x for x in scripts if "readlink" not in x or x == d.HEALTHY], [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY])
+        service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
+        self.assertIn("https://r.sprites.app", service)
+        self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
+
+    def test_adds_the_timer_when_there_is_none(self):
+        self.automations = []
+        d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+        self.assertEqual(self.did()[-1], "sprite-env automation create fetch")
+
+    def test_the_first_deploy_is_not_made_here(self):
+        self.services = {}
+        with self.assertRaisesRegex(d.Failed, "from your computer"):
+            d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+        self.assertEqual(self.did(), [])
+
+    def check(self, runs, main=True, remote="https://github.com/o/r.git"):
+        def run(cmd, name="", **kw):
+            if cmd[1] == "merge-base" and not main:
+                raise d.Failed(name)
+            return {"rev-parse": SHA, "remote": remote}.get(cmd[1], "") + "\n"
+        d.run = run
+        d.ask = lambda url: self.asked.append(url) or {"check_runs": runs}
+        self.asked = []
+        d.passed()
+
+    def test_only_what_passed_ci_on_main(self):
+        self.check([GREEN])
+        self.assertEqual(self.asked, [f"https://api.github.com/repos/o/r/commits/{SHA}/check-runs"])
+        self.check([GREEN], remote="https://github.com/o/r")
+        for runs, why in (([], "hasn't started"), ([{**GREEN, "status": "in_progress", "conclusion": None}], "still running"),
+                          ([GREEN, {**GREEN, "conclusion": "failure"}], "failed")):
+            with self.assertRaisesRegex(d.Failed, why):
+                self.check(runs)
+        with self.assertRaisesRegex(d.Failed, "main"):
+            self.check([GREEN], main=False)
+
+
+class Healthy(unittest.TestCase):
+    """Runs the real script, with stand-ins for what it finds on the Sprite."""
+
+    def answer(self, running):
+        with tempfile.TemporaryDirectory() as t:
+            for v in ("old", "new"):
+                os.makedirs(f"{t}/releases/{v}")
+                shutil.copy(shutil.which("sleep"), f"{t}/releases/{v}/reader")
+            os.symlink(f"{t}/releases/new", f"{t}/current")
+            p = subprocess.Popen([f"{t}/releases/{running}/reader", "30"])
+            os.mkdir(f"{t}/bin")
+            for name, body in (("curl", "printf 200"), ("pgrep", f"echo {p.pid}"), ("sudo", 'shift; exec "$@"')):
+                with open(f"{t}/bin/{name}", "w") as f:
+                    f.write("#!/bin/bash\n" + body)
+                os.chmod(f"{t}/bin/{name}", 0o755)
+            try:
+                script = d.HEALTHY.replace(d.APP, t).replace("seq 40", "seq 2")
+                return subprocess.run(["bash", "-euc", script, "deploy", "1"], capture_output=True, text=True,
+                                      env={**os.environ, "PATH": f"{t}/bin:{os.environ['PATH']}"})
+            finally:
+                p.kill()
+                p.wait()
+
+    def test_the_new_version_must_be_the_one_answering(self):
+        self.assertEqual(self.answer("new").returncode, 0)
+        old = self.answer("old")
+        self.assertEqual(old.returncode, 1)
+        self.assertIn("old version", old.stderr)
 
 
 if __name__ == "__main__":

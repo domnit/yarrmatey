@@ -30,3 +30,24 @@ its owner).
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.
   The server accepts the previous version too.
+
+## Deploying
+
+Deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
+Without one, use Fly's MCP tools:
+
+1. Push to `main` and wait for CI to pass. The script refuses anything else.
+2. Find the Sprite with `list_sprites`; ask if it isn't obvious which one.
+3. Make one `exec` call on it, with the commit to deploy:
+
+       ["bash", "-c", "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; git clone -q https://github.com/domnit/yarrmatey $d; cd $d; git checkout -q COMMIT; scripts/deploy --here 2>&1"]
+
+It builds there, checks for known holes, saves a checkpoint, switches over, goes
+back if the new version isn't the one answering, and checks that the address is
+still private. It worked only if the last line starts with `Done:`.
+
+- Without `--hourly`, feeds go back to being checked daily.
+- If the reply is lost, read `/opt/yarrmatey/history` and
+  `readlink /opt/yarrmatey/current` before running it again.
+- The first deploy and `--restore` need a `fly` login. Restoring also rewinds
+  the owner's data, so ask first.
