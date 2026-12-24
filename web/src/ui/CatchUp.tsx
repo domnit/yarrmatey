@@ -8,7 +8,7 @@ import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { UNDO } from './KeyList.tsx'
 import { tip, useKeyed, useKeys } from './keys.ts'
-import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, takeBack } from './parts.tsx'
+import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, Smile, takeBack } from './parts.tsx'
 import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
@@ -187,7 +187,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       <div class="deck" ref={box}>
         {!feed && (
           <div class="scroll end">
-            <p class="empty">{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p>
+            <div class="empty"><Smile /><p>{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p></div>
             {skipped.length > 0 && (
               <>
                 <h2>Skipped</h2>

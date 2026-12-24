@@ -1,3 +1,5 @@
+<img src="web/icon.svg" alt="" width="72">
+
 # YarrMatey
 
 A quiet feed reader for one person. A small Go server checks your feeds once a

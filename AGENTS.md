@@ -54,6 +54,22 @@ In a wide window, and with keys:
 - **The browser keeps its keys and its menu**, but for Undo and for the menu on
   a source.
 
+## How it looks
+
+All of it comes from the logo, `web/icon.svg`, and is named at the top of
+`web/src/style.css`. `web/src/style.test.ts` checks it, contrast included.
+
+- **Orange is what's new, and what you're about to do**: unread counts, the New
+  line, a swipe that will take, the one button to press next. Links and the
+  focus have it too. Where you are is ink.
+- **On orange, words are ink**, like the patch on the logo. Orange words on
+  white are `--rust`. Greys are the ink, thinned.
+- **Three corners**: `--tile` for icons, the app's and the sources' alike,
+  `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
+- **Lines are cut square**, in icons too.
+- **The logo shows once**, at the top of the list. Its smile is only for being
+  caught up.
+
 ## Working here
 
 - `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at

@@ -439,6 +439,7 @@ test.describe('catch up', () => {
     await page.getByRole('button', { name: 'Skip' }).tap()
     await page.getByRole('button', { name: 'Mark read' }).tap()
     await expect(page.locator('.end')).toContainText('You’re caught up')
+    await expect(page.locator('.end .smile')).toBeVisible()
     await expect(page.locator('.end li')).toHaveCount(2)
   })
 
@@ -564,6 +565,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await context.setOffline(true)
   await page.reload()
   await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+  await expect.poll(() => page.locator('.logo').evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(192)
   await open(page, 'Friend')
   await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
   await expect(page.locator('.feed article.unread')).toHaveCount(0)

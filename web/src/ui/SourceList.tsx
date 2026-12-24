@@ -203,7 +203,7 @@ export const SourceList = memo(function SourceList() {
   return (
     <>
       <header class="bar">
-        <h1>{wide ? 'YarrMatey' : 'Sources'}</h1>
+        <h1><img class="logo" src="/icon-192.png" alt="" width="24" height="24" />YarrMatey</h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
@@ -233,7 +233,7 @@ export const SourceList = memo(function SourceList() {
         {empty && s.ready && (s.status.synced || s.status.offline || s.status.signedOut) && (
           <div class="empty">
             <p>You don’t follow anything yet.</p>
-            <button type="button" onClick={() => push(() => <AddSource />)}>Add a source</button>
+            <button type="button" class="primary" onClick={() => push(() => <AddSource />)}>Add a source</button>
           </div>
         )}
         {rows.map(g => {

@@ -9,7 +9,7 @@ import { back, push } from './nav.ts'
 
 const paths = {
   back: 'M15 5l-7 7 7 7', more: 'M12 5.5v.01M12 12v.01M12 18.5v.01', plus: 'M12 5v14M5 12h14',
-  refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M3 7h10.5M16.5 7H21M3 17h4.5M10.5 17H21M15 4v6M9 14v6',
   save: 'M7 4h10v16l-5-4-5 4z', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', open: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
@@ -17,14 +17,18 @@ const paths = {
   deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
 
+/** Lines are cut square, like the logo's. Only the dots are round. */
 export function Icon({ name, filled }: { name: keyof typeof paths; filled?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor"
-      stroke-width={name === 'more' ? 2.6 : 1.7} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      stroke-width={name === 'more' ? 2.6 : 1.8} stroke-linecap={name === 'more' ? 'round' : 'butt'} aria-hidden="true">
       <path d={paths[name]} />
     </svg>
   )
 }
+
+/** The logo's smile, for having nothing left to read. */
+export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
 
 export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
   return (

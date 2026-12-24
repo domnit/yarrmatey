@@ -43,7 +43,7 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
           <label for="address">Feed or site address</label>
           <input id="address" ref={input} type="text" inputMode="url" autocomplete="off" autocapitalize="off" spellcheck={false} placeholder="example.com" value={url}
             onInput={e => { setUrl(e.currentTarget.value); setFound(null); setError('') }} />
-          {!found && <button type="submit" disabled={!url.trim() || !!busy}>Find feed</button>}
+          {!found && <button type="submit" class="primary" disabled={!url.trim() || !!busy}>Find feed</button>}
         </form>
         <p role="status">{busy}</p>
         {error && <p class="error" role="alert">{error}</p>}
@@ -71,7 +71,7 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
               {s.sections.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
               <option value="+">New section…</option>
             </select>
-            <button type="button" onClick={() => void subscribe()} disabled={!!busy}>Subscribe</button>
+            <button type="button" class="primary" onClick={() => void subscribe()} disabled={!!busy}>Subscribe</button>
           </>
         )}
       </div>
