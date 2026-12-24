@@ -1,0 +1,348 @@
+package api
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/domnit/yarrmatey/internal/fetch"
+	"github.com/domnit/yarrmatey/internal/job"
+	"github.com/domnit/yarrmatey/internal/store"
+)
+
+const origin = "https://reader.example"
+
+type plat struct{ private, host bool }
+
+func (plat) Name() string                  { return "test" }
+func (plat) Listen(int) string             { return "" }
+func (p *plat) Private() bool              { return p.private }
+func (p *plat) HostOK(string) bool         { return p.host }
+func (plat) Origin(c string, _ int) string { return c }
+func (plat) KeepAwake() func()             { return func() {} }
+
+type child struct {
+	refreshes, previews atomic.Int32
+	gate                chan bool
+}
+
+func (c *child) Refresh(_ context.Context, mode store.DueMode, one int64, emit func(job.Line)) error {
+	c.refreshes.Add(1)
+	if c.gate != nil {
+		<-c.gate
+	}
+	emit(job.Line{Feed: max(one, 1), Changed: true})
+	return nil
+}
+
+func (c *child) Preview(_ context.Context, addr string) ([]fetch.Candidate, error) {
+	c.previews.Add(1)
+	if strings.Contains(addr, "bad") {
+		return nil, fetch.Error("not_feed")
+	}
+	return []fetch.Candidate{{URL: addr, Title: "<b>"}}, nil
+}
+
+type env struct {
+	*testing.T
+	s *store.Store
+	p *plat
+	c *child
+	h http.Handler
+}
+
+func setup(t *testing.T) *env {
+	s, err := store.Open(filepath.Join(t.TempDir(), "r.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	e := &env{t, s, &plat{true, true}, &child{}, nil}
+	e.h = New(Config{Store: s, Platform: e.p, Origin: origin, Child: e.c, Assets: fstest.MapFS{
+		"index.html": {Data: []byte("<!doctype html>app")}, "assets/a-1.js": {Data: []byte("js")}, "sw.js": {Data: []byte("sw")}, "manifest.webmanifest": {Data: []byte("{}")},
+	}})
+	return e
+}
+
+func (e *env) do(method, path, body string, change ...func(http.Header)) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(method, path, strings.NewReader(body))
+	r.Header.Set("X-Reader", "1")
+	r.Header.Set("X-App-Version", fmt.Sprint(Version))
+	if method != "GET" {
+		r.Header.Set("Origin", origin)
+	}
+	for _, f := range change {
+		f(r.Header)
+	}
+	w := httptest.NewRecorder()
+	e.h.ServeHTTP(w, r)
+	return w
+}
+
+func set(k, v string) func(http.Header) {
+	return func(h http.Header) {
+		if v == "" {
+			h.Del(k)
+		} else {
+			h.Set(k, v)
+		}
+	}
+}
+
+var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/api/nope"},
+	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/feeds"},
+	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
+
+func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
+	t.Helper()
+	for k, v := range map[string]string{
+		"Content-Security-Policy":      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; media-src https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+		"X-Content-Type-Options":       "nosniff",
+		"Referrer-Policy":              "no-referrer",
+		"Cross-Origin-Resource-Policy": "same-origin",
+	} {
+		if w.Header().Get(k) != v {
+			t.Errorf("%s: %s = %q", name, k, w.Header().Get(k))
+		}
+	}
+	for k := range w.Header() {
+		if strings.HasPrefix(k, "Access-Control-") {
+			t.Errorf("%s: sends %s", name, k)
+		}
+	}
+}
+
+func TestSecurityHeadersEverywhere(t *testing.T) {
+	e := setup(t)
+	for _, private := range []bool{true, false} {
+		e.p.private = private
+		for _, r := range routes {
+			w := e.do(r[0], r[1], "{}")
+			checkHeaders(t, r[0]+" "+r[1], w)
+			if strings.HasPrefix(r[1], "/api/") && w.Header().Get("Cache-Control") != "no-store" {
+				t.Errorf("%s may be cached", r[1])
+			}
+		}
+	}
+}
+
+func TestNothingServedUnlessPrivate(t *testing.T) {
+	e := setup(t)
+	e.p.private = false
+	for _, r := range routes {
+		if w := e.do(r[0], r[1], "{}"); w.Code != 503 || strings.Contains(w.Body.String(), "epoch") || strings.Contains(w.Body.String(), "app") && !strings.Contains(w.Body.String(), "private") {
+			t.Errorf("%s: %d %s", r[1], w.Code, w.Body)
+		}
+	}
+	e.p.private, e.p.host = true, false
+	for _, r := range routes {
+		if w := e.do(r[0], r[1], "{}"); w.Code != 403 {
+			t.Errorf("wrong host %s: %d", r[1], w.Code)
+		}
+	}
+}
+
+func TestRequestsFromOtherSites(t *testing.T) {
+	e := setup(t)
+	for _, r := range routes {
+		if !strings.HasPrefix(r[1], "/api/") {
+			continue
+		}
+		bad := map[string]func(http.Header){"no header": set("X-Reader", ""), "wrong header": set("X-Reader", "2"), "cross-site": set("Sec-Fetch-Site", "cross-site"),
+			"same-site": set("Sec-Fetch-Site", "same-site"), "none": set("Sec-Fetch-Site", "none")}
+		if r[0] != "GET" {
+			bad["no origin"], bad["null origin"], bad["other origin"] = set("Origin", ""), set("Origin", "null"), set("Origin", "https://evil.example")
+			bad["prefix origin"] = set("Origin", origin+".evil.example")
+		}
+		for name, f := range bad {
+			if w := e.do(r[0], r[1], "{}", f); w.Code != 403 {
+				t.Errorf("%s %s with %s: %d", r[0], r[1], name, w.Code)
+			}
+		}
+	}
+	if w := e.do("GET", "/api/sync?since=0", "", set("Sec-Fetch-Site", "same-origin")); w.Code != 200 {
+		t.Errorf("legitimate request: %d", w.Code)
+	}
+	if e.c.refreshes.Load()+e.c.previews.Load() != 0 {
+		t.Error("a refused request started a fetch")
+	}
+}
+
+func TestShareAddressDoesNothing(t *testing.T) {
+	e := setup(t)
+	w := e.do("GET", "/share?url=https://x.example/feed&text=y", "")
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "app") {
+		t.Error(w.Code)
+	}
+	p, _ := e.s.Sync(0)
+	if e.c.previews.Load() != 0 || e.c.refreshes.Load() != 0 || len(p.Feeds) != 0 {
+		t.Error("opening the share address did something")
+	}
+}
+
+func TestAssets(t *testing.T) {
+	e := setup(t)
+	for path, want := range map[string]struct {
+		code         int
+		cache, ctype string
+	}{
+		"/": {200, "no-cache", "text/html; charset=utf-8"}, "/assets/a-1.js": {200, "public, max-age=31536000, immutable", "text/javascript; charset=utf-8"},
+		"/sw.js": {200, "no-cache", "text/javascript; charset=utf-8"}, "/manifest.webmanifest": {200, "no-cache", "application/manifest+json"}, "/assets/": {404, "", ""}, "/nope": {404, "", ""},
+	} {
+		w := e.do("GET", path, "")
+		if w.Code != want.code || want.cache != "" && w.Header().Get("Cache-Control") != want.cache || want.ctype != "" && w.Header().Get("Content-Type") != want.ctype {
+			t.Errorf("%s: %d %v", path, w.Code, w.Header())
+		}
+	}
+}
+
+func TestSubscribeSyncOps(t *testing.T) {
+	e := setup(t)
+	w := e.do("POST", "/api/feeds", `{"url":"https://A.example/feed#x","title":"A"}`)
+	var res struct{ ID int64 }
+	json.Unmarshal(w.Body.Bytes(), &res)
+	if w.Code != 200 || res.ID == 0 {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if w := e.do("POST", "/api/feeds", `{"url":"https://a.example/feed"}`); w.Code != 409 {
+		t.Errorf("duplicate: %d", w.Code)
+	}
+	for _, u := range []string{"http://127.0.0.1/", "file:///x", "", "http://sprite.internal/"} {
+		if w := e.do("POST", "/api/feeds", `{"url":"`+u+`"}`); w.Code != 400 {
+			t.Errorf("%q: %d", u, w.Code)
+		}
+	}
+	var p store.SyncPage
+	w = e.do("GET", "/api/sync?since=0", "")
+	json.Unmarshal(w.Body.Bytes(), &p)
+	if len(p.Feeds) != 1 || p.Feeds[0].URL != "https://a.example/feed" {
+		t.Fatalf("%s", w.Body)
+	}
+	w = e.do("POST", "/api/ops", fmt.Sprintf(`{"ops":[{"id":"1","type":"mute","feed":%d,"on":true},{"id":"2","type":"bogus"},{"id":"3","type":"rename","feed":%d,"name":"N"}]}`, res.ID, res.ID), set("X-Epoch", p.Epoch))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"rejected":["2"]`) {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	if q, _ := e.s.Sync(p.Next); len(q.Feeds) != 1 || !q.Feeds[0].Muted || q.Feeds[0].Name != "N" {
+		t.Error("ops around a bad one were lost")
+	}
+	if w := e.do("POST", "/api/ops", `{"ops":[{"id":"9","type":"mute","feed":1}]}`, set("X-Epoch", "old")); w.Code != 409 || !strings.Contains(w.Body.String(), p.Epoch) {
+		t.Errorf("old epoch: %d %s", w.Code, w.Body)
+	}
+	if w := e.do("DELETE", fmt.Sprintf("/api/feeds/%d", res.ID), ""); w.Code != 200 {
+		t.Error(w.Code)
+	}
+	if w := e.do("GET", fmt.Sprintf("/api/sync?feed=%d&before=100", res.ID), ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"items":[]`) {
+		t.Errorf("%s", w.Body)
+	}
+}
+
+func TestVersions(t *testing.T) {
+	e := setup(t)
+	for v, want := range map[int]int{Version + 1: 200, Version: 200, Version - 1: 200, Version - 2: 426} {
+		h := set("X-App-Version", fmt.Sprint(v))
+		if w := e.do("GET", "/api/sync?since=0", "", h); w.Code != want {
+			t.Errorf("sync from version %d: %d", v, w.Code)
+		}
+		if w := e.do("POST", "/api/ops", `{"ops":[]}`, h); w.Code != 200 {
+			t.Errorf("version %d couldn't send its queue: %d", v, w.Code)
+		}
+	}
+}
+
+func TestPreview(t *testing.T) {
+	e := setup(t)
+	if w := e.do("POST", "/api/feeds/preview", `{"url":"x.example"}`); w.Code != 200 || !strings.Contains(w.Body.String(), "x.example") {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	if w := e.do("POST", "/api/feeds/preview", `{"url":"bad.example"}`); w.Code != 422 || !strings.Contains(w.Body.String(), `"not_feed"`) {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}
+
+func TestRefreshStreamsAndJoins(t *testing.T) {
+	e := setup(t)
+	e.c.gate = make(chan bool)
+	srv := httptest.NewServer(e.h)
+	defer srv.Close()
+	out := make(chan string, 2)
+	for range 2 {
+		go func() {
+			r, _ := http.NewRequest("POST", srv.URL+"/api/refresh", strings.NewReader(`{"mode":"open"}`))
+			r.Header.Set("X-Reader", "1")
+			r.Header.Set("Origin", origin)
+			res, err := http.DefaultClient.Do(r)
+			if err != nil {
+				out <- err.Error()
+				return
+			}
+			b, _ := io.ReadAll(res.Body)
+			out <- string(b)
+		}()
+	}
+	time.Sleep(100 * time.Millisecond)
+	close(e.c.gate)
+	for range 2 {
+		if got := <-out; got != "{\"feed\":1,\"changed\":true}\n{\"done\":true}\n" {
+			t.Errorf("%q", got)
+		}
+	}
+	if n := e.c.refreshes.Load(); n != 1 {
+		t.Errorf("%d runs", n)
+	}
+	if w := e.do("POST", "/api/refresh", `{"mode":"nope"}`); w.Code != 400 {
+		t.Error(w.Code)
+	}
+}
+
+func TestBodyLimits(t *testing.T) {
+	e := setup(t)
+	if w := e.do("POST", "/api/ops", `{"ops":[],"x":"`+strings.Repeat("a", 1<<20)+`"}`); w.Code != 413 {
+		t.Errorf("ops: %d", w.Code)
+	}
+	if w := e.do("POST", "/api/opml", "<opml><body>"+strings.Repeat(" ", 3<<20)+"</body></opml>"); w.Code != 200 {
+		t.Errorf("3 MB OPML: %d", w.Code)
+	}
+	if w := e.do("POST", "/api/opml", strings.Repeat(" ", 5<<20+1)); w.Code != 413 {
+		t.Errorf("OPML: %d", w.Code)
+	}
+}
+
+func TestOPML(t *testing.T) {
+	e := setup(t)
+	in := `<opml version="2.0"><body><outline text="News"><outline text="A" xmlUrl="https://a.example/f"/><outline text="B" xmlUrl="http://127.0.0.1/f"/></outline><outline text="C &amp;amp; D" xmlUrl="https://c.example/f"/></body></opml>`
+	w := e.do("POST", "/api/opml", in)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"added":2`) || !strings.Contains(w.Body.String(), `"invalid":1`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	w = e.do("POST", "/api/opml", strings.Replace(in, "https://c.example/f", "https://d.example/f", 1))
+	if !strings.Contains(w.Body.String(), `"added":1`) || !strings.Contains(w.Body.String(), `"existing":1`) {
+		t.Errorf("%s", w.Body)
+	}
+	p, _ := e.s.Sync(0)
+	if len(p.Sections) != 1 || len(p.Feeds) != 3 {
+		t.Errorf("%d sections, %d feeds", len(p.Sections), len(p.Feeds))
+	}
+	w = e.do("GET", "/api/opml", "")
+	if body := w.Body.String(); !strings.Contains(body, `text="News"`) || !strings.Contains(body, "https://a.example/f") {
+		t.Errorf("%s", body)
+	}
+	if w := e.do("POST", "/api/opml", "hello"); w.Code != 422 {
+		t.Error(w.Code)
+	}
+	w = e.do("GET", "/api/opml?backup=1", "")
+	z, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+	if err != nil || len(z.File) != 2 || z.File[0].Name != "subscriptions.opml" || z.File[1].Name != "read-later.json" {
+		t.Errorf("%v", err)
+	}
+}
