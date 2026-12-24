@@ -38,11 +38,15 @@ func item(feed string, n int, title, html string) fetch.Item {
 	if src == "" {
 		src = fmt.Sprintf("<p>This is the text of post %d in %s. %s</p><p>A second paragraph.</p>", n, feed, strings.Repeat("It goes on for a while so that it wraps. ", 1+n%4))
 	}
-	r := clean.HTML(src, "https://example.com/")
+	return linked(feed, n, title, src, fmt.Sprintf("https://example.com/%d", n))
+}
+
+func linked(feed string, n int, title, src, link string) fetch.Item {
+	r := clean.HTML(src, link)
 	return fetch.Item{
-		Key: fmt.Sprintf("%s-%d", feed, n), Title: title, Link: fmt.Sprintf("https://example.com/%d", n),
+		Key: fmt.Sprintf("%s-%d", feed, n), Title: title, Link: link,
 		Published: time.Now().Add(time.Duration(n-1000) * time.Hour),
-		HTML:      r.HTML, Excerpt: r.Excerpt, TextLen: r.TextLen, Removed: r.Removed,
+		HTML:      r.HTML, Excerpt: r.Excerpt, TextLen: r.TextLen, Paid: r.Paid, Removed: r.Removed,
 	}
 }
 
@@ -160,7 +164,12 @@ func main() {
 		defer now.mu.Unlock()
 		id := must(strconv.ParseInt(r.FormValue("feed"), 10, 64))
 		now.posts++
-		now.waiting[id] = append(now.waiting[id], item("late", 1000+now.posts, r.FormValue("title"), ""))
+		it := item("late", 1000+now.posts, r.FormValue("title"), "")
+		if r.FormValue("paid") != "" { // cut off the way Substack does it
+			link := fmt.Sprintf("https://example.com/p/%d", 1000+now.posts)
+			it = linked("late", 1000+now.posts, r.FormValue("title"), long(1)+`<p><a href="`+link+`">Read more</a></p>`, link)
+		}
+		now.waiting[id] = append(now.waiting[id], it)
 	})
 	http.HandleFunc("/test/previews", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, now.previews) })
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

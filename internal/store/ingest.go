@@ -138,13 +138,13 @@ func (s *Store) Ingest(feed int64, f *fetch.Feed) (changes int, err error) {
 			size := len(it.HTML) + len(it.Title) + len(it.Link) + len(it.Excerpt) + 200
 			var id int64
 			if e == nil {
-				err = t.QueryRow(`INSERT INTO items (feed, key, link, title, author, published, first_seen, html, cleaner, excerpt, text_len, thumbnail, attach_url, attach_type, size, rev)
-					VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`, feed, it.Key, it.Link, it.Title, it.Author, published, now, it.HTML, clean.Version,
-					it.Excerpt, it.TextLen, it.Thumbnail, it.AttachURL, it.AttachType, size, t.rev()).Scan(&id)
+				err = t.QueryRow(`INSERT INTO items (feed, key, link, title, author, published, first_seen, html, cleaner, excerpt, text_len, paid, thumbnail, attach_url, attach_type, size, rev)
+					VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`, feed, it.Key, it.Link, it.Title, it.Author, published, now, it.HTML, clean.Version,
+					it.Excerpt, it.TextLen, it.Paid, it.Thumbnail, it.AttachURL, it.AttachType, size, t.rev()).Scan(&id)
 			} else {
 				id = e.id
-				_, err = t.Exec(`UPDATE items SET link=?, title=?, author=?, published=?, html=?, cleaner=?, excerpt=?, text_len=?, thumbnail=?, attach_url=?, attach_type=?, size=?, rev=? WHERE id=?`,
-					it.Link, it.Title, it.Author, published, it.HTML, clean.Version, it.Excerpt, it.TextLen, it.Thumbnail, it.AttachURL, it.AttachType, size, t.rev(), id)
+				_, err = t.Exec(`UPDATE items SET link=?, title=?, author=?, published=?, html=?, cleaner=?, excerpt=?, text_len=?, paid=?, thumbnail=?, attach_url=?, attach_type=?, size=?, rev=? WHERE id=?`,
+					it.Link, it.Title, it.Author, published, it.HTML, clean.Version, it.Excerpt, it.TextLen, it.Paid, it.Thumbnail, it.AttachURL, it.AttachType, size, t.rev(), id)
 			}
 			if err != nil {
 				return err
@@ -212,7 +212,7 @@ func (s *Store) Retain(feed int64) error {
 			return err
 		}
 		for _, id := range drop {
-			if _, err := t.Exec(`UPDATE items SET removed=1, link='', title='', author='', html='', excerpt='', text_len=0, thumbnail='', attach_url='', attach_type='', size=0, rev=? WHERE id=?`, t.rev(), id); err != nil {
+			if _, err := t.Exec(`UPDATE items SET removed=1, link='', title='', author='', html='', excerpt='', text_len=0, paid=0, thumbnail='', attach_url='', attach_type='', size=0, rev=? WHERE id=?`, t.rev(), id); err != nil {
 				return err
 			}
 		}
@@ -300,7 +300,7 @@ func (s *Store) Reclean() error {
 				n = len(all)
 				for _, r := range all {
 					c := clean.HTML(r.html, r.link)
-					if _, err := t.Exec(`UPDATE `+table+` SET html=?, excerpt=?, cleaner=?, rev=? WHERE `+key+`=?`, c.HTML, c.Excerpt, clean.Version, t.rev(), r.id); err != nil {
+					if _, err := t.Exec(`UPDATE `+table+` SET html=?, excerpt=?, paid=?, cleaner=?, rev=? WHERE `+key+`=?`, c.HTML, c.Excerpt, c.Paid, clean.Version, t.rev(), r.id); err != nil {
 						return err
 					}
 				}
@@ -562,8 +562,8 @@ func applyOp(t *tx, op Op) (err error) {
 		if !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, thumbnail, attach_url, attach_type, rev)
-			SELECT i.id, i.feed, CASE WHEN f.name <> '' THEN f.name ELSE f.title END, ?1, ?1, i.link, i.title, i.author, i.published, i.html, i.cleaner, i.excerpt, i.thumbnail, i.attach_url, i.attach_type, ?2
+		_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, paid, thumbnail, attach_url, attach_type, rev)
+			SELECT i.id, i.feed, CASE WHEN f.name <> '' THEN f.name ELSE f.title END, ?1, ?1, i.link, i.title, i.author, i.published, i.html, i.cleaner, i.excerpt, i.paid, i.thumbnail, i.attach_url, i.attach_type, ?2
 			FROM items i JOIN feeds f ON f.id = i.feed WHERE i.id = ?3 AND i.removed = 0`, op.At, t.rev(), op.Item)
 		return err
 	case "unsave":

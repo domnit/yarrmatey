@@ -22,7 +22,7 @@ import (
 const (
 	// Version is stored with every cleaned item. Raise it whenever the output
 	// changes, and older items are cleaned again.
-	Version    = 1
+	Version    = 2
 	MaxHTML    = 512 << 10
 	MaxText    = 1 << 10
 	MaxURL     = 4 << 10
@@ -36,7 +36,8 @@ type Removal struct{ Kind, Site string }
 // Result is a cleaned post.
 type Result struct {
 	HTML, Excerpt, Thumbnail string
-	TextLen                  int // characters of plain text
+	TextLen                  int  // characters of plain text
+	Paid                     bool // the rest is for paying subscribers
 	Removed                  []Removal
 }
 
@@ -101,8 +102,9 @@ func HTML(src, base string) Result {
 		body.AppendChild(n)
 	}
 	w.children(body)
+	paid := w.paid(body)
 	out := limit(policy.Sanitize(render(body)))
-	r := Result{HTML: strings.TrimSpace(out), Thumbnail: w.thumb}
+	r := Result{HTML: strings.TrimSpace(out), Thumbnail: w.thumb, Paid: paid}
 	text := Text(plainText(r.HTML), 1<<30)
 	r.TextLen = utf8.RuneCountInString(text)
 	r.Excerpt = cutRunes(text, excerptLen)
@@ -115,6 +117,39 @@ func HTML(src, base string) Result {
 	})
 	return r
 }
+
+// paid reports whether a post stops where only paying subscribers can go on.
+// Substack doesn't say so in its feeds, but it ends just those posts with a
+// paragraph that is only a "Read more" link to the post itself. Other blogs end
+// their summaries much the same way, so the address has to look like Substack's.
+func (w *walker) paid(body *html.Node) bool {
+	if w.base == nil || !strings.HasPrefix(w.base.Path, "/p/") {
+		return false
+	}
+	n := body
+	for n != nil && n.DataAtom != atom.A {
+		n = lastChild(n)
+	}
+	if n == nil || n.Parent.DataAtom != atom.P || attr(n, "href") != w.base.String() {
+		return false
+	}
+	for c := n.PrevSibling; c != nil; c = c.PrevSibling {
+		if !blank(c) {
+			return false
+		}
+	}
+	return n.FirstChild != nil && n.FirstChild == n.LastChild && strings.TrimSpace(n.FirstChild.Data) == "Read more"
+}
+
+func lastChild(n *html.Node) *html.Node {
+	c := n.LastChild
+	for c != nil && blank(c) {
+		c = c.PrevSibling
+	}
+	return c
+}
+
+func blank(n *html.Node) bool { return n.Type == html.TextNode && strings.TrimSpace(n.Data) == "" }
 
 func render(body *html.Node) string {
 	var b strings.Builder

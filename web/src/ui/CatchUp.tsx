@@ -247,7 +247,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
         {items.map(i => (
           <li key={i.id} data-item={i.id}>
             <button type="button" onClick={() => open(i)} onContextMenu={e => { if (ours(e)) { e.preventDefault(); if (!byFinger(e)) itemMenu(i, 'catchup') } }}>
-              <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}</span>
+              <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}{i.paid && <> <small>Paid</small></>}</span>
               {i.title && i.excerpt && <span class="excerpt">{i.excerpt}</span>}
             </button>
           </li>

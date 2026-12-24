@@ -40,6 +40,7 @@ type Item struct {
 	Published                time.Time
 	HTML, Excerpt, Thumbnail string
 	TextLen                  int
+	Paid                     bool
 	AttachURL, AttachType    string
 	Removed                  []clean.Removal
 }
@@ -178,7 +179,7 @@ func convert(raw *gofeed.Item, at time.Time, feedURL, site string) Item {
 		src = plainToHTML(src)
 	}
 	c := clean.HTML(src, base)
-	it.HTML, it.Excerpt, it.Thumbnail, it.TextLen, it.Removed = c.HTML, c.Excerpt, c.Thumbnail, c.TextLen, c.Removed
+	it.HTML, it.Excerpt, it.Thumbnail, it.TextLen, it.Paid, it.Removed = c.HTML, c.Excerpt, c.Thumbnail, c.TextLen, c.Paid, c.Removed
 	if it.Thumbnail == "" {
 		it.Thumbnail = clean.ImageURL(raw.Image.URL, base)
 	}

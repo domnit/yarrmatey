@@ -61,6 +61,7 @@ type ItemRow struct {
 	HTML       *string `json:"html,omitempty"`
 	Excerpt    string  `json:"excerpt,omitempty"`
 	TextLen    int     `json:"textLen,omitempty"`
+	Paid       bool    `json:"paid,omitempty"` // the rest is for paying subscribers
 	Thumbnail  string  `json:"thumbnail,omitempty"`
 	AttachURL  string  `json:"attachUrl,omitempty"`
 	AttachType string  `json:"attachType,omitempty"`
@@ -176,8 +177,8 @@ func (s *Store) Sync(since int64) (*SyncPage, error) {
 		case 'v':
 			var x SavedRow
 			var html string
-			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at FROM saved WHERE item = ?`, r.id).
-				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt); err != nil {
+			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at FROM saved WHERE item = ?`, r.id).
+				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt); err != nil {
 				return nil, err
 			}
 			if x.RemovedAt > 0 {
@@ -266,8 +267,8 @@ type querier interface {
 
 func readItem(t querier, id int64, full bool) (it ItemRow, err error) {
 	var html string
-	err = t.QueryRow(`SELECT id, feed, link, title, author, published, html, excerpt, text_len, thumbnail, attach_url, attach_type, removed FROM items WHERE id = ?`, id).
-		Scan(&it.ID, &it.Feed, &it.Link, &it.Title, &it.Author, &it.Published, &html, &it.Excerpt, &it.TextLen, &it.Thumbnail, &it.AttachURL, &it.AttachType, &it.Removed)
+	err = t.QueryRow(`SELECT id, feed, link, title, author, published, html, excerpt, text_len, paid, thumbnail, attach_url, attach_type, removed FROM items WHERE id = ?`, id).
+		Scan(&it.ID, &it.Feed, &it.Link, &it.Title, &it.Author, &it.Published, &html, &it.Excerpt, &it.TextLen, &it.Paid, &it.Thumbnail, &it.AttachURL, &it.AttachType, &it.Removed)
 	if full && !it.Removed {
 		it.HTML = &html
 	}

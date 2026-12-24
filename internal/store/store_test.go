@@ -662,6 +662,47 @@ func TestRecleanAfterCleanerChange(t *testing.T) {
 	}
 }
 
+func TestPaidPosts(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	posts := batch(1, 2)
+	posts[1].Paid = true
+	ingest(t, s, f, posts)
+	id := feedRow(t, s, f).LatestID
+	apply(t, s, fmt.Sprintf(`{"id":"1","type":"save","item":%d,"at":%d}`, id, ms(0)))
+	marked := func(when string, want bool) {
+		t.Helper()
+		p := syncAll(t, s, 0)
+		for _, it := range p.Items {
+			if it.Paid != (want && it.ID == id) {
+				t.Errorf("%s: post %s is %v", when, it.Title, it.Paid)
+			}
+		}
+		if p.Saved[0].Paid != want || must(s.AllSaved())[0].Paid != want {
+			t.Errorf("%s: saved copy isn't %v", when, want)
+		}
+	}
+	marked("fetched", true)
+
+	// Posts from before this was looked for are found when cleaned again.
+	for _, table := range []string{"items", "saved"} {
+		key := map[string]string{"items": "id", "saved": "item"}[table]
+		must(s.db.Exec(`UPDATE `+table+` SET cleaner = 0, paid = 0, link = 'https://a.example/p/2', html = '<p>x</p><p><a href="https://a.example/p/2">Read more</a></p>' WHERE `+key+` = ?`, id))
+	}
+	marked("before", false)
+	must(0, s.Reclean())
+	marked("cleaned again", true)
+
+	// The writer opens it to everyone.
+	posts[1].Paid, posts[1].HTML = false, "<p>all of it</p>"
+	ingest(t, s, f, posts)
+	for _, it := range syncAll(t, s, 0).Items {
+		if it.Paid {
+			t.Error("still paid once open to everyone")
+		}
+	}
+}
+
 func TestDue(t *testing.T) {
 	s := open(t)
 	a, b, c := addFeed(t, s, 1), addFeed(t, s, 2), addFeed(t, s, 3)

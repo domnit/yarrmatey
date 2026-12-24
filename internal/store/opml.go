@@ -92,7 +92,7 @@ func (s *Store) Export() (out []opml.Source, err error) {
 
 // AllSaved returns Read later with its text, newest saved first.
 func (s *Store) AllSaved() ([]SavedRow, error) {
-	rows, err := s.read.Query(`SELECT item, feed, link, title, author, published, html, excerpt, thumbnail, attach_url, attach_type, feed_title, saved_at FROM saved WHERE removed_at = 0 ORDER BY saved_at DESC`)
+	rows, err := s.read.Query(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at FROM saved WHERE removed_at = 0 ORDER BY saved_at DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func (s *Store) AllSaved() ([]SavedRow, error) {
 	for rows.Next() {
 		var x SavedRow
 		var html string
-		if err := rows.Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt); err != nil {
+		if err := rows.Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt); err != nil {
 			return nil, err
 		}
 		x.HTML = &html

@@ -132,6 +132,45 @@ test.describe('reading', () => {
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
+  test('a post that stops for paying subscribers says so before it is opened', async ({ page }) => {
+    await start(page)
+    const friend = await row(page, 'Friend').getAttribute('data-feed')
+    await page.request.get(`/test/post?feed=${friend}&title=Cut+short&paid=1`)
+    await open(page, 'Friend')
+    await page.locator('.layer').getByLabel('Source options').tap()
+    await page.locator('.sheet').getByText('Refresh').tap()
+    await page.locator('.fresh').tap()
+    const post = page.locator('.feed article', { hasText: 'Cut short' })
+    await expect(post).not.toHaveClass(/open/)
+    await expect(post.locator('.meta')).toContainText('Paid')
+    await expect(page.locator('.feed article .meta', { hasText: 'Paid' })).toHaveCount(1)
+    await post.getByText('Show more').tap()
+    await expect(post).toHaveClass(/open/)
+    await expect(post.locator('.meta')).toContainText('Paid')
+    await swipe(page, post, 'left')
+    await expect(post).toContainText('Saved')
+    await page.goBack()
+    await tab(page, 'Read later')
+    await expect(page.locator('.tab:not(.off) article .meta')).toContainText('Paid')
+  })
+
+  test('so does its headline in Catch up', async ({ page }) => {
+    await start(page)
+    const friend = await row(page, 'Friend').getAttribute('data-feed')
+    await page.request.get(`/test/post?feed=${friend}&title=Cut+short&paid=1`)
+    await open(page, 'Friend')
+    await page.locator('.layer').getByLabel('Source options').tap()
+    await page.locator('.sheet').getByText('Refresh').tap()
+    await page.goBack()
+    await tab(page, 'Catch up')
+    while (await card(page).locator('h2').textContent() !== 'Friend') {
+      await page.getByRole('button', { name: 'Skip' }).tap()
+      await page.waitForTimeout(300)
+    }
+    await expect(card(page).locator('.headlines li', { hasText: 'Cut short' }).locator('.headline')).toHaveText('Cut short Paid')
+    await expect(card(page).locator('.headline small')).toHaveCount(1)
+  })
+
   const long = (page: any) => page.locator('.feed article', { hasText: 'Tables post 3' })
 
   test('a long post starts shorter than the screen and opens in place', async ({ page }) => {

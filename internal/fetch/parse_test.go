@@ -103,6 +103,17 @@ func TestParseTroublesomeFeeds(t *testing.T) {
 	}
 }
 
+func TestParsePaidPosts(t *testing.T) {
+	const post = `<item><guid>%[1]s</guid><title>%[1]s</title><link>https://blog.example/p/%[1]s</link><description>In short</description>
+		<content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[<p>Text.</p>%[2]s]]></content:encoded></item>`
+	f := parse(t, rss(fmt.Sprintf(post, "free", "")+fmt.Sprintf(post, "paid", "\n<p>\n<a href=\"https://blog.example/p/paid\">\nRead more\n</a>\n</p>\n")))
+	for _, it := range f.Items {
+		if it.Paid != (it.Title == "paid") {
+			t.Errorf("%s: %v", it.Title, it.Paid)
+		}
+	}
+}
+
 func TestParseHostileFeeds(t *testing.T) {
 	if _, err := Parse([]byte(rss(strings.Repeat("<item/>", 300000))), "", now); code(err) != "too_many_items" {
 		t.Errorf("300,000 items: %v", err)

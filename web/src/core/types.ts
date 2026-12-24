@@ -37,6 +37,7 @@ export interface Item {
   html?: string
   excerpt?: string
   textLen?: number
+  paid?: boolean // the rest is for paying subscribers
   thumbnail?: string
   attachUrl?: string
   attachType?: string
