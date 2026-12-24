@@ -19,13 +19,13 @@ const failing = (f: Feed) => !!f.error && (f.error === 'http_410' || Date.now() 
 const Warn = ({ text }: { text: string }) => <span class="warn" title={text}>!</span>
 
 /** What's open beside the list. `card` is a source being gone through in Catch up. */
-interface Beside { wide: boolean; row: string; card: number }
+interface Beside { wide: boolean; row: string; card: number; held: number }
 
-const Row = memo(function Row({ feed: f, wide, here, card }: { feed: Feed; wide: boolean; here: boolean; card: boolean }) {
+const Row = memo(function Row({ feed: f, wide, here, card, held }: { feed: Feed; wide: boolean; here: boolean; card: boolean; held: boolean }) {
   const bold = isBold(f)
   const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
   return (
-    <li class={'swipe' + (here ? ' here' : card ? ' at' : '')} data-feed={f.id}>
+    <li class={'swipe' + (here ? ' here' : card ? ' at' : '') + (held ? ' held' : '')} data-feed={f.id}>
       <Hint right="check" left="undo" />
       <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
         <button type="button" class="main" aria-label={label} aria-current={here ? 'page' : undefined} onClick={() => openFeed(f.id)}>
@@ -44,8 +44,8 @@ const Row = memo(function Row({ feed: f, wide, here, card }: { feed: Feed; wide:
   )
 })
 
-const Rows = ({ feeds, beside: { wide, row, card } }: { feeds: Feed[]; beside: Beside }) => (
-  <>{feeds.map(f => <Row key={f.id} feed={f} wide={wide} here={wide && row === 's' + f.id} card={wide && card === f.id} />)}</>
+const Rows = ({ feeds, beside: { wide, row, card, held } }: { feeds: Feed[]; beside: Beside }) => (
+  <>{feeds.map(f => <Row key={f.id} feed={f} wide={wide} here={wide && row === 's' + f.id} card={wide && card === f.id} held={wide && held === f.id} />)}</>
 )
 
 function sectionMenu(s: Section, feeds: Feed[]) {

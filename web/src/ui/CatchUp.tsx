@@ -8,6 +8,7 @@ import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon } from './parts.tsx'
 import { setCard } from './nav.ts'
+import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
@@ -159,7 +160,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   }, (start, way) => {
     const text = start.closest<HTMLElement>('.card')?.querySelector<HTMLElement>('.scroll')
     return !!text && (way === 'down' ? atTop(text) : atEnd(text))
-  })
+  }, true)
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
   return (
@@ -231,7 +232,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
       <ul class="headlines">
         {items.map(i => (
           <li key={i.id} data-item={i.id}>
-            <button type="button" onClick={() => open(i)} onContextMenu={e => { e.preventDefault(); if (!byFinger(e)) itemMenu(i, 'catchup') }}>
+            <button type="button" onClick={() => open(i)} onContextMenu={e => { if (ours(e)) { e.preventDefault(); if (!byFinger(e)) itemMenu(i, 'catchup') } }}>
               <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}</span>
               {i.title && i.excerpt && <span class="excerpt">{i.excerpt}</span>}
             </button>

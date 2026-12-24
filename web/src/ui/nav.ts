@@ -13,6 +13,8 @@ interface Options {
   row?: string
   /** Lies over what's open rather than taking its place, one of these at a time. */
   aside?: boolean
+  /** The source a menu is about. */
+  held?: number
 }
 export interface Layer extends Options { key: number; view: () => ComponentChildren; sheet: boolean; leaving: boolean }
 
@@ -70,12 +72,12 @@ export function goTab(tab: number): void {
   notify()
 }
 
-/** Where the source list is, in a wide window: the row that's open, and the
- *  source being decided or read from a card. */
-export function spot(): { row: string; card: number } {
+/** Where the source list is, in a wide window: the row that's open, the source
+ *  being decided or read from a card, and the one a menu is about. */
+export function spot(): { row: string; card: number; held: number } {
   const first = live().find(l => !l.sheet && !l.aside)
   const row = first?.row ?? (nav.tab === 2 ? 'later' : 'catch')
-  return { row, card: row === 'catch' ? nav.cards.all : row[0] === 'g' ? nav.cards.section : 0 }
+  return { row, card: row === 'catch' ? nav.cards.all : row[0] === 'g' ? nav.cards.section : 0, held: live().at(-1)?.held ?? 0 }
 }
 
 export function setCard(deck: keyof typeof nav.cards, feed: number) {

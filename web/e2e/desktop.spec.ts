@@ -221,3 +221,139 @@ test.describe('reading', () => {
     await expect(page.locator('.pane:not([inert]) .empty')).toBeVisible()
   })
 })
+
+const menu = (page: Page) => page.locator('.layer:not(.leaving) .sheet')
+const inside = async (page: Page, l: ReturnType<Page['locator']>) => {
+  const b = await box(l), v = page.viewportSize()!
+  return b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width && b.y + b.height <= v.height
+}
+/** Asks for the browser's menu, and says whether the app kept it for itself. */
+const kept = (l: ReturnType<Page['locator']>) => l.evaluate(e => !e.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType: 'mouse' })))
+
+test.describe('with a mouse', () => {
+  test("a row's buttons take the place of its time and count, and nothing moves", async ({ page }) => {
+    await start(page)
+    const r = row(page, 'Friend'), tools = r.locator('.tools'), name = r.locator('.name')
+    await expect(tools).toHaveCSS('opacity', '0')
+    await expect(r.locator('.count')).toBeVisible()
+    const before = await box(name)
+    await r.hover()
+    await expect(tools).toHaveCSS('opacity', '1')
+    await expect(r.locator('.count')).toBeHidden()
+    await expect(r.locator('time')).toBeHidden()
+    expect(await box(name)).toEqual(before)
+    await r.getByLabel('Mark Friend read').click()
+    await expect(page.locator('.toast')).toContainText('Marked Friend read')
+    await expect(r).toBeVisible() // it stays put until the list is next sorted
+    await page.locator('.toast button').click()
+    await page.mouse.move(700, 300)
+    await expect(r.locator('.count')).toHaveText('3')
+  })
+
+  test('right-clicking a source opens its menu there, and pressing elsewhere closes it', async ({ page }) => {
+    await start(page)
+    const r = await box(row(page, 'Friend'))
+    await page.mouse.click(r.x + 90, r.y + 16, { button: 'right' })
+    await expect(menu(page).getByText('Mark read')).toBeVisible()
+    const m = await box(menu(page))
+    expect([m.x, m.y]).toEqual([r.x + 90, r.y + 16])
+    expect(m.width).toBeLessThan(300)
+    await expect(menu(page).getByText('Cancel')).toBeHidden()
+    await expect(row(page, 'Friend')).toHaveClass(/held/)
+    await page.mouse.click(900, 700)
+    await expect(menu(page)).toHaveCount(0)
+    await expect(row(page, 'Friend')).not.toHaveClass(/held/)
+  })
+
+  test('a menu always fits in the window, and one that leads to another stays put', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 460 })
+    await start(page)
+    const r = row(page, 'Tables')
+    await r.hover()
+    await r.getByLabel('Options for Tables').click()
+    await expect(menu(page)).toBeVisible()
+    expect(await inside(page, menu(page))).toBe(true)
+    const was = await box(menu(page))
+    await menu(page).getByText('Move to section').click()
+    await expect(menu(page).getByText('New section')).toBeVisible()
+    expect((await box(menu(page))).x).toBe(was.x)
+    expect(await inside(page, menu(page))).toBe(true)
+    await menu(page).getByText('People').click()
+    await expect(page.locator('section', { hasText: 'People' }).locator('.name', { hasText: 'Tables' })).toBeVisible()
+  })
+
+  test('renaming happens where the menu was', async ({ page }) => {
+    await start(page)
+    await row(page, 'Friend').click({ button: 'right' })
+    const was = await box(menu(page))
+    await menu(page).getByText('Rename').click()
+    await expect(menu(page).locator('input')).toBeFocused()
+    expect((await box(menu(page))).x).toBe(was.x)
+    await page.keyboard.type('Pal')
+    await page.keyboard.press('Enter')
+    await expect(row(page, 'Pal')).toBeVisible()
+  })
+
+  test('right-clicking what you read is left to the browser', async ({ page }) => {
+    await start(page)
+    await expect(page.locator('.card.front .headlines button').first()).toBeVisible()
+    expect(await kept(page.locator('.card.front .headlines button').first())).toBe(false)
+    expect(await kept(page.locator('.card.front .title'))).toBe(true) // a source
+    await page.keyboard.press('Escape')
+    await click(page, 'Friend')
+    expect(await kept(page.locator('.feed article').last().locator('.body'))).toBe(false)
+    expect(await kept(row(page, 'Daily'))).toBe(true)
+  })
+
+  test('a card is the width of the column and is dragged like any card', async ({ page }) => {
+    await start(page)
+    const c = page.locator('.card.front'), b = await box(c), counter = page.locator('.deckbar:visible span')
+    expect(b.width).toBe(672)
+    expect(b.height).toBeLessThan(600)
+    const x = b.x + 300, y = b.y + 300
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 110, y + 4, { steps: 6 })
+    const half = await box(c)
+    expect(half.x).toBeGreaterThan(b.x + 60)
+    const sign = c.locator('.stamp[data-side=right]')
+    expect(Number(await sign.evaluate(e => getComputedStyle(e).opacity))).toBeGreaterThan(0.2)
+    await page.mouse.move(x + 12, y, { steps: 6 })
+    await page.waitForTimeout(150)
+    await page.mouse.up()
+    await expect(counter).toHaveText('1 of 4')
+    await expect(page.locator('.layer')).toHaveCount(0) // letting go isn't a click
+    const first = (await c.locator('h2').textContent())!
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 260, y + 10, { steps: 8 })
+    await expect(c).toHaveAttribute('data-armed', 'right')
+    await page.mouse.up()
+    await expect(counter).toHaveText('2 of 4')
+    await expect(row(page, first).locator('.count')).toHaveCount(0)
+    expect(await page.evaluate(() => String(getSelection()))).toBe('')
+  })
+
+  test('the card lines up with its heading in a small window too', async ({ page }) => {
+    await page.setViewportSize({ width: 920, height: 600 })
+    await start(page)
+    expect((await box(page.locator('.card.front'))).x).toBe((await box(title(page))).x)
+  })
+
+  test('a press on a card still opens it', async ({ page }) => {
+    await start(page)
+    const first = await front(page)
+    const b = await box(page.locator('.card.front'))
+    await page.mouse.click(b.x + 300, b.y + b.height - 40)
+    await expect(title(page)).toHaveText(first)
+  })
+
+  test('messages show under what is open, not under the list', async ({ page }) => {
+    await start(page)
+    await click(page, 'Friend')
+    await row(page, 'Daily').hover()
+    await page.getByLabel('Mark Daily read').click()
+    const t = await box(page.locator('.toast > div'))
+    expect(Math.abs(t.x + t.width / 2 - (288 + 1440) / 2)).toBeLessThan(8)
+  })
+})

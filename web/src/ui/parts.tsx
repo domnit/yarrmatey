@@ -1,6 +1,6 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
-import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { settled, useSwipe } from './gestures.ts'
 import { act, state, useStore } from './store.ts'
@@ -111,16 +111,40 @@ export const undo = (text: string, run: () => void) => showBar({ text, action: '
 
 export interface MenuItem { label: string; run: () => void; danger?: boolean; icon?: keyof typeof paths; short?: string }
 
-export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[]) {
+/** Where the next menu goes in a wide window: at the pointer, or under the
+ *  button that was pressed. One that another menu leads to takes its place. */
+const at = { x: 0, y: 0 }
+function aim() {
+  const e = window.event
+  if (!(e instanceof MouseEvent)) return
+  const b = (e.target as Element).closest('button, li, .section')?.getBoundingClientRect()
+  const point = e.type === 'contextmenu' && (e.clientX || e.clientY)
+  if (point || !b) { at.x = e.clientX; at.y = e.clientY } else { at.x = b.left; at.y = b.bottom + 4 }
+}
+
+/** Rises from the bottom, or opens where it was asked for. */
+function Sheet({ title, menu, children }: { title: string; menu?: boolean; children: ComponentChildren }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current!
+    el.style.setProperty('--x', Math.max(8, Math.min(at.x, innerWidth - el.offsetWidth - 8)) + 'px')
+    el.style.setProperty('--y', Math.max(8, Math.min(at.y, innerHeight - el.offsetHeight - 8)) + 'px')
+  }, [])
+  return <div class={menu ? 'sheet menu' : 'sheet'} role="dialog" aria-label={title} ref={ref}>{children}</div>
+}
+
+/** `held` is the source it's about. */
+export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number) {
+  aim()
   push(() => (
-    <div class="sheet" role="dialog" aria-label={title}>
+    <Sheet title={title} menu>
       <h2>{title}</h2>
       {items.map(i => i && (
         <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}</button>
       ))}
       <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
-    </div>
-  ), { sheet: true })
+    </Sheet>
+  ), { sheet: true, held })
 }
 
 function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
@@ -128,18 +152,21 @@ function Prompt({ title, value, save }: { title: string; value: string; save: (v
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => { ref.current?.focus({ preventScroll: true }); ref.current?.select() }, [])
   return (
-    <div class="sheet" role="dialog" aria-label={title}><form onSubmit={e => { e.preventDefault(); back(() => save(v.trim())) }}>
+    <Sheet title={title}><form onSubmit={e => { e.preventDefault(); back(() => save(v.trim())) }}>
       <h2>{title}</h2>
       <input ref={ref} type="text" aria-label={title} value={v} maxLength={100} onInput={e => set(e.currentTarget.value)} />
       <div class="row">
         <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
         <button type="submit" disabled={!v.trim() && !value}>Save</button>
       </div>
-    </form></div>
+    </form></Sheet>
   )
 }
 
-export const prompt = (title: string, value: string, save: (v: string) => void) => push(() => <Prompt title={title} value={value} save={save} />, { sheet: true })
+export function prompt(title: string, value: string, save: (v: string) => void) {
+  aim()
+  push(() => <Prompt title={title} value={value} save={save} />, { sheet: true })
+}
 
 export function newSection(then: (id: string) => void) {
   prompt('New section', '', name => {
@@ -157,7 +184,7 @@ function SectionPicker({ feed }: { feed: number }) {
   const move = (section: string) => void act({ type: 'move', feed, section })
   const now = s.feeds.get(feed)?.section ?? ''
   return (
-    <div class="sheet" role="dialog" aria-label="Move to section">
+    <Sheet title="Move to section" menu>
       <h2>Move to section</h2>
       {[...s.sections].sort((a, b) => a.position - b.position).map(x => (
         <button type="button" key={x.id} aria-current={x.id === now} onClick={() => back(() => move(x.id))}>{x.name}</button>
@@ -165,11 +192,14 @@ function SectionPicker({ feed }: { feed: number }) {
       <button type="button" aria-current={!now} onClick={() => back(() => move(''))}>Other</button>
       <button type="button" onClick={() => back(() => newSection(move))}>New section…</button>
       <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
-    </div>
+    </Sheet>
   )
 }
 
-export const pickSection = (feed: number) => push(() => <SectionPicker feed={feed} />, { sheet: true })
+export function pickSection(feed: number) {
+  aim()
+  push(() => <SectionPicker feed={feed} />, { sheet: true, held: feed })
+}
 
 // --- Things you can do with an item ---
 

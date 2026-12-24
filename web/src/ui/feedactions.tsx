@@ -62,5 +62,5 @@ export function feedMenu(id: number) {
     { label: 'Rename', run: () => rename(f) },
     { label: 'Settings', run: () => settings(id) },
     { label: 'Unsubscribe', run: () => unsubscribe(f), danger: true },
-  ])
+  ], id)
 }

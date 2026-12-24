@@ -1,5 +1,6 @@
 import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
+import { wide } from './wide.ts'
 import { canStart, flick, progress, resist, swipeResult, type Side, type Track } from '../core/swipe.ts'
 
 /** How long anything takes to settle. style.css has the same number. */
@@ -96,9 +97,12 @@ export function noClick() {
   setTimeout(() => removeEventListener('click', stop, { capture: true }), 50)
 }
 
+const FAR = 570 // px that count as the whole width, where a hand moves less than the window is wide
+
 /** Follows a finger sideways. Nothing re-renders until it lifts.
- *  `lift` lets a drag that starts straight up or down pick the thing up too. */
-export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, lift?: (start: HTMLElement, way: 'up' | 'down') => boolean) {
+ *  `lift` lets a drag that starts straight up or down pick the thing up too.
+ *  With `mouse`, a mouse can drag it as well. */
+export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, lift?: (start: HTMLElement, way: 'up' | 'down') => boolean, mouse = false) {
   const latest = useRef({ resolve, lift })
   latest.current = { resolve, lift }
   useEffect(() => {
@@ -111,13 +115,14 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
     const hostOf = (t: Target) => t.host ?? t.el.parentElement!
 
     const down = (e: PointerEvent) => {
-      if (!e.isPrimary || e.pointerType === 'mouse') return
+      const byMouse = e.pointerType === 'mouse'
+      if (!e.isPrimary || (byMouse && (!mouse || !wide.matches || e.button))) return
       // A new first finger means the last one is gone, seen to lift or not.
       if (target) { target.paint?.(0, 0); rest(target) }
       clear()
-      width = innerWidth
+      width = Math.min(innerWidth, wide.matches ? FAR : Infinity)
       start = e.target as HTMLElement
-      if (!canStart(e.clientX, width) || scrolls(start, root)) return
+      if ((!byMouse && !canStart(e.clientX, innerWidth)) || scrolls(start, root)) return
       id = e.pointerId; x0 = e.clientX; y0 = e.clientY
       track = [[e.timeStamp, x0, y0]]
     }
@@ -188,7 +193,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       sign(hostOf(t), s, 1, true, t.label)
       if (t.leaves) {
         t.el.style.transition = ''
-        t.el.style.transform = `translate3d(${s === 'right' ? width : -width}px,0,0)`
+        t.el.style.transform = `translate3d(${s === 'right' ? innerWidth : -innerWidth}px,0,0)`
         settled(() => { t.commit!(speed); setTimeout(() => rest(t)) })
       } else if (t.commit!(speed) !== true) rest(t)
     }

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { hold, LIFT, release, settled, useDragDown, useGrip, useSwipe } from './gestures.ts'
 import { back, type Layer as Open } from './nav.ts'
+import { wide } from './wide.ts'
 
 /** What a screen lies on: the screen before it, or the tabs. */
 function beneath(el: HTMLElement): HTMLElement | null {
@@ -69,7 +70,8 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
     <>
       <div class={'shade' + state} ref={shade} />
       <div class={'layer' + state + (covered ? ' under' : '')} ref={ref} inert={!active} data-row={l.row}
-        onClick={l.sheet ? e => { if (e.target === e.currentTarget) back() } : undefined}>
+        onClick={l.sheet ? e => { if (e.target === e.currentTarget) back() } : undefined}
+        onContextMenu={l.sheet && wide.matches ? e => { if (e.target === e.currentTarget) { e.preventDefault(); back() } } : undefined}>
         {l.view()}
       </div>
     </>

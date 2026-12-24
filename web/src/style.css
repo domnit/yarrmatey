@@ -343,4 +343,45 @@ fieldset { border: 0; padding: 0; }
   .nextup .site { width: 20px; height: 20px; font-size: .6875rem; }
   .pane .form { padding-inline: var(--left) var(--right); }
   .toast { left: calc(var(--list) + 12px); bottom: 20px !important; transform: none !important; }
+
+  /* A row's buttons take the place of its time and count, so nothing moves. */
+  .side .tools { position: absolute; right: 6px; top: 2px; display: flex; opacity: 0; }
+  .side .tools .icon { width: 28px; height: 28px; }
+  .side .section :is(.go, .turn + .main + .icon) { opacity: 0; }
+  .side .section .go { padding-right: 34px; font-size: .8125rem; color: var(--ink); }
+  .side .section .main:last-child .go { padding-right: 0; }
+  .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
+  .side :is(.row:hover, .held) .tools, .side .section:hover :is(.go, .icon) { opacity: 1; }
+  .side :is(.row:hover, .held) :is(time, .count) { visibility: hidden; }
+  .side .held .row { background: var(--press); }
+
+  /* Menus open where they're asked for. */
+  .layer.over { display: block; }
+  .shade.over { background: none; }
+  .layer.over.leaving:not(:has(.ring)) { display: none; }
+  .sheet { position: absolute; left: var(--x); top: var(--y); width: 260px; padding: 6px 0; max-height: calc(100% - 16px); border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); font-size: .875rem; transition: opacity 120ms; }
+  .sheet::before, .menu h2, .menu .quiet { display: none; }
+  .sheet button { min-height: 32px; padding: 0 14px; }
+  .sheet button:hover { background: var(--press); }
+  .sheet h2 { padding: 8px 14px; font-size: .8125rem; }
+  .sheet input { width: calc(100% - 28px); min-height: 36px; margin: 0 14px 6px; }
+  @starting-style { .sheet { transform: none; opacity: 0; } }
+
+  /* Catch up */
+  .stack .bar { scrollbar-gutter: auto; }
+  .pane .deckbar { padding: 0 var(--left); }
+  .deck { flex: 0 1 34rem; -webkit-user-select: none; user-select: none; }
+  .deck img { -webkit-user-drag: none; }
+  .card { inset: 0 var(--left) 18px; }
+  .deck .end { inset: 0; background: none; padding-inline: var(--left); }
+  .choices { padding: 4px var(--left) 12px; }
+  .choices button { min-height: 44px; }
+  .choices button:hover, .headlines button:hover { background: var(--press); }
+  .headlines .excerpt { -webkit-line-clamp: 3; }
 }
+@media (min-width: 900px) and (hover: none) {
+  .side .tools { position: static; opacity: 1; padding-right: 6px; }
+  .side .section :is(.go, .icon) { opacity: 1 !important; }
+  .side .row:hover :is(time, .count) { visibility: visible; }
+}
+@media (min-width: 900px) and (max-height: 760px) { #app:has(.pane:not([inert]) .choices) .toast { bottom: 84px !important; } }
