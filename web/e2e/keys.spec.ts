@@ -11,27 +11,29 @@ const toast = (page: Page) => page.locator('.toast > div:not(.leaving) span')
 const read = async (page: Page, name: string, first: string) => { await click(page, name); await expect(cur(page)).toHaveText([first]) }
 
 test.describe('keys for reading', () => {
+  // Daily has more than a display's worth. A source that ends on the display is
+  // read after a moment there.
   test('j goes on and reads what it leaves, k goes back and reads nothing', async ({ page }) => {
     await start(page)
-    await read(page, 'Friend', 'Friend post 4')
-    await expect.poll(() => focus(page)).toBe('post Friend post 4')
+    await read(page, 'Daily', 'Daily post 21')
+    await expect.poll(() => focus(page)).toBe('post Daily post 21')
     await press(page, 'j')
-    await expect(cur(page)).toHaveText(['Friend post 5'])
-    expect(await focus(page)).toBe('post Friend post 5')
-    await expect(count(page, 'Friend')).toHaveText('2')
+    await expect(cur(page)).toHaveText(['Daily post 22'])
+    expect(await focus(page)).toBe('post Daily post 22')
+    await expect(count(page, 'Daily')).toHaveText('59')
     await press(page, 'k')
-    await expect(cur(page)).toHaveText(['Friend post 4'])
+    await expect(cur(page)).toHaveText(['Daily post 21'])
     await press(page, 'k')
-    await expect(cur(page)).toHaveText(['Friend post 3'])
-    await expect(count(page, 'Friend')).toHaveText('2')
+    await expect(cur(page)).toHaveText(['Daily post 20'])
+    await expect(count(page, 'Daily')).toHaveText('59')
     await press(page, 'j', 'u') // put back by hand, it stays unread
-    await expect(count(page, 'Friend')).toHaveText('3')
+    await expect(count(page, 'Daily')).toHaveText('60')
     await press(page, 'j')
-    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await expect(cur(page)).toHaveText(['Daily post 22'])
     await page.waitForTimeout(400)
-    await expect(count(page, 'Friend')).toHaveText('3')
+    await expect(count(page, 'Daily')).toHaveText('60')
     await press(page, 'k', 'u')
-    await expect(count(page, 'Friend')).toHaveText('2')
+    await expect(count(page, 'Daily')).toHaveText('59')
   })
 
   test('the post moved to comes to the top, and nothing queues', async ({ page }) => {
@@ -60,7 +62,7 @@ test.describe('keys for reading', () => {
   test('s saves, c copies, o opens the original, and Ctrl Z takes it back', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await start(page)
-    await read(page, 'Friend', 'Friend post 4')
+    await read(page, 'Daily', 'Daily post 21')
     const saved = page.locator('.pane:not([inert]) article.cur').getByLabel('Remove from Read later')
     await press(page, 's')
     await expect(toast(page)).toHaveText('Saved to Read later')
@@ -69,11 +71,11 @@ test.describe('keys for reading', () => {
     await expect(saved).toHaveCount(0)
     await press(page, 'c')
     await expect(toast(page)).toHaveText('Link copied')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://example.com/4')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://example.com/21')
     const tab = context.waitForEvent('page')
     await press(page, 'o')
     await tab
-    await expect(count(page, 'Friend')).toHaveText('2') // opened is read
+    await expect(count(page, 'Daily')).toHaveText('59') // opened is read
   })
 
   test('j at the last post goes on to the next source, and J and K go from source to source', async ({ page }) => {
@@ -324,10 +326,10 @@ test.describe('keys in the source list', () => {
 
   test('m opens the options, which arrows and letters go through', async ({ page }) => {
     await start(page)
-    await read(page, 'Friend', 'Friend post 4')
+    await read(page, 'Daily', 'Daily post 21')
     const m = page.locator('.layer:not(.leaving) .sheet')
     await press(page, 'm')
-    await expect(m).toHaveAttribute('aria-label', 'Friend')
+    await expect(m).toHaveAttribute('aria-label', 'Daily')
     await at(page).toBe('Mark read')
     await press(page, 'ArrowDown')
     await at(page).toBe('Refresh')
@@ -343,9 +345,9 @@ test.describe('keys in the source list', () => {
     await at(page).toBe('Mute')
     await press(page, 'Escape')
     await expect(m).toHaveCount(0)
-    await at(page).toBe('post Friend post 4')
+    await at(page).toBe('post Daily post 21')
     // On a row it's about that row, and gives the focus back there.
-    await press(page, 'Escape', 'ArrowDown', 'ArrowDown', 'm')
+    await press(page, 'Escape', 'End', 'ArrowUp', 'ArrowUp', 'm')
     await expect(m).toHaveAttribute('aria-label', 'Hostile')
     const b = (await m.boundingBox())!, r = (await row(page, 'Hostile').boundingBox())!
     expect(b.y).toBeGreaterThan(r.y)
