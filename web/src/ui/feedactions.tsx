@@ -1,0 +1,59 @@
+import { nameOf, type Feed } from '../core/types.ts'
+import { FeedView } from './FeedView.tsx'
+import { SourceSettings } from './Settings.tsx'
+import { push } from './nav.ts'
+import { openMenu, pickSection, prompt, undo } from './parts.tsx'
+import { act, engine, state } from './store.ts'
+
+export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list', onClose?: () => void) {
+  if (screen === 'list') void act({ type: 'event', feed: id, action: 'opened', screen })
+  const close = { run: () => {} }
+  push(() => <FeedView id={id} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
+}
+
+const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker })
+
+export function markRead(f: Feed) {
+  if (!f.unread) return
+  void act({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker })
+  void act({ type: 'event', feed: f.id, action: 'marked read', screen: 'list' })
+  undo(`Marked ${nameOf(f)} read`, restore(f))
+}
+
+export function markAllRead(feeds: Feed[], what: string) {
+  const unread = feeds.filter(f => f.unread)
+  if (!unread.length) return
+  for (const f of unread) void act({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker })
+  undo(`Marked ${what} read`, () => unread.forEach(f => restore(f)()))
+}
+
+/** Puts back whatever the last visit or "mark read" cleared. */
+export function markUnread(f: Feed) {
+  if (f.prevMarker >= f.marker) return undo(`${nameOf(f)} has nothing to put back`, () => {})
+  void act({ type: 'marker', feed: f.id, marker: f.prevMarker, prev: f.prevMarker })
+  undo(`Put ${nameOf(f)} back to unread`, restore(f))
+}
+
+export function unsubscribe(f: Feed) {
+  void act({ type: 'unsubscribe', feed: f.id })
+  undo(`Unsubscribed from ${nameOf(f)}`, () => void act({ type: 'restore', feed: f.id }))
+}
+
+export const mute = (f: Feed) => void act({ type: 'mute', feed: f.id, on: !f.muted })
+export const rename = (f: Feed) => prompt('Rename source', nameOf(f), name => void act({ type: 'rename', feed: f.id, name }))
+export const settings = (id: number) => push(() => <SourceSettings id={id} />)
+
+export function feedMenu(id: number) {
+  const f = state.feeds.get(id)
+  if (!f) return
+  openMenu(nameOf(f), [
+    f.unread > 0 && { label: 'Mark read', run: () => markRead(f) },
+    f.prevMarker < f.marker && { label: 'Put last batch back to unread', run: () => markUnread(f) },
+    { label: 'Refresh', run: () => void engine.refresh('manual', id) },
+    { label: 'Move to section', run: () => pickSection(id) },
+    { label: f.muted ? 'Unmute' : 'Mute', run: () => mute(f) },
+    { label: 'Rename', run: () => rename(f) },
+    { label: 'Settings', run: () => settings(id) },
+    { label: 'Unsubscribe', run: () => unsubscribe(f), danger: true },
+  ])
+}

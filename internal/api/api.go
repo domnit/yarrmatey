@@ -84,6 +84,11 @@ func New(c Config) http.Handler {
 			fail(w, http.StatusForbidden, "host")
 			return
 		}
+		if r.URL.Path == "/signin" { // reaches here only once Fly has signed you in
+			h.Set("Cache-Control", "no-store")
+			http.Redirect(w, r, "/", http.StatusFound)
+			return
+		}
 		if !isAPI {
 			s.asset(w, r)
 			return

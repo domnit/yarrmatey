@@ -1,0 +1,85 @@
+import { render } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
+import { reopen } from './core/visit.ts'
+import { AddSource } from './ui/AddSource.tsx'
+import { CatchUp } from './ui/CatchUp.tsx'
+import { offerKeep } from './ui/FeedView.tsx'
+import { back, depth, push, useNav } from './ui/nav.ts'
+import { BottomBar } from './ui/parts.tsx'
+import { ReadLater } from './ui/ReadLater.tsx'
+import { SourceList } from './ui/SourceList.tsx'
+import { adopt, engine, reload, state, useStore } from './ui/store.ts'
+
+const tabs = ['Sources', 'Catch up', 'Read later'] as const
+
+function App() {
+  useStore()
+  const layers = useNav()
+  const [tab, setTab] = useState(0)
+  const top = layers.filter(l => !l.leaving).at(-1)
+  const covered = !!top
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && depth()) back() }
+    addEventListener('keydown', key as EventListener)
+    return () => removeEventListener('keydown', key as EventListener)
+  }, [])
+  return (
+    <>
+      <div class="tabs" inert={covered}>
+        {[<SourceList />, <CatchUp shown={tab === 1 && state.ready} />, <ReadLater />].map((view, i) => (
+          <main key={tabs[i]} class={i === tab ? 'tab' : 'tab off'} inert={i !== tab}>{view}</main>
+        ))}
+        <nav class="tabbar" aria-label="Main">
+          {tabs.map((t, i) => <button type="button" key={t} aria-current={i === tab ? 'page' : undefined} onClick={() => { if (i === tab && i === 0) document.getElementById('sources')?.scrollTo({ top: 0 }); setTab(i) }}>{t}</button>)}
+        </nav>
+      </div>
+      {layers.map(l => (
+        <div key={l.key} class={'layer' + (l.sheet ? ' over' : '') + (l.leaving ? ' leaving' : '')} inert={l !== top}
+          onClick={l.sheet ? e => { if (e.target === e.currentTarget) back() } : undefined}>
+          {l.view()}
+        </div>
+      ))}
+      <BottomBar />
+    </>
+  )
+}
+
+async function start() {
+  const path = location.pathname
+  const q = new URLSearchParams(location.search)
+  if (path !== '/') history.replaceState({ depth: 0 }, '', '/')
+  render(<App />, document.getElementById('app')!)
+  const visit = reopen(await reload())
+  if (path === '/share') {
+    const text = [q.get('url'), q.get('text'), q.get('title')].join(' ')
+    const address = text.match(/https?:\/\/\S+/)?.[0] ?? ''
+    push(() => <AddSource address={address} />)
+  } else if (visit) {
+    void offerKeep(visit)
+  }
+  if (!state.lastExport) {
+    state.lastExport = Date.now()
+    void engine.setLastExport(state.lastExport)
+  }
+  await engine.sync()
+  void engine.refresh('open')
+  if ('serviceWorker' in navigator) {
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {})
+    void navigator.storage?.persist?.()
+  }
+}
+
+let hiddenAt = 0
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now()
+    void engine.flush(true)
+    return
+  }
+  if (!hiddenAt) return
+  state.touched = false
+  adopt()
+  void engine.sync().then(() => { if (Date.now() - hiddenAt > 60000) void engine.refresh('open') })
+})
+
+void start()

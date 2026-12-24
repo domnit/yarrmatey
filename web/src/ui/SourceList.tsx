@@ -1,0 +1,178 @@
+import { memo } from 'preact/compat'
+import { useRef } from 'preact/hooks'
+import { ago, errorText } from '../core/format.ts'
+import { isBold, sectionUnread } from '../core/order.ts'
+import { nameOf, type Feed, type Section } from '../core/types.ts'
+import { AddSource } from './AddSource.tsx'
+import { CatchUp } from './CatchUp.tsx'
+import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
+import { usePull, useSwipe } from './gestures.ts'
+import { push } from './nav.ts'
+import { Icon, IconButton, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
+import { AppSettings, download } from './Settings.tsx'
+import { act, adopt, changed, engine, state, useStore } from './store.ts'
+
+const DAY = 86400
+const failing = (f: Feed) => !!f.error && (f.error === 'http_410' || Date.now() / 1000 - (f.errorSince ?? 0) > 3 * DAY)
+
+const Row = memo(function Row({ feed: f }: { feed: Feed }) {
+  const bold = isBold(f)
+  const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
+  return (
+    <li class="swipe" data-feed={f.id}>
+      <span class="hint" aria-hidden="true"><b>Mark read</b><b>Back to unread</b></span>
+      <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
+        <button type="button" class="main" aria-label={label} onClick={() => openFeed(f.id)}>
+          <SiteIcon feed={f} />
+          <span class="text">
+            <span class="top"><span class="name">{nameOf(f)}</span>{failing(f) && <span class="warn" title={errorText(f.error!)}>!</span>}
+              {f.latest && <time>{ago(f.latest.published)}</time>}</span>
+            <span class="sub">{f.latest?.title || (f.error ? errorText(f.error) : 'Nothing here yet')}</span>
+          </span>
+          {f.unread > 0 && <span class="count">{f.unread}</span>}
+        </button>
+        <IconButton icon="more" label={`Options for ${nameOf(f)}`} onClick={() => feedMenu(f.id)} />
+      </div>
+    </li>
+  )
+})
+
+function sectionMenu(s: Section, feeds: Feed[]) {
+  const order = [...state.sections].sort((a, b) => a.position - b.position)
+  const at = order.findIndex(x => x.id === s.id)
+  const swap = (to: number) => {
+    order.splice(to, 0, ...order.splice(at, 1))
+    order.forEach((x, i) => { if (x.position !== i + 1) void act({ type: 'section', section: x.id, name: x.name, position: i + 1 }) })
+  }
+  openMenu(s.name, [
+    sectionUnread(feeds) > 0 && { label: 'Mark all read', run: () => markAllRead(feeds, s.name) },
+    { label: 'Rename', run: () => prompt('Rename section', s.name, name => { if (name) void act({ type: 'section', section: s.id, name }) }) },
+    at > 0 && { label: 'Move up', run: () => swap(at - 1) },
+    at < order.length - 1 && { label: 'Move down', run: () => swap(at + 1) },
+    {
+      label: 'Delete section', danger: true, run: () => {
+        void act({ type: 'section_delete', section: s.id })
+        undo(`Deleted ${s.name}. Its sources are in Other`, () => {
+          // A deleted id stays deleted, so undo makes a new section.
+          const section = crypto.randomUUID()
+          void act({ type: 'section', section, name: s.name, position: s.position })
+          for (const f of feeds) void act({ type: 'move', feed: f.id, section })
+        })
+      },
+    },
+  ])
+}
+
+function SectionHeader({ section: s, feeds, collapsed, toggle }: { section: Section | null; feeds: Feed[]; collapsed: boolean; toggle: () => void }) {
+  const unread = sectionUnread(feeds)
+  const name = s?.name ?? 'Other'
+  const catchUp = () => push(() => <CatchUp section={s?.id ?? ''} name={name} />)
+  return (
+    <div class={'section' + (collapsed && unread ? ' unread' : '')} data-section={s?.id ?? ''}>
+      <button type="button" class="icon" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
+        <Icon name={collapsed ? 'right' : 'down'} />
+      </button>
+      <button type="button" class="main" onClick={catchUp} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
+        <h2>{name}</h2>
+        {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
+      </button>
+      {s && <IconButton icon="more" label={`Options for ${name}`} onClick={() => sectionMenu(s, feeds)} />}
+    </div>
+  )
+}
+
+let otherCollapsed = false
+
+export function refreshAll() {
+  state.touched = false
+  adopt()
+  void engine.refresh('manual')
+}
+
+const MONTH = 30 * DAY * 1000
+
+function Notices() {
+  const { status: s, lastExport, feeds } = useStore()
+  if (s.notPrivate) return <p class="notice" role="alert">The server has stopped because its address may be public. Set the Sprite’s URL back to private.</p>
+  if (s.signedOut) return <p class="notice"><span>You’re signed out. Everything here still works.</span><a class="button" href="/signin">Sign in to sync</a></p>
+  if (s.reload) return <p class="notice"><span>This version is too old to sync.</span><button type="button" onClick={() => void update()}>Update</button></p>
+  if (s.diskLow) return <p class="notice" role="alert">The server is almost out of space, so new posts aren’t being saved.</p>
+  if (feeds.size && lastExport && Date.now() - lastExport > MONTH) {
+    const later = () => { state.lastExport = Date.now(); void engine.setLastExport(Date.now()); changed() }
+    return <p class="notice"><span>It’s been a month since your last backup.</span><button type="button" onClick={later}>Not now</button><button type="button" onClick={() => void download(true)}>Download</button></p>
+  }
+  return null
+}
+
+async function update() {
+  const r = await navigator.serviceWorker?.getRegistration()
+  await r?.unregister()
+  location.reload()
+}
+
+export function SourceList() {
+  const s = useStore()
+  const list = useRef<HTMLDivElement>(null)
+  usePull(list, 'down', refreshAll)
+  useSwipe(list, (side, start) => {
+    const li = start.closest<HTMLElement>('li[data-feed]')
+    const f = li && state.feeds.get(Number(li.dataset.feed))
+    if (!f) return null
+    return { el: li.querySelector<HTMLElement>('.row')!, commit: () => (side === 'right' ? markRead(f) : markUnread(f)) }
+  })
+  const updated = [...s.pending].filter(id => { const f = s.feeds.get(id); return f && !f.muted && !f.deletedAt }).length
+  const touch = () => { s.touched = true }
+  const rows = s.layout.map(g => ({ section: g.section, feeds: g.ids.map(id => s.feeds.get(id)!).filter(Boolean) }))
+  const headers = s.layout.some(g => g.section)
+  const empty = !rows.some(g => g.feeds.length)
+  const toggle = (x: Section | null, c: boolean) => {
+    if (x) void act({ type: 'section', section: x.id, name: x.name, collapsed: !c })
+    else { otherCollapsed = !otherCollapsed; changed() }
+  }
+  return (
+    <>
+      <header class="bar">
+        <h1>Sources</h1>
+        <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
+        <IconButton icon="refresh" label="Refresh all" onClick={refreshAll} disabled={s.status.refreshing} />
+        <IconButton icon="plus" label="Add a source" onClick={() => push(() => <AddSource />)} />
+        <IconButton icon="gear" label="Settings" onClick={() => push(() => <AppSettings />)} />
+      </header>
+      <Notices />
+      {updated > 0 && (
+        <button type="button" class="updated" onClick={() => { s.touched = false; adopt(); list.current!.scrollTop = 0 }}>
+          {updated} {updated === 1 ? 'source' : 'sources'} updated
+        </button>
+      )}
+      <div ref={list} class="scroll" id="sources" onScroll={touch} onPointerDown={touch}
+        onContextMenu={e => {
+          const el = e.target as HTMLElement
+          const li = el.closest<HTMLElement>('li[data-feed]')
+          const sec = el.closest<HTMLElement>('.section')
+          if (li) { e.preventDefault(); feedMenu(Number(li.dataset.feed)) }
+          else if (sec?.dataset.section) {
+            e.preventDefault()
+            const g = rows.find(r => r.section?.id === sec.dataset.section)
+            if (g?.section) sectionMenu(g.section, g.feeds)
+          }
+        }}>
+        {empty && s.ready && (s.status.synced || s.status.offline || s.status.signedOut) && (
+          <div class="empty">
+            <p>You don’t follow anything yet.</p>
+            <button type="button" onClick={() => push(() => <AddSource />)}>Add a source</button>
+          </div>
+        )}
+        {rows.map(g => {
+          const live = g.section ? s.sections.find(x => x.id === g.section!.id) ?? g.section : null
+          const collapsed = headers && (live ? live.collapsed : otherCollapsed)
+          return (
+            <section key={g.section?.id ?? 'other'}>
+              {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} toggle={() => toggle(live, collapsed)} />}
+              {!collapsed && <ul>{g.feeds.map(f => <Row key={f.id} feed={f} />)}</ul>}
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}

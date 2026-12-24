@@ -1,0 +1,180 @@
+// Small shared pieces: icons, menus, the bar with Undo, prompts.
+import type { ComponentChildren } from 'preact'
+import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { nameOf, type Feed, type Item } from '../core/types.ts'
+import { act, state, useStore } from './store.ts'
+import { back, push } from './nav.ts'
+
+const paths = {
+  back: 'M15 5l-7 7 7 7', more: 'M12 5.5v.01M12 12v.01M12 18.5v.01', plus: 'M12 5v14M5 12h14',
+  refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  save: 'M7 4h10v16l-5-4-5 4z', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', open: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5',
+  down: 'M6 9l6 6 6-6', right: 'M9 6l6 6-6 6', close: 'M6 6l12 12M18 6L6 18',
+}
+
+export function Icon({ name, filled }: { name: keyof typeof paths; filled?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor"
+      stroke-width={name === 'more' ? 2.6 : 1.7} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d={paths[name]} />
+    </svg>
+  )
+}
+
+export function IconButton(p: { icon: keyof typeof paths; label: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean }) {
+  return (
+    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} onClick={p.onClick} disabled={p.disabled}>
+      <Icon name={p.icon} filled={p.filled} />
+    </button>
+  )
+}
+
+export function Header({ title, onTitle, children }: { title: string; onTitle?: () => void; children?: ComponentChildren }) {
+  return (
+    <header class="bar">
+      <IconButton icon="back" label="Back" onClick={() => back()} />
+      <h1>{onTitle ? <button type="button" class="plain" onClick={onTitle}>{title}</button> : title}</h1>
+      {children}
+    </header>
+  )
+}
+
+export function SiteIcon({ feed }: { feed: Feed }) {
+  return feed.icon
+    ? <img class="site" src={feed.icon} alt="" width="24" height="24" />
+    : <span class="site letter" aria-hidden="true">{[...nameOf(feed)][0]?.toUpperCase()}</span>
+}
+
+// --- The bar at the bottom ---
+
+interface Bar { text: string; action?: string; run?: () => void; done?: () => void }
+let bar: Bar | null = null
+let barTimer: ReturnType<typeof setTimeout> | undefined
+const barListeners = new Set<() => void>()
+
+export function showBar(b: Bar | null, ms = 5000) {
+  clearTimeout(barTimer)
+  bar?.done?.()
+  bar = b
+  if (b) barTimer = setTimeout(() => showBar(null), ms)
+  for (const f of barListeners) f()
+}
+
+export function BottomBar() {
+  const [, bump] = useReducer((n: number, _: void) => n + 1, 0)
+  useEffect(() => { barListeners.add(bump as () => void); return () => { barListeners.delete(bump as () => void) } }, [])
+  return (
+    <div class="toast" role="status" aria-live="polite">
+      {bar && (
+        <div>
+          <span>{bar.text}</span>
+          {bar.action && <button type="button" onClick={() => { const b = bar; showBar(null); b?.run?.() }}>{bar.action}</button>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export const undo = (text: string, run: () => void) => showBar({ text, action: 'Undo', run })
+
+// --- Menus and prompts ---
+
+export interface MenuItem { label: string; run: () => void; danger?: boolean }
+
+export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[]) {
+  push(() => (
+    <div class="sheet" role="dialog" aria-label={title}>
+      <h2>{title}</h2>
+      {items.map(i => i && (
+        <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}</button>
+      ))}
+      <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
+    </div>
+  ), { sheet: true })
+}
+
+function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
+  const [v, set] = useState(value)
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => { ref.current?.focus(); ref.current?.select() }, [])
+  return (
+    <div class="sheet" role="dialog" aria-label={title}><form onSubmit={e => { e.preventDefault(); back(() => save(v.trim())) }}>
+      <h2>{title}</h2>
+      <input ref={ref} type="text" aria-label={title} value={v} maxLength={100} onInput={e => set(e.currentTarget.value)} />
+      <div class="row">
+        <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
+        <button type="submit" disabled={!v.trim() && !value}>Save</button>
+      </div>
+    </form></div>
+  )
+}
+
+export const prompt = (title: string, value: string, save: (v: string) => void) => push(() => <Prompt title={title} value={value} save={save} />, { sheet: true })
+
+export function newSection(then: (id: string) => void) {
+  prompt('New section', '', name => {
+    if (!name) return
+    const same = state.sections.find(s => s.name === name)
+    if (same) return then(same.id)
+    const section = crypto.randomUUID()
+    void act({ type: 'section', section, name, position: Math.max(0, ...state.sections.map(s => s.position)) + 1 })
+    then(section)
+  })
+}
+
+function SectionPicker({ feed }: { feed: number }) {
+  const s = useStore()
+  const move = (section: string) => void act({ type: 'move', feed, section })
+  const now = s.feeds.get(feed)?.section ?? ''
+  return (
+    <div class="sheet" role="dialog" aria-label="Move to section">
+      <h2>Move to section</h2>
+      {[...s.sections].sort((a, b) => a.position - b.position).map(x => (
+        <button type="button" key={x.id} aria-current={x.id === now} onClick={() => back(() => move(x.id))}>{x.name}</button>
+      ))}
+      <button type="button" aria-current={!now} onClick={() => back(() => move(''))}>Other</button>
+      <button type="button" onClick={() => back(() => newSection(move))}>New section…</button>
+      <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
+    </div>
+  )
+}
+
+export const pickSection = (feed: number) => push(() => <SectionPicker feed={feed} />, { sheet: true })
+
+// --- Things you can do with an item ---
+
+export function save(item: Item, screen: 'feed' | 'article' | 'catchup') {
+  if (state.saved.has(item.id)) {
+    void act({ type: 'unsave', item: item.id })
+    return undo('Removed from Read later', () => void act({ type: 'save', item: item.id }))
+  }
+  void act({ type: 'save', item: item.id })
+  void act({ type: 'event', feed: item.feed, action: 'saved', screen })
+  undo('Saved to Read later', () => void act({ type: 'unsave', item: item.id }))
+}
+
+export async function copy(link: string) {
+  try {
+    await navigator.clipboard.writeText(link)
+    showBar({ text: 'Link copied' })
+  } catch {
+    showBar({ text: 'Couldn’t copy the link' })
+  }
+}
+
+export async function share(item: Item) {
+  if (!item.link) return
+  if (!navigator.share) return copy(item.link)
+  try { await navigator.share({ title: item.title, url: item.link }) } catch { /* cancelled */ }
+}
+
+export const openOriginal = (link: string) => void window.open(link, '_blank', 'noopener,noreferrer')
+
+export const itemMenu = (item: Item, screen: 'feed' | 'catchup', first?: MenuItem) =>
+  openMenu(item.title || item.excerpt || 'Post', [
+    first,
+    { label: state.saved.has(item.id) ? 'Remove from Read later' : 'Save to Read later', run: () => save(item, screen) },
+    item.link && { label: 'Share', run: () => void share(item) },
+    item.link && { label: 'Copy link', run: () => void copy(item.link!) },
+    item.link && { label: 'Open original', run: () => openOriginal(item.link!) },
+  ])

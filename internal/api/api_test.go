@@ -100,7 +100,7 @@ func set(k, v string) func(http.Header) {
 	}
 }
 
-var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/api/nope"},
+var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
 	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/feeds"},
 	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
@@ -188,6 +188,12 @@ func TestShareAddressDoesNothing(t *testing.T) {
 	p, _ := e.s.Sync(0)
 	if e.c.previews.Load() != 0 || e.c.refreshes.Load() != 0 || len(p.Feeds) != 0 {
 		t.Error("opening the share address did something")
+	}
+}
+
+func TestSignInReturnsToTheApp(t *testing.T) {
+	if w := setup(t).do("GET", "/signin", ""); w.Code != 302 || w.Header().Get("Location") != "/" {
+		t.Error(w.Code, w.Header())
 	}
 }
 
