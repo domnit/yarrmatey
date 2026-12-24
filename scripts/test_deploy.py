@@ -174,9 +174,9 @@ class Healthy(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             for v in ("old", "new"):
                 os.makedirs(f"{t}/releases/{v}")
-                shutil.copy(shutil.which("sleep"), f"{t}/releases/{v}/reader")
+                shutil.copy(shutil.which("bash"), f"{t}/releases/{v}/reader")
             os.symlink(f"{t}/releases/new", f"{t}/current")
-            p = subprocess.Popen([f"{t}/releases/{running}/reader", "30"])
+            p = subprocess.Popen([f"{t}/releases/{running}/reader", "-c", "read"], stdin=subprocess.PIPE)  # just waits
             os.mkdir(f"{t}/bin")
             for name, body in (("curl", "printf 200"), ("pgrep", f"echo {p.pid}"), ("sudo", 'shift; exec "$@"')):
                 with open(f"{t}/bin/{name}", "w") as f:
@@ -187,8 +187,7 @@ class Healthy(unittest.TestCase):
                 return subprocess.run(["bash", "-euc", script, "deploy", "1"], capture_output=True, text=True,
                                       env={**os.environ, "PATH": f"{t}/bin:{os.environ['PATH']}"})
             finally:
-                p.kill()
-                p.wait()
+                p.communicate()  # ends its wait
 
     def test_the_new_version_must_be_the_one_answering(self):
         self.assertEqual(self.answer("new").returncode, 0)
