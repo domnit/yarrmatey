@@ -121,8 +121,9 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     if (el) comeBack(el, r.side)
   }, [deck.at])
 
-  useSwipe(box, (side, start) => {
-    const el = start.closest<HTMLElement>('.card.front')
+  // The card may still be on its way back when a finger lands where it's going.
+  useSwipe(box, side => {
+    const el = cards.get(deck.at)
     if (!el || !feed) return null
     return {
       el, host: el, free: true,
@@ -131,7 +132,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       commit: speed => { choose(side === 'right' ? 'read' : 'skipped', side, speed); return true },
     }
   }, (start, way) => {
-    const text = start.closest<HTMLElement>('.card.front')?.querySelector<HTMLElement>('.scroll')
+    const text = start.closest<HTMLElement>('.card')?.querySelector<HTMLElement>('.scroll')
     return !!text && (way === 'down' ? atTop(text) : atEnd(text))
   })
 

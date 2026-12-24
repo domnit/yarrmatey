@@ -124,7 +124,9 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       side = way
       root.setPointerCapture(id)
       clearTimeout(resting.get(hostOf(target)))
-      // Catch it where it is, if it was still moving.
+      // Something flying in counts as arrived, so the swipe means what it says.
+      for (const a of target.el.getAnimations()) if (!(a instanceof CSSTransition)) a.cancel()
+      // Something springing back is caught where it is.
       const now = new DOMMatrixReadOnly(getComputedStyle(target.el).transform)
       x0 = e.clientX - now.m41
       y0 = e.clientY - now.m42
