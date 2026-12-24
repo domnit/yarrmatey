@@ -1,0 +1,43 @@
+# YarrMatey
+
+A quiet feed reader for one person. A small Go server checks your feeds once a
+day; an installable web app works from its own copy, so it opens at once and
+works offline.
+
+## Try it
+
+Needs Go 1.27, Node 22 and Make.
+
+    make run
+
+Open http://localhost:8080. It listens only on your own computer and keeps its
+data in `data/`.
+
+## Put it on a Sprite
+
+Needs Python 3 and [flyctl](https://fly.io/docs/flyctl/install/), signed in
+with `fly auth login`, in a Fly organization with Sprites 2 turned on and only
+you in it. From a clean commit:
+
+    scripts/deploy my-reader --create
+
+Then open the address it prints on your phone, sign in to Fly, and choose
+"Add to Home screen". Leave out `--create` to update. Every deploy saves a
+checkpoint first, and goes back to the old version if the new one doesn't
+start.
+
+| To | Run |
+|---|---|
+| Check feeds hourly | `scripts/deploy my-reader --hourly` |
+| Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
+
+The Sprite must stay private: Fly's sign-in is the only lock. If its address is
+made public, the app stops serving.
+
+## Work on it
+
+`make check` runs the checks. The rules that must never break are in
+[AGENTS.md](AGENTS.md).
+
+`reader` also has commands for the terminal: `import`, `export`, `removals`,
+`restore` and `new-epoch`.

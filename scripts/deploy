@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Builds YarrMatey from a clean commit and puts it on a Sprite.
+
+  scripts/deploy my-reader               deploy (or update) the app
+  scripts/deploy my-reader --create      make the Sprite first
+  scripts/deploy my-reader --hourly      check feeds hourly, not daily
+  scripts/deploy my-reader --restore v3  go back to a checkpoint, data included
+
+Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
+and flyctl. Restoring a checkpoint also rewinds the database.
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APP = "/opt/yarrmatey"
+DATA = "/var/lib/yarrmatey"
+PORT = 8080
+DAILY = "17 11 * * *"  # UTC; early morning in California
+HOURLY = "17 * * * *"
+AS_READER = ["sudo", "-n", "-u", "reader", "--", f"{APP}/current/reader"]
+
+
+class Failed(Exception):
+    pass
+
+
+def run(cmd, **kw):
+    r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, **kw)
+    if r.returncode:
+        raise Failed(f"`{' '.join(cmd[:5])} …` failed")
+    return r.stdout
+
+
+class Sprite:
+    def __init__(self, name):
+        self.name = name
+
+    def fly(self, *args):
+        """Runs `fly sprites …`. The Sprite goes in as a flag, before any --."""
+        verb, rest = list(args), []
+        if "--" in verb:
+            at = verb.index("--")
+            verb, rest = verb[:at], verb[at:]
+        return run(["fly", "sprites", *verb, "--sprite", self.name, *rest])
+
+    def json(self, *args):
+        return json.loads(self.fly(*args, "--json"))
+
+    def sh(self, script, *args):
+        return self.fly("exec", "--no-port-forward", "--", "bash", "-euc", script, "deploy", *args)
+
+
+def build():
+    if run(["git", "status", "--porcelain"], cwd=ROOT).strip():
+        raise Failed("there are uncommitted changes; the Sprite only runs what was built from a commit")
+    commit = run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT).strip()
+    out = os.path.join(tempfile.mkdtemp(prefix="yarrmatey-"), "reader")
+    run(["make", "release", f"OUT={out}"], cwd=ROOT)
+    with open(out, "rb") as f:
+        return commit, out, hashlib.sha256(f.read()).hexdigest()
+
+
+PREPARE = f"""
+[ "$(uname -m)" = x86_64 ] || {{ echo "this Sprite is not x86-64" >&2; exit 1; }}
+id reader >/dev/null 2>&1 || sudo useradd --system --home-dir {DATA} --shell /usr/sbin/nologin reader
+if sudo -n -u reader -- sudo -n true 2>/dev/null; then echo "the reader account can become root" >&2; exit 1; fi
+sudo install -d -o root -g root -m 755 {APP} {APP}/releases
+sudo install -d -o reader -g reader -m 700 {DATA}
+"""
+
+INSTALL = f"""
+echo "$2  $3" | sha256sum --check --quiet
+sudo install -D -o root -g root -m 755 "$3" "{APP}/releases/$1/reader"
+echo "$1 $2 $(date -u +%FT%TZ)" | sudo tee -a {APP}/history >/dev/null
+rm -f "$3"
+"""
+
+SWITCH = f"""
+sudo ln -sfn "{APP}/releases/$1" {APP}/next
+sudo mv -T {APP}/next {APP}/current
+"""
+
+# Asks through the real access checks, so it also proves the app can confirm
+# that its address is private.
+HEALTHY = f"""
+for i in $(seq 40); do
+  code=$(curl -s -o /dev/null -w '%{{http_code}}' -H 'X-Reader: 1' -H "X-App-Version: $1" http://localhost:{PORT}/api/sync || true)
+  [ "$code" = 200 ] && exit 0
+  sleep 0.5
+done
+echo "the app answered $code" >&2
+exit 1
+"""
+
+
+def app_version():
+    with open(os.path.join(ROOT, "web/src/core/version.ts")) as f:
+        return "".join(c for c in f.read().split("=", 1)[1] if c.isdigit())
+
+
+def only(found, expected, what):
+    extra = sorted(set(found) - {expected})
+    if extra:
+        raise Failed(f"this Sprite has {what} this script didn't make: {', '.join(extra)}. Remove them, or use another Sprite")
+
+
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None
+
+
+def signed_out(url):
+    """True when a visitor who isn't signed in is sent to Fly's login."""
+    try:
+        r = urllib.request.build_opener(NoRedirects).open(url, timeout=30)
+    except urllib.error.HTTPError as e:
+        r = e
+    except OSError:
+        return False
+    host = urllib.parse.urlsplit(r.headers.get("Location") or "").hostname or ""
+    return 300 <= r.status < 400 and (host == "sprites.dev" or host.endswith(".sprites.dev"))
+
+
+def start(s, origin):
+    # "http" is the service a Sprite's address reaches.
+    s.fly("services", "register", "http", "--port", str(PORT), "--protocol", "http", "--restart", "always", "--",
+          *AS_READER, "serve", "--port", str(PORT), "--origin", origin, "--data", DATA)
+    s.fly("services", "restart", "http")
+    s.sh(HEALTHY, app_version())
+
+
+def deploy(s, create, schedule, say):
+    commit, binary, digest = build()
+    say(f"Built {commit}, sha256 {digest}")
+    if create:
+        run(["fly", "sprites", "create", s.name, "--skip-console"])
+        say(f"Created the Sprite {s.name}")
+
+    info = s.json("info")
+    origin = info["url"].rstrip("/")
+    # These also fail on Sprites 1, which has no automations.
+    services = s.json("services", "list")["services"]
+    only(services, "http", "services")
+    only([a["name"] for a in s.json("automations", "list")["automations"]], "fetch", "automations")
+    exposure = (services.get("http") or {}).get("exposure", "authenticated")
+    if exposure != "authenticated":
+        raise Failed("this Sprite's address is not private. Run: fly sprites config update --url-auth sprite --sprite " + s.name)
+
+    s.fly("checkpoint", "create", "--comment", f"before {commit}")
+    say("Saved a checkpoint")
+    upload = f"/tmp/yarrmatey-{commit}"
+    s.fly("file", "push", binary, upload)
+    s.sh(PREPARE)
+    s.sh(INSTALL, commit, digest, upload)
+    before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
+    s.sh(SWITCH, commit)
+    try:
+        start(s, origin)
+    except Failed as e:
+        if not before:
+            raise
+        say(f"The new version didn't start, so going back to {before}")
+        s.sh(SWITCH, before)
+        start(s, origin)
+        raise Failed(f"{e}. {before} is running again") from None
+    say("The app is running")
+
+    s.fly("automations", "create", "fetch", "--cron", schedule, "--exec", "--timeout", "30m", "--after", "sleep_if_woken", "--",
+          *AS_READER, "fetch", "--mode", "daily", "--data", DATA)
+    say(f"Feeds are checked at {schedule} UTC")
+
+    addresses = {origin} | {v["public_url"].rstrip("/") for v in s.json("services", "list")["services"].values() if v.get("public_url")}
+    for a in sorted(addresses):
+        for path in ("/", "/api/sync"):
+            if not signed_out(a + path):
+                raise Failed(f"a visitor who isn't signed in to Fly did not get the login page at {a}{path}. Check that the Sprite is private")
+    say("Visitors who aren't signed in are sent to Fly's login")
+    say(f"Done: {origin}")
+
+
+def restore(s, checkpoint, say):
+    s.fly("restore", checkpoint, "--yes")
+    # Phones must notice that the data went back in time.
+    for wait in (1, 2, 4, 8, 16, 0):
+        try:
+            s.sh('"$@"', *AS_READER, "new-epoch", "--data", DATA)
+            break
+        except Failed:
+            if not wait:
+                raise
+            time.sleep(wait)
+    s.fly("services", "restart", "http")
+    s.sh(HEALTHY, app_version())
+    say(f"Restored {checkpoint}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("sprite")
+    p.add_argument("--create", action="store_true")
+    p.add_argument("--hourly", action="store_true")
+    p.add_argument("--restore", metavar="CHECKPOINT")
+    a = p.parse_args()
+    say = lambda m: print(m, flush=True)
+    try:
+        if a.restore:
+            restore(Sprite(a.sprite), a.restore, say)
+        else:
+            deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say)
+    except Failed as e:
+        sys.exit(f"Not deployed: {e}.")
+
+
+if __name__ == "__main__":
+    main()

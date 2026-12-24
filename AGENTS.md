@@ -21,7 +21,7 @@ its owner).
 
 ## Working here
 
-- `make check` runs everything CI does. `make run` serves the app at
+- `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at
   http://localhost:8080.
 - Write the failing test first.
 - Raise `clean.Version` when the cleaner's output changes.
