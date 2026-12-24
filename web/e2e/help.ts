@@ -4,6 +4,15 @@ export async function start(page: Page, profile = 'small', path = '/') {
   await page.request.get('/test/reset?profile=' + profile)
   await page.goto(path)
   if (profile !== 'empty') await expect(page.locator('li[data-feed]').first()).toBeVisible({ timeout: 15000 })
+  // The first sync arrives in parts. Wait until rows stop moving.
+  await page.evaluate(async () => {
+    const at = () => [...document.querySelectorAll('#sources section, #sources li')].map(e => Math.round(e.getBoundingClientRect().y)).join()
+    for (let last = '', same = 0; same < 6; await new Promise(requestAnimationFrame)) {
+      const now = at()
+      same = now === last ? same + 1 : 0
+      last = now
+    }
+  })
 }
 
 /** A real touch drag, so browser gesture rules apply. */

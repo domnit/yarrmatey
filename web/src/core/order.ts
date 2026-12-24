@@ -1,20 +1,28 @@
 import type { Feed, Section } from './types.ts'
 
-export interface Group { section: Section | null; feeds: Feed[] }
+/** `shown` of the feeds come first; the rest wait behind "12 more". */
+export interface Group { section: Section | null; feeds: Feed[]; shown: number }
 
 export const isBold = (f: Feed) => f.unread > 0 && !f.muted
 
-const byRow = (a: Feed, b: Feed) => Number(isBold(b)) - Number(isBold(a)) || b.latestId - a.latestId || a.id - b.id
+/** Unread, or so new that it has never had a post. */
+const inSight = (f: Feed) => isBold(f) || !f.latestId
+
+const byRow = (a: Feed, b: Feed) => Number(inSight(b)) - Number(inSight(a)) || b.latestId - a.latestId || a.id - b.id
 
 /** The source list: sections in their own order, then sources without one. */
 export function groupFeeds(feeds: Feed[], sections: Section[]): Group[] {
   const live = sections.filter(s => !s.deleted).sort((a, b) => a.position - b.position || (a.name < b.name ? -1 : 1))
-  const groups = new Map<string, Group>(live.map(s => [s.id, { section: s, feeds: [] }]))
-  const other: Group = { section: null, feeds: [] }
+  const groups = new Map<string, Group>(live.map(s => [s.id, { section: s, feeds: [], shown: 0 }]))
+  const other: Group = { section: null, feeds: [], shown: 0 }
   for (const f of feeds) if (!f.deletedAt && !f.erased) (groups.get(f.section ?? '') ?? other).feeds.push(f)
   const all = [...groups.values()]
   if (other.feeds.length || !all.length) all.push(other)
-  for (const g of all) g.feeds.sort(byRow)
+  for (const g of all) {
+    g.feeds.sort(byRow)
+    g.shown = g.feeds.filter(inSight).length
+    if (g.feeds.length - g.shown === 1) g.shown++ // a row takes no more room than "1 more"
+  }
   return all
 }
 

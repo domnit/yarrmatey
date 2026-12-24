@@ -18,6 +18,19 @@ describe('source list order', () => {
     expect(g[0].section).toBeNull()
     expect(g[0].feeds.map(f => f.id)).toEqual([4, 2, 3, 1])
   })
+  test('each group knows how many to show before the rest', () => {
+    const shown = (fs: Feed[], ss: Section[] = []) => groupFeeds(fs, ss).map(g => g.shown)
+    expect(shown([feed(1, { unread: 1 }), feed(2), feed(3), feed(4, { unread: 2 })])).toEqual([2])
+    expect(shown([feed(1), feed(2), feed(3)])).toEqual([0])
+    // Muted ones wait with the rest, however much they have.
+    expect(shown([feed(1, { unread: 1 }), feed(2, { unread: 5, muted: true }), feed(3)])).toEqual([1])
+    // One left over takes no more room than saying so.
+    expect(shown([feed(1, { unread: 1 }), feed(2)])).toEqual([2])
+    expect(shown([feed(1)])).toEqual([1])
+    // A source that has never had a post is new, so it stays in sight.
+    expect(shown([feed(1), feed(2), feed(3, { latestId: 0 })])).toEqual([1])
+    expect(groupFeeds([feed(1), feed(2), feed(3, { latestId: 0 })], [])[0].feeds.map(f => f.id)).toEqual([3, 2, 1])
+  })
   test('muted sources never move up', () => {
     const g = groupFeeds([feed(1, { unread: 1 }), feed(9, { unread: 5, muted: true })], [])
     expect(g[0].feeds.map(f => f.id)).toEqual([1, 9])

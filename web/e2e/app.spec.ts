@@ -356,6 +356,31 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await expect.poll(markers).toMatchObject({ Daily: 0, Friend: 0 })
 })
 
+test('sources are one line each, with the read ones folded away', async ({ page }) => {
+  await start(page)
+  const heights = await page.locator('li[data-feed]').evaluateAll((es: Element[]) => es.map(e => e.getBoundingClientRect().height))
+  for (const h of heights) { expect(h).toBeGreaterThanOrEqual(44); expect(h).toBeLessThan(50) }
+  await expect(row(page, 'Daily')).not.toContainText('Daily post')
+
+  const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) })
+  await swipe(page, row(page, 'Hostile'), 'right')
+  await swipe(page, row(page, 'Tables'), 'right')
+  await expect(other.locator('li[data-feed]')).toHaveCount(3) // nothing goes while you're looking
+  await page.waitForTimeout(500)
+  await page.reload()
+  const more = other.getByRole('button', { name: '3 more' })
+  await expect(more).toBeVisible()
+  await expect(other.locator('li[data-feed]')).toHaveCount(0)
+  await expect(row(page, 'Daily')).toBeVisible()
+  const at = (await more.boundingBox())!.y
+  await more.tap()
+  await expect(other.locator('li[data-feed]')).toHaveCount(3)
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  expect((await more.boundingBox())!.y).toBeCloseTo(at, 0) // still under the finger
+  await more.tap()
+  await expect(other.locator('li[data-feed]')).toHaveCount(0)
+})
+
 test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
   await start(page)
   const menu = (n: string, what: string) => row(page, n).getByLabel(/^Options/).tap().then(() => page.locator('.layer:not(.leaving) .sheet').getByText(what, { exact: true }).tap())
@@ -363,7 +388,7 @@ test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
   await expect(row(page, 'Daily').locator('.row')).toHaveClass(/muted/)
   await menu('Friend', 'Move to section')
   await page.locator('.layer:not(.leaving) .sheet').getByText('News', { exact: true }).tap()
-  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).locator('li[data-feed]')).toHaveCount(3)
+  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).getByRole('button')).toContainText(['Catch up', 'Friend', '2 more'].map(t => new RegExp(t)))
   await menu('Friend', 'Unsubscribe')
   await expect(row(page, 'Friend')).toHaveCount(0)
   await undo(page).tap()

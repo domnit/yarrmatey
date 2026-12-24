@@ -20,7 +20,7 @@ export const engine = new Proxy({} as Api, {
     }),
 })
 
-export interface Row { section: Section | null; ids: number[] }
+export interface Row { section: Section | null; ids: number[]; shown: number }
 
 export const state = {
   ready: false,
@@ -66,7 +66,7 @@ export function onFeeds(f: (ids: Set<number>, remote: boolean) => void) {
 /** Sorts the list afresh. Called only when rows may move. */
 export function adopt() {
   state.pending.clear()
-  state.layout = groupFeeds([...state.feeds.values()], state.sections).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id) }))
+  state.layout = groupFeeds([...state.feeds.values()], state.sections).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id), shown: g.shown }))
   changed()
   preload()
 }
