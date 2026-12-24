@@ -191,6 +191,11 @@ test.describe('reading', () => {
     expect(await opened(page)).toEqual(['https://example.com/5'])
     await expect(layer).toHaveCount(0)
 
+    await expect(list.getByRole('button', { name: 'Show more' })).toHaveCount(0) // nothing opens in the list
+    await saved.getByRole('button', { name: /^This is the text/ }).press('Enter') // without a finger too
+    await expect(page.locator('.layer .html')).toBeVisible()
+    await page.goBack()
+    await expect(page.locator('.layer')).toHaveCount(0)
     await saved.locator('.excerpt').tap()
     const post = layer.locator('article')
     await expect(post.locator('.html')).toContainText('A second paragraph.')

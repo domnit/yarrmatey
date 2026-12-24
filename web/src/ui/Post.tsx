@@ -100,6 +100,8 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if ((e.target as HTMLElement).closest('a, button, audio, video') || open || !longer) return
     void turn(true)
   }
+  // With no "Show more" to press, the text itself is the button.
+  const opens = onOpen && { role: 'button' as const, tabIndex: 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   return (
     <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '')} data-item={item.id}>
@@ -108,7 +110,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
         <div class="text">
           <h3><button type="button" class="plain" onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button></h3>
           <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
-          {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt">{item.excerpt}</p>}
+          {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
         <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} onClick={() => onMenu(item)} />
@@ -120,7 +122,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
             </div>
           </div>
         )}
-        {(longer || open) && !alone && (
+        {(longer || open) && !alone && !onOpen && (
           <div class="ends">
             <button type="button" class="more" aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
           </div>
