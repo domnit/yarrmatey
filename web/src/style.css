@@ -111,6 +111,7 @@ article:not(.unread) h3 { color: var(--quiet); }
 .updated { width: 100%; flex: none; }
 
 /* A post's text */
+.waiting { min-height: 100svh; } /* room to scroll to it before the text arrives */
 .post h3 svg { width: .95em; height: .95em; margin-left: 5px; vertical-align: -.1em; color: var(--quiet); }
 .body { flex: 0 0 100%; min-width: 0; padding: 6px 16px 0 0; font-size: .9375rem; }
 .open .body { font-size: 1.0625rem; line-height: 1.5; padding-top: 10px; max-width: 42rem; animation: appear var(--ease); }

@@ -5,10 +5,11 @@ import { push } from './nav.ts'
 import { openMenu, pickSection, prompt, undo } from './parts.tsx'
 import { act, engine, state } from './store.ts'
 
-export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list', onClose?: () => void) {
+/** `item` opens the feed at that post, already open, instead of at the New line. */
+export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list', onClose?: () => void, item?: number) {
   if (screen === 'list') void act({ type: 'event', feed: id, action: 'opened', screen })
   const close = { run: () => {} }
-  push(() => <FeedView id={id} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
+  push(() => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
 }
 
 const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker })

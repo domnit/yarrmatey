@@ -26,7 +26,7 @@ export async function offerKeep(v: Visit) {
   }, KEEP_BAR)
 }
 
-export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void) => void }) {
+export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave: (f: () => void) => void }) {
   const s = useStore()
   const feed = s.feeds.get(id)
   const box = useRef<HTMLDivElement>(null)
@@ -95,7 +95,7 @@ export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void)
     const el = box.current!
     if (!items) return
     if (!opened.current) {
-      const line = el.querySelector<HTMLElement>('.newline')
+      const line = (at && el.querySelector<HTMLElement>(`[data-item="${at}"]`)) || el.querySelector<HTMLElement>('.newline')
       el.scrollTop = line ? line.offsetTop - 8 : el.scrollHeight
       opened.current = true
       if (older && el.scrollTop < 400) loadOlder()
@@ -206,7 +206,7 @@ export function FeedView({ id, onLeave }: { id: number; onLeave: (f: () => void)
         {items?.map(i => (
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
-            <Post item={i} unread={i.id > line} saved={s.saved.has(i.id)} hint={hints[Number(s.saved.has(i.id))]} onRead={actions.read} onMenu={actions.menu} />
+            <Post item={i} start={i.id === at} unread={i.id > line} saved={s.saved.has(i.id)} hint={hints[Number(s.saved.has(i.id))]} onRead={actions.read} onMenu={actions.menu} />
           </Fragment>
         ))}
         {items && !newer && (

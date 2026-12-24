@@ -5,7 +5,7 @@ import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
-import { Header, Icon, itemMenu, openOriginal, SiteIcon } from './parts.tsx'
+import { Header, Icon, itemMenu, SiteIcon } from './parts.tsx'
 import { act, engine, state, useStore } from './store.ts'
 
 interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; event?: Promise<string> }
@@ -99,11 +99,11 @@ export function CatchUp({ section, name, shown = true }: { section?: string; nam
     }
     next(c, speed)
   }
-  const open = () => {
+  const open = (item?: Item) => {
     if (!feed) return
     const c: Choice = { id: feed.id, at: deck.at, kind: 'opened', marker: feed.marker, prev: feed.prevMarker }
     if (!deck.browse) c.event = act({ type: 'event', feed: feed.id, action: 'opened', screen: 'catchup' })
-    openFeed(feed.id, 'catchup', () => next(c))
+    openFeed(feed.id, 'catchup', () => next(c), item?.id)
   }
   const undo = () => {
     const c = deck.choices.at(-1)
@@ -176,7 +176,7 @@ export function CatchUp({ section, name, shown = true }: { section?: string; nam
   )
 }
 
-function Card({ feed: now, open, browse, gone }: { feed: Feed; open: () => void; browse: boolean; gone: boolean }) {
+function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Item) => void; browse: boolean; gone: boolean }) {
   const [items, setItems] = useState<Item[]>([])
   const kept = useRef(now)
   if (!gone) kept.current = now // a card on its way out doesn't change
@@ -192,20 +192,20 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: () => void;
   return (
     <>
       <div class="scroll" ref={text}>
-      <button type="button" class="title" onClick={open} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id) }}>
+      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id) }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>
       <ul class="headlines">
         {items.map(i => (
           <li key={i.id}>
-            <button type="button" onClick={browse && i.link ? () => openOriginal(i.link!) : open} onContextMenu={e => { e.preventDefault(); itemMenu(i, 'catchup') }}>
+            <button type="button" onClick={() => open(i)} onContextMenu={e => { e.preventDefault(); itemMenu(i, 'catchup') }}>
               <span class="headline">{i.title || i.excerpt?.slice(0, 80) || 'Untitled'}</span>
               {i.title && i.excerpt && <span class="excerpt">{i.excerpt}</span>}
             </button>
           </li>
         ))}
       </ul>
-      {more > 0 && <button type="button" class="pull" onClick={open}>{more} more</button>}
+      {more > 0 && <button type="button" class="pull" onClick={() => open()}>{more} more</button>}
       </div>
       {browse ? <Stamps right="Next" left="Next" /> : <Stamps right="Mark read" left="Skip" note="Stays unread" />}
     </>

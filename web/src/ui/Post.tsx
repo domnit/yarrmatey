@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import { memo } from 'preact/compat'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ago } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { slideFrom, spots } from './gestures.ts'
@@ -33,6 +33,8 @@ export interface PostProps {
   saved?: boolean
   /** Where it's from, when the list doesn't say. */
   from?: string
+  /** Starts open, because this is the one that was asked for. */
+  start?: boolean
   /** Always start closed, however short. */
   brief?: boolean
   hint: ComponentChildren
@@ -43,14 +45,18 @@ export interface PostProps {
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, brief, hint, onRead, onMenu }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start, brief, hint, onRead, onMenu }: PostProps) {
   const short = !brief && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!start)
   const [html, setHtml] = useState<string | null | undefined>(item.html)
   const [cut, setCut] = useState(false)
   const root = useRef<HTMLElement>(null)
   const clip = useRef<HTMLDivElement>(null)
   const from0 = useRef<Map<Element, number> | null>(null)
+
+  useEffect(() => {
+    if (start && html === undefined) void engine.body(item.feed, item.id).catch(() => null).then(setHtml)
+  }, [])
 
   // Pictures can make even a short post tall, whenever they arrive.
   useLayoutEffect(() => {
@@ -89,7 +95,7 @@ export const Post = memo(function Post({ item, unread, saved, from, brief, hint,
   }
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   return (
-    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? ' open' : longer ? ' longer' : '')} data-item={item.id}>
+    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '')} data-item={item.id}>
       {hint}
       <div class="post" onClick={tap}>
         <div class="text">
@@ -103,7 +109,7 @@ export const Post = memo(function Post({ item, unread, saved, from, brief, hint,
           <div class="body">
             {item.attachUrl && <Attachment item={item} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
-              {html ? <Html html={html} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : null}
+              {html ? <Html html={html} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>
           </div>
         )}

@@ -267,6 +267,25 @@ test.describe('catch up', () => {
     await expect(page.locator('.layer .end')).toBeVisible()
   })
 
+  test('tapping a headline opens the feed at that post, already open', async ({ page }) => {
+    await start(page)
+    await tab(page, 'Catch up')
+    while (await card(page).locator('h2').textContent() !== 'Tables') {
+      await page.getByRole('button', { name: 'Skip' }).tap()
+      await page.waitForTimeout(300)
+    }
+    await card(page).locator('.headlines button', { hasText: 'Tables post 3' }).tap()
+    const post = page.locator('.feed article', { hasText: 'Tables post 3' })
+    await expect(post.locator('.html')).toContainText('More words.')
+    await page.waitForTimeout(300)
+    const top = (await feedBox(page).boundingBox())!.y
+    expect((await post.boundingBox())!.y - top).toBeLessThan(20)
+    expect((await post.boundingBox())!.y - top).toBeGreaterThanOrEqual(0)
+    await expect(page.locator('.feed article.open')).toHaveCount(1)
+    await page.goBack() // and coming back moves on, as before
+    await expect(card(page).locator('h2')).not.toHaveText('Tables')
+  })
+
   test('a deck of one ends too, and can be undone', async ({ page }) => {
     await start(page)
     await page.getByLabel(/^Catch up on People/).tap()
