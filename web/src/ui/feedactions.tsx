@@ -60,12 +60,13 @@ export const mute = (f: Feed) => void act({ type: 'mute', feed: f.id, on: !f.mut
 export const rename = (f: Feed) => prompt('Rename source', nameOf(f), name => void act({ type: 'rename', feed: f.id, name }))
 export const settings = (id: number) => push(() => <SourceSettings id={id} />)
 
-export function feedMenu(id: number) {
+/** `from` is where it was asked for, which decides what the arrows do there. */
+export function feedMenu(id: number, from: 'list' | 'card' | 'feed' = 'list') {
   const f = state.feeds.get(id)
   if (!f) return
   openMenu(nameOf(f), [
-    f.unread > 0 && { label: 'Mark read', run: () => markRead(f) },
-    f.prevMarker < f.marker && { label: 'Put last batch back to unread', run: () => markUnread(f) },
+    f.unread > 0 && { label: 'Mark read', key: from !== 'feed' && '→', run: () => markRead(f) },
+    f.prevMarker < f.marker && { label: 'Put last batch back to unread', key: from === 'list' && '←', run: () => markUnread(f) },
     { label: 'Refresh', run: () => void engine.refresh('manual', id) },
     { label: 'Move to section', run: () => pickSection(id) },
     { label: f.muted ? 'Unmute' : 'Mute', run: () => mute(f) },

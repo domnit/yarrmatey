@@ -6,7 +6,8 @@ import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
-import { useKeys } from './keys.ts'
+import { UNDO } from './KeyList.tsx'
+import { tip, useKeyed, useKeys } from './keys.ts'
 import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, takeBack } from './parts.tsx'
 import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
@@ -85,6 +86,7 @@ function comeBack(el: HTMLElement, side: Side) {
 /** Everything, or one section; the same screen either way. */
 export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {
   const s = useStore()
+  useKeyed()
   const [deck, setDeck] = useState<Deck>(() => deal(section))
   const box = useRef<HTMLDivElement>(null)
   const cards = useRef(new Map<number, HTMLElement>()).current
@@ -171,7 +173,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   useKeys(box, () => ({
     ArrowRight: () => choose('read', 'right'), ArrowLeft: () => choose('skipped', 'left'),
     ArrowDown: () => line(1), ArrowUp: () => line(-1), j: () => line(1), k: () => line(-1),
-    Enter: () => open(), m: !!feed && (() => feedMenu(feed.id)), undo: () => { if (!takeBack()) undo() },
+    Enter: () => open(), m: !!feed && (() => feedMenu(feed.id, 'card')), undo: () => { if (!takeBack()) undo() },
   }))
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
@@ -180,7 +182,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       {name !== undefined ? <Header title={name} /> : <header class="bar"><h1>Catch up</h1></header>}
       <div class="deckbar">
         <span>{!over && deck.ids.length > 0 && `${deck.at + 1} of ${deck.ids.length}`}</span>
-        <button type="button" class="link" onClick={undo} disabled={!deck.choices.length}>Undo</button>
+        <button type="button" class="link" title={tip('Undo', UNDO)} onClick={undo} disabled={!deck.choices.length}>Undo</button>
       </div>
       <div class="deck" ref={box}>
         {!feed && (
@@ -209,8 +211,8 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       </div>
       {feed && (
         <div class="choices">
-          <button type="button" data-to="left" onClick={() => choose('skipped', 'left')}><Icon name="toLeft" />{deck.browse ? 'Next' : 'Skip'}</button>
-          {!deck.browse && <button type="button" data-to="right" onClick={() => choose('read', 'right')}>Mark read<Icon name="toRight" /></button>}
+          <button type="button" data-to="left" title={tip(deck.browse ? 'Next' : 'Skip', '←')} onClick={() => choose('skipped', 'left')}><Icon name="toLeft" />{deck.browse ? 'Next' : 'Skip'}</button>
+          {!deck.browse && <button type="button" data-to="right" title={tip('Mark read', '→')} onClick={() => choose('read', 'right')}>Mark read<Icon name="toRight" /></button>}
         </div>
       )}
     </div>
@@ -238,7 +240,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   return (
     <>
       <div class="scroll" ref={text} onClick={e => { if (!(e.target as Element).closest('button')) open() }}>
-      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id) }}>
+      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id, 'card') }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>
       <ul class="headlines">

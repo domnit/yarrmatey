@@ -262,6 +262,13 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 0 12px; backg
 .list small { display: block; color: var(--quiet); font-size: .8125rem; }
 .list .quiet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+kbd { font: inherit; color: var(--quiet); white-space: pre; }
+.sheet button:has(kbd) { display: flex; align-items: center; justify-content: space-between; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0 48px; }
+.keys dl { margin: 0; }
+.keys dl div { display: flex; gap: 16px; padding: 5px 0; font-size: .9375rem; }
+.keys dt { flex: none; width: 92px; font-weight: 600; white-space: pre; }
+.keys dd { margin: 0; color: var(--quiet); }
 .list select { width: auto; max-width: 45%; }
 .list input[type=file] { max-width: 48%; font-size: .8125rem; }
 fieldset { border: 0; padding: 0; }

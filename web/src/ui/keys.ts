@@ -38,6 +38,9 @@ export function useKeyed(): boolean {
   return w || keyed
 }
 
+/** What pointing at something says: what it does, and its key. */
+export const tip = (label: string, key?: string) => (wide.matches || keyed ? (key ? `${label} (${key})` : label) : undefined)
+
 const reachable = (el: Element | null | undefined) => !!el?.isConnected && !el.closest('[inert]') && el.getClientRects().length > 0
 const typing = (el: Element) => el.matches('textarea, select, input:not([type=checkbox], [type=radio], [type=file])')
 const again = new Set(['j', 'k', 'ArrowDown', 'ArrowUp']) // what holding a key down repeats

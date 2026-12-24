@@ -3,6 +3,8 @@ import { ago, errorText, fullDate } from '../core/format.ts'
 import { nameOf, type Feed } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { mute, rename, unsubscribe } from './feedactions.tsx'
+import { showKeys } from './KeyList.tsx'
+import { useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
 import { canShare, Header, newSection, pickSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
@@ -61,6 +63,7 @@ export async function download(backup: boolean) {
 
 export function AppSettings() {
   const s = useStore()
+  const keyed = useKeyed()
   const [report, setReport] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [openIn, setOpenIn] = usePref('openIn')
@@ -90,7 +93,9 @@ export function AppSettings() {
       <Header title="Settings" />
       <div class="scroll form">
         <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
-        <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button></div>
+        <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
+          {keyed && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
+        </div>
         {canShare && (
           <>
             <h2>Reading</h2>

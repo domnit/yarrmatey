@@ -4,6 +4,7 @@ import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
 import { nextFeed } from './ui/feedactions.tsx'
 import { keepFocus, moved, nowOpen, useKeys } from './ui/keys.ts'
+import { showKeys } from './ui/KeyList.tsx'
 import { Layer } from './ui/Layer.tsx'
 import { goTab, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar, takeBack } from './ui/parts.tsx'
@@ -24,7 +25,7 @@ function App() {
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: () => goTab(1), 2: () => goTab(2),
-    r: () => { if (!state.status.refreshing) refreshAll() }, undo: takeBack,
+    r: () => { if (!state.status.refreshing) refreshAll() }, undo: takeBack, '?': showKeys,
   }), 'anywhere')
   useEffect(() => keepFocus(document.getElementById('app')!), [])
   const first = useRef(true)

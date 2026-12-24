@@ -210,9 +210,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   latest.current = look
   const turn = (item: Item): MenuItem => {
     const f = state.feeds.get(id)
-    if (f && isUnread(f, item.id)) return { icon: 'check', label: 'Mark read', run: () => { reach.asked.delete(item.id); reach.done.delete(item.id); read([item.id]) } }
+    if (f && isUnread(f, item.id)) return { icon: 'check', key: 'u', label: 'Mark read', run: () => { reach.asked.delete(item.id); reach.done.delete(item.id); read([item.id]) } }
     return {
-      icon: 'unread', label: 'Mark unread',
+      icon: 'unread', key: 'u', label: 'Mark unread',
       run: () => {
         reach.asked.add(item.id)
         send() // what was read before this goes first
@@ -259,7 +259,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1)) : undefined
   return (
     <div class="screen" ref={screen}>
-      <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" onClick={() => feedMenu(id)} /></Header>
+      <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" hotkey="m" onClick={() => feedMenu(id, 'feed')} /></Header>
       <div class="scroll feed" ref={box} onScroll={onScroll} onContextMenu={e => {
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { settled, useSwipe } from './gestures.ts'
 import { act, state, useStore } from './store.ts'
+import { tip } from './keys.ts'
 import { back, push } from './nav.ts'
 
 const paths = {
@@ -25,9 +26,9 @@ export function Icon({ name, filled }: { name: keyof typeof paths; filled?: bool
   )
 }
 
-export function IconButton(p: { icon: keyof typeof paths; label: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
+export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
   return (
-    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
+    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
       <Icon name={p.icon} filled={p.filled} />
     </button>
   )
@@ -36,7 +37,7 @@ export function IconButton(p: { icon: keyof typeof paths; label: string; onClick
 export function Header({ title, onTitle, children }: { title: string; onTitle?: () => void; children?: ComponentChildren }) {
   return (
     <header class="bar">
-      <IconButton icon="back" label="Back" onClick={() => back()} />
+      <IconButton icon="back" label="Back" hotkey="Esc" onClick={() => back()} />
       <h1>{onTitle ? <button type="button" class="plain" onClick={onTitle}>{title}</button> : title}</h1>
       {children}
     </header>
@@ -118,7 +119,8 @@ export function takeBack(): boolean {
 
 // --- Menus and prompts ---
 
-export interface MenuItem { label: string; run: () => void; danger?: boolean; icon?: keyof typeof paths; short?: string }
+/** `key` is one that does the same without the menu. */
+export interface MenuItem { label: string; run: () => void; danger?: boolean; icon?: keyof typeof paths; short?: string; key?: string | false }
 
 /** Where the next menu goes in a wide window: at the pointer, or under the
  *  button that was pressed. One that another menu leads to takes its place. */
@@ -151,7 +153,7 @@ export function openMenu(title: string, items: (MenuItem | false | undefined | n
     <Sheet title={title} menu>
       <h2>{title}</h2>
       {items.map(i => i && (
-        <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}</button>
+        <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}{i.key && tip('') !== undefined && <kbd aria-hidden="true">{i.key}</kbd>}</button>
       ))}
       <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
     </Sheet>
@@ -247,9 +249,9 @@ export const canShare = !!navigator.share
 export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, has = state.saved.has(item.id)) => ({
   title: item.title || item.excerpt || 'Post',
   items: [
-    { icon: 'save', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, has) },
-    item.link && { icon: 'copy', label: 'Copy link', run: () => void copy(item.link!) },
-    item.link && { icon: 'open', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
+    { icon: 'save', key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, has) },
+    item.link && { icon: 'copy', key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
+    item.link && { icon: 'open', key: screen === 'feed' && 'o', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
     item.link && { icon: 'share', label: 'Share', run: () => void share(item) },
     extra,
   ].filter(i => !!i) as MenuItem[],

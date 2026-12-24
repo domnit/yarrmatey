@@ -7,7 +7,7 @@ import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
 import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
-import { rowOf, rows as allRows, setStop, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
+import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
@@ -37,8 +37,8 @@ const Row = memo(function Row({ feed: f, wide, here, card, held }: { feed: Feed;
           {f.unread > 0 && <span class="count">{f.unread}</span>}
         </button>
         <span class="tools">
-          {wide && f.unread > 0 && <IconButton icon="check" label={`Mark ${nameOf(f)} read`} onClick={() => markRead(f)} />}
-          <IconButton icon="more" label={`Options for ${nameOf(f)}`} onClick={() => feedMenu(f.id)} />
+          {wide && f.unread > 0 && <IconButton icon="check" label={`Mark ${nameOf(f)} read`} hotkey="→" onClick={() => markRead(f)} />}
+          <IconButton icon="more" label={`Options for ${nameOf(f)}`} hotkey="m" onClick={() => feedMenu(f.id)} />
         </span>
       </div>
     </li>
@@ -88,7 +88,7 @@ function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section
         <h2>{name}</h2>
         {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
       </button>
-      {s && <IconButton icon="more" label={`Options for ${name}`} onClick={() => sectionMenu(s, feeds)} />}
+      {s && <IconButton icon="more" label={`Options for ${name}`} hotkey="m" onClick={() => sectionMenu(s, feeds)} />}
     </div>
   )
 }
@@ -141,7 +141,7 @@ async function update() {
 const Places = ({ row }: { row: string }) => (
   <div class="places">
     {([['catch', 'Catch up', 'deck'], ['later', 'Read later', 'save']] as const).map(([key, name, icon], i) => (
-      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
+      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} title={tip(name, String(i + 1))} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
     ))}
   </div>
 )
@@ -205,7 +205,7 @@ export const SourceList = memo(function SourceList() {
       <header class="bar">
         <h1>{wide ? 'YarrMatey' : 'Sources'}</h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
-        <IconButton icon="refresh" label="Refresh all" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
+        <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
         <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
       </header>
