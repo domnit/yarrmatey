@@ -100,8 +100,8 @@ export function AppSettings() {
           <>
             <h2>Reading</h2>
             <div class="list">
-              <label><span>Tapping a title</span>
-                <select aria-label="Tapping a title" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
+              <label><span>Tapping a title or link</span>
+                <select aria-label="Tapping a title or link" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
                   <option value="">Opens it</option>
                   <option value="share">Shares it</option>
                 </select></label>

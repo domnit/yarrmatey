@@ -1,4 +1,16 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import { canShare, share } from './parts.tsx'
+import { pref } from './prefs.ts'
+
+/** Shares a tapped link, if that's what tapping a title does. Asking for a new
+ *  tab or window still gets one, and only web addresses can be shared. */
+function tapped(e: MouseEvent) {
+  const a = (e.target as Element).closest('a')
+  if (!a || !/^https?:/.test(a.href) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  if (pref('openIn') !== 'share' || !canShare) return
+  e.preventDefault()
+  void share({ title: a.textContent.trim() || undefined, link: a.href })
+}
 
 /** The only place feed HTML enters the page. The server has cleaned it. */
 export function Html({ html, class: c }: { html: string; class?: string }) {
@@ -29,5 +41,5 @@ export function Html({ html, class: c }: { html: string; class?: string }) {
     }
     ref.current!.replaceChildren(t.content)
   }, [html])
-  return <div ref={ref} class={'html ' + (c ?? '')} />
+  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} />
 }

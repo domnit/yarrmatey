@@ -286,7 +286,7 @@ test.describe('reading', () => {
     expect(await opened(page)).toEqual(['https://example.com/5'])
     await page.goBack()
     await page.getByLabel('Settings', { exact: true }).tap()
-    const choice = page.getByLabel('Tapping a title')
+    const choice = page.getByLabel('Tapping a title or link')
     await expect(choice.locator('option')).toHaveText(['Opens it', 'Shares it'])
     await expect(choice).toHaveValue('')
     await choice.selectOption({ label: 'Shares it' })
@@ -299,6 +299,38 @@ test.describe('reading', () => {
     await page.locator('article', { hasText: 'Friend post 5' }).getByLabel(/Options/).tap()
     await page.locator('.sheet').getByText('Open original').tap() // still what it says
     await expect.poll(() => opened(page)).toEqual(['https://example.com/5'])
+  })
+
+  test('a link in a post does what a title does', async ({ page }) => {
+    await opens(page)
+    await page.addInitScript(() => {
+      (window as any).shared = []
+      navigator.share = async d => { (window as any).shared.push(d) }
+    })
+    const shared = () => page.evaluate(() => (window as any).shared)
+    // Whether the browser is left to follow it. It never does here.
+    const left = (how: { ctrlKey?: boolean } = {}) => page.locator('.feed article .html a').first().evaluate((e: Element, how) => {
+      let left = false
+      addEventListener('click', ev => { left = !ev.defaultPrevented; ev.preventDefault() }, { once: true })
+      e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...how }))
+      return left
+    }, how)
+    await start(page)
+    await open(page, 'Pictures')
+    expect(await left()).toBe(true)
+    expect(await shared()).toEqual([])
+    await page.goBack()
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await page.getByLabel('Tapping a title or link').selectOption({ label: 'Shares it' })
+    await page.goBack()
+    await open(page, 'Pictures')
+    expect(await left()).toBe(false)
+    const link = page.locator('.feed article .html a').first()
+    expect(await shared()).toEqual([{ title: await link.textContent(), url: await link.getAttribute('href') }])
+    expect(await left({ ctrlKey: true })).toBe(true) // a new tab was asked for
+    await link.evaluate((e: Element) => e.setAttribute('href', 'mailto:me@example.com'))
+    expect(await left()).toBe(true)
+    expect(await shared()).toHaveLength(1)
   })
 })
 
