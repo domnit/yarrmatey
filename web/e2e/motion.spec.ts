@@ -287,7 +287,11 @@ test.describe('holding a post', () => {
     const f = await finger(page, 200, at.y)
     return { post, f, y: at.y }
   }
-  const spot = (page: any, name: string) => place(ring(page).getByRole('button', { name }).locator('i'))
+  /** Where a choice comes to rest. It's still on its way there when the ring opens. */
+  const spot = (page: any, name: string) => ring(page).getByRole('button', { name }).evaluate((e: HTMLElement) => {
+    const at = (v: string) => parseFloat(e.style.getPropertyValue(v))
+    return { x: at('left') + at('--x'), y: at('top') + at('--y') }
+  })
 
   test('opens a menu around the finger; sliding to a choice and letting go makes it', async ({ page }) => {
     const { post, f } = await hold(page, 'Friend post 5')
