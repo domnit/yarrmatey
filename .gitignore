@@ -1,0 +1,10 @@
+/reader
+/build/
+/data/
+node_modules/
+/web/test-results/
+/web/playwright-report/
+/internal/webapp/dist/*
+!/internal/webapp/dist/.gitkeep
+*.db
+*.db-*
