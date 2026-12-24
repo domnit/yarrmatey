@@ -1,7 +1,7 @@
 // Small choices that belong to this device alone.
 import { useEffect, useReducer } from 'preact/hooks'
 
-type Key = 'openIn'
+type Key = 'openIn' // 'share', or anything else to open
 
 const now = new Map<Key, string>()
 const listeners = new Set<() => void>()

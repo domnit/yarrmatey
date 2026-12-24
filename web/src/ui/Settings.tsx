@@ -1,11 +1,10 @@
 import { useState } from 'preact/hooks'
 import { ago, errorText, fullDate } from '../core/format.ts'
-import { browsers } from '../core/links.ts'
 import { nameOf, type Feed } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { mute, rename, unsubscribe } from './feedactions.tsx'
 import { back, push } from './nav.ts'
-import { Header, newSection, pickSection, showBar } from './parts.tsx'
+import { canShare, Header, newSection, pickSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { act, changed, engine, state, useStore } from './store.ts'
 
@@ -92,15 +91,14 @@ export function AppSettings() {
       <div class="scroll form">
         <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button></div>
-        {/Android/.test(navigator.userAgent) && (
+        {canShare && (
           <>
             <h2>Reading</h2>
             <div class="list">
-              <label><span>Open posts in<small>Chrome can’t tell which browser is your default, so name it here</small></span>
-                <select aria-label="Open posts in" value={openIn} onChange={e => setOpenIn(e.currentTarget.value)}>
-                  <option value="">Chrome</option>
-                  {browsers.map(([name, app]) => <option key={app} value={app}>{name}</option>)}
-                  <option value="share">Ask each time</option>
+              <label><span>Tapping a title</span>
+                <select aria-label="Tapping a title" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
+                  <option value="">Opens it</option>
+                  <option value="share">Shares it</option>
                 </select></label>
             </div>
           </>

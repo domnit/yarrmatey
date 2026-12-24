@@ -1,12 +1,10 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
-import { intentLink } from '../core/links.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { settled, useSwipe } from './gestures.ts'
 import { act, state, useStore } from './store.ts'
 import { back, push } from './nav.ts'
-import { pref } from './prefs.ts'
 
 const paths = {
   back: 'M15 5l-7 7 7 7', more: 'M12 5.5v.01M12 12v.01M12 18.5v.01', plus: 'M12 5v14M5 12h14',
@@ -196,22 +194,13 @@ export async function copy(link: string) {
 
 export async function share(item: Pick<Item, 'title' | 'link'>) {
   if (!item.link) return
-  if (!navigator.share) return copy(item.link)
+  if (!canShare) return copy(item.link)
   try { await navigator.share({ title: item.title, url: item.link }) } catch { /* cancelled */ }
 }
 
-/** Opens a post in the browser chosen in Settings, or in Chrome's own tab. */
-export function openOriginal(link: string) {
-  const app = pref('openIn')
-  if (app === 'share') return void share({ link })
-  const intent = app && intentLink(link, app)
-  if (!intent) return void window.open(link, '_blank', 'noopener,noreferrer')
-  const a = document.createElement('a')
-  a.href = intent
-  document.body.append(a)
-  a.click()
-  a.remove()
-}
+export const openOriginal = (link: string) => void window.open(link, '_blank', 'noopener,noreferrer')
+
+export const canShare = !!navigator.share
 
 /** What can be done with a post, for the menu and for the ring. */
 export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, has = state.saved.has(item.id)) => ({

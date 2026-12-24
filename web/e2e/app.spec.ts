@@ -216,17 +216,34 @@ test.describe('reading', () => {
     expect(await held('.html p')).toBe(true)
   })
 
-  test('posts can be sent to another browser', async ({ page }) => {
+  test('tapping a title opens the post, or shares it if that was chosen', async ({ page }) => {
     await opens(page)
+    await page.addInitScript(() => {
+      (window as any).shared = []
+      navigator.share = async d => { (window as any).shared.push(d!.url) }
+      if (!localStorage.getItem('openIn')) localStorage.setItem('openIn', 'org.mozilla.firefox') // from when it named a browser
+    })
+    const shared = () => page.evaluate(() => (window as any).shared)
+    const title = page.locator('.feed article h3 button', { hasText: 'Friend post 5' })
     await start(page)
+    await open(page, 'Friend')
+    await title.tap()
+    expect(await opened(page)).toEqual(['https://example.com/5'])
+    await page.goBack()
     await page.getByLabel('Settings', { exact: true }).tap()
-    await page.getByLabel('Open posts in').selectOption({ label: 'Firefox' })
+    const choice = page.getByLabel('Tapping a title')
+    await expect(choice.locator('option')).toHaveText(['Opens it', 'Shares it'])
+    await expect(choice).toHaveValue('')
+    await choice.selectOption({ label: 'Shares it' })
     await page.reload()
     await open(page, 'Friend')
-    const went = page.evaluate(() => new Promise(ok => addEventListener('click', e => { const a = (e.target as Element).closest('a'); if (a?.href.startsWith('intent:')) { e.preventDefault(); ok(a.href) } }, true)))
-    await page.locator('.feed article h3 button', { hasText: 'Friend post 5' }).tap()
-    expect(await went).toMatch(/^intent:\/\/example\.com\/5#Intent;.*package=org\.mozilla\.firefox;/)
+    await title.tap()
+    expect(await shared()).toEqual(['https://example.com/5'])
+    await expect(page.locator('.toast > div')).toHaveCount(0)
     expect(await opened(page)).toEqual([])
+    await page.locator('article', { hasText: 'Friend post 5' }).getByLabel(/Options/).tap()
+    await page.locator('.sheet').getByText('Open original').tap() // still what it says
+    await expect.poll(() => opened(page)).toEqual(['https://example.com/5'])
   })
 })
 

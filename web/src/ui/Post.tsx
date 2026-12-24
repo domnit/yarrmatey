@@ -5,7 +5,8 @@ import { ago } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
-import { Icon, IconButton, openOriginal } from './parts.tsx'
+import { Icon, IconButton, canShare, openOriginal, share } from './parts.tsx'
+import { usePref } from './prefs.ts'
 import { engine } from './store.ts'
 
 const SHORT = 600 // characters; the server counts them
@@ -48,6 +49,7 @@ export interface PostProps {
 export const Post = memo(function Post({ item, unread, saved, from, start, brief, hint, onRead, onMenu }: PostProps) {
   const short = !brief && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(!!start)
+  const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
   const [html, setHtml] = useState<string | null | undefined>(item.html)
   const [cut, setCut] = useState(false)
   const root = useRef<HTMLElement>(null)
@@ -86,7 +88,8 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
   const original = () => {
     if (!item.link) return void turn(!open)
     onRead?.(item, false)
-    openOriginal(item.link)
+    if (shares) void share(item)
+    else openOriginal(item.link)
   }
   const longer = !short || cut
   const tap = (e: MouseEvent) => {
@@ -99,7 +102,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
       {hint}
       <div class="post" onClick={tap}>
         <div class="text">
-          <h3><button type="button" class="plain" onClick={original}>{name}{item.link && <Icon name="open" />}</button></h3>
+          <h3><button type="button" class="plain" onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button></h3>
           <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt">{item.excerpt}</p>}
         </div>

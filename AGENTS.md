@@ -19,6 +19,27 @@ its owner).
   never addresses, network errors or response bodies.
 - Only `internal/platform` talks to Sprites.
 
+## Design
+
+What the owner has asked for. Hold new work to it.
+
+- **The screen shows, it doesn't tell.** No tips, no "pull to refresh", no
+  button that only repeats a gesture. If something needs explaining, change it.
+- **Gestures move the real thing.** It follows the finger, shows what's
+  underneath, and what letting go will do appears as it goes. Until then it can
+  be taken back. Things leave the way they came, or the way they were pushed.
+- **One fluid motion.** Holding, sliding and letting go is a single gesture.
+- **Undo, not "Are you sure?"** Undo puts back exactly what was there.
+- **Read in place.** There is no screen for one post. Long ones start shorter
+  than the display and open where they are. The title goes to the original.
+- **Read means scrolled past.** Opening a source reads nothing, read posts turn
+  grey, and any one can be put back. Catch up can mark a whole source read.
+- **Never move what's being read**, whatever arrives, loads or turns grey.
+- **Oldest first**, in sources and in Catch up.
+- **Dense lists.** One line a source, unread ones showing, the rest folded.
+- **Leave the browser what it does well**, such as its menu on a held picture.
+- **Few settings**, each a plain choice between things people would really pick.
+
 ## Working here
 
 - `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at
@@ -26,8 +47,6 @@ its owner).
 - Write the failing test first.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
-- Nothing on the screen explains how to use it: no tips, no "pull to refresh".
-  Show what a gesture does by moving the real thing.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.
