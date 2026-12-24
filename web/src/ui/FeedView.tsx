@@ -1,15 +1,18 @@
 import { Fragment } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { errorText } from '../core/format.ts'
+import { nextSource } from '../core/order.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
-import { feedMenu, settings } from './feedactions.tsx'
+import { useCurrent } from './current.ts'
+import { feedMenu, openFeed, settings } from './feedactions.tsx'
 import { atEnd, useLift, useSwipe } from './gestures.ts'
-import { Header, Hint, IconButton, itemChoices, itemMenu, save, type MenuItem } from './parts.tsx'
-import { browsersOwn, Post } from './Post.tsx'
+import { Header, Hint, IconButton, itemChoices, itemMenu, save, SiteIcon, type MenuItem } from './parts.tsx'
+import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
+import { useWide } from './wide.ts'
 
 const REST = 1000 // ms at the end before what shows there is read
 
@@ -18,7 +21,9 @@ const hint = <Hint left="save" />
 export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave: (f: () => void) => void }) {
   const s = useStore()
   const feed = s.feeds.get(id)
+  const desk = useWide()
   const box = useRef<HTMLDivElement>(null)
+  const { cur, set: setCur, look: lookCur } = useCurrent(box, desk)
   const screen = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Item[] | null>(null)
   const [older, setOlder] = useState(false)
@@ -116,6 +121,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       const line = (at && el.querySelector<HTMLElement>(`[data-item="${at}"]`)) || el.querySelector<HTMLElement>('.newline') || el.querySelector<HTMLElement>('article.unread')
       put(line ? line.offsetTop - 8 : el.scrollHeight)
       opened.current = true
+      setCur(at ?? items.find(i => i.id > from || isUnread(feed!, i.id))?.id ?? items.at(-1)?.id ?? 0)
       if (older && el.scrollTop < 400) loadOlder()
       look()
     } else if (hold.current) {
@@ -128,6 +134,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         opened.current = false
         put(a.offsetTop - 8)
         opened.current = true
+        setCur(jump.current)
       }
       jump.current = 0
       look()
@@ -177,6 +184,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       const el = box.current
       if (!el) return
       look()
+      lookCur()
       if (older && el.scrollTop < 800) loadOlder()
       if (newer && el.scrollHeight - el.scrollTop - el.clientHeight < 1200) void loadNewer(items!)
     })
@@ -218,12 +226,15 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' })
     },
     menu: (item: Item) => itemMenu(item, 'feed', turn(item)),
+    save: (item: Item) => save(item, 'feed'),
+    turn: (item: Item) => turn(item).run(),
   }).current
 
   if (!feed) return <><Header title="" /><p class="empty">This source is gone.</p></>
   // Opened at one post, the first new one may still be among those above to load.
   const fresher = items?.findIndex(i => i.id > from) ?? -1
   const first = fresher > 0 || !older || !at ? items?.[fresher]?.id : undefined
+  const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1)) : undefined
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" onClick={() => feedMenu(id)} /></Header>
@@ -231,15 +242,17 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
         const item = a && find(a)
-        if (item && !browsersOwn(t)) { e.preventDefault(); if (!byFinger(e)) actions.menu(item) }
+        if (item && ours(e)) { e.preventDefault(); if (!byFinger(e)) actions.menu(item) }
       }}>
         {items && !items.length && <p class="empty">{feed.error ? errorText(feed.error) : 'Nothing here yet.'}</p>}
         {items?.map(i => (
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
-            <Post item={i} start={i.id === at} unread={isUnread(feed, i.id)} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu} />
+            <Post item={i} start={i.id === at} unread={isUnread(feed, i.id)} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu}
+              desk={desk} cur={desk ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
+        {next && <button type="button" class="nextup" onClick={() => openFeed(next.id)}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
       </div>
       {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}
     </div>

@@ -108,3 +108,116 @@ test.describe('side by side', () => {
     await expect(title(page)).toHaveText('Catch up')
   })
 })
+
+test.describe('reading', () => {
+  const post = (page: Page, text: string) => page.locator('.pane:not([inert]) article', { hasText: text })
+  const cur = (page: Page) => page.locator('.pane:not([inert]) article.cur h3')
+  const acts = (page: Page) => page.locator('.pane:not([inert]) article.cur .acts')
+  const feed = (page: Page) => page.locator('.scroll.feed')
+  const read = async (page: Page, name: string) => { await click(page, name); await expect(page.locator('.feed article').first()).toBeVisible(); await page.mouse.move(700, 5) }
+
+  test('posts sit in one readable column in the middle, with the time and buttons beside it', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend')
+    const p = post(page, 'Friend post 4'), text = await box(p.locator('.post')), time = await box(p.locator('time')), buttons = await box(p.locator('.acts .icon').first())
+    expect(text.width).toBe(672)
+    const pane = await feed(page).evaluate(e => { const b = e.getBoundingClientRect(); return b.x + e.clientLeft + e.clientWidth / 2 })
+    expect(Math.abs(text.x + text.width / 2 - pane)).toBeLessThan(2)
+    expect(time.x + time.width).toBeLessThan(text.x)
+    expect(buttons.x).toBeGreaterThan(text.x + text.width)
+    expect(Math.abs((await box(title(page))).x - text.x)).toBeLessThan(2)
+  })
+
+  test('in a smaller window the margins still have room', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 700 })
+    await start(page)
+    await read(page, 'Friend')
+    const p = post(page, 'Friend post 4'), time = await box(p.locator('time')), last = await box(p.locator('.acts .icon').last())
+    expect(time.x).toBeGreaterThan(288)
+    expect(last.x + last.width).toBeLessThan(900)
+  })
+
+  test('one post is current: the first new one, then wherever the pointer goes', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend')
+    await expect(cur(page)).toHaveText(['Friend post 4'])
+    const see = (n: number) => post(page, `Friend post ${n}`).locator('.acts .icon').first().evaluate(e => getComputedStyle(e).opacity)
+    expect([await see(4), await see(5)]).toEqual(['1', '0'])
+    await post(page, 'Friend post 5').hover()
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    expect([await see(4), await see(5)]).toEqual(['0', '1'])
+  })
+
+  test('scrolling carries it along, so it always shows', async ({ page }) => {
+    await start(page)
+    await read(page, 'Daily')
+    await expect(cur(page)).toHaveText(['Daily post 21'])
+    await feed(page).evaluate(e => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 27'))!.offsetTop })
+    await expect(cur(page)).toHaveText(['Daily post 27'])
+  })
+
+  test('its buttons save it, copy its link, and turn it read and back', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await start(page)
+    await read(page, 'Daily')
+    const p = post(page, 'Daily post 21')
+    await acts(page).getByLabel('Save to Read later').click()
+    await expect(acts(page).getByLabel('Remove from Read later')).toBeVisible()
+    await acts(page).getByLabel('Copy link').click()
+    await expect(page.locator('.toast')).toContainText('Link copied')
+    await acts(page).getByLabel('Mark read').click()
+    await expect(p).not.toHaveClass(/unread/)
+    await acts(page).getByLabel('Mark unread').click()
+    await expect(p).toHaveClass(/unread/)
+    await post(page, 'Daily post 22').hover()
+    await expect(p.getByLabel('Remove from Read later')).toHaveCSS('opacity', '1') // what's saved says so
+    await expect(p.getByLabel('Copy link')).toHaveCSS('opacity', '0')
+  })
+
+  test('the buttons stay beside a long post', async ({ page }) => {
+    await start(page)
+    await read(page, 'Tables')
+    const p = post(page, 'Tables post 2')
+    await p.getByText('Show more').click()
+    await expect(p).toHaveClass(/open/)
+    await page.setViewportSize({ width: 1440, height: 420 })
+    await p.evaluate((e: HTMLElement) => { e.closest('.scroll')!.scrollTop = e.offsetTop + 200 })
+    await expect(p.locator('.acts .icon').first()).toBeInViewport()
+    expect((await box(p.locator('.acts .icon').first())).y).toBeLessThan(80)
+  })
+
+  test('a title is a link to the original, for all a browser does with links', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend')
+    const link = post(page, 'Friend post 4').locator('h3 a')
+    await expect(link).toHaveAttribute('href', 'https://example.com/4')
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', /noopener/)
+  })
+
+  test('after the last post comes the next source with something new', async ({ page }) => {
+    await start(page)
+    await read(page, 'Daily')
+    await expect(page.locator('.nextup')).toHaveCount(0) // more of this one is still to load
+    await read(page, 'Friend')
+    await expect(page.locator('.nextup')).toHaveText(/Hostile\s*2/)
+    await page.locator('.nextup').click()
+    await expect(title(page)).toHaveText('Hostile')
+    await expect(page.locator('.layer')).toHaveCount(1)
+  })
+
+  test('saved posts read the same way, and one opens beside the list', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend')
+    await acts(page).getByLabel('Save to Read later').click()
+    await page.locator('.side').getByText('Read later').click()
+    await expect(cur(page)).toHaveText(['Friend post 4'])
+    await expect(acts(page).getByLabel('Mark read')).toHaveCount(0)
+    await post(page, 'Friend post 4').locator('.excerpt').click()
+    await expect(title(page)).toHaveText('Friend')
+    await expect(post(page, 'Friend post 4').locator('.body')).toBeVisible()
+    await page.locator('.layer:not(.leaving)').getByLabel('Back').click()
+    await acts(page).getByLabel('Remove from Read later').click()
+    await expect(page.locator('.pane:not([inert]) .empty')).toBeVisible()
+  })
+})

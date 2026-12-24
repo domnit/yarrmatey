@@ -308,4 +308,39 @@ fieldset { border: 0; padding: 0; }
   .side .main:hover { background: none; }
   .side .places .main:hover { background: var(--press); }
   .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
+
+  /* What's read is one column in the middle of the pane: 42rem, or less if the margins need it. */
+  .pane { --left: max(92px, 50% - 21rem); --right: max(136px, 50% - 21rem); }
+  .pane .bar, .pane > .scroll, .pane > .screen > .scroll { scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
+  .pane .bar { overflow: hidden; padding: 0; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); }
+  .pane .bar h1 { grid-column: 2; grid-row: 1; padding-left: 0; }
+  .pane .bar .icon { width: 32px; height: 32px; min-height: 0; min-width: 0; border-radius: 6px; }
+  .pane .bar .icon:first-child { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 12px; }
+  .pane .bar h1 + .icon { grid-column: 3; margin-left: 14px; }
+  .icon:hover { background: var(--here); color: var(--ink); }
+  .pane article.swipe { border: 0; overflow: clip; padding: 0 var(--right) 0 var(--left); }
+  .pane .hint { inset-inline: 0; }
+  .pane .post { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+  .pane .post h3 .plain { display: inline; width: auto; padding: 0; margin: 0; color: inherit; text-decoration: none; }
+  .pane .post h3 .plain:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .pane .post h3 { font-weight: 700; }
+  .pane .meta time { position: absolute; right: calc(100% + 20px); top: 18px; line-height: 1.3; }
+  .cur .meta time { color: var(--ink); }
+  .pane .body, .pane .ends { padding-right: 0; }
+  .pane .ends { margin-bottom: -8px; }
+  .pane .ends button { min-height: 32px; }
+  .pane .ends button:hover { color: var(--ink); }
+  .acts { position: absolute; inset: 0 auto 0 calc(100% + 14px); }
+  .acts > div { position: sticky; top: 8px; display: flex; padding-top: 10px; }
+  .post .acts .icon { width: 32px; height: 32px; min-height: 0; min-width: 0; margin: 0; border-radius: 6px; opacity: 0; }
+  .acts svg { width: 20px; height: 20px; }
+  .post .acts :is(.on, :focus-visible), .cur .acts .icon { opacity: 1; }
+  .pane .newline { height: 32px; padding: 0 var(--right) 0 var(--left); position: relative; }
+  .pane .newline::before { order: 1; }
+  .pane .newline span { position: absolute; right: calc(100% - var(--left) + 20px); }
+  .nextup { display: flex; align-items: center; gap: 10px; width: calc(100% - var(--left) - var(--right) + 24px); margin: 14px 0 0 calc(var(--left) - 12px); padding: 0 12px; border-radius: 6px; }
+  .nextup:hover { background: var(--press); }
+  .nextup .site { width: 20px; height: 20px; font-size: .6875rem; }
+  .pane .form { padding-inline: var(--left) var(--right); }
+  .toast { left: calc(var(--list) + 12px); bottom: 20px !important; transform: none !important; }
 }

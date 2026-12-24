@@ -25,9 +25,9 @@ export function Icon({ name, filled }: { name: keyof typeof paths; filled?: bool
   )
 }
 
-export function IconButton(p: { icon: keyof typeof paths; label: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean }) {
+export function IconButton(p: { icon: keyof typeof paths; label: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
   return (
-    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} onClick={p.onClick} disabled={p.disabled}>
+    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
       <Icon name={p.icon} filled={p.filled} />
     </button>
   )

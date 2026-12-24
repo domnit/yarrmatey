@@ -39,3 +39,12 @@ export function surface<R extends { ids: number[]; shown: number }>(row: R, id: 
   ids.splice(to, 0, id)
   return { ...row, ids, shown: row.shown + 1 }
 }
+
+/** The next source down the list with something new, or up it, and round from
+ *  one end to the other. None is 0. */
+export function nextSource(layout: { ids: number[] }[], feeds: Map<number, Feed>, from: number, way: 1 | -1): number {
+  const ids = layout.flatMap(g => g.ids)
+  if (way < 0) ids.reverse()
+  const at = ids.indexOf(from)
+  return [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))].find(id => { const f = feeds.get(id); return f && isBold(f) }) ?? 0
+}

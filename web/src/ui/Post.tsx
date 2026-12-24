@@ -5,9 +5,11 @@ import { ago } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
-import { Icon, IconButton, canShare, openOriginal, share } from './parts.tsx'
+import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
 import { usePref } from './prefs.ts'
+import { byFinger } from './Ring.tsx'
 import { engine } from './store.ts'
+import { wide } from './wide.ts'
 
 const SHORT = 600 // characters; the server counts them
 
@@ -28,6 +30,10 @@ function Thumb({ src }: { src: string }) {
  *  picture's description. */
 export const browsersOwn = (el: Element) => !!el.closest('img, audio, video, .html a')
 
+/** Whether a menu asked for on a post is the app's to show. A mouse has the
+ *  post's buttons beside it, so in a wide window it gets the browser's menu. */
+export const ours = (e: MouseEvent) => !browsersOwn(e.target as Element) && (!wide.matches || byFinger(e))
+
 export interface PostProps {
   item: Item | Saved
   unread?: boolean
@@ -44,11 +50,17 @@ export interface PostProps {
   /** Runs when the text opens (true) or closes, and when the original opens. */
   onRead?: (item: Item, inline: boolean) => void
   onMenu: (item: Item) => void
+  /** Beside the source list, the time and the buttons are in the margins. */
+  desk?: boolean
+  /** Whether it's the current one. Only that one is on the way of Tab. */
+  cur?: boolean
+  onSave?: (item: Item) => void
+  onTurn?: (item: Item) => void
 }
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onRead, onMenu }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onRead, onMenu, desk, cur, onSave, onTurn }: PostProps) {
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(start || !!alone)
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
@@ -100,20 +112,33 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if ((e.target as HTMLElement).closest('a, button, audio, video') || open || !longer) return
     void turn(true)
   }
+  const tab = cur === undefined || cur ? undefined : -1
   // With no "Show more" to press, the text itself is the button.
-  const opens = onOpen && { role: 'button' as const, tabIndex: 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
+  const opens = onOpen && { role: 'button' as const, tabIndex: tab ?? 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
+  useLayoutEffect(() => {
+    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, audio, video)')) el.tabIndex = cur ? 0 : -1
+  }, [cur, open, html])
+  const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   return (
-    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '')} data-item={item.id}>
+    <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1}>
       {hint}
       <div class="post" onClick={tap}>
         <div class="text">
-          <h3><button type="button" class="plain" onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button></h3>
-          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
+          <h3>{link
+            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
+            : <button type="button" class="plain" tabIndex={tab} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
+          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
-        <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} onClick={() => onMenu(item)} />
+        {!desk ? <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} onClick={() => onMenu(item)} /> : (
+          <div class="acts"><div>
+            <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} tabIndex={tab} onClick={() => onSave?.(item)} />
+            {item.link && <IconButton icon="copy" label="Copy link" tabIndex={tab} onClick={() => void copy(item.link!)} />}
+            {onTurn && <IconButton icon={unread ? 'check' : 'unread'} label={unread ? 'Mark read' : 'Mark unread'} tabIndex={tab} onClick={() => onTurn(item)} />}
+          </div></div>
+        )}
         {(short || open) && (
           <div class="body">
             {item.attachUrl && <Attachment item={item} />}
@@ -124,7 +149,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
         )}
         {(longer || open) && !alone && !onOpen && (
           <div class="ends">
-            <button type="button" class="more" aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
+            <button type="button" class="more" tabIndex={tab} aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
           </div>
         )}
       </div>

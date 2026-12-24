@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
-import { groupFeeds, sectionUnread, surface } from './order.ts'
+import { current } from './current.ts'
+import { groupFeeds, nextSource, sectionUnread, surface } from './order.ts'
 import { catchUpOrder, record, score } from './catchup.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { afterKeeping, afterReading, before, isUnread } from './unread.ts'
@@ -177,5 +178,41 @@ describe('a source folded away that is unread again', () => {
     expect(surface(row, 7, feeds)).toEqual({ ids: [9, 7, 5, 3], shown: 3 })
     expect(surface(row, 5, feeds)).toBe(row)
     expect(surface(row, 4, feeds)).toBe(row)
+  })
+})
+
+describe('beside the list', () => {
+  // Three posts of 100 px in a list 300 px tall, scrolled by `y`.
+  const spots = (y: number, tall = 100) => [1, 2, 3, 4, 5, 6].map((id, i) => ({ id, top: i * tall - y, bottom: (i + 1) * tall - y, title: i * tall - y + 10 }))
+
+  test('keeps the current post for as long as it shows', () => {
+    expect(current(2, spots(0), 0, 300)).toBe(2)
+    expect(current(2, spots(140), 0, 300)).toBe(2)
+  })
+
+  test('takes the first with its title showing once the current one is gone', () => {
+    expect(current(2, spots(180), 0, 300)).toBe(3)
+    expect(current(6, spots(0), 0, 300)).toBe(1)
+    expect(current(0, spots(205), 0, 300)).toBe(3)
+  })
+
+  test('takes the post that fills the display when no title shows', () => {
+    expect(current(1, spots(1500, 1000), 0, 300)).toBe(2)
+  })
+
+  test('has none where there are none', () => {
+    expect(current(3, [], 0, 300)).toBe(0)
+  })
+
+  test('goes on to the next source with something new, round from the last to the first', () => {
+    const feeds = new Map([1, 2, 3, 4, 5].map(id => [id, feed(id, { unread: id === 2 ? 0 : 1, muted: id === 4 })]))
+    const layout = [{ ids: [1, 2] }, { ids: [3, 4, 5] }]
+    expect(nextSource(layout, feeds, 1, 1)).toBe(3)
+    expect(nextSource(layout, feeds, 3, 1)).toBe(5)
+    expect(nextSource(layout, feeds, 5, 1)).toBe(1)
+    expect(nextSource(layout, feeds, 1, -1)).toBe(5)
+    expect(nextSource(layout, feeds, 0, 1)).toBe(1)
+    expect(nextSource(layout, feeds, 0, -1)).toBe(5)
+    expect(nextSource([{ ids: [1, 2] }], feeds, 1, 1)).toBe(0)
   })
 })
