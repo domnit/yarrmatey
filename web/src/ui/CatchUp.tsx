@@ -222,7 +222,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   const more = feed.unread - items.length
   return (
     <>
-      <div class="scroll" ref={text}>
+      <div class="scroll" ref={text} onClick={e => { if (!(e.target as Element).closest('button')) open() }}>
       <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id) }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>

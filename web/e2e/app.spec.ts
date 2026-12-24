@@ -472,6 +472,23 @@ test.describe('catch up', () => {
     await expect(row(page, 'Tables').locator('.count')).toHaveCount(0)
   })
 
+  test('tapping anywhere else on a card opens the feed too', async ({ page }) => {
+    await start(page)
+    await page.getByLabel(/^Catch up on People/).tap()
+    await page.waitForTimeout(300)
+    const text = card(page).last().locator('.scroll')
+    const { x, y, width, height } = (await text.boundingBox())!
+    const last = (await text.locator('.headlines li').last().boundingBox())!
+    expect(last.y + last.height).toBeLessThan(y + height - 60) // there's nothing where it taps
+    await swipe(page, card(page).last(), 'left') // a swipe from there isn't a tap
+    await expect(page.locator('.layer')).toHaveCount(1)
+    await page.locator('.layer .deckbar button').tap()
+    await page.waitForTimeout(300)
+    await page.touchscreen.tap(x + width / 2, y + height - 30)
+    await expect(page.locator('.feed article', { hasText: 'Friend post 4' })).toBeVisible()
+    await expect(page.locator('.layer')).toHaveCount(2)
+  })
+
   test('a card read to the end moves on, and Undo brings it all back', async ({ page }) => {
     await start(page)
     await page.getByLabel(/^Catch up on People/).tap()
