@@ -9,7 +9,9 @@ export interface Layer { key: number; view: () => ComponentChildren; sheet: bool
 export const nav = { layers: [] as Layer[] }
 const listeners = new Set<() => void>()
 let keys = 0
-let after: (() => void) | null = null
+// While the browser is on its way back, whatever comes next waits for it.
+let waiting: (() => void)[] | null = null
+let giveUp: ReturnType<typeof setTimeout> | undefined
 
 const notify = () => { for (const f of [...listeners]) f() }
 
@@ -26,6 +28,7 @@ export function useNav() {
 const open = () => nav.layers.filter(l => !l.leaving)
 
 export function push(view: Layer['view'], opts: { sheet?: boolean; onClose?: () => void } = {}) {
+  if (waiting) return void waiting.push(() => push(view, opts))
   nav.layers = [...nav.layers, { key: ++keys, view, sheet: !!opts.sheet, leaving: false, onClose: opts.onClose }]
   document.documentElement.classList.remove('still')
   history.pushState({ depth: open().length }, '')
@@ -34,10 +37,20 @@ export function push(view: Layer['view'], opts: { sheet?: boolean; onClose?: () 
 
 export const depth = () => open().length
 
-/** Closes the top screen, then runs f. */
+/** Closes the top screen, then runs f. Asked again before it has closed, it
+ *  does nothing: that was meant for the same screen. */
 export function back(f?: () => void) {
-  after = f ?? null
+  if (waiting || !depth()) return
+  waiting = f ? [f] : []
+  giveUp = setTimeout(arrived, 1000)
   history.back()
+}
+
+function arrived() {
+  clearTimeout(giveUp)
+  const now = waiting ?? []
+  waiting = null
+  for (const f of now) f()
 }
 
 addEventListener('popstate', ev => {
@@ -54,9 +67,7 @@ addEventListener('popstate', ev => {
   }
   notify()
   for (const l of closing.reverse()) l.onClose?.()
-  const f = after
-  after = null
-  f?.()
+  arrived()
 })
 
 history.replaceState({ depth: 0 }, '')

@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { groupFeeds, sectionUnread } from './order.ts'
+import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
+import { groupFeeds, sectionUnread, surface } from './order.ts'
 import { catchUpOrder, record, score } from './catchup.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { keepOffer, openVisit, reopen, see, setMarker } from './visit.ts'
 import { ago, errorText } from './format.ts'
-import type { Feed, Section } from './types.ts'
+import type { Feed, OpBody, Section } from './types.ts'
 
 const feed = (id: number, over: Partial<Feed> = {}): Feed => ({
   id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: id, oldestId: 1, catchUp: '', ...over,
@@ -141,4 +142,41 @@ test('times and errors in plain words', () => {
   expect(errorText('http_404')).toMatch(/isn’t at this address/)
   expect(errorText('http_410')).toMatch(/ended/)
   expect(errorText('whatever')).toMatch(/couldn’t/i)
+})
+
+describe('what the screen shows before the copy answers', () => {
+  const read: OpBody = { type: 'marker', feed: 1, marker: 9, prev: 4 }
+  const undo: OpBody = { type: 'marker', feed: 1, marker: 4, prev: 2 }
+  const before = feed(1, { marker: 4, prevMarker: 2, latestId: 9, unread: 5 })
+
+  test('undoing "mark read" brings the count back at once', () => {
+    const gone = foresee(before, { op: read })
+    expect(gone).toMatchObject({ marker: 9, unread: 0 })
+    expect(foresee(gone, { op: undo, unread: 5 })).toMatchObject({ marker: 4, prevMarker: 2, unread: 5 })
+  })
+  test('an answer to an earlier change does not hide a later one', () => {
+    const answer = { ...before, marker: 9, prevMarker: 4, unread: 0 }
+    expect([{ op: read }, { op: undo, unread: 5 }].reduce(foresee, answer)).toMatchObject({ marker: 4, unread: 5 })
+  })
+  test('the real count wins once the change is in', () => {
+    const answer = { ...before, unread: 6 }
+    expect(foresee(answer, { op: undo, unread: 5 }).unread).toBe(6)
+  })
+  test('other sources are left alone', () => {
+    expect(foresee(before, { op: { ...read, feed: 2 } })).toBe(before)
+  })
+  test('saves', () => {
+    const later = [{ op: { type: 'save', item: 7 } }, { op: { type: 'unsave', item: 3 } }] as Ahead[]
+    expect([...foreseeSaved([3, 4], later)]).toEqual([4, 7])
+  })
+})
+
+describe('a source folded away that is unread again', () => {
+  const feeds = new Map([feed(9, { unread: 1 }), feed(5, { unread: 2 }), feed(7, { unread: 1 }), feed(3)].map(f => [f.id, f]))
+  test('comes back to its place among the unread', () => {
+    const row = { ids: [9, 5, 7, 3], shown: 2 } // 7 was read when this was sorted
+    expect(surface(row, 7, feeds)).toEqual({ ids: [9, 7, 5, 3], shown: 3 })
+    expect(surface(row, 5, feeds)).toBe(row)
+    expect(surface(row, 4, feeds)).toBe(row)
+  })
 })

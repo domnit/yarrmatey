@@ -111,16 +111,20 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
     const hostOf = (t: Target) => t.host ?? t.el.parentElement!
 
     const down = (e: PointerEvent) => {
-      if (id !== -1 || !e.isPrimary || e.pointerType === 'mouse') return
+      if (!e.isPrimary || e.pointerType === 'mouse') return
+      // A new first finger means the last one is gone, seen to lift or not.
+      if (target) { target.paint?.(0, 0); rest(target) }
+      clear()
       width = innerWidth
       start = e.target as HTMLElement
       if (!canStart(e.clientX, width) || scrolls(start, root)) return
       id = e.pointerId; x0 = e.clientX; y0 = e.clientY
       track = [[e.timeStamp, x0, y0]]
     }
-    const grab = (e: PointerEvent, way: Side) => {
+    /** Says whether there was anything to pick up. */
+    const grab = (dx: number, dy: number, way: Side): boolean => {
       target = latest.current.resolve(way, start!)
-      if (!target) return clear()
+      if (!target) { clear(); return false }
       side = way
       root.setPointerCapture(id)
       clearTimeout(resting.get(hostOf(target)))
@@ -128,13 +132,16 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       for (const a of target.el.getAnimations()) if (!(a instanceof CSSTransition)) a.cancel()
       // Something springing back is caught where it is.
       const now = new DOMMatrixReadOnly(getComputedStyle(target.el).transform)
-      x0 = e.clientX - now.m41
-      y0 = e.clientY - now.m42
+      // It moves from where the finger got past the slop, however far one step went.
+      const slop = SLOP / Math.hypot(dx, dy), startY = y0
+      x0 += dx * slop - now.m41
+      y0 += dy * slop - now.m42
       target.el.style.willChange = 'transform'
       // On something tall, the sign goes beside the finger.
       const host = hostOf(target), box = host.getBoundingClientRect()
-      if (box.height > 160) host.style.setProperty('--at', Math.max(40, Math.min(box.height - 40, e.clientY - box.y)) + 'px')
+      if (box.height > 160) host.style.setProperty('--at', Math.max(40, Math.min(box.height - 40, startY + dy - box.y)) + 'px')
       else host.style.removeProperty('--at')
+      return true
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
@@ -146,11 +153,11 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
         const upright = Math.abs(dy) > Math.abs(dx)
         if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP) return
         if (upright && !latest.current.lift?.(start!, dy > 0 ? 'down' : 'up')) return clear()
-        return grab(e, dx < 0 ? 'left' : 'right')
+        if (!grab(dx, dy, dx < 0 ? 'left' : 'right')) return
       }
       x = e.clientX - x0
       y = e.clientY - y0
-      const way: Side = x > 0 ? 'right' : x < 0 ? 'left' : side
+      const way: Side = x > 0 ? 'right' : x < 0 ? 'left' : side!
       if (way !== side) { // back across the middle: the other action, if it has one
         const other = latest.current.resolve(way, start!)
         if (other?.el === target!.el) {
@@ -166,7 +173,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       const now = !!t.commit && p >= 1
       if (now !== armed) { armed = now; if (now) buzz() }
       hold(t.el, t.free ? `translate3d(${x}px,${y}px,0) rotate(${(x / width) * 5}deg)` : `translate3d(${x}px,0,0)`)
-      sign(hostOf(t), side, p, now, t.label)
+      sign(hostOf(t), side!, p, now, t.label)
       t.paint?.(x, p)
     }
     const up = (e: PointerEvent) => {
@@ -266,7 +273,10 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
     let track: Track = []
     const down = (e: PointerEvent) => {
       const sheet = find(), start = e.target as HTMLElement
-      if (id !== -1 || !sheet?.contains(start) || !e.isPrimary || e.pointerType === 'mouse' || scrolls(start, sheet) || !atTop(sheet)) return
+      if (!e.isPrimary || e.pointerType === 'mouse') return
+      if (el) { release(el); paint(1) } // the last finger went without a word
+      id = -1; el = null
+      if (!sheet?.contains(start) || scrolls(start, sheet) || !atTop(sheet)) return
       id = e.pointerId; x0 = e.clientX; y0 = e.clientY
       track = [[e.timeStamp, x0, y0]]
     }

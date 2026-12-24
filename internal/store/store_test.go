@@ -329,6 +329,28 @@ func TestSavedSurviveEverything(t *testing.T) {
 	}
 }
 
+func TestUndoingARemovalKeepsItsPlace(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	ingest(t, s, f, batch(1, 5))
+	id := feedRow(t, s, f).LatestID
+	s.Now = func() time.Time { return t0.Add(24 * time.Hour) }
+	do := func(n int, kind string, after time.Duration) {
+		apply(t, s, fmt.Sprintf(`{"id":"%d","type":%q,"item":%d,"at":%d}`, n, kind, id, ms(after)))
+	}
+	do(1, "save", 0)
+	do(2, "unsave", time.Hour)
+	do(3, "save", time.Hour+5*time.Second)
+	if got := syncAll(t, s, 0).Saved[0]; got.SavedAt != ms(0) || got.RemovedAt != 0 {
+		t.Errorf("undone: %+v", got)
+	}
+	do(4, "unsave", 2*time.Hour)
+	do(5, "save", 3*time.Hour) // a new decision
+	if got := syncAll(t, s, 0).Saved[0]; got.SavedAt != ms(3*time.Hour) {
+		t.Errorf("saved again: %+v", got)
+	}
+}
+
 func TestUnsubscribeUndo(t *testing.T) {
 	s := open(t)
 	f := addFeed(t, s, 1)

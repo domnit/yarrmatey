@@ -2,7 +2,8 @@
 // the list is currently shown in.
 import { useEffect, useReducer } from 'preact/hooks'
 import type { Engine } from '../core/engine.ts'
-import { groupFeeds } from '../core/order.ts'
+import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
+import { groupFeeds, surface } from '../core/order.ts'
 import type { Delta, Feed, OpBody, Section, Status, Visit, Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
@@ -33,6 +34,8 @@ export const state = {
   touched: false,
   lastExport: 0,
 }
+
+let ahead: Ahead[] = [] // changes the worker hasn't answered yet
 
 const listeners = new Set<() => void>()
 let queued = false
@@ -78,7 +81,8 @@ function merge(d: Delta) {
     return
   }
   const ids = new Set<number>()
-  for (const f of d.feeds ?? []) {
+  for (const said of d.feeds ?? []) {
+    const f = ahead.reduce(foresee, said)
     const old = state.feeds.get(f.id)
     state.feeds.set(f.id, f)
     ids.add(f.id)
@@ -87,7 +91,7 @@ function merge(d: Delta) {
     else if (d.remote && f.latestId > old.latestId) state.pending.add(f.id)
   }
   if (d.sections) { state.sections = d.sections; sort = true }
-  if (d.saved) state.saved = new Set(d.saved)
+  if (d.saved) state.saved = foreseeSaved(d.saved, ahead)
   if (d.status) state.status = d.status
   if (sort || (d.remote && !state.touched && d.feeds?.length)) adopt()
   changed()
@@ -96,9 +100,9 @@ function merge(d: Delta) {
 
 export async function reload(): Promise<Visit | null> {
   const s = await engine.snapshot()
-  state.feeds = new Map(s.feeds.map(f => [f.id, f]))
+  state.feeds = new Map(s.feeds.map(f => [f.id, ahead.reduce(foresee, f)]))
   state.sections = s.sections
-  state.saved = new Set(s.saved)
+  state.saved = foreseeSaved(s.saved, ahead)
   state.status = s.status
   state.lastExport = s.lastExport
   state.ready = true
@@ -115,18 +119,29 @@ worker.onmessage = (e: MessageEvent<{ n?: number; value?: unknown; failed?: bool
   failed ? w?.no(new Error('failed')) : w?.ok(value)
 }
 
-/** Makes a change. The screen updates now; the server hears about it later. */
-export function act(op: OpBody): Promise<string> {
-  const f = 'feed' in op ? state.feeds.get(op.feed) : undefined
-  if (f && op.type === 'marker') {
-    const all = op.marker >= f.latestId
-    state.feeds.set(f.id, { ...f, marker: op.marker, prevMarker: op.prev, unread: all ? 0 : f.unread })
+/** Makes a change. The screen updates now; the server hears about it later.
+ *  `unread` is how many posts a marker leaves unread, when that's known. */
+export async function act(op: OpBody, unread?: number): Promise<string> {
+  const mine: Ahead = { op, unread }
+  if (op.type === 'marker') {
+    const f = state.feeds.get(op.feed)
+    if (f) state.feeds.set(f.id, foresee(f, mine))
+    windows.delete(op.feed)
+    state.layout = state.layout.map(g => surface(g, op.feed, state.feeds))
     changed()
   }
-  if (op.type === 'save') { state.saved = new Set(state.saved).add(op.item); changed() }
-  if (op.type === 'unsave') { state.saved = new Set([...state.saved].filter(i => i !== op.item)); changed() }
+  if (op.type === 'save' || op.type === 'unsave') { state.saved = foreseeSaved(state.saved, [mine]); changed() }
   void navigator.serviceWorker?.ready.then(r => (r as any).sync?.register('ops')).catch(() => {})
-  return engine.act(op)
+  ahead.push(mine)
+  try {
+    return await engine.act(op)
+  } catch (e) {
+    ahead = ahead.filter(a => a !== mine)
+    void reload() // it didn't happen, so stop showing it
+    throw e
+  } finally {
+    ahead = ahead.filter(a => a !== mine)
+  }
 }
 
 // Feeds you're likely to open next, ready before you tap.

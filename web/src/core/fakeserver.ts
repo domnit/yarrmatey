@@ -15,6 +15,7 @@ export class FakeServer {
   mode: 'ok' | 'offline' | 'redirect' | 'drop-reply' | 'old' = 'ok'
   requests: string[] = []
   page = 7
+  afterPage: (() => Promise<void>) | undefined // runs once a page has been made but not delivered
 
   addFeed(id: number, over: Partial<Feed> = {}) {
     this.feeds.set(id, { id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: 0, oldestId: 0, catchUp: '', ...over, rev: ++this.rev })
@@ -39,6 +40,7 @@ export class FakeServer {
     if (op.type === 'mute' && f) { f.muted = op.on; this.touch(op.feed) }
     if (op.type === 'move' && f) { f.section = this.sections.has(op.section) ? op.section : ''; this.touch(op.feed) }
     if (op.type === 'section') this.sections.set(op.section, { id: op.section, name: op.name, position: op.position ?? 0, collapsed: !!op.collapsed, rev: ++this.rev })
+    if (op.type === 'unsave' && this.saved.has(op.item)) Object.assign(this.saved.get(op.item)!, { removedAt: op.at, rev: ++this.rev })
     if (op.type === 'save') this.saved.set(op.item, { ...this.items.get(op.item)!, feedTitle: 'F', savedAt: op.at, rev: ++this.rev })
   }
   fetch = async (url: string, init: RequestInit = {}): Promise<Response> => {
@@ -80,7 +82,9 @@ export class FakeServer {
       const more = all.length > this.page
       const out: any = { epoch: this.epoch, rev: this.rev, next: more ? page.at(-1)!.v.rev : this.rev, more, lastRun: 9, feeds: [], sections: [], items: [], saved: [] }
       for (const { k, v } of page) out[k].push(v)
-      return json(out)
+      const res = json(out)
+      await this.afterPage?.()
+      return res
     }
     return json({ error: 'not_found' }, 404)
   }

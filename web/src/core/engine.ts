@@ -11,6 +11,7 @@ const KEEP = 50
 const BEFORE = 10
 const AFTER = 40
 const PAGE = 50
+const SECOND_THOUGHT = 60000 // ms; internal/store has the same number
 const INLINE = 600 // posts shorter than this show in full
 const DATA = ['feeds', 'sections', 'items', 'bodies', 'saved', 'queue', 'kv'] as const
 
@@ -37,6 +38,7 @@ export class Engine {
   private timer: ReturnType<typeof setTimeout> | undefined
   private refreshes = 0
   private opts: Options
+  private lifted = new Map<number, { was: Saved; at: number }>() // taken out of Read later, in case of Undo
 
   constructor(opts: Options) {
     this.opts = opts
@@ -77,6 +79,8 @@ export class Engine {
   async act(body: OpBody): Promise<string> {
     const op = { ...body, id: crypto.randomUUID(), at: this.opts.now() } as Op
     const delta = await tx(this.db, DATA, 'readwrite', async s => {
+      // Whoever made it saw how things were, so it's newer, whatever the clocks say.
+      if (op.type === 'marker') op.at = Math.max(op.at, ((await done(s('feeds').get(op.feed))) as Feed | undefined)?.markerAt ?? 0)
       const d = await this.apply(s, op)
       s('queue').add(op)
       return d
@@ -84,7 +88,9 @@ export class Engine {
     this.opts.emit(delta)
     this.setStatus({ queued: this.status.queued + 1 })
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => void this.flush(), this.opts.sendDelay ?? 1500)
+    // Only the server has a post saved from far back, so ask for it.
+    const elsewhere = op.type === 'save' && !delta.saved
+    this.timer = setTimeout(() => void (elsewhere ? this.sync() : this.flush()), this.opts.sendDelay ?? 1500)
     return op.id
   }
 
@@ -108,15 +114,24 @@ export class Engine {
         return { feeds: [feed] }
       }
       case 'save': {
-        const item = (await done(s('items').get(op.item))) as Item | undefined
-        if (!item || (await done(s('saved').getKey(op.item)))) return {}
+        if (await done(s('saved').getKey(op.item))) return { saved: await this.savedIds(s) }
+        const lifted = this.lifted.get(op.item)
+        if (lifted && op.at - lifted.at <= SECOND_THOUGHT) {
+          s('saved').put(lifted.was)
+          return { saved: await this.savedIds(s) }
+        }
+        const item = ((await done(s('items').get(op.item))) as Item | undefined) ?? lifted?.was
+        if (!item) return {}
         const [body, feed] = await Promise.all([done(s('bodies').get(op.item)), done(s('feeds').get(item.feed)) as Promise<Feed | undefined>])
-        s('saved').put({ ...item, html: body?.html, feedTitle: feed?.name || feed?.title || '', savedAt: op.at })
+        s('saved').put({ ...item, html: body?.html ?? item.html, feedTitle: feed?.name || feed?.title || lifted?.was.feedTitle || '', savedAt: op.at })
         return { saved: await this.savedIds(s) }
       }
-      case 'unsave':
+      case 'unsave': {
+        const was = (await done(s('saved').get(op.item))) as Saved | undefined
+        if (was) this.lifted.set(op.item, { was, at: op.at })
         s('saved').delete(op.item)
         return { saved: await this.savedIds(s) }
+      }
       case 'mute': return edit(op.feed, f => { f.muted = op.on })
       case 'private': return edit(op.feed, f => { f.private = op.on })
       case 'rename': return edit(op.feed, f => { f.name = op.name.trim() })
@@ -195,9 +210,9 @@ export class Engine {
     if (sent !== 'ok' && sent !== 'error') return this.settle(sent)
     const touched = new Set<number>()
     for (let guard = 0; guard < 10000; guard++) {
-      const { since, epoch } = await tx(this.db, ['kv'], 'readonly', async s => {
-        const [since, epoch] = await Promise.all([done(s('kv').get('since')), done(s('kv').get('epoch'))])
-        return { since: (since ?? 0) as number, epoch: epoch as string | undefined }
+      const { since, epoch, sent } = await tx(this.db, ['kv'], 'readonly', async s => {
+        const [since, epoch, sent] = await Promise.all([done(s('kv').get('since')), done(s('kv').get('epoch')), done(s('kv').get('sent'))])
+        return { since: (since ?? 0) as number, epoch: epoch as string | undefined, sent: sent as number | undefined }
       })
       const res = await call(this.opts.fetch, `/api/sync?since=${since}`, {}, epoch)
       if (typeof res === 'string') return this.settle(res)
@@ -209,17 +224,19 @@ export class Engine {
         await this.reset()
         continue
       }
-      await this.store(page, touched)
-      if (!page.more) break
+      if (await this.store(page, touched, sent) && !page.more) break
     }
     await this.backfill(touched)
     this.setStatus({ synced: true })
     await this.settle('ok')
   }
 
-  private async store(page: Page, touched: Set<number>) {
+  /** Says false, and stores nothing, if changes reached the server while the
+   *  page was on its way: they left the queue, and the page may not have them. */
+  private async store(page: Page, touched: Set<number>, sent: number | undefined): Promise<boolean> {
     const delta: Delta = { remote: true }
-    await tx(this.db, DATA, 'readwrite', async s => {
+    const fits = await tx(this.db, DATA, 'readwrite', async s => {
+      if ((await done(s('kv').get('sent'))) !== sent) return false
       const changed = new Set<number>()
       for (const sec of page.sections) sec.deleted ? s('sections').delete(sec.id) : s('sections').put(sec)
       for (const x of page.saved) x.removedAt ? s('saved').delete(x.id) : s('saved').put(x)
@@ -263,9 +280,12 @@ export class Engine {
       s('kv').put(page.next, 'since')
       s('kv').put(page.lastRun, 'lastRun')
       s('kv').put(!!page.diskLow, 'diskLow')
+      return true
     })
+    if (!fits) return false
     this.setStatus({ lastRun: page.lastRun, diskLow: !!page.diskLow })
     if (delta.feeds?.length || delta.sections || delta.saved || delta.reset) this.opts.emit(delta)
+    return true
   }
 
   /** Recounts one source and lets go of items read long ago. */

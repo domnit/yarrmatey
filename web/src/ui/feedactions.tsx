@@ -12,7 +12,7 @@ export function openFeed(id: number, screen: 'list' | 'catchup' | null = 'list',
   push(() => <FeedView id={id} at={item} onLeave={f => { close.run = f }} />, { onClose: () => { close.run(); onClose?.() } })
 }
 
-const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker })
+const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker }, f.unread)
 
 export function markRead(f: Feed) {
   if (!f.unread) return

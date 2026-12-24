@@ -1,6 +1,5 @@
 // Sending queued changes. Shared by the worker and the service worker's
-// background sync; both may run at once, because the server applies each
-// change once.
+// background sync.
 import { done, tx } from './db.ts'
 import { VERSION } from './version.ts'
 import type { Op } from './types.ts'
@@ -26,7 +25,14 @@ export async function call(fetch: Fetch, url: string, init: RequestInit = {}, ep
   }
 }
 
-export async function sendQueue(db: IDBDatabase, fetch: Fetch, keepalive = false): Promise<Outcome> {
+/** Sends what's queued, one sender at a time: unsubscribing twice could land on
+ *  top of its own Undo. */
+export const sendQueue = (db: IDBDatabase, fetch: Fetch, keepalive = false): Promise<Outcome> => {
+  const send = () => sendAll(db, fetch, keepalive)
+  return globalThis.navigator?.locks ? navigator.locks.request(db.name + '-queue', send) as Promise<Outcome> : send()
+}
+
+async function sendAll(db: IDBDatabase, fetch: Fetch, keepalive: boolean): Promise<Outcome> {
   for (;;) {
     const { keys, ops, epoch } = await tx(db, ['queue', 'kv'], 'readonly', async s => {
       const [keys, ops, epoch] = await Promise.all([
@@ -46,8 +52,10 @@ export async function sendQueue(db: IDBDatabase, fetch: Fetch, keepalive = false
     if (res.status === 409) return 'epoch'
     if (res.status === 503) return 'not_private'
     if (!res.ok) return 'error'
-    await tx(db, ['queue'], 'readwrite', async s => {
+    await tx(db, ['queue', 'kv'], 'readwrite', async s => {
       for (const k of keys.slice(0, n)) s('queue').delete(k)
+      // Tells a sync that the page it's waiting for may be older than this.
+      s('kv').put(((await done(s('kv').get('sent'))) ?? 0) + 1, 'sent')
     })
   }
 }

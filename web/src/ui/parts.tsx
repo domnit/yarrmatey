@@ -78,6 +78,9 @@ export function showBar(b: Bar | null, ms = 5000, slide = true) {
   barChanged()
 }
 
+/** To see later whether anything was said since. */
+export const barNow = () => bar
+
 /** Says something that isn't worth losing an Undo for. */
 export const mention = (text: string) => { if (!bar) showBar({ text }, 2500) }
 
@@ -90,7 +93,8 @@ export function BottomBar() {
   useEffect(() => { barListeners.add(bump as () => void); return () => { barListeners.delete(bump as () => void) } }, [])
   useSwipe(ref, (_, start) => {
     const el = start.closest<HTMLElement>('.toast > div')
-    return el && { el, leaves: true, commit: () => showBar(null, 0, false) }
+    const b = bar
+    return el && { el, leaves: true, commit: () => { if (bar === b) showBar(null, 0, false) } }
   })
   const b = bar ?? going
   if (b && !barKeys.has(b)) barKeys.set(b, ++barKey)
@@ -99,7 +103,7 @@ export function BottomBar() {
       {b && (
         <div key={barKeys.get(b)} class={bar ? '' : 'leaving'} inert={!bar}>
           <span>{b.text}</span>
-          {b.action && <button type="button" onClick={() => { const b = bar; showBar(null); b?.run?.() }}>{b.action}</button>}
+          {b.action && <button type="button" onClick={() => { if (bar === b) showBar(null); b.run?.() }}>{b.action}</button>}
         </div>
       )}
     </div>
@@ -174,8 +178,8 @@ export const pickSection = (feed: number) => push(() => <SectionPicker feed={fee
 
 // --- Things you can do with an item ---
 
-export function save(item: Item, screen: 'feed' | 'catchup') {
-  if (state.saved.has(item.id)) {
+export function save(item: Item, screen: 'feed' | 'catchup', has = state.saved.has(item.id)) {
+  if (has) {
     void act({ type: 'unsave', item: item.id })
     return undo('Removed from Read later', () => void act({ type: 'save', item: item.id }))
   }
@@ -213,10 +217,10 @@ export function openOriginal(link: string) {
 }
 
 /** What can be done with a post, for the menu and for the ring. */
-export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem) => ({
+export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, has = state.saved.has(item.id)) => ({
   title: item.title || item.excerpt || 'Post',
   items: [
-    { icon: 'save', ...(state.saved.has(item.id) ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen) },
+    { icon: 'save', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, has) },
     item.link && { icon: 'copy', label: 'Copy link', run: () => void copy(item.link!) },
     item.link && { icon: 'open', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
     item.link && { icon: 'share', label: 'Share', run: () => void share(item) },

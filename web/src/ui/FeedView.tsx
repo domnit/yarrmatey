@@ -5,7 +5,7 @@ import { nameOf, type Item, type Visit } from '../core/types.ts'
 import { keepOffer, openVisit, see, setMarker } from '../core/visit.ts'
 import { feedMenu, settings } from './feedactions.tsx'
 import { usePull, useSwipe } from './gestures.ts'
-import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, mention, showBar, type MenuItem } from './parts.tsx'
+import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, mention, showBar, barNow, type MenuItem } from './parts.tsx'
 import { browsersOwn, Post } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { learned, Tip } from './Tip.tsx'
@@ -17,13 +17,16 @@ const hint = <Hint left="save" />
 
 /** Offers to put back what a visit didn't reach. */
 export async function offerKeep(v: Visit) {
+  const before = barNow()
   const ids = await engine.idsAfter(v.feed, v.seen)
   const offer = keepOffer(v, ids)
-  if (!offer) return void engine.setVisit(null)
+  const now = barNow()
+  // Something done since has its own Undo, which this mustn't take the place of.
+  if (!offer || (now && now !== before)) return void engine.setVisit(null)
   let used = false
   showBar({
     text: '', action: `Keep ${offer.count} unread`,
-    run: () => { used = true; void act({ type: 'marker', feed: v.feed, marker: offer.marker, prev: v.from }); void engine.setVisit(null) },
+    run: () => { used = true; void act({ type: 'marker', feed: v.feed, marker: offer.marker, prev: v.from }, offer.count); void engine.setVisit(null) },
     done: () => { if (!used) void engine.setVisit(null) },
   }, KEEP_BAR)
 }
@@ -67,16 +70,18 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     if (arrived && !v.final) void act({ type: 'marker', feed: id, marker: v.seen, prev: v.from })
   }
   const nowOpen = useRef(true)
+  const marked = useRef(false) // read, because it was opened
 
   useEffect(() => {
     let live = true
     void feedWindow(id).then(w => {
-      if (!live) return
+      if (!live || !nowOpen.current) return
       setItems(w.items.filter(i => i.id <= limit.current))
       setOlder(w.hasOlder)
       setNewer(w.hasNewer)
       const v = visit.current
       if (v.to > v.from) {
+        marked.current = true
         void act({ type: 'marker', feed: id, marker: v.to, prev: v.from })
         void engine.setVisit(v)
       }
@@ -87,7 +92,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     onLeave(() => {
       nowOpen.current = false
       clearTimeout(saveTimer.current)
-      void offerKeep(visit.current)
+      if (marked.current) void offerKeep(visit.current)
     })
     return () => { live = false; off() }
   }, [])

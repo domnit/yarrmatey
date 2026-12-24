@@ -27,3 +27,15 @@ export function groupFeeds(feeds: Feed[], sections: Section[]): Group[] {
 }
 
 export const sectionUnread = (feeds: Feed[]) => feeds.reduce((n, f) => n + (f.muted ? 0 : f.unread), 0)
+
+/** Brings a source folded away among the read ones back into sight, once it's
+ *  unread again. Nothing else moves. */
+export function surface<R extends { ids: number[]; shown: number }>(row: R, id: number, feeds: Map<number, Feed>): R {
+  const at = row.ids.indexOf(id), f = feeds.get(id)
+  if (at < row.shown || !f || !isBold(f)) return row
+  const ids = row.ids.filter(i => i !== id)
+  let to = ids.findIndex((i, n) => n >= row.shown || byRow(f, feeds.get(i) ?? f) < 0)
+  if (to < 0) to = row.shown
+  ids.splice(to, 0, id)
+  return { ...row, ids, shown: row.shown + 1 }
+}

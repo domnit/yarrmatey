@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Engine } from './engine.ts'
 import { FakeServer } from './fakeserver.ts'
 import type { Delta } from './types.ts'
@@ -9,8 +9,8 @@ let server: FakeServer
 let clock: number
 let deltas: Delta[]
 
-const make = async (name = 'reader') => {
-  const e = new Engine({ fetch: server.fetch, now: () => clock, emit: d => deltas.push(d), dbName: name, sendDelay: 1e9 })
+const make = async (name = 'reader', sendDelay = 1e9) => {
+  const e = new Engine({ fetch: server.fetch, now: () => clock, emit: d => deltas.push(d), dbName: name, sendDelay })
   await e.open()
   return e
 }
@@ -169,6 +169,61 @@ describe('changes made on the phone', () => {
     await e.act({ type: 'marker', feed: 1, marker: 20, prev: 0 })
     await inFlight
     expect(await feedOf(e, 1)).toMatchObject({ marker: 20, unread: 2 })
+  })
+
+  test('survive a page that left the server before they reached it', async () => {
+    const e = await make()
+    await e.sync()
+    server.addItems(1, 31, 32)
+    server.afterPage = async () => { // the change is sent, and its queue emptied, while the page is on its way
+      server.afterPage = undefined
+      await e.act({ type: 'marker', feed: 1, marker: 32, prev: 0 })
+      await e.flush()
+    }
+    deltas = []
+    await e.sync()
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 32, unread: 0 })
+    expect(deltas.flatMap(d => d.feeds ?? []).filter(f => f.id === 1).every(f => f.unread === 0)).toBe(true)
+  })
+
+  test('win even when this clock runs behind', async () => {
+    const e = await make()
+    Object.assign(server.feeds.get(1)!, { marker: 20, prevMarker: 5, markerAt: clock + 5000 })
+    server.touch(1)
+    await e.sync()
+    await e.act({ type: 'marker', feed: 1, marker: 5, prev: 5 })
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 5, unread: 15 })
+    await e.sync()
+    expect(await feedOf(e, 1)).toMatchObject({ marker: 5, unread: 15 })
+  })
+
+  test('taking a saved post back works after its source has let go of it, in the same place', async () => {
+    const e = await make()
+    await e.sync()
+    for (const item of [3, 4, 5]) { clock += 1000; await e.act({ type: 'save', item }) }
+    await e.sync()
+    server.feeds.get(1)!.erased = true
+    server.feeds.get(1)!.rev = ++server.rev
+    await e.sync()
+    clock += 1000
+    await e.act({ type: 'unsave', item: 4 })
+    clock += 3000
+    await e.act({ type: 'save', item: 4 })
+    expect((await e.savedList()).map(i => [i.id, i.html])).toEqual([[5, '<p>b5</p>'], [4, '<p>b4</p>'], [3, '<p>b3</p>']])
+    await e.act({ type: 'unsave', item: 4 })
+    clock += 3600_000
+    await e.act({ type: 'save', item: 4 }) // much later, it's a new decision
+    expect((await e.savedList())[0].id).toBe(4)
+  })
+
+  test('a post only the server has can be saved', async () => {
+    server.addFeed(3, { marker: 400 })
+    server.addItems(3, 101, 400)
+    server.page = 1000
+    const e = await make('older', 0)
+    await e.sync()
+    await e.act({ type: 'save', item: 120 })
+    await vi.waitFor(async () => expect((await e.savedList()).map(i => i.id)).toEqual([120]))
   })
 
   test('older actions lose to newer ones from another device', async () => {

@@ -542,7 +542,9 @@ func applyOp(t *tx, op Op) (err error) {
 			if op.At < at {
 				return nil
 			}
-			_, err = t.Exec(`UPDATE saved SET at = ?1, saved_at = CASE WHEN removed_at > 0 THEN ?1 ELSE saved_at END, removed_at = 0, rev = ?2 WHERE item = ?3`, op.At, t.rev(), op.Item)
+			// Saving again within a minute is Undo, so it goes back to its place.
+			// SECOND_THOUGHT in web/src/core/engine.ts is the same minute.
+			_, err = t.Exec(`UPDATE saved SET at = ?1, saved_at = CASE WHEN removed_at > 0 AND ?1 - removed_at > 60000 THEN ?1 ELSE saved_at END, removed_at = 0, rev = ?2 WHERE item = ?3`, op.At, t.rev(), op.Item)
 			return err
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
