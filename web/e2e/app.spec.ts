@@ -179,7 +179,7 @@ test.describe('reading', () => {
     await opens(page)
     await start(page)
     await open(page, 'Weekly')
-    for (const n of [4, 5]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left')
+    for (const n of [5, 4]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left') // from the bottom up, or the message is in the way
     await page.goBack()
     const layer = page.locator('.layer')
     await expect(layer).toHaveCount(0)
