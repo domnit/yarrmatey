@@ -25,7 +25,7 @@ function App() {
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: () => goTab(1), 2: () => goTab(2),
     r: () => { if (!state.status.refreshing) refreshAll() }, undo: takeBack,
-  }), true)
+  }), 'anywhere')
   useEffect(() => keepFocus(document.getElementById('app')!), [])
   const first = useRef(true)
   useLayoutEffect(() => { if (!first.current) moved(nowOpen()); first.current = false }, [top?.key, nav.tab, nav.asked])

@@ -171,7 +171,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   useKeys(box, () => ({
     ArrowRight: () => choose('read', 'right'), ArrowLeft: () => choose('skipped', 'left'),
     ArrowDown: () => line(1), ArrowUp: () => line(-1), j: () => line(1), k: () => line(-1),
-    Enter: () => open(), undo: () => { if (!takeBack()) undo() },
+    Enter: () => open(), m: !!feed && (() => feedMenu(feed.id)), undo: () => { if (!takeBack()) undo() },
   }))
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)

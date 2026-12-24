@@ -238,7 +238,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const item = items?.find(i => i.id === cur)
   useKeys(screen, () => ({
     ...postKeys(article(cur), item),
-    j: () => step(1), k: () => step(-1),
+    j: () => step(1), k: () => step(-1), m: () => screen.current!.querySelector<HTMLElement>('.bar h1 + .icon')!.click(),
     Enter: () => article(cur)?.querySelector<HTMLElement>('.more')?.click(),
     s: !!item && (() => save(item, 'feed')), u: !!item && (() => turn(item).run()),
   }))

@@ -18,7 +18,7 @@ button { background: none; border: 0; padding: 0; min-height: 44px; min-width: 4
 button:active, .row:active { background: var(--press); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.scroll:focus { outline: 0; } /* a whole screen */
+:is(.scroll, .layer, .tab):focus { outline: 0; } /* a whole screen */
 article:focus-visible { outline: 0; }
 article:focus-visible .post::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
 .quiet { color: var(--quiet); }
@@ -355,8 +355,8 @@ fieldset { border: 0; padding: 0; }
   .side .section .go { padding-right: 34px; font-size: .8125rem; color: var(--ink); }
   .side .section .main:last-child .go { padding-right: 0; }
   .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
-  .side :is(.row:hover, .held) .tools, .side .section:hover :is(.go, .icon) { opacity: 1; }
-  .side :is(.row:hover, .held) :is(time, .count) { visibility: hidden; }
+  .side :is(.row:hover, .row:has(:focus-visible), .held) .tools, .side .section:is(:hover, :has(:focus-visible)) :is(.go, .icon) { opacity: 1; }
+  .side :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
   .side .held .row { background: var(--press); }
 
   /* Menus open where they're asked for. */

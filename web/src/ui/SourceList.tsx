@@ -1,5 +1,5 @@
 import { memo } from 'preact/compat'
-import { useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { ago, errorText } from '../core/format.ts'
 import { isBold, sectionUnread } from '../core/order.ts'
 import { nameOf, type Feed, type Section } from '../core/types.ts'
@@ -7,6 +7,7 @@ import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
 import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
+import { rowOf, rows as allRows, setStop, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
@@ -28,7 +29,7 @@ const Row = memo(function Row({ feed: f, wide, here, card, held }: { feed: Feed;
     <li class={'swipe' + (here ? ' here' : card ? ' at' : '') + (held ? ' held' : '')} data-feed={f.id}>
       <Hint right="check" left="undo" />
       <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
-        <button type="button" class="main" aria-label={label} aria-current={here ? 'page' : undefined} onClick={() => openFeed(f.id)}>
+        <button type="button" class="main" data-row={'s' + f.id} aria-label={label} aria-current={here ? 'page' : undefined} onClick={() => openFeed(f.id)}>
           <SiteIcon feed={f} />
           <span class="name">{nameOf(f)}</span>
           {failing(f) && <Warn text={errorText(f.error!)} />}
@@ -83,7 +84,7 @@ function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section
       <button type="button" class="icon turn" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
         <Icon name="down" />
       </button>
-      <button type="button" class="main" onClick={catchUp} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
+      <button type="button" class="main" data-row={'g' + (s?.id ?? '')} onClick={catchUp} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
         <h2>{name}</h2>
         {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
       </button>
@@ -97,11 +98,11 @@ const unfolded = new Set<string>() // groups showing their read sources, until t
 
 /** Stands for the sources with nothing new. They open below it, so it stays
  *  under the finger. */
-function Rest({ feeds, open, beside, toggle }: { feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
+function Rest({ id, feeds, open, beside, toggle }: { id: string; feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
   const bad = !open && feeds.some(failing)
   return (
     <>
-      <button type="button" class="rest turn" aria-expanded={open} onClick={toggle}>
+      <button type="button" class="rest turn" data-row={'f' + id} aria-expanded={open} onClick={toggle}>
         <Icon name="down" /><span>{feeds.length} more</span>{bad && <Warn text="One of these isn’t updating" />}
       </button>
       {open && <ul class="unfolded"><Rows feeds={feeds} beside={beside} /></ul>}
@@ -140,10 +141,26 @@ async function update() {
 const Places = ({ row }: { row: string }) => (
   <div class="places">
     {([['catch', 'Catch up', 'deck'], ['later', 'Read later', 'save']] as const).map(([key, name, icon], i) => (
-      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
+      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
     ))}
   </div>
 )
+
+/** Keys on a row. Right is done with it and left keeps it, or they unfold and
+ *  fold what's in it. */
+function walk(): Keys {
+  const all = allRows(), on = document.activeElement?.closest<HTMLElement>('[data-row]'), at = on ? all.indexOf(on) : -1
+  const kind = on?.dataset.row![0], f = kind === 's' && state.feeds.get(Number(on!.dataset.row!.slice(1)))
+  const fold = (open: boolean) => () => {
+    const b = kind === 'f' ? on : kind === 'g' && on!.closest('.section')!.querySelector<HTMLElement>('.turn')
+    if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click()
+  }
+  return {
+    ArrowDown: () => toRow(all[at + 1]), ArrowUp: () => toRow(all[at - 1]), Home: () => toRow(all[0]), End: () => toRow(all.at(-1)),
+    ArrowRight: f ? () => markRead(f) : fold(true), ArrowLeft: f ? () => { if (f.prevMarker < f.marker) markUnread(f) } : fold(false),
+    m: !!on && (() => on.closest('li, .section')?.querySelector<HTMLElement>('.icon:last-child:not(.turn)')?.click()),
+  }
+}
 
 export const SourceList = memo(function SourceList() {
   const s = useStore()
@@ -151,6 +168,18 @@ export const SourceList = memo(function SourceList() {
   useNav()
   const beside: Beside = { wide, ...spot() }
   const list = useRef<HTMLDivElement>(null)
+  const keyed = useKeyed()
+  useKeys(list, walk, 'list')
+  useLayoutEffect(() => { if (keyed) setStop() })
+  useEffect(() => {
+    if (!keyed) return
+    const side = list.current!.closest('.side')!
+    side.addEventListener('focusin', setStop)
+    side.addEventListener('focusout', setStop)
+    return () => { side.removeEventListener('focusin', setStop); side.removeEventListener('focusout', setStop) }
+  }, [keyed])
+  // What's open always shows here.
+  useEffect(() => { if (wide) rowOf(beside.row)?.scrollIntoView({ block: 'nearest' }) }, [beside.row])
   usePull(list, refreshAll)
   useSwipe(list, (side, start) => {
     const li = start.closest<HTMLElement>('li[data-feed]')
@@ -214,7 +243,7 @@ export const SourceList = memo(function SourceList() {
             <section key={g.section?.id ?? 'other'}>
               {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} here={wide && beside.row === 'g' + (g.section?.id ?? '')} toggle={() => toggle(live, collapsed)} />}
               {!collapsed && <ul><Rows feeds={g.feeds.slice(0, g.feeds.length - g.rest.length)} beside={beside} /></ul>}
-              {!collapsed && g.rest.length > 0 && <Rest feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
+              {!collapsed && g.rest.length > 0 && <Rest id={g.section?.id ?? ''} feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
             </section>
           )
         })}

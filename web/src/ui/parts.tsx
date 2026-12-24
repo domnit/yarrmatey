@@ -125,10 +125,12 @@ export interface MenuItem { label: string; run: () => void; danger?: boolean; ic
 const at = { x: 0, y: 0 }
 function aim() {
   const e = window.event
-  if (!(e instanceof MouseEvent)) return
-  const b = (e.target as Element).closest('button, li, .section')?.getBoundingClientRect()
-  const point = e.type === 'contextmenu' && (e.clientX || e.clientY)
-  if (point || !b) { at.x = e.clientX; at.y = e.clientY } else { at.x = b.left; at.y = b.bottom + 4 }
+  const el = e instanceof MouseEvent ? (e.target as Element).closest('button, li, .section')
+    : e instanceof KeyboardEvent && [...document.querySelectorAll('.card.front .site')].at(-1)
+  if (el === false) return
+  const b = el?.getBoundingClientRect()
+  if (e instanceof MouseEvent && (!b || (e.type === 'contextmenu' && (e.clientX || e.clientY)))) { at.x = e.clientX; at.y = e.clientY }
+  else if (b) { at.x = b.left; at.y = b.bottom + 4 }
 }
 
 /** Rises from the bottom, or opens where it was asked for. */
