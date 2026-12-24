@@ -34,10 +34,10 @@ class Failed(Exception):
     pass
 
 
-def run(cmd, **kw):
+def run(cmd, name="", **kw):
     r = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, **kw)
     if r.returncode:
-        raise Failed(f"`{' '.join(cmd[:5])} …` failed")
+        raise Failed(name or f"`{' '.join(cmd[:4])}` failed")
     return r.stdout
 
 
@@ -45,19 +45,20 @@ class Sprite:
     def __init__(self, name):
         self.name = name
 
-    def fly(self, *args):
+    def fly(self, *args, name=""):
         """Runs `fly sprites …`. The Sprite goes in as a flag, before any --."""
         verb, rest = list(args), []
         if "--" in verb:
             at = verb.index("--")
             verb, rest = verb[:at], verb[at:]
-        return run(["fly", "sprites", *verb, "--sprite", self.name, *rest])
+        return run(["fly", "sprites", *verb, "--sprite", self.name, *rest], name)
 
     def json(self, *args):
         return json.loads(self.fly(*args, "--json"))
 
     def sh(self, script, *args):
-        return self.fly("exec", "--no-port-forward", "--", "bash", "-euc", script, "deploy", *args)
+        return self.fly("exec", "--no-port-forward", "--", "bash", "-euc", script, "deploy", *args,
+                        name="a step on the Sprite failed; its message is above")
 
 
 def build():

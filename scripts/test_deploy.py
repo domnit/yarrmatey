@@ -20,7 +20,7 @@ class Fake(d.Sprite):
         self.services = services if services is not None else {"http": HTTP}
         self.automations, self.before, self.unhealthy, self.log = automations, before, unhealthy, []
 
-    def fly(self, *args):
+    def fly(self, *args, name=""):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
