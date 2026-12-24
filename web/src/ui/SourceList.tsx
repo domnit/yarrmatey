@@ -6,11 +6,12 @@ import { nameOf, type Feed, type Section } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
 import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
-import { usePull, useSwipe } from './gestures.ts'
+import { useGlide, usePull, useSwipe } from './gestures.ts'
 import { push } from './nav.ts'
-import { Icon, IconButton, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
+import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
-import { act, adopt, changed, engine, state, useStore } from './store.ts'
+import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
+import { learned, Tip } from './Tip.tsx'
 
 const DAY = 86400
 const failing = (f: Feed) => !!f.error && (f.error === 'http_410' || Date.now() / 1000 - (f.errorSince ?? 0) > 3 * DAY)
@@ -20,7 +21,7 @@ const Row = memo(function Row({ feed: f }: { feed: Feed }) {
   const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
   return (
     <li class="swipe" data-feed={f.id}>
-      <span class="hint" aria-hidden="true"><b>Mark read</b><b>Back to unread</b></span>
+      <Hint right="check" left="undo" />
       <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
         <button type="button" class="main" aria-label={label} onClick={() => openFeed(f.id)}>
           <SiteIcon feed={f} />
@@ -69,8 +70,8 @@ function SectionHeader({ section: s, feeds, collapsed, toggle }: { section: Sect
   const catchUp = () => push(() => <CatchUp section={s?.id ?? ''} name={name} />)
   return (
     <div class={'section' + (collapsed && unread ? ' unread' : '')} data-section={s?.id ?? ''}>
-      <button type="button" class="icon" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
-        <Icon name={collapsed ? 'right' : 'down'} />
+      <button type="button" class="icon turn" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
+        <Icon name="down" />
       </button>
       <button type="button" class="main" onClick={catchUp} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
         <h2>{name}</h2>
@@ -86,7 +87,7 @@ let otherCollapsed = false
 export function refreshAll() {
   state.touched = false
   adopt()
-  void engine.refresh('manual')
+  void refreshed().then(news => { if (!news) mention('No new posts') })
 }
 
 const MONTH = 30 * DAY * 1000
@@ -110,7 +111,7 @@ async function update() {
   location.reload()
 }
 
-export function SourceList() {
+export const SourceList = memo(function SourceList() {
   const s = useStore()
   const list = useRef<HTMLDivElement>(null)
   usePull(list, 'down', refreshAll)
@@ -118,13 +119,16 @@ export function SourceList() {
     const li = start.closest<HTMLElement>('li[data-feed]')
     const f = li && state.feeds.get(Number(li.dataset.feed))
     if (!f) return null
-    return { el: li.querySelector<HTMLElement>('.row')!, commit: () => (side === 'right' ? markRead(f) : markUnread(f)) }
+    const el = li.querySelector<HTMLElement>('.row')!
+    if (side === 'right' ? !f.unread : f.prevMarker >= f.marker) return { el, label: side === 'right' ? 'Already read' : 'Nothing to put back' }
+    return { el, label: side === 'right' ? 'Mark read' : 'Back to unread', commit: () => { learned('list'); (side === 'right' ? markRead : markUnread)(f) } }
   })
   const updated = [...s.pending].filter(id => { const f = s.feeds.get(id); return f && !f.muted && !f.deletedAt }).length
   const touch = () => { s.touched = true }
   const rows = s.layout.map(g => ({ section: g.section, feeds: g.ids.map(id => s.feeds.get(id)!).filter(Boolean) }))
   const headers = s.layout.some(g => g.section)
   const empty = !rows.some(g => g.feeds.length)
+  useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed)).join())
   const toggle = (x: Section | null, c: boolean) => {
     if (x) void act({ type: 'section', section: x.id, name: x.name, collapsed: !c })
     else { otherCollapsed = !otherCollapsed; changed() }
@@ -134,7 +138,7 @@ export function SourceList() {
       <header class="bar">
         <h1>Sources</h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
-        <IconButton icon="refresh" label="Refresh all" onClick={refreshAll} disabled={s.status.refreshing} />
+        <IconButton icon="refresh" label="Refresh all" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => push(() => <AddSource />)} />
         <IconButton icon="gear" label="Settings" onClick={() => push(() => <AppSettings />)} />
       </header>
@@ -144,6 +148,8 @@ export function SourceList() {
           {updated} {updated === 1 ? 'source' : 'sources'} updated
         </button>
       )}
+      <div class="pullbox">
+      <p class="pullsign" aria-hidden="true"><Icon name="down" /><span class="idle">Pull to refresh</span><span class="ready">Let go to refresh</span></p>
       <div ref={list} class="scroll" id="sources" onScroll={touch} onPointerDown={touch}
         onContextMenu={e => {
           const el = e.target as HTMLElement
@@ -173,6 +179,8 @@ export function SourceList() {
           )
         })}
       </div>
+      </div>
+      {!empty && <Tip name="list">Swipe a source right to mark it read, or left to put it back. Hold it for more.</Tip>}
     </>
   )
-}
+})

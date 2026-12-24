@@ -5,14 +5,15 @@ import { nameOf, type Item, type Visit } from '../core/types.ts'
 import { keepOffer, openVisit, see, setMarker } from '../core/visit.ts'
 import { feedMenu, settings } from './feedactions.tsx'
 import { usePull, useSwipe } from './gestures.ts'
-import { Header, IconButton, itemChoices, itemMenu, save, showBar, type MenuItem } from './parts.tsx'
+import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, mention, showBar, type MenuItem } from './parts.tsx'
 import { browsersOwn, Post } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
-import { act, engine, feedWindow, onFeeds, useStore } from './store.ts'
+import { learned, Tip } from './Tip.tsx'
+import { act, engine, feedWindow, onFeeds, refreshed, useStore } from './store.ts'
 
 const KEEP_BAR = 10000
 
-const hints = ['Read later', 'Remove'].map(t => <span class="hint" aria-hidden="true"><b /><b>{t}</b></span>)
+const hint = <Hint left="save" />
 
 /** Offers to put back what a visit didn't reach. */
 export async function offerKeep(v: Visit) {
@@ -160,14 +161,14 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     })
   }
 
-  const refresh = () => void engine.refresh('manual', id)
+  const refresh = () => void refreshed(id).then(news => { if (!news) mention('No new posts') })
   usePull(box, 'up', refresh)
   const find = (el: HTMLElement) => items?.find(i => i.id === Number(el.dataset.item))
   useSwipe(screen, (side, start) => {
     if (side === 'right') return null // the whole screen's
     const a = start.closest<HTMLElement>('article')
     const item = a && find(a)
-    return item ? { el: a.querySelector<HTMLElement>('.post')!, commit: () => save(item, 'feed') } : null
+    return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => { learned('feed'); save(item, 'feed') } } : null
   })
 
   const latest = useRef(look)
@@ -202,6 +203,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" onClick={() => feedMenu(id)} /></Header>
+      <div class="pullbox">
       <div class="scroll feed" ref={box} onScroll={onScroll} onContextMenu={e => {
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
@@ -212,15 +214,17 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         {items?.map(i => (
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
-            <Post item={i} start={i.id === at} unread={i.id > line} saved={s.saved.has(i.id)} hint={hints[Number(s.saved.has(i.id))]} onRead={actions.read} onMenu={actions.menu} />
+            <Post item={i} start={i.id === at} unread={i.id > line} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu} />
           </Fragment>
         ))}
         {items && !newer && (
           <button type="button" class="pull" onClick={refresh} disabled={s.status.refreshing}>
-            {s.status.refreshing ? 'Checking…' : <><span class="idle">Pull up to refresh</span><span class="ready">Let go to refresh</span></>}
+            {s.status.refreshing ? 'Checking…' : <><Icon name="up" /><span class="idle">Pull up to refresh</span><span class="ready">Let go to refresh</span></>}
           </button>
         )}
       </div>
+      </div>
+      {!!items?.length && <Tip name="feed">Swipe a post left to save it, or hold it for more. Swipe right to go back.</Tip>}
       {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}
     </div>
   )

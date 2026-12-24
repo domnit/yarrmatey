@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { canStart, flick, progress, resist, swipeResult, type Side, type Track } from '../core/swipe.ts'
 
 /** How long anything takes to settle. style.css has the same number. */
@@ -129,6 +129,10 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       x0 = e.clientX - now.m41
       y0 = e.clientY - now.m42
       target.el.style.willChange = 'transform'
+      // On something tall, the sign goes beside the finger.
+      const host = hostOf(target), box = host.getBoundingClientRect()
+      if (box.height > 160) host.style.setProperty('--at', Math.max(40, Math.min(box.height - 40, e.clientY - box.y)) + 'px')
+      else host.style.removeProperty('--at')
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
@@ -154,7 +158,8 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
         } else x = 0
       }
       const t = target!
-      if (!t.commit) x = resist(x, width / 4)
+      if (!t.commit) x *= 0.6 // drags behind, but far enough to read why
+      hostOf(t).toggleAttribute('data-idle', !t.commit)
       const p = t.commit ? progress(x, width) : Math.min(1, Math.abs(x) / 40)
       const now = !!t.commit && p >= 1
       if (now !== armed) { armed = now; if (now) buzz() }
@@ -174,7 +179,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       sign(hostOf(t), s, 1, true, t.label)
       if (t.leaves) {
         t.el.style.transition = ''
-        t.el.style.transform = `translate3d(${s === 'right' ? 100 : -100}%,0,0)`
+        t.el.style.transform = `translate3d(${s === 'right' ? width : -width}px,0,0)`
         settled(() => { t.commit!(speed); setTimeout(() => rest(t)) })
       } else if (t.commit!(speed) !== true) rest(t)
     }
@@ -195,22 +200,47 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
 export const atTop = (el: HTMLElement) => el.scrollTop <= 0
 export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1
 
-/** Where the things after `el` are, so they can slide from there. */
-export function spots(el: Element): Map<Element, number> {
+/** Where `first` and the things after it are, so they can slide from there. */
+export function spots(first: Element | null | undefined): Map<Element, number> {
   const at = new Map<Element, number>()
-  for (let e = el.nextElementSibling; e && at.size < 12; e = e.nextElementSibling) at.set(e, e.getBoundingClientRect().y)
+  for (let e = first; e; e = e.nextElementSibling) {
+    const y = e.getBoundingClientRect().y
+    if (y > innerHeight * 2) break
+    at.set(e, y)
+  }
   return at
 }
+
+const glide = { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }
 
 /** Slides things to where they are now from where they were. */
 export function slideFrom(before: Map<Element, number>) {
   if (reduced.matches) return
   const far = innerHeight
   for (const [el, was] of before) {
+    if (!el.isConnected) continue
     const now = el.getBoundingClientRect().y
-    if (now === was || !el.isConnected || (was > far && now > far)) continue
-    el.animate([{ transform: `translate3d(0,${Math.max(-far, Math.min(far, was - now))}px,0)` }, { transform: 'none' }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' })
+    if (now === was || (was > far && now > far)) continue
+    el.animate([{ transform: `translate3d(0,${Math.max(-far, Math.min(far, was - now))}px,0)` }, { transform: 'none' }], glide)
   }
+}
+
+/** When `key` changes, what's in a list slides to its new place and anything
+ *  new fades in. */
+export function useGlide(ref: RefObject<HTMLElement | null>, key: string) {
+  const last = useRef(key)
+  const before = useRef<Map<Element, number> | null>(null)
+  if (last.current !== key) { // still drawn the old way
+    last.current = key
+    before.current = spots(ref.current?.firstElementChild)
+  }
+  useLayoutEffect(() => {
+    const was = before.current
+    before.current = null
+    if (!was?.size || reduced.matches) return
+    slideFrom(was)
+    for (const el of spots(ref.current?.firstElementChild).keys()) if (!was.has(el)) el.animate([{ opacity: 0 }, { opacity: 1 }], glide)
+  }, [key])
 }
 
 /** Leaves the browser only the scrolling there is room for, so that pulling
@@ -283,39 +313,52 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
 
 const PULL = 90
 
-/** Pulling past the top ("down") or the bottom ("up") of a scrolling list. */
+/** Pulling past the top ("down") or the bottom ("up") of a scrolling list. The
+ *  list comes along, uncovering the sign that says when letting go acts. */
 export function usePull(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', go: () => void) {
   const latest = useRef(go)
   latest.current = go
   useEffect(() => {
-    const el = ref.current!
-    let from: number | null = null
-    let ready = false
+    const el = ref.current!, host = el.parentElement!
+    let from: number | null = null, pulled = false, ready = false
     const there = () => (way === 'down' ? atTop(el) : atEnd(el))
     const mark = (v: boolean) => {
       if (v === ready) return
       ready = v
-      el.dataset.pull = v ? 'ready' : ''
-      if (v) navigator.vibrate?.(8)
+      host.dataset.pull = v ? 'ready' : ''
+      if (v) buzz()
+    }
+    const paint = (d: number) => {
+      const sign = host.querySelector<HTMLElement>('.pullsign')
+      if (d <= 0) {
+        if (pulled) release(el, sign)
+        pulled = false
+        return mark(false)
+      }
+      pulled = true
+      hold(el, `translate3d(0,${resist(way === 'down' ? d : -d, 140)}px,0)`)
+      hold(sign, '', Math.min(1, d / PULL))
+      mark(d > PULL)
     }
     const start = (e: TouchEvent) => { from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
     const move = (e: TouchEvent) => {
       if (holding.id !== -1) return
       const y = e.touches[0].clientY
-      if (!there()) { from = null; return mark(false) }
+      if (!there() || host.querySelector(':scope [data-swipe]')) { from = null; return paint(0) }
       from ??= y
-      const d = way === 'down' ? y - from : from - y
-      mark(d > PULL)
+      paint((way === 'down' ? y - from : from - y) - SLOP)
     }
-    const end = () => { if (ready) latest.current(); mark(false); from = null }
+    const end = () => { const act = ready; paint(0); from = null; if (act) latest.current() }
+    const cancel = () => { paint(0); from = null }
     el.addEventListener('touchstart', start, { passive: true })
     el.addEventListener('touchmove', move, { passive: true })
     el.addEventListener('touchend', end)
-    el.addEventListener('touchcancel', () => mark(false))
+    el.addEventListener('touchcancel', cancel)
     return () => {
       el.removeEventListener('touchstart', start)
       el.removeEventListener('touchmove', move)
       el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', cancel)
     }
   }, [])
 }

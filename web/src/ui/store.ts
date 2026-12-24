@@ -146,3 +146,14 @@ function preload() {
     for (const id of top) if (!windows.has(id)) windows.set(id, engine.window(id))
   }, 150)
 }
+
+const newest = (id?: number) => (id ? state.feeds.get(id)?.latestId ?? 0 : [...state.feeds.values()].reduce((n, f) => n + f.latestId, 0))
+
+/** Checks one source, or all. Says whether anything new came, or that it
+ *  couldn't tell, which the screen says by itself. */
+export async function refreshed(id?: number): Promise<boolean> {
+  const before = newest(id)
+  await engine.refresh('manual', id)
+  const { offline, signedOut, notPrivate, reload } = state.status
+  return newest(id) !== before || offline || signedOut || notPrivate || reload
+}

@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks'
 import { intentLink } from '../core/links.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
+import { settled, useSwipe } from './gestures.ts'
 import { act, state, useStore } from './store.ts'
 import { back, push } from './nav.ts'
 import { pref } from './prefs.ts'
@@ -11,7 +12,7 @@ const paths = {
   back: 'M15 5l-7 7 7 7', more: 'M12 5.5v.01M12 12v.01M12 18.5v.01', plus: 'M12 5v14M5 12h14',
   refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
   save: 'M7 4h10v16l-5-4-5 4z', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', open: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5',
-  down: 'M6 9l6 6 6-6', right: 'M9 6l6 6-6 6', close: 'M6 6l12 12M18 6L6 18',
+  down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
@@ -50,30 +51,55 @@ export function SiteIcon({ feed }: { feed: Feed }) {
     : <span class="site letter" aria-hidden="true">{[...nameOf(feed)][0]?.toUpperCase()}</span>
 }
 
+/** What lies behind something that swipes. The gesture fills in the words. */
+export const Hint = ({ right, left }: { right?: keyof typeof paths; left?: keyof typeof paths }) => (
+  <span class="hint" aria-hidden="true">
+    {right && <b data-side="right"><Icon name={right} /><span class="label" /></b>}
+    {left && <b data-side="left"><span class="label" /><Icon name={left} /></b>}
+  </span>
+)
+
 // --- The bar at the bottom ---
 
 interface Bar { text: string; action?: string; run?: () => void; done?: () => void }
 let bar: Bar | null = null
+let going: Bar | null = null // still sliding away
 let barTimer: ReturnType<typeof setTimeout> | undefined
 const barListeners = new Set<() => void>()
+const barChanged = () => { for (const f of barListeners) f() }
 
-export function showBar(b: Bar | null, ms = 5000) {
+export function showBar(b: Bar | null, ms = 5000, slide = true) {
   clearTimeout(barTimer)
   bar?.done?.()
+  const old = going = !b && slide ? bar : null
   bar = b
   if (b) barTimer = setTimeout(() => showBar(null), ms)
-  for (const f of barListeners) f()
+  else if (old) settled(() => { if (going === old) { going = null; barChanged() } })
+  barChanged()
 }
+
+/** Says something that isn't worth losing an Undo for. */
+export const mention = (text: string) => { if (!bar) showBar({ text }, 2500) }
+
+const barKeys = new WeakMap<Bar, number>()
+let barKey = 0
 
 export function BottomBar() {
   const [, bump] = useReducer((n: number, _: void) => n + 1, 0)
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { barListeners.add(bump as () => void); return () => { barListeners.delete(bump as () => void) } }, [])
+  useSwipe(ref, (_, start) => {
+    const el = start.closest<HTMLElement>('.toast > div')
+    return el && { el, leaves: true, commit: () => showBar(null, 0, false) }
+  })
+  const b = bar ?? going
+  if (b && !barKeys.has(b)) barKeys.set(b, ++barKey)
   return (
-    <div class="toast" role="status" aria-live="polite">
-      {bar && (
-        <div>
-          <span>{bar.text}</span>
-          {bar.action && <button type="button" onClick={() => { const b = bar; showBar(null); b?.run?.() }}>{bar.action}</button>}
+    <div class="toast" role="status" aria-live="polite" ref={ref}>
+      {b && (
+        <div key={barKeys.get(b)} class={bar ? '' : 'leaving'} inert={!bar}>
+          <span>{b.text}</span>
+          {b.action && <button type="button" onClick={() => { const b = bar; showBar(null); b?.run?.() }}>{b.action}</button>}
         </div>
       )}
     </div>

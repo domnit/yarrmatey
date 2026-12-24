@@ -309,3 +309,175 @@ test.describe('holding a post', () => {
     await f.lift()
   })
 })
+
+test.describe('rows', () => {
+  const x = (l: any) => l.evaluate((e: Element) => Math.round(e.getBoundingClientRect().x))
+  /** Every place an element was drawn over the next moment. */
+  const path = (l: any, ms = 500) => l.evaluate((e: Element, ms: number) => new Promise<number[]>(ok => {
+    const ys: number[] = [], t = performance.now()
+    const look = () => { ys.push(Math.round(e.getBoundingClientRect().y)); performance.now() - t < ms ? requestAnimationFrame(look) : ok(ys) }
+    look()
+  }), ms)
+
+  test('a swiped source says what will happen, and changes its mind with the finger', async ({ page }) => {
+    await start(page)
+    const f = row(page, 'Friend'), y = (await place(f)).y
+    const read = f.locator('[data-side=right]'), back = f.locator('[data-side=left]')
+    const g = await finger(page, 150, y)
+    await g.to(230, y)
+    await expect(read).toHaveText('Mark read')
+    const half = await seen(read)
+    expect(half).toBeGreaterThan(0.2)
+    expect(half).toBeLessThan(0.8)
+    await g.to(340, y)
+    await expect(f).toHaveAttribute('data-armed', 'right')
+    expect(await seen(read)).toBe(1)
+    await g.to(110, y)
+    expect(await seen(read)).toBe(0)
+    await expect(back).toHaveText('Nothing to put back') // it hasn't been read yet
+    await g.to(150, y)
+    await g.lift()
+    await expect(f.locator('.count')).toHaveText('3')
+    await expect.poll(() => x(f.locator('.row'))).toBe(0)
+  })
+
+  test('a swipe with nothing to do gives a little, says so and does nothing', async ({ page }) => {
+    await start(page)
+    const w = row(page, 'Weekly'), y = (await place(w)).y
+    const g = await finger(page, 100, y)
+    await g.to(360, y)
+    expect(await x(w.locator('.row'))).toBeGreaterThan(20)
+    expect(await x(w.locator('.row'))).toBeLessThan(180) // the finger went 260
+    await expect(w.locator('[data-side=right]')).toHaveText('Already read')
+    const said = await w.locator('[data-side=right] .label').evaluate((e: Element) => e.getBoundingClientRect().right)
+    expect(said).toBeLessThan(await x(w.locator('.row'))) // all of it shows
+    await expect(w).not.toHaveAttribute('data-armed', /./)
+    await g.lift()
+    await page.waitForTimeout(300)
+    await expect(page.locator('.toast > div')).toHaveCount(0)
+    expect(await x(w.locator('.row'))).toBe(0)
+  })
+
+  test('the sign on a tall post is beside the finger', async ({ page }) => {
+    await start(page)
+    await open(page, 'Tables')
+    const post = page.locator('.feed article', { hasText: 'Tables post 2' })
+    await post.locator('.excerpt').tap()
+    await expect(post.locator('.html')).toBeVisible()
+    await page.waitForTimeout(300)
+    const g = await finger(page, 330, 600)
+    await g.to(200, 600)
+    expect(Math.abs((await place(post.locator('[data-side=left]'))).y - 600)).toBeLessThan(30)
+    await expect(post.locator('[data-side=left]')).toHaveText('Read later')
+    await g.to(320, 600)
+    await g.lift()
+  })
+
+  test('saved posts close up smoothly after one goes, and part again for Undo', async ({ page }) => {
+    await start(page)
+    await open(page, 'Friend')
+    for (const n of [4, 5]) await swipe(page, page.locator('.feed article', { hasText: `Friend post ${n}` }), 'left')
+    await page.goBack()
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await tab(page, 'Read later')
+    const all = page.locator('.tab:not(.off) article')
+    await expect(all).toHaveCount(2)
+    const second = await all.nth(1).elementHandle()
+    const moving = path(second!, 900)
+    await drag(page, [100, (await place(all.first())).y], [350, (await place(all.first())).y])
+    expect(new Set(await moving).size).toBeGreaterThan(4)
+    const parting = path(second!, 500)
+    await page.locator('.toast button').tap()
+    expect(new Set(await parting).size).toBeGreaterThan(4)
+    await expect(all).toHaveCount(2)
+  })
+
+  test('the message at the bottom can be flicked away', async ({ page }) => {
+    await start(page)
+    await swipe(page, row(page, 'Friend'), 'right')
+    const bar = page.locator('.toast > div')
+    await expect(bar).toBeVisible()
+    const at = await place(bar)
+    const g = await finger(page, at.x - 40, at.y)
+    await g.to(at.x + 20, at.y)
+    expect((await place(bar)).x - at.x).toBeGreaterThan(40)
+    await g.to(at.x + 170, at.y)
+    await g.lift()
+    await expect(bar).toHaveCount(0)
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0) // still read: that isn't Undo
+  })
+})
+
+test.describe('pulling', () => {
+  test('the list comes down with the finger and says when letting go refreshes', async ({ page }) => {
+    await start(page)
+    const list = page.locator('#sources'), sign = page.locator('.pullsign')
+    const top = (await place(list)).y
+    const f = await finger(page, 200, 300)
+    await f.to(200, 350)
+    expect((await place(list)).y - top).toBeGreaterThan(12)
+    await expect(sign).toContainText('Pull to refresh')
+    expect(await seen(sign)).toBeLessThan(0.9)
+    await f.to(200, 440)
+    await expect(sign).toContainText('Let go to refresh')
+    expect(await seen(sign)).toBe(1)
+    await f.to(200, 340) // or not
+    await expect(sign).toContainText('Pull to refresh')
+    await f.lift()
+    await page.waitForTimeout(260)
+    expect((await place(list)).y).toBeCloseTo(top, 0)
+    await expect(page.locator('.toast > div')).toHaveCount(0)
+    const friend = await row(page, 'Weekly').getAttribute('data-feed')
+    await page.request.get(`/test/post?feed=${friend}&title=Late+news`)
+    const g = await finger(page, 200, 300)
+    await g.to(200, 440)
+    await g.lift()
+    await expect(row(page, 'Weekly').locator('.count')).toHaveText('1')
+    await page.waitForTimeout(300)
+    const h = await finger(page, 200, 300)
+    await h.to(200, 440)
+    await h.lift()
+    await expect(page.locator('.toast')).toContainText('No new posts')
+  })
+
+  test('the end of a feed comes up with the finger', async ({ page }) => {
+    await start(page)
+    await open(page, 'Friend')
+    const feed = page.locator('.feed')
+    await feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
+    await page.waitForTimeout(300)
+    const top = (await place(feed)).y
+    const f = await finger(page, 200, 600)
+    await f.to(200, 460)
+    expect(top - (await place(feed)).y).toBeGreaterThan(25)
+    await expect(page.locator('.pull .ready')).toBeVisible()
+    await f.lift()
+    await expect(page.locator('.toast')).toContainText('No new posts')
+    await page.waitForTimeout(260)
+    expect((await place(feed)).y).toBeCloseTo(top, 0)
+  })
+})
+
+test.describe('tips', () => {
+  const tip = (page: any) => page.locator('.tip:visible')
+
+  test('say what a swipe does until it has been done once', async ({ page }) => {
+    await start(page)
+    await expect(tip(page)).toContainText('Swipe a source right to mark it read')
+    await swipe(page, row(page, 'Friend'), 'right')
+    await expect(tip(page)).toHaveCount(0)
+    await page.reload()
+    await expect(row(page, 'Friend')).toBeVisible()
+    await expect(tip(page)).toHaveCount(0)
+    await open(page, 'Daily')
+    await expect(page.locator('.layer .tip')).toContainText('Swipe a post left to save it')
+    await page.getByRole('button', { name: 'Got it' }).tap()
+    await expect(tip(page)).toHaveCount(0)
+  })
+
+  test('there are none before there is anything to swipe', async ({ page }) => {
+    await start(page, 'empty')
+    await expect(page.locator('.empty').first()).toBeVisible()
+    await expect(tip(page)).toHaveCount(0)
+  })
+})

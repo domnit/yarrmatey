@@ -1,3 +1,4 @@
+import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { catchUpOrder } from '../core/catchup.ts'
 import { ago } from '../core/format.ts'
@@ -69,7 +70,7 @@ function comeBack(el: HTMLElement, side: Side) {
 }
 
 /** Everything, or one section; the same screen either way. */
-export function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {
+export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {
   const s = useStore()
   const [deck, setDeck] = useState<Deck>(() => deal(section))
   const box = useRef<HTMLDivElement>(null)
@@ -175,7 +176,7 @@ export function CatchUp({ section, name, shown = true }: { section?: string; nam
       )}
     </div>
   )
-}
+})
 
 function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Item) => void; browse: boolean; gone: boolean }) {
   const [items, setItems] = useState<Item[]>([])

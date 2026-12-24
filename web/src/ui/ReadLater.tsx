@@ -1,15 +1,16 @@
+import { memo } from 'preact/compat'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ago } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
-import { useSwipe } from './gestures.ts'
-import { itemChoices, openMenu, undo } from './parts.tsx'
+import { useGlide, useSwipe } from './gestures.ts'
+import { Hint, itemChoices, openMenu, undo } from './parts.tsx'
 import { browsersOwn, Post } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, useStore } from './store.ts'
 
-const hint = <span class="hint" aria-hidden="true"><b>Remove</b><b /></span>
+const hint = <Hint right="close" />
 
-export function ReadLater() {
+export const ReadLater = memo(function ReadLater() {
   const s = useStore()
   const list = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Saved[] | null>(null)
@@ -19,6 +20,7 @@ export function ReadLater() {
     return () => { live = false }
   }, [s.saved, s.ready])
   const shown = items?.filter(i => s.saved.has(i.id)) ?? []
+  useGlide(list, shown.map(i => i.id).join())
   const remove = (i: Item) => {
     void act({ type: 'unsave', item: i.id })
     undo('Removed from Read later', () => void act({ type: 'save', item: i.id }))
@@ -39,7 +41,7 @@ export function ReadLater() {
   })
   useSwipe(list, (side, start) => {
     const f = side === 'right' && find(start)
-    return f ? { el: f.a.querySelector<HTMLElement>('.post')!, leaves: true, commit: () => remove(f.item) } : null
+    return f ? { el: f.a.querySelector<HTMLElement>('.post')!, leaves: true, label: 'Remove', commit: () => remove(f.item) } : null
   })
   return (
     <>
@@ -50,4 +52,4 @@ export function ReadLater() {
       </div>
     </>
   )
-}
+})

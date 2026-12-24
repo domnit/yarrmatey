@@ -77,7 +77,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start, brief
     if (to && html === undefined) setHtml(await engine.body(item.feed, item.id).catch(() => null))
     const el = root.current
     if (!el) return
-    from0.current = spots(el)
+    from0.current = spots(el.nextElementSibling)
     setOpen(to)
     onRead?.(item, true)
     const list = el.closest<HTMLElement>('.scroll')

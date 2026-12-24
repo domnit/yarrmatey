@@ -1,17 +1,32 @@
 // Small choices that belong to this device alone.
-import { useReducer } from 'preact/hooks'
+import { useEffect, useReducer } from 'preact/hooks'
 
-const get = (key: string) => { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
-const set = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* private mode: it lasts until closed */ } }
+type Key = 'openIn' | 'tip-list' | 'tip-feed'
 
-const cache = new Map<string, string>()
+const now = new Map<Key, string>()
+const listeners = new Set<() => void>()
 
-export function pref(key: 'openIn'): string {
-  if (!cache.has(key)) cache.set(key, get(key))
-  return cache.get(key)!
+export function pref(key: Key): string {
+  if (!now.has(key)) {
+    let v = ''
+    try { v = localStorage.getItem(key) ?? '' } catch { /* storage is off */ }
+    now.set(key, v)
+  }
+  return now.get(key)!
 }
 
-export function usePref(key: 'openIn'): [string, (v: string) => void] {
+export function setPref(key: Key, v: string) {
+  now.set(key, v)
+  try { localStorage.setItem(key, v) } catch { /* it lasts until the app closes */ }
+  for (const f of [...listeners]) f()
+}
+
+export function usePref(key: Key): [string, (v: string) => void] {
   const [, bump] = useReducer((n: number, _: void) => n + 1, 0)
-  return [pref(key), v => { cache.set(key, v); set(key, v); bump() }]
+  useEffect(() => {
+    const f = () => bump()
+    listeners.add(f)
+    return () => { listeners.delete(f) }
+  }, [])
+  return [pref(key), v => setPref(key, v)]
 }

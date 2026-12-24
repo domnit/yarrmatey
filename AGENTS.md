@@ -24,6 +24,8 @@ its owner).
 - `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at
   http://localhost:8080.
 - Write the failing test first.
+- Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
+  `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.
