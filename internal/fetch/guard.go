@@ -241,6 +241,11 @@ type Response struct {
 // them, and the only one they are ever sent to.
 type Validators struct{ Host, ETag, LastModified string }
 
+// Getter is the guarded client, or a stand-in inside tests.
+type Getter interface {
+	Get(ctx context.Context, addr string, v *Validators) (*Response, error)
+}
+
 // Get fetches an address, following at most five redirects.
 func (c *Client) Get(ctx context.Context, raw string, v *Validators) (*Response, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)

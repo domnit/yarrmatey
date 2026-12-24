@@ -97,7 +97,7 @@ func findFeeds(page []byte, base string) (out []Candidate) {
 }
 
 // Preview finds the feeds at a feed or site address, with their latest items.
-func Preview(ctx context.Context, c *Client, addr string, now time.Time) ([]Candidate, error) {
+func Preview(ctx context.Context, c Getter, addr string, now time.Time) ([]Candidate, error) {
 	addr = strings.TrimSpace(addr)
 	if rest, ok := strings.CutPrefix(addr, "feed://"); ok {
 		addr = "https://" + rest
@@ -162,7 +162,7 @@ func candidate(f *Feed, addr string) Candidate {
 }
 
 // FetchIcon returns a site's icon as a 64 px PNG, or nil.
-func FetchIcon(ctx context.Context, c *Client, site string) []byte {
+func FetchIcon(ctx context.Context, c Getter, site string) []byte {
 	var tries []string
 	if res, err := c.Get(ctx, site, nil); err == nil && res.Status == http.StatusOK {
 		var small []string
