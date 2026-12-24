@@ -235,7 +235,8 @@ export function slideFrom(before: Map<Element, number>) {
 }
 
 /** When `key` changes, what's in a list slides to its new place and anything
- *  new fades in. */
+ *  new fades in, over whatever is still sliding off its place, so that a
+ *  finger there gets the one that's staying. */
 export function useGlide(ref: RefObject<HTMLElement | null>, key: string) {
   const last = useRef(key)
   const before = useRef<Map<Element, number> | null>(null)
@@ -248,7 +249,7 @@ export function useGlide(ref: RefObject<HTMLElement | null>, key: string) {
     before.current = null
     if (!was?.size || reduced.matches) return
     slideFrom(was)
-    for (const el of spots(ref.current?.firstElementChild).keys()) if (!was.has(el)) el.animate([{ opacity: 0 }, { opacity: 1 }], glide)
+    for (const el of spots(ref.current?.firstElementChild).keys()) if (!was.has(el)) el.animate([{ opacity: 0, zIndex: 1 }, { opacity: 1, zIndex: 1 }], glide)
   }, [key])
 }
 

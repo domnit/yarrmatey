@@ -225,10 +225,11 @@ test.describe('reading', () => {
     await expect(list).toHaveText([/Weekly post 4/])
     await undo(page).tap()
     await expect(list).toHaveCount(2)
-    await page.waitForTimeout(300) // the list parts again first
 
-    await swipe(page, saved, 'right') // from the list, a swipe still removes it
-    await expect(saved).toHaveCount(0)
+    // From the list, a swipe still removes it, at once, and not the one that's
+    // still sliding out of its place.
+    await swipe(page, saved, 'right')
+    await expect(list).toHaveText([/Weekly post 4/])
   })
 
   test('removing a saved post from its own menu closes it', async ({ page }) => {
