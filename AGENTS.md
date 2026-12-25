@@ -78,8 +78,9 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   line, a swipe that will take, the one button to press next. The focus has it
   too. Where you are is ink.
 - **Links are blue**, `--link`, and never orange.
-- **On orange, words are ink**, like the patch on the logo. Orange words on
-  white are `--rust`. Greys are the ink, thinned.
+- **On an orange button, words are white**, like the face on the logo. On other
+  orange they are ink, like its patch. Orange words on white are `--rust`. Greys
+  are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.

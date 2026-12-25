@@ -272,7 +272,7 @@ audio, video { width: 100%; }
 .choices { flex: none; display: flex; gap: 10px; padding: 4px 14px calc(12px + var(--bottom)); }
 .choices button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); border: 1px solid var(--quiet); border-radius: var(--corner); min-height: 48px; }
 .choices button:active { background: var(--press); }
-.stack:has(.front[data-armed=right]) .choices [data-to=right] { background: var(--orange); border-color: var(--orange); color: var(--patch); }
+.stack:has(.front[data-armed=right]) .choices [data-to=right] { background: var(--orange); border-color: var(--orange); color: var(--white); }
 .stack:has(.front[data-armed=left]) .choices [data-to=left] { background: var(--bar); border-color: var(--bar); color: var(--on-bar); }
 .end h2 { padding: 8px 16px; font-size: var(--label); color: var(--quiet); }
 .end li { border-top: 1px solid var(--line); }
@@ -284,7 +284,7 @@ audio, video { width: 100%; }
 .empty p { margin-bottom: 14px; }
 .smile { display: block; width: 64px; margin: 0 auto 16px; fill: none; stroke: var(--orange); stroke-width: 35; }
 .empty button, .form > button, .form :where(form) > button { border: 1px solid var(--quiet); border-radius: var(--corner); padding: 0 18px; color: var(--ink); text-align: center; }
-button:is(.fresh, .primary) { background: var(--orange); border-color: transparent; color: var(--patch); font-weight: 700; }
+button:is(.fresh, .primary) { background: var(--orange); border-color: transparent; color: var(--white); font-weight: 700; }
 button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange) 85%, var(--patch)); }
 .notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: var(--label); }
 .notice span { flex: 1 1 55%; }
@@ -320,7 +320,7 @@ button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange
 .ring button { position: absolute; width: 76px; margin: -28px 0 0 -38px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; color: var(--white); font-size: var(--small); line-height: 1.15; text-align: center; transform: translate3d(var(--x), var(--y), 0); transition: transform var(--ease), opacity var(--ease); }
 .ring button:active { background: none; }
 .ring i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--choice); color: var(--ink); box-shadow: var(--shadow); transition: scale var(--quick), background-color var(--quick); }
-.ring [data-on] i, .ring button:active i { background: var(--orange); color: var(--patch); scale: 1.18; }
+.ring [data-on] i, .ring button:active i { background: var(--orange); color: var(--white); scale: 1.18; }
 .ring [data-on] { font-weight: 700; }
 .ring span { padding: 2px 7px; border-radius: var(--corner); background: var(--patch); }
 .leaving .ring { opacity: 0; }
