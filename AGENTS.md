@@ -9,7 +9,8 @@ its owner).
 
 - Every outside request uses the guarded client in `internal/fetch/guard.go`.
   No flag, variable or build setting may loosen it. The server makes none; it
-  starts `reader fetch` or `reader preview`.
+  starts `reader fetch` or `reader preview`, or, when the owner taps "Update the
+  app", the Sprite's own `update` job. Nothing in the request reaches that job.
 - Reads never change data.
 - The screen never waits for the network.
 - Feed text is cleaned by `internal/clean` before it is stored. Cleaned HTML
@@ -77,12 +78,14 @@ In a wide window, and with keys:
 All of it comes from the logo, `web/icon.svg`, and is named at the top of
 `web/src/style.css`. `web/src/style.test.ts` checks it, contrast included.
 
-- **Orange is what's new, and what you're about to do**: unread counts, the New
-  line, a swipe that will take, the one button to press next. The focus has it
-  too. Where you are is ink.
+- **Orange is what's new**: unread counts, the New line. The focus and Undo have
+  it too. Where you are is ink.
+- **What you're about to do is filled with ink**: a swipe that will take, either
+  way, and the one button to press next. In the dark that is near-white with dark
+  words, `--bar` and `--on-bar`.
 - **Links are blue**, `--link`, and never orange.
-- **On orange, words are ink**, like the patch on the logo. Orange words on
-  white are `--rust`. Greys are the ink, thinned.
+- **Only the logo is filled with orange.** Orange words on white are `--rust`.
+  Greys are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
@@ -108,7 +111,11 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-Deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
+"Update the app" in Settings puts the newest `main` there once it has passed CI.
+The job is `UPDATE` in `scripts/deploy`; its last run is in
+`~/yarrmatey-update.log` on the Sprite.
+
+Otherwise, deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
 1. Push to `main` and wait for CI to pass. The script refuses anything else.

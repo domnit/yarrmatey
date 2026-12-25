@@ -23,7 +23,11 @@ import (
 
 const origin = "https://reader.example"
 
-type plat struct{ private, host bool }
+type plat struct {
+	private, host bool
+	updates       int
+	broken        bool
+}
 
 func (plat) Name() string                  { return "test" }
 func (plat) Listen(int) string             { return "" }
@@ -31,6 +35,14 @@ func (p *plat) Private() bool              { return p.private }
 func (p *plat) HostOK(string) bool         { return p.host }
 func (plat) Origin(c string, _ int) string { return c }
 func (plat) KeepAwake() func()             { return func() {} }
+func (p *plat) Updating() string           { return "running" }
+func (p *plat) Update() error {
+	p.updates++
+	if p.broken {
+		return io.EOF
+	}
+	return nil
+}
 
 type child struct {
 	refreshes, previews atomic.Int32
@@ -68,7 +80,7 @@ func setup(t *testing.T) *env {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
-	e := &env{t, s, &plat{true, true}, &child{}, nil}
+	e := &env{t, s, &plat{private: true, host: true}, &child{}, nil}
 	e.h = New(Config{Store: s, Platform: e.p, Origin: origin, Child: e.c, Assets: fstest.MapFS{
 		"index.html": {Data: []byte("<!doctype html>app")}, "assets/a-1.js": {Data: []byte("js")}, "sw.js": {Data: []byte("sw")}, "manifest.webmanifest": {Data: []byte("{}")},
 	}})
@@ -102,7 +114,7 @@ func set(k, v string) func(http.Header) {
 
 var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
 	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/feeds"},
-	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
+	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
 func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
 	t.Helper()
@@ -361,5 +373,23 @@ func TestStats(t *testing.T) {
 	}
 	if r := e.do("GET", "/api/stats", "", func(h http.Header) { h.Del("X-Reader") }); r.Code != http.StatusForbidden {
 		t.Errorf("without its header: %d", r.Code)
+	}
+}
+
+func TestUpdate(t *testing.T) {
+	e := setup(t)
+	says := func(method, want string, updates int) {
+		t.Helper()
+		w := e.do(method, "/api/update", "")
+		if w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"state":"`+want+`"}` || e.p.updates != updates {
+			t.Errorf("%s: %d %s, %d updates", method, w.Code, w.Body, e.p.updates)
+		}
+	}
+	says("GET", "running", 0) // looking starts nothing
+	says("POST", "running", 1)
+	e.p.broken = true
+	says("POST", "failed", 2)
+	if w := e.do("POST", "/api/update", "", set("Origin", "https://evil.example")); w.Code != 403 || e.p.updates != 2 {
+		t.Error("another site can start an update")
 	}
 }

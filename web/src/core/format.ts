@@ -35,6 +35,9 @@ const errors: Record<string, string> = {
   not_opml: 'That file isn’t an OPML subscription list.',
   offline: 'You’re offline. Try again when you’re connected.',
   update: 'The new version couldn’t be downloaded.',
+  update_checking: 'The new version is still being tested. Try again in a few minutes.',
+  update_refused: 'The new version didn’t pass its tests.',
+  update_failed: 'The new version couldn’t be installed.',
   signed_out: 'Sign in to do this.',
 }
 

@@ -152,8 +152,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 [data-swipe] > .hint { visibility: visible; }
 [data-idle] > .hint svg { display: none; }
 [data-armed] > .hint b { scale: 1.1; }
-[data-armed=right] > .hint { background: var(--orange); color: var(--patch); }
-[data-armed=left] > .hint { background: var(--bar); color: var(--on-bar); }
+[data-armed] > .hint { background: var(--bar); color: var(--on-bar); }
 .row, .post { position: relative; display: flex; background: var(--bg); transition: transform var(--ease); }
 li.swipe { content-visibility: auto; contain-intrinsic-size: auto 45px; }
 .row { align-items: center; min-height: 44px; padding-right: 2px; }
@@ -213,7 +212,7 @@ article:not(.unread) h3 { color: var(--quiet); }
 .liftsign { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: var(--corner); background: var(--bar); color: var(--on-bar); font-weight: 700; opacity: 0; pointer-events: none; transition: opacity var(--ease); }
 .pullsign { position: absolute; inset: 0 0 auto; padding: 12px; text-align: center; color: var(--quiet); opacity: 0; transition: opacity var(--ease); }
 .pullsign svg { display: block; margin: auto; transition: transform var(--ease); }
-[data-pull=ready] > .pullsign { color: var(--accent); }
+[data-pull=ready] > .pullsign { color: var(--ink); }
 .turn svg { transition: rotate var(--ease); }
 .turn[aria-expanded=false] svg { rotate: -90deg; }
 .spin svg { animation: spin 900ms linear infinite; }
@@ -276,11 +275,10 @@ video { width: 100%; }
 .card.front { transform-origin: bottom; }
 .card.gone { z-index: 3; }
 .stamp { position: absolute; top: 14px; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 18px 6px 14px; border: 2px solid; border-radius: var(--corner); background: var(--card); font-size: var(--title); font-weight: 700; line-height: 1.2; opacity: 0; pointer-events: none; transition: opacity var(--ease), scale var(--ease); }
-.stamp[data-side=right] { left: 14px; color: var(--accent); }
+.stamp[data-side=right] { left: 14px; }
 .stamp[data-side=left] { right: 14px; }
 .stamp small { display: block; font-size: var(--small); font-weight: 400; }
-[data-armed=right] .stamp[data-side=right] { background: var(--orange); border-color: var(--orange); color: var(--patch); scale: 1.06; }
-[data-armed=left] .stamp[data-side=left] { background: var(--bar); border-color: var(--bar); color: var(--on-bar); scale: 1.06; }
+[data-armed=right] .stamp[data-side=right], [data-armed=left] .stamp[data-side=left] { background: var(--bar); border-color: var(--bar); color: var(--on-bar); scale: 1.06; }
 .title { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 16px; min-height: 60px; }
 .title h2 { font-size: var(--title); line-height: 1.25; }
 .title .quiet { font-size: var(--label); }
@@ -292,7 +290,7 @@ video { width: 100%; }
 .choices { flex: none; display: flex; gap: 10px; padding: 4px 14px calc(12px + var(--bottom)); }
 .choices button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); border: 1px solid var(--quiet); border-radius: var(--corner); min-height: 48px; }
 .choices button:active { background: var(--press); }
-.stack:has(.front[data-armed=right]) .choices [data-to=right] { background: var(--orange); border-color: var(--orange); color: var(--patch); }
+.stack:has(.front[data-armed=right]) .choices [data-to=right],
 .stack:has(.front[data-armed=left]) .choices [data-to=left] { background: var(--bar); border-color: var(--bar); color: var(--on-bar); }
 .end h2 { padding: 8px 16px; font-size: var(--label); color: var(--quiet); }
 .end li { border-top: 1px solid var(--line); }
@@ -304,8 +302,9 @@ video { width: 100%; }
 .empty p { margin-bottom: 14px; }
 .smile { display: block; width: 64px; margin: 0 auto 16px; fill: none; stroke: var(--orange); stroke-width: 35; }
 .empty button, .form > button, .form :where(form) > button { border: 1px solid var(--quiet); border-radius: var(--corner); padding: 0 18px; color: var(--ink); text-align: center; }
-button:is(.fresh, .primary) { background: var(--orange); border-color: transparent; color: var(--patch); font-weight: 700; }
-button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange) 85%, var(--patch)); }
+button:is(.fresh, .primary) { background: var(--bar); border-color: transparent; color: var(--on-bar); font-weight: 700; }
+button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--bar) 85%, var(--on-bar)); }
+button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: var(--label); }
 .notice span { flex: 1 1 55%; }
 .notice button, .button { font-weight: 700; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
@@ -340,7 +339,7 @@ button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange
 .ring button { position: absolute; width: 76px; margin: -28px 0 0 -38px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; color: var(--white); font-size: var(--small); line-height: 1.15; text-align: center; transform: translate3d(var(--x), var(--y), 0); transition: transform var(--ease), opacity var(--ease); }
 .ring button:active { background: none; }
 .ring i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--choice); color: var(--ink); box-shadow: var(--shadow); transition: scale var(--quick), background-color var(--quick); }
-.ring [data-on] i, .ring button:active i { background: var(--orange); color: var(--patch); scale: 1.18; }
+.ring [data-on] i, .ring button:active i { background: var(--bar); color: var(--on-bar); scale: 1.18; }
 .ring [data-on] { font-weight: 700; }
 .ring span { padding: 2px 7px; border-radius: var(--corner); background: var(--patch); }
 .leaving .ring { opacity: 0; }

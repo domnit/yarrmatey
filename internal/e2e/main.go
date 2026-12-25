@@ -27,6 +27,41 @@ import (
 	"github.com/domnit/yarrmatey/internal/webapp"
 )
 
+// machine is this computer, but updates can be made to go some way.
+type machine struct {
+	platform.Platform
+	mu    sync.Mutex
+	state string
+	next  func() string // what an update does; nil when there's nothing new
+}
+
+func (m *machine) set(state string, next func() string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.state, m.next = state, next
+}
+
+func (m *machine) Update() error {
+	m.mu.Lock()
+	next := m.next
+	m.mu.Unlock()
+	if next == nil {
+		return nil
+	}
+	m.set(platform.UpdateRunning, nil)
+	go func() {
+		time.Sleep(time.Second)
+		m.set(next(), nil)
+	}()
+	return nil
+}
+
+func (m *machine) Updating() string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.state
+}
+
 type world struct {
 	store   *store.Store
 	mu      sync.Mutex
@@ -171,7 +206,7 @@ func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 func main() {
 	port := flag.Int("port", 8099, "")
 	flag.Parse()
-	p := must(platform.New("local"))
+	p := &machine{Platform: must(platform.New("local"))}
 	var mu sync.RWMutex
 	var now *world
 	var app http.Handler
@@ -188,6 +223,7 @@ func main() {
 		}
 		dir = must(os.MkdirTemp("", "yarrmatey-e2e-"))
 		now = seed(dir, profile)
+		p.set(platform.UpdateNone, nil)
 		serve(webapp.Files())
 	}
 	reset("small")
@@ -208,6 +244,22 @@ func main() {
 		mu.Lock()
 		defer mu.Unlock()
 		serve(ship(r.FormValue("name"), r.FormValue("broken") != ""))
+	})
+	http.HandleFunc("/test/merge", func(_ http.ResponseWriter, r *http.Request) { // a new version that isn't here yet
+		name, state := r.FormValue("name"), r.FormValue("state")
+		p.set(platform.UpdateNone, func() string {
+			mu.Lock()
+			defer mu.Unlock()
+			if name != "" {
+				app = http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }) // it restarts
+				time.AfterFunc(3*time.Second, func() {
+					mu.Lock()
+					defer mu.Unlock()
+					serve(ship(name, false))
+				})
+			}
+			return state
+		})
 	})
 	http.HandleFunc("/test/down", func(http.ResponseWriter, *http.Request) { // until the next reset
 		mu.Lock()

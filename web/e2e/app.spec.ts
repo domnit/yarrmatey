@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, drag, finger, goBack, goTo, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
+import { card, drag, finger, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo } from './help.ts'
 
 /** Notes what the app asks the browser to open, instead of opening it. */
 const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
@@ -752,6 +752,44 @@ test.describe('updating the app', () => {
     await expect(page.locator('.toast')).toContainText('No new version')
     await expect(button(page)).toBeVisible() // still in settings
   })
+
+  const merge = (page: Page, how: string) => page.request.get('/test/merge?' + how)
+
+  test('puts a new version on the server first', async ({ page }) => {
+    await installed(page)
+    await merge(page, 'name=second&state=done')
+    await settings(page)
+    await button(page).tap()
+    await expect(page.getByRole('button', { name: 'Updating…' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-version', 'second', { timeout: 15000 })
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+  })
+
+  test('never takes away what you went on to read', async ({ page }) => {
+    await installed(page)
+    await merge(page, 'name=second&state=done')
+    await settings(page)
+    await button(page).tap()
+    await goBack(page)
+    await open(page, 'Friend')
+    await expect(page.locator('.toast')).toContainText('A new version is ready', { timeout: 15000 })
+    await first(page)
+    await expect(title(page)).toHaveText('Friend')
+    await undo(page).tap()
+    await second(page)
+  })
+
+  for (const [state, text] of [['checking', 'still being tested'], ['refused', 'didn’t pass its tests'], ['failed', 'couldn’t be installed'], ['done', 'Updated']]) {
+    test(`says how an update went: ${state}`, async ({ page }) => {
+      await installed(page)
+      await merge(page, 'state=' + state)
+      await settings(page)
+      await button(page).tap()
+      await expect(page.locator('.toast')).toContainText(text, { timeout: 8000 })
+      await expect(button(page)).toBeVisible()
+      await first(page)
+    })
+  }
 
   test('follows another window that has moved on', async ({ page, context }) => {
     await installed(page)

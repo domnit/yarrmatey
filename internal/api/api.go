@@ -1,4 +1,4 @@
-// Package api is the web server: the app's files, and the seven endpoints it
+// Package api is the web server: the app's files, and the endpoints it
 // syncs through. It never makes an outside request; that is the fetch
 // command's job, started through Child.
 package api
@@ -64,6 +64,8 @@ func New(c Config) http.Handler {
 	api.HandleFunc("DELETE /api/feeds/{id}", s.unsubscribe)
 	api.HandleFunc("GET /api/opml", s.export)
 	api.HandleFunc("POST /api/opml", s.importOPML)
+	api.HandleFunc("POST /api/update", s.update)
+	api.HandleFunc("GET /api/update", s.updating)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", csp)
@@ -220,6 +222,21 @@ func (s *server) ops(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	reply(w, r, 200, map[string]any{"epoch": epoch, "rejected": rejected})
+}
+
+// update has the machine fetch and start the newest version. The request says
+// nothing about which.
+func (s *server) update(w http.ResponseWriter, r *http.Request) {
+	if err := s.Platform.Update(); err != nil {
+		log.Print("the update didn't start")
+		reply(w, r, 200, map[string]string{"state": platform.UpdateFailed})
+		return
+	}
+	s.updating(w, r)
+}
+
+func (s *server) updating(w http.ResponseWriter, r *http.Request) {
+	reply(w, r, 200, map[string]string{"state": s.Platform.Updating()})
 }
 
 func (s *server) preview(w http.ResponseWriter, r *http.Request) {

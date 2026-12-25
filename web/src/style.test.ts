@@ -35,9 +35,17 @@ test('the logo in the list is drawn like the icon', () => {
 })
 
 test.each(Object.entries(themes))('words and shapes show in the %s', (_, t) => {
-  const words = { ink: ['bg', 'side', 'here', 'press', 'card', 'under', 'choice'], quiet: ['bg', 'side', 'here', 'press', 'card', 'under'], accent: ['bg', 'side', 'here', 'press', 'card'], link: ['bg', 'press', 'card'], danger: ['bg', 'card', 'press'], patch: ['orange'], 'on-bar': ['bar'], 'bar-accent': ['bar'] }
+  const words = { ink: ['bg', 'side', 'here', 'press', 'card', 'under', 'choice'], quiet: ['bg', 'side', 'here', 'press', 'card', 'under'], accent: ['bg', 'side', 'here', 'press', 'card'], link: ['bg', 'press', 'card'], danger: ['bg', 'card', 'press'], 'on-bar': ['bar'], 'bar-accent': ['bar'] }
   for (const [ink, on] of Object.entries(words)) for (const bg of on) expect(contrast(t, ink, bg), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5)
   for (const bg of ['bg', 'card']) expect(contrast(t, 'orange', bg), `orange on ${bg}`).toBeGreaterThanOrEqual(3)
+})
+
+test('what you’re about to do is ink, and only the logo is filled with orange', () => {
+  const filled = (v: string) => [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[2].includes(`background: var(--${v});`))
+  expect(filled('orange').map(m => m[1].trim())).toEqual(['.logo'])
+  const ink = filled('bar')
+  for (const on of ['.primary', '.hint', '.stamp', '.choices', '.ring']) expect(ink.some(m => m[1].includes(on)), on).toBe(true)
+  for (const [, on, how] of ink) expect(how, on.trim()).toContain(' color: var(--on-bar)')
 })
 
 test('everything uses the same few colours, corners and sizes', () => {

@@ -6,13 +6,15 @@
   scripts/deploy my-reader --hourly      check feeds hourly, not daily
   scripts/deploy my-reader --restore v3  go back to a checkpoint, data included
   scripts/deploy --here                  update the Sprite this runs on
+  scripts/deploy --here --update         the same, if there's anything new
 
 Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
 and flyctl. Restoring a checkpoint also rewinds the database.
 
 --here needs no login: it's for something that can only run commands on the
 Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
-command.
+command. "Update the app" in Settings runs it with --update, which leaves how
+often feeds are checked alone, and says how it went with its exit code.
 """
 import argparse
 import atexit
@@ -38,8 +40,21 @@ HOURLY = "17 * * * *"
 AS_READER = ["sudo", "-n", "-u", "reader", "--", f"{APP}/current/reader"]
 
 
+# internal/platform reads these codes.
 class Failed(Exception):
-    pass
+    code = 1
+
+
+class Nothing(Failed):
+    code = 10
+
+
+class Checking(Failed):
+    code = 11
+
+
+class Refused(Failed):
+    code = 12
 
 
 def run(cmd, name="", **kw):
@@ -113,21 +128,27 @@ def ask(url):
         raise Failed("GitHub didn't say whether this commit passed CI") from None
 
 
+def repo():
+    """This copy's owner/name on GitHub, or nothing."""
+    m = re.search(r"github\.com[/:]([^/]+/[^/]+?)(\.git)?$", run(["git", "remote", "get-url", "origin"], cwd=ROOT).strip())
+    return m and m[1]
+
+
 def passed():
     """Stops unless this commit is on main and passed CI."""
     git = lambda *a, name="": run(["git", *a], name, cwd=ROOT).strip()
     commit = git("rev-parse", "HEAD")
     git("merge-base", "--is-ancestor", commit, "origin/main", name="this commit isn't on main")
-    repo = re.search(r"github\.com[/:]([^/]+/[^/]+?)(\.git)?$", git("remote", "get-url", "origin"))
-    if not repo:
+    name = repo()
+    if not name:
         raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
-    runs = ask(f"https://api.github.com/repos/{repo[1]}/commits/{commit}/check-runs")["check_runs"]
+    runs = ask(f"https://api.github.com/repos/{name}/commits/{commit}/check-runs")["check_runs"]
     if not runs:
-        raise Failed("CI hasn't started on this commit")
+        raise Checking("CI hasn't started on this commit")
     if any(r["status"] != "completed" for r in runs):
-        raise Failed("CI is still running on this commit")
+        raise Checking("CI is still running on this commit")
     if any(r["conclusion"] != "success" for r in runs):
-        raise Failed("this commit failed CI")
+        raise Refused("this commit failed CI")
 
 
 def build():
@@ -169,6 +190,25 @@ now=$(readlink -e {APP}/current)
 sudo find {APP}/releases -mindepth 1 -maxdepth 1 ! -name "$(basename "$now")" -exec rm -rf {{}} +
 """
 
+# The job behind "Update the app". It's paused, so only a tap starts it, and it
+# takes nothing from whoever does.
+UPDATE = """
+exec >"$HOME/yarrmatey-update.log" 2>&1
+set -e
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+git clone -q "$1" "$d"
+cd "$d"
+scripts/deploy --here --update
+"""
+
+OFFER = """
+job() { /.sprite/bin/sprite-env automation "$@" >/dev/null; }
+verb=create
+if job get update 2>/dev/null; then verb=update; fi
+job $verb update --cron '0 0 1 1 *' --exec --timeout 1200 --after none --paused -- bash -c "$1" update "$2"
+"""
+
 # Asks through the real access checks, so it also proves the app can confirm
 # that its address is private. A restart can be put off for a moment, so an
 # answer counts only once the process giving it is the current version.
@@ -191,7 +231,7 @@ def app_version():
 
 
 def only(found, expected, what):
-    extra = sorted(set(found) - {expected})
+    extra = sorted(set(found) - set(expected))
     if extra:
         raise Failed(f"this Sprite has {what} this script didn't make: {', '.join(extra)}. Remove them, or use another Sprite")
 
@@ -232,8 +272,8 @@ def deploy(s, create, schedule, say):
     origin = info["url"].rstrip("/")
     # These also fail on Sprites 1, which has no automations.
     services = s.json("services", "list")["services"]
-    only(services, "http", "services")
-    only([a["name"] for a in s.json("automations", "list")["automations"]], "fetch", "automations")
+    only(services, ["http"], "services")
+    only([a["name"] for a in s.json("automations", "list")["automations"]], ["fetch", "update"], "automations")
     exposure = (services.get("http") or {}).get("exposure", "authenticated")
     if exposure != "authenticated":
         raise Failed("this Sprite's address is not private. Run: fly sprites config update --url-auth sprite --sprite " + s.name)
@@ -259,6 +299,8 @@ def deploy(s, create, schedule, say):
     s.fly("automations", "create", "fetch", "--cron", schedule, "--exec", "--timeout", "30m", "--after", "sleep_if_woken", "--",
           *AS_READER, "fetch", "--mode", "daily", "--data", DATA)
     say(f"Feeds are checked at {schedule} UTC")
+    if source := repo():
+        s.sh(OFFER, UPDATE, f"https://github.com/{source}")
 
     addresses = {origin} | {v["public_url"].rstrip("/") for v in s.json("services", "list")["services"].values() if v.get("public_url")}
     for a in sorted(addresses):
@@ -267,6 +309,14 @@ def deploy(s, create, schedule, say):
                 raise Failed(f"a visitor who isn't signed in to Fly did not get the login page at {a}{path}. Check that the Sprite is private")
     say("Visitors who aren't signed in are sent to Fly's login")
     say(f"Done: {origin}")
+
+
+def news(s):
+    """Stops unless this commit isn't the one running. Says when feeds are checked."""
+    commit = run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT).strip()
+    if s.sh(f'basename "$(readlink {APP}/current || true)"').strip() == commit:
+        raise Nothing(f"{commit} is already running")
+    return next((a["when"]["expression"] for a in s.json("automations", "list")["automations"] if a["name"] == "fetch"), DAILY)
 
 
 def restore(s, checkpoint, say):
@@ -289,6 +339,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("sprite", nargs="?")
     p.add_argument("--here", action="store_true")
+    p.add_argument("--update", action="store_true")
     p.add_argument("--create", action="store_true")
     p.add_argument("--hourly", action="store_true")
     p.add_argument("--restore", metavar="CHECKPOINT")
@@ -297,17 +348,21 @@ def main():
         p.error("name a Sprite, or use --here on the Sprite itself")
     if a.here and (a.create or a.restore):
         p.error("--create and --restore only work from your computer")
+    if a.update and (a.hourly or not a.here):
+        p.error("--update goes with --here, and keeps how often feeds are checked")
     say = lambda m: print(m, flush=True)
     try:
         if a.here:
+            schedule = news(Here()) if a.update else HOURLY if a.hourly else DAILY
             passed()
-            deploy(Here(), False, HOURLY if a.hourly else DAILY, say)
+            deploy(Here(), False, schedule, say)
         elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
         else:
             deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say)
     except Failed as e:
-        sys.exit(f"Not deployed: {e}.")
+        print(f"Not deployed: {e}.", file=sys.stderr)
+        sys.exit(e.code)
 
 
 if __name__ == "__main__":

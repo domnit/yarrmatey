@@ -29,7 +29,27 @@ type Platform interface {
 	Origin(configured string, port int) string
 	// KeepAwake holds the machine awake until release is called.
 	KeepAwake() (release func())
+	// Update starts putting the newest version here. It takes nothing from
+	// whoever asks: what it runs was set by the last deploy.
+	Update() error
+	// Updating says how the last update went.
+	Updating() string
 }
+
+// How an update went. scripts/deploy says it with an exit code.
+const (
+	UpdateRunning  = "running"
+	UpdateDone     = "done"
+	UpdateNone     = "none"     // this is the newest version
+	UpdateChecking = "checking" // CI hasn't finished
+	UpdateRefused  = "refused"  // it failed CI
+	UpdateFailed   = "failed"
+)
+
+var updates = map[int]string{0: UpdateDone, 10: UpdateNone, 11: UpdateChecking, 12: UpdateRefused}
+
+// updateLimit is a little longer than an update may take, in scripts/deploy.
+const updateLimit = 25 * time.Minute
 
 // New returns a platform by name. The default is "sprite"; "local" must be
 // asked for.
@@ -107,6 +127,45 @@ func (p *sprite) keepAwake(args ...string) {
 	exec.CommandContext(ctx, p.env, append([]string{"keep-awake"}, args...)...).Run()
 }
 
+func (p *sprite) Update() error {
+	_, err := p.automation("run")
+	if err != nil && p.Updating() == UpdateRunning {
+		return nil // asked twice
+	}
+	return err
+}
+
+func (p *sprite) Updating() string {
+	out, err := p.automation("get")
+	var got struct {
+		Data struct {
+			Code     *int      `json:"last_exit_code"`
+			Started  time.Time `json:"last_triggered_at"`
+			Finished time.Time `json:"last_finished_at"`
+		} `json:"data"`
+	}
+	if err != nil || json.Unmarshal(out, &got) != nil {
+		return UpdateFailed
+	}
+	d := got.Data
+	if d.Finished.Before(d.Started) {
+		if time.Since(d.Started) < updateLimit {
+			return UpdateRunning
+		}
+		return UpdateFailed
+	}
+	if d.Code != nil && updates[*d.Code] != "" {
+		return updates[*d.Code]
+	}
+	return UpdateFailed
+}
+
+func (p *sprite) automation(verb string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), p.wait)
+	defer cancel()
+	return exec.CommandContext(ctx, p.env, "automation", verb, "update").Output()
+}
+
 type local struct{}
 
 func (local) Name() string           { return "local" }
@@ -120,3 +179,5 @@ func (local) HostOK(host string) bool {
 }
 func (local) Origin(_ string, port int) string { return "http://localhost:" + strconv.Itoa(port) }
 func (local) KeepAwake() func()                { return func() {} }
+func (local) Update() error                    { return nil }
+func (local) Updating() string                 { return UpdateNone } // it's whatever you built
