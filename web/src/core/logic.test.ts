@@ -20,6 +20,11 @@ describe('source list order', () => {
     expect(g[0].section).toBeNull()
     expect(g[0].feeds.map(f => f.id)).toEqual([4, 2, 3, 1])
   })
+  test('newest is by the time the row shows, not by when it was fetched', () => {
+    const at = (published: number) => ({ latest: { title: '', published } })
+    const g = groupFeeds([feed(1, { unread: 1, ...at(300) }), feed(2, { unread: 1, ...at(100) }), feed(3, at(200)), feed(4, at(400)), feed(5, { unread: 1, ...at(300) })], [])
+    expect(g[0].feeds.map(f => f.id)).toEqual([5, 1, 2, 4, 3])
+  })
   test('each group knows how many to show before the rest', () => {
     const shown = (fs: Feed[], ss: Section[] = []) => groupFeeds(fs, ss).map(g => g.shown)
     expect(shown([feed(1, { unread: 1 }), feed(2), feed(3), feed(4, { unread: 2 })])).toEqual([2])

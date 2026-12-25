@@ -118,7 +118,7 @@ func seed(dir, profile string) *world {
 		w.add("Weekly", section(1), 5, 5, nil)
 		w.add("Friend", section(2), 6, 3, nil)
 		w.add("Tables", "", 3, 1, wide)
-		w.add("Hostile", "", 2, 0, func(int) string { return hostile })
+		w.add("Hostile", "", 3, 1, func(int) string { return hostile })
 		w.add("Pictures", "", 2, 2, pictures)
 	}
 	return w
