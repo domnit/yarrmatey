@@ -50,12 +50,21 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
     }
     // Things scrolling along under a pointer that lies still aren't pointed at.
     const move = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !e.buttons && (e.movementX || e.movementY)) to(e) }
+    let pressed: Element | null = null
+    const down = (e: PointerEvent) => { pressed = (e.target as Element).closest('button'); to(e) }
+    // The tap that brings up a post's buttons doesn't press the one it finds under it.
+    const tap = (e: MouseEvent) => {
+      const b = (e.target as Element).closest('.acts button')
+      if (e.detail && b && b !== pressed) { e.preventDefault(); e.stopPropagation() }
+    }
     el.addEventListener('pointermove', move)
-    el.addEventListener('pointerdown', to)
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('click', tap, true)
     el.addEventListener('focusin', to)
     return () => {
       el.removeEventListener('pointermove', move)
-      el.removeEventListener('pointerdown', to)
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('click', tap, true)
       el.removeEventListener('focusin', to)
     }
   }, [on])
