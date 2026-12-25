@@ -29,6 +29,11 @@ test('the colours are the logo’s', () => {
   expect(page).toContain(`content="#${rgb(themes.dark, 'var(--bg)').map(x => x.toString(16)).join('')}" media="(prefers-color-scheme: dark)"`)
 })
 
+test('the logo in the list is drawn like the icon', () => {
+  const list = file('src/ui/parts.tsx')
+  for (const [, shape] of icon.replace(/<clipPath.*/, '').matchAll(/ (d="[^"]+"|transform="[^"]+"|stroke-width="[^"]+"|r="[^"]+")/g)) expect(list).toContain(shape)
+})
+
 test.each(Object.entries(themes))('words and shapes show in the %s', (_, t) => {
   const words = { ink: ['bg', 'side', 'here', 'press', 'card', 'under', 'choice'], quiet: ['bg', 'side', 'here', 'press', 'card', 'under'], accent: ['bg', 'side', 'here', 'press', 'card'], link: ['bg', 'press', 'card'], danger: ['bg', 'card', 'press'], patch: ['orange'], 'on-bar': ['bar'], 'bar-accent': ['bar'] }
   for (const [ink, on] of Object.entries(words)) for (const bg of on) expect(contrast(t, ink, bg), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5)

@@ -82,8 +82,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
-- **The logo shows once**, at the top of the list. Its smile is only for being
-  caught up.
+- **The logo shows once**, at the top of the list, and winks when pressed. Its
+  smile is only for being caught up.
 
 ## Working here
 

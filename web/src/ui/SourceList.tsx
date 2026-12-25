@@ -11,7 +11,7 @@ import { useGlide, usePull, useSwipe } from './gestures.ts'
 import { byFinger } from './Ring.tsx'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { back, open as openBeside, openCatchUp, push, spot, useNav } from './nav.ts'
-import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
+import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { ReadLater } from './ReadLater.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
@@ -221,7 +221,7 @@ export const SourceList = memo(function SourceList() {
   return (
     <>
       {choosing() ? <Chosen /> : <header class="bar" key="all">
-        <h1><img class="logo" src="/icon-192.png" alt="" width="24" height="24" />YarrMatey</h1>
+        <h1><Logo /></h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
