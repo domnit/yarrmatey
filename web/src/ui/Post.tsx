@@ -130,7 +130,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <h3>{link
             ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
-          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
+          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{item.paid && <span>Paid</span>}{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}

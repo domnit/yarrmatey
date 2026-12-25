@@ -123,4 +123,8 @@ CREATE TABLE removals (
 `, `
 -- Items unread though the marker is past them, as a sorted JSON list.
 ALTER TABLE feeds ADD COLUMN kept TEXT NOT NULL DEFAULT '[]';
+`, `
+-- Whether the rest of a post is for paying subscribers.
+ALTER TABLE items ADD COLUMN paid INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE saved ADD COLUMN paid INTEGER NOT NULL DEFAULT 0;
 `}

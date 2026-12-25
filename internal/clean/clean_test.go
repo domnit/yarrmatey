@@ -113,6 +113,40 @@ func TestSubstackCards(t *testing.T) {
 	}
 }
 
+func TestCutOff(t *testing.T) {
+	const link = "https://blog.example/p/post"
+	const more = `<p>How it starts.</p><h4>Next</h4>
+      <p>
+          <a href="https://blog.example/p/post">
+              Read more
+          </a>
+      </p>
+   `
+	for _, c := range []struct {
+		name, in, link string
+		want           bool
+	}{
+		{"cut off", more, link, true},
+		{"cut off inside something left open", `<div><blockquote>` + more, link, true},
+		{"whole", `<p>All of it.</p>`, link, false},
+		{"empty", ``, link, false},
+		{"goes on after", more + `<p>There is more here.</p>`, link, false},
+		{"a picture after", more + `<img src="https://i.example/a.png">`, link, false},
+		{"to another post", more, "https://blog.example/p/other", false},
+		{"in a sentence", `<p>Like it? <a href="` + link + `">Read more</a></p>`, link, false},
+		{"other words", `<p><a href="` + link + `">Share</a></p>`, link, false},
+		{"no link", more, "", false},
+	} {
+		r := HTML(c.in, c.link)
+		if r.CutOff != c.want {
+			t.Errorf("%s: %v", c.name, r.CutOff)
+		}
+		if again := HTML(r.HTML, c.link); again.CutOff != c.want {
+			t.Errorf("%s: %v once cleaned", c.name, again.CutOff)
+		}
+	}
+}
+
 func TestNoBaseDropsRelative(t *testing.T) {
 	if got := HTML(`<a href="/x">a</a><img src="/y">`, "").HTML; got != "a" {
 		t.Error(got)

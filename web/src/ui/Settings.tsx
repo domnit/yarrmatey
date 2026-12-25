@@ -4,7 +4,7 @@ import { nameOf, type Feed } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
-import { useKeyed } from './keys.ts'
+import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
 import { canShare, Header, newSection, pickSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
@@ -36,8 +36,8 @@ export function SourceSettings({ id }: { id: number }) {
           <label><span>Mute<small>Never goes bold or moves up</small></span><input type="checkbox" checked={!!f.muted} onChange={() => mute(f)} /></label>
           <label><span>Private<small>Never sent to a model, if one is ever added</small></span><input type="checkbox" checked={!!f.private} onChange={() => void act({ type: 'private', feed: id, on: !f.private })} /></label>
           <button type="button" onClick={() => void engine.refresh('manual', id)} disabled={s.status.refreshing}><span>{s.status.refreshing ? 'Checking…' : 'Refresh now'}</span></button>
+          {f.site && <a href={f.site} target="_blank" rel="noopener noreferrer">Visit site</a>}
         </div>
-        {f.site && <p><a href={f.site} target="_blank" rel="noopener noreferrer">Visit site</a></p>}
         <h2>Feed address</h2>
         <p class="address">{f.url}</p>
         {f.oldUrl && <p class="note">This feed moved. It was at <span class="address">{f.oldUrl}</span></p>}
@@ -64,7 +64,7 @@ export async function download(backup: boolean) {
 
 export function AppSettings() {
   const s = useStore()
-  const keyed = useKeyed()
+  useKeyed()
   const [report, setReport] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [openIn, setOpenIn] = usePref('openIn')
@@ -95,17 +95,17 @@ export function AppSettings() {
       <div class="scroll form">
         <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
-          {keyed && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
+          {saysKeys() && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
           <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}</span></button>
         </div>
         {canShare && (
           <>
             <h2>Reading</h2>
             <div class="list">
-              <label><span>Tapping a title or link</span>
-                <select aria-label="Tapping a title or link" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
-                  <option value="">Opens it</option>
-                  <option value="share">Shares it</option>
+              <label><span>Open links in</span>
+                <select aria-label="Open links in" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
+                  <option value="">Browser</option>
+                  <option value="share">Share menu</option>
                 </select></label>
             </div>
           </>
