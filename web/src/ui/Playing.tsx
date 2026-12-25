@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
-import { sourceOf, stop, toggle, useSound } from './audio.ts'
+import { sourceOf, stop, useSound } from './audio.ts'
 import { openFeed } from './feedactions.tsx'
 import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
+import { Listen } from './Listen.tsx'
 import { top, useNav } from './nav.ts'
 import { IconButton } from './parts.tsx'
 import { read } from './ReadLater.tsx'
@@ -40,6 +41,9 @@ export function Playing() {
   const { item, playing, at, length } = seen ? film : s
   const [last, setLast] = useState<Item | Saved | null>(null) // still sliding away
   const pushed = useRef(false)
+  const was = useRef(false)
+  if (item) was.current = !!seen
+  const filmed = was.current // or it was, as it slides away
   const box = useRef<HTMLDivElement>(null)
   const end = seen ? putAway : stop
   useEffect(() => {
@@ -60,11 +64,12 @@ export function Playing() {
         <div class="film" ref={holder} inert />
         {i && (
           <>
-            <span class="far" style={{ transform: `scaleX(${length ? Math.min(1, at / length) : 0})` }} />
-            <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={() => (seen ? toggleFilm() : toggle())} />
+            {filmed && <span class="far" style={{ transform: `scaleX(${length ? Math.min(1, at / length) : 0})` }} />}
+            {filmed && <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={toggleFilm} />}
             <button type="button" class="what" onClick={() => show(i)}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
-            <span class="left">{length > at ? '−' + clock(length - at) : ''}</span>
+            {filmed && <span class="left">{length > at ? '−' + clock(length - at) : ''}</span>}
             <IconButton icon="close" label="Stop" onClick={end} />
+            {!filmed && <Listen item={i} />}
           </>
         )}
       </aside>

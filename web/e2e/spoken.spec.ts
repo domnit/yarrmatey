@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { click, desk, goBack, goTo, open, post, start, title } from './help.ts'
+import { click, desk, drag, goBack, goTo, open, post, start, title } from './help.ts'
 
 const bar = (page: Page) => page.locator('.playing:not(.leaving)')
 const essay = (page: Page, n: number) => page.locator('.pane:not([inert]) article', { hasText: `Essays post ${n}` })
@@ -57,6 +57,33 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   expect((await text.boundingBox())!.y).toBe(was)
   expect(await spoken(page)).toBe(1)
   expect(await kept(page)).toBe(0) // it isn't in Read later
+})
+
+test('the bar does all there is to do with what plays, on any screen', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await goBack(page)
+  const far = bar(page).getByRole('slider'), where = () => far.evaluate((e: HTMLInputElement) => Number(e.value))
+  await bar(page).getByRole('button', { name: 'Pause' }).tap()
+
+  // Sliding it goes there, and doesn't push the bar away.
+  const b = (await far.boundingBox())!, y = b.y + b.height / 2
+  const now = b.x + 8 + (b.width - 16) * (await where()) / 12
+  await drag(page, [now, y], [b.x + b.width * 0.75, y])
+  await expect(bar(page)).toHaveCount(1)
+  await expect.poll(where).toBeGreaterThan(8)
+  expect(await where()).toBeLessThan(10)
+  await bar(page).getByRole('button', { name: 'Speed, 1×' }).tap()
+  await expect(bar(page).getByRole('button', { name: 'Speed, 1.25×' })).toBeVisible()
+  const was = await where()
+  await bar(page).getByRole('button', { name: 'Play' }).tap()
+  await expect.poll(where).toBeGreaterThan(was)
+
+  await bar(page).getByText('Essays post 1').tap()
+  await expect(title(page)).toHaveText('Essays')
 })
 
 test('it goes on from where it was cut off', async ({ page }) => {
@@ -147,10 +174,12 @@ test.describe('in a wide window', () => {
     await start(page, 'spoken')
     await click(page, 'Essays')
     await expect(title(page)).toHaveText('Essays')
+    const one = post(page, 'Essays post 1')
+    await expect(one).toBeVisible()
     await page.keyboard.press('p')
+    await expect(one).toHaveClass(/cur/)
     await expect(bar(page)).toHaveCount(0) // it isn't open
     await page.keyboard.press('Enter')
-    const one = post(page, 'Essays post 1')
     await expect(one.locator('.acts').getByRole('button', { name: 'Listen' })).toBeVisible()
     await page.keyboard.press('p')
     await expect(one.locator('.acts').getByRole('button', { name: 'Pause' })).toBeVisible()
