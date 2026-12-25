@@ -11,6 +11,7 @@ export interface Feed {
   private?: boolean
   marker: number // everything after this item is unread
   kept?: number[] // unread though the marker is past them, in order
+  seen?: number[] // on the screen only: just read, though the marker isn't past them yet
   markerAt: number
   prevMarker: number
   unread: number

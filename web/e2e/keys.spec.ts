@@ -36,6 +36,27 @@ test.describe('keys for reading', () => {
     await expect(count(page, 'Daily')).toHaveText('59')
   })
 
+  test('a post is read at once and put back at once, however long that takes to store', async ({ page }) => {
+    await page.addInitScript(() => {
+      const post = Worker.prototype.postMessage
+      Worker.prototype.postMessage = function (this: Worker, m: any) { setTimeout(() => post.call(this, m), (window as any).wait ?? 0) }
+    })
+    await start(page)
+    await read(page, 'Daily', 'Daily post 21')
+    const first = post(page, 'Daily post 21')
+    await expect.poll(() => focus(page)).toBe('post Daily post 21')
+    await page.evaluate(() => { (window as any).wait = 1500 })
+    await press(page, 'j')
+    await expect(count(page, 'Daily')).toHaveText('59')
+    await expect(first).not.toHaveClass(/unread/, { timeout: 500 })
+    await press(page, 'k', 'u')
+    await expect(count(page, 'Daily')).toHaveText('60', { timeout: 500 })
+    await expect(first).toHaveClass(/unread/)
+    await page.waitForTimeout(2200) // by now both are stored
+    await expect(count(page, 'Daily')).toHaveText('60')
+    await expect(first).toHaveClass(/unread/)
+  })
+
   test('the post moved to comes to the top, and nothing queues', async ({ page }) => {
     await start(page)
     await read(page, 'Daily', 'Daily post 21')

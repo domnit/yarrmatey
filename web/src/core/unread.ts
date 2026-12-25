@@ -4,9 +4,9 @@ import type { Feed } from './types.ts'
 // over, or put back one by one. The server has the same rule and the same cap.
 const MOST = 1000
 
-type Reach = Pick<Feed, 'marker' | 'kept'>
+type Reach = Pick<Feed, 'marker' | 'kept' | 'seen'>
 
-export const isUnread = (f: Reach, id: number) => id > f.marker || !!f.kept?.includes(id)
+export const isUnread = (f: Reach, id: number) => (id > f.marker && !f.seen?.includes(id)) || !!f.kept?.includes(id)
 
 /** Everything up to here has been read. */
 export const before = (f: Reach) => Math.min(f.marker, (f.kept?.[0] ?? Infinity) - 1)
