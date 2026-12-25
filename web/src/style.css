@@ -37,7 +37,7 @@ html { font: 100%/1.4 system-ui, sans-serif; -webkit-text-size-adjust: none; tex
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--ink); }
 h1, h2, h3 { font-size: 1rem; font-weight: 700; }
 ul { list-style: none; padding: 0; }
-a { color: var(--accent); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; min-height: 44px; min-width: 44px; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:active, .row:active { background: var(--press); }
