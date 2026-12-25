@@ -219,6 +219,10 @@ article:not(.unread) h3 { color: var(--quiet); }
 .feed article:not(.unread, .open) :is(.excerpt, .clip) { color: var(--quiet); }
 .feed :is(h3, .excerpt, .clip) { transition: color var(--ease); }
 .meta { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--quiet); font-size: var(--small); margin: 2px 0; }
+/* When, how long and who stay on one line, however long the name. */
+.byline { display: flex; gap: 10px; min-width: 0; max-width: 100%; white-space: nowrap; }
+.meta time { color: inherit; }
+.by { overflow: hidden; text-overflow: ellipsis; }
 .heard { min-width: 6.5em; } /* the line doesn't break anew once there's more to say */
 .excerpt { color: var(--quiet); font-size: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .thumb { flex: none; width: 72px; height: 72px; background: var(--press); border-radius: var(--corner); overflow: hidden; }
@@ -500,8 +504,7 @@ fieldset { border: 0; padding: 0; }
   .pane .post { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
   .pane .post h3 { font-weight: 700; }
   .pane .post h3 .plain { color: inherit; text-decoration: none; }
-  .pane .meta time { position: absolute; right: calc(100% + 20px); top: 18px; line-height: 1.3; }
-  .cur .meta time { color: var(--ink); }
+  .cur .meta { color: var(--ink); }
   article:focus-visible .post::before { inset: 14px auto 14px -12px; }
   .pane .body, .pane .ends { padding-right: 0; }
   .acts { position: absolute; inset: 0 auto 0 calc(100% + var(--beside)); width: calc(var(--right) - var(--beside)); pointer-events: none; }

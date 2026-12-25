@@ -46,7 +46,8 @@ What the owner has asked for. Hold new work to it.
 - **Read means scrolled past.** Opening a source reads nothing, read posts turn
   grey, and any one can be put back. Catch up can mark a whole source read.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
-- **How long a post takes** is by Show more, and under a saved one's title.
+- **How long a post takes** is under its title, on one line with when it was
+  posted and who wrote it: 3h ago, 1 min read, author.
 - **What sources link to** is only on Add a source, under everything.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
@@ -87,7 +88,7 @@ What the owner has asked for. Hold new work to it.
 In a wide window, and with keys:
 
 - **The list stays, everything else opens beside it.** One readable column in
-  the middle, with the time and the buttons in its margins.
+  the middle, with the buttons in its margin.
 - **By touch it keeps the phone's sizes.** Everything pressed is at least 44 px,
   but for links in a post: `web/e2e/touch.spec.ts` measures it. Only with a
   mouse does it sit closer together.

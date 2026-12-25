@@ -98,6 +98,7 @@ func linked(feed string, n int, title, src, link string) fetch.Item {
 	return fetch.Item{
 		Key: fmt.Sprintf("%s-%d", feed, n), Title: title, Link: link,
 		Published: time.Now().Add(time.Duration(n-1000) * time.Hour),
+		Author:    map[string]string{"Notes": "Someone With Quite a Long Name, and Someone Else"}[feed],
 		HTML:      r.HTML, Excerpt: r.Excerpt, TextLen: r.TextLen, Paid: r.CutOff, Removed: r.Removed,
 	}
 }

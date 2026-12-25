@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ago } from '../core/format.ts'
+import { posted } from '../core/format.ts'
 import { type Item, type Saved } from '../core/types.ts'
 import { postKeys, useCurrent } from './current.ts'
 import { atEnd, useGlide, useLift, useSwipe } from './gestures.ts'
@@ -102,7 +102,7 @@ export const ReadLater = memo(function ReadLater() {
       <Header title="Read later" />
       <div class="scroll" ref={list} onScroll={() => look()} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu(f.item) } }}>
         {items && !shown.length && <p class="empty">Nothing saved.</p>}
-        {shown.map(i => <Post key={i.id} item={i} onOpen={read} from={`${i.feedTitle} · saved ${ago(i.savedAt / 1000)}`} hint={hint} onMenu={menu}
+        {shown.map(i => <Post key={i.id} item={i} onOpen={read} from={`${i.feedTitle} · saved ${posted(i.savedAt / 1000)}`} hint={hint} onMenu={menu}
           desk={desk} cur={on ? i.id === cur : undefined} saved={desk} onSave={remove} />)}
       </div>
     </div>
