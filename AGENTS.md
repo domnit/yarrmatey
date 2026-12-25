@@ -46,7 +46,8 @@ What the owner has asked for. Hold new work to it.
 - **Read means scrolled past.** Opening a source reads nothing, read posts turn
   grey, and any one can be put back. Catch up can mark a whole source read.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
-- **How long a post takes** is by Show more, and under a saved one's title.
+- **How long a post takes** is under its title, on one line with when it was
+  posted and who wrote it: 3h ago, 1 min read, author.
 - **What sources link to** is only on Add a source, under everything.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
@@ -88,7 +89,7 @@ What the owner has asked for. Hold new work to it.
 In a wide window, and with keys:
 
 - **The list stays, everything else opens beside it.** One readable column in
-  the middle, with the time and the buttons in its margins.
+  the middle, with the buttons in its margin.
 - **By touch it keeps the phone's sizes.** Everything pressed is at least 44 px,
   but for links in a post: `web/e2e/touch.spec.ts` measures it. Only with a
   mouse does it sit closer together.
@@ -141,6 +142,9 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - `internal/speak/text.go` cuts sentences where the engine does, by its rules, and
   `web/src/ui/Follow.tsx` finds them in the page. What one leaves out, so must the
   other. Raise `CACHE` in `web/src/ui/spoken.ts` when what's sent changes.
+- What's read aloud is one stream from start to end, which `web/src/ui/audio.ts`
+  feeds piece by piece. A phone stops a page in the background if its player goes
+  from one file to the next, so never give it another in between.
 - `web/src/sw.ts` can't share a module with the app; the build fails if it does.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.

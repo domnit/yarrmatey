@@ -119,24 +119,24 @@ test.describe('reading', () => {
   const feed = (page: Page) => page.locator('.scroll.feed')
   const read = async (page: Page, name: string) => { await click(page, name); await expect(page.locator('.feed article').first()).toBeVisible(); await page.mouse.move(700, 5) }
 
-  test('posts sit in one readable column in the middle, with the time and buttons beside it', async ({ page }) => {
+  test('posts sit in one readable column in the middle, with the time under the title and buttons beside it', async ({ page }) => {
     await start(page)
     await read(page, 'Friend')
     const p = post(page, 'Friend post 4'), text = await box(p.locator('.post')), time = await box(p.locator('time')), buttons = await box(p.locator('.acts .icon').first())
     expect(text.width).toBe(672)
     const pane = await feed(page).evaluate(e => { const b = e.getBoundingClientRect(); return b.x + e.clientLeft + e.clientWidth / 2 })
     expect(Math.abs(text.x + text.width / 2 - pane)).toBeLessThan(2)
-    expect(time.x + time.width).toBeLessThan(text.x)
+    expect(Math.abs(time.x - text.x)).toBeLessThan(2)
+    expect(time.y).toBeGreaterThan((await box(p.locator('h3'))).y)
     expect(buttons.x).toBeGreaterThan(text.x + text.width)
     expect(Math.abs((await box(title(page))).x - text.x)).toBeLessThan(2)
   })
 
-  test('in a smaller window the margins still have room', async ({ page }) => {
+  test('in a smaller window the margin still has room', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 700 })
     await start(page)
     await read(page, 'Friend')
-    const p = post(page, 'Friend post 4'), time = await box(p.locator('time')), last = await box(p.locator('.acts .icon').last())
-    expect(time.x).toBeGreaterThan(288)
+    const p = post(page, 'Friend post 4'), last = await box(p.locator('.acts .icon').last())
     expect(last.x + last.width).toBeLessThan(900)
   })
 

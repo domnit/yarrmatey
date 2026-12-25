@@ -1,8 +1,9 @@
 // What's playing. It belongs to no screen, so it goes on when its post closes.
 import { useEffect, useReducer } from 'preact/hooks'
 import { remembered } from '../core/places.ts'
-import type { Speech } from '../core/speech.ts'
+import type { Piece, Speech } from '../core/speech.ts'
 import { nameOf, type Item, type Saved } from '../core/types.ts'
+import { WEBM, webm } from '../core/webm.ts'
 import { SETTLE } from './gestures.ts'
 import { showBar } from './parts.tsx'
 import { pref, setPref } from './prefs.ts'
@@ -10,6 +11,10 @@ import { leave, speakable, speech } from './spoken.ts'
 import { state } from './store.ts'
 import { close } from './video.ts'
 
+declare global { interface Window { ManagedMediaSource?: typeof MediaSource } } // what an iPhone has instead
+
+const SLACK = 0.1 // seconds that can be missing where two pieces meet
+const AHEAD = 60 // seconds before a piece starts that the player gets it
 const SPEEDS = [1, 1.25, 1.5, 2]
 const heard = remembered<[at: number, length: number]>('heard')
 
@@ -39,19 +44,22 @@ export const speed = () => Number(pref('speed')) || 1
 export function faster() {
   setPref('speed', String(SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length]))
   if (el) el.playbackRate = speed()
+  tell()
   changed()
 }
 
 let el: HTMLAudioElement | undefined
 let said: Speech | undefined // when it's a post being read aloud
-let piece = -1 // the one of it that's in the player, if any is
+let source: MediaSource | undefined // what it's played from
+let into: SourceBuffer | undefined
+let given = -1 // the last piece that went into that
 let address = ''
 let late = false // it had nothing to play, when last heard of
 let hitch: ReturnType<typeof setTimeout> | undefined
 let kept = 0 // where it was when that was last stored
 
 /** Whether it would play, but for what's still on its way. */
-export const coming = () => sound.playing && (said ? piece < 0 : late && el!.readyState < 3)
+export const coming = () => sound.playing && ((!!said && said.find(sound.at) < 0) || (late && el!.readyState < 3))
 
 function keep() {
   if (!sound.item || !sound.length) return
@@ -66,32 +74,24 @@ function player(): HTMLAudioElement {
   const on = (type: string, f: () => void) => a.addEventListener(type, () => { if (sound.item) { f(); changed() } })
   on('loadedmetadata', () => {
     a.playbackRate = speed()
-    if (said) {
-      if (piece >= 0) a.currentTime = sound.at - said.pieces[piece].at
-      return tell()
-    }
-    sound.length = Number.isFinite(a.duration) ? a.duration : 0 // a live one has no end
+    if (!said) sound.length = Number.isFinite(a.duration) ? a.duration : 0 // a live one has no end
     if (sound.at && sound.at < sound.length) a.currentTime = sound.at
     tell()
   })
   on('timeupdate', () => {
-    if (!a.readyState || a.seeking || (said && piece < 0)) return
-    sound.at = where()
+    if (!a.readyState || a.seeking || (said && said.find(sound.at) < 0)) return
+    sound.at = a.currentTime
+    feed()
     if (Math.abs(sound.at - kept) > 5) keep()
   })
-  on('seeked', () => { if (!said || piece >= 0) { sound.at = where(); keep(); tell() } })
+  on('seeked', () => { sound.at = a.currentTime; keep(); tell() })
   on('play', () => { sound.playing = true })
   // Going to what's already here takes a moment too, which isn't worth showing.
   on('waiting', () => { clearTimeout(hitch); hitch = setTimeout(() => { late = true; changed() }, SETTLE) })
-  on('playing', () => { clearTimeout(hitch); late = false })
+  on('playing', () => { clearTimeout(hitch); late = false; tell() })
   on('pause', () => { if (!a.ended) { sound.playing = false; keep() } })
   on('ended', () => {
-    if (said) {
-      if (piece < 0) return // that was only the silence
-      const p = said.pieces[piece]
-      sound.at = p.at + p.length
-      if (!said.done || said.pieces[piece + 1]) return put()
-    }
+    if (said && !said.done) return fail() // the rest can't come
     const { id } = sound.item!
     clear()
     heard.delete(id)
@@ -112,35 +112,48 @@ function fail() {
   showBar({ text: navigator.onLine ? 'This can’t be played' : 'You’re offline, so this can’t be played' })
 }
 
-const where = () => el!.currentTime + (said ? said.pieces[piece].at : 0)
-
-/** A moment of silence. A browser only lets something start by itself in a
- *  player that a tap has started, and speech takes a moment to come. */
-const silence = () => {
-  const b = new DataView(new ArrayBuffer(844)), text = (at: number, s: string) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)))
-  text(0, 'RIFF'); b.setUint32(4, 836, true); text(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true)
-  b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); text(36, 'data'); b.setUint32(40, 800, true)
-  return new Blob([b], { type: 'audio/wav' })
+/** Whether the player has all of a piece that's still to be heard. */
+function has(p: Piece) {
+  const from = Math.max(p.at, sound.at) + SLACK, to = p.at + p.length - SLACK, b = into!.buffered
+  for (let i = 0; i < b.length; i++) if (b.start(i) <= from && b.end(i) >= to) return true
+  return from >= to
 }
 
-function load(b: Blob) {
-  URL.revokeObjectURL(address)
-  el!.src = address = URL.createObjectURL(b)
-  if (sound.playing) void el!.play().catch(() => {})
-}
-
-/** Puts in the piece of speech it's at. Until that's here, it waits. */
-function put() {
-  const n = said!.find(sound.at)
+/** Sees to it that the player has the piece it's at, and in time the next. All
+ *  of it could be too much: it drops what it has no room for. `but` is one that it
+ *  has just been given, so that one it can't use isn't given again at once. */
+function feed(but = -1) {
+  if (!said || !into || into.updating) return
+  const { pieces, done, failed, length } = said, n = said.find(sound.at)
   if (n < 0) {
-    if (said!.failed) return fail()
-    if (piece < 0) return
-    keep()
-    piece = -1
-    return load(silence())
+    if (failed) fail()
+    return // it waits until that's here
   }
-  piece = n
-  load(said!.pieces[n].sound)
+  const lacks = [n, n + 1].filter(i => i !== but && pieces[i] && !has(pieces[i]))
+  const next = lacks.find(i => pieces[i].at - sound.at < AHEAD)
+  try {
+    if (next !== undefined) {
+      if (source!.readyState === 'open') source!.duration = length // first, since a phone treats what's short as a mere beep
+      into.timestampOffset = pieces[next].at
+      into.appendBuffer(webm(pieces[next].sound, pieces[next].length))
+      given = next
+    } else if (!lacks.length && (done || failed) && n >= pieces.length - 2 && source!.readyState === 'open') source!.endOfStream()
+  } catch { /* no room until more of it was heard */ }
+}
+
+/** Has the player play a post from start to end as one thing. If it went from
+ *  one file to the next, a phone would stop it there in the background, where
+ *  nothing may start. */
+function open() {
+  const a = el!, managed = self.ManagedMediaSource, s = source = new (managed ?? MediaSource)()
+  a.disableRemotePlayback = !!managed // an iPhone wants that
+  s.addEventListener('sourceopen', () => {
+    if (source !== s || into) return
+    const b = into = s.addSourceBuffer(WEBM)
+    b.addEventListener('updateend', () => { if (into === b) feed(given) })
+    feed()
+  })
+  a.src = address = URL.createObjectURL(s)
 }
 
 /** Tells the lock screen how far it is. */
@@ -160,17 +173,17 @@ export function toggle(i: Item | Saved | null = sound.item) {
     kept = at
     if (aloud) {
       const s = said = speech(i)
-      piece = -1
-      load(silence())
+      open()
       s.more = () => {
         sound.length = s.length
-        if (piece < 0) put()
+        feed()
         tell()
         changed()
       }
       if (s.pieces.length) s.more()
     } else {
       late = true
+      a.disableRemotePlayback = false
       a.src = i.attachUrl!.replace(/^http:/, 'https:')
     }
     if (navigator.mediaSession) {
@@ -204,8 +217,8 @@ export function seek(to: number, i: Item | null = sound.item) {
   if (!i) return
   if (sound.item?.id === i.id) {
     sound.at = Math.max(0, Math.min(to, sound.length || to))
-    if (said && (piece < 0 || said.find(sound.at) !== piece)) put()
-    else if (el!.readyState) el!.currentTime = sound.at - (said ? said.pieces[piece].at : 0)
+    if (el!.readyState) el!.currentTime = sound.at
+    feed()
   } else heard.set(i.id, [to, heard.get(i.id)?.[1] ?? 0])
   changed()
 }
@@ -217,7 +230,8 @@ function clear() {
   el!.removeAttribute('src')
   el!.load()
   if (said) leave(said)
-  said = undefined
+  said = source = into = undefined
+  late = false
   URL.revokeObjectURL(address)
   if (navigator.mediaSession) navigator.mediaSession.metadata = null
 }

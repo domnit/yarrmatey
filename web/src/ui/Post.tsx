@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { ago, minutes, textLength } from '../core/format.ts'
+import { minutes, posted, textLength } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
 import { Follow } from './Follow.tsx'
@@ -53,7 +53,7 @@ export interface PostProps {
   /** Runs when the text opens (true) or closes, and when the original opens. */
   onRead?: (item: Item, inline: boolean) => void
   onMenu: (item: Item) => void
-  /** Beside the source list, the time and the buttons are in the margins. */
+  /** Beside the source list, the buttons are in the margin. */
   desk?: boolean
   /** Whether it's the current one. Only that one is on the way of Tab. */
   cur?: boolean
@@ -118,7 +118,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if ((e.target as HTMLElement).closest('a, button, video') || open || !longer) return
     void turn(true)
   }
-  // One that shows in full doesn't say, and a saved one says under its title.
+  // One that shows in full doesn't say.
   const time = useMemo(() => (alone || onOpen ? minutes(textLength(item.html ?? '')) : short ? '' : minutes(item.textLen ?? 0)), [item])
   const tab = cur === undefined || cur ? undefined : -1
   // With no "Show more" to press, the text itself is the button.
@@ -136,7 +136,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <h3>{link
             ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
-          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{(alone || onOpen) && time && <span>{time} read</span>}{(alone || onOpen) && <Kept item={item} />}{item.paid && <span>Paid</span>}{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
+          <p class="meta">{from && <span>{from}</span>}<span class="byline"><time>{posted(item.published ?? 0)}</time>{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}</span>{(alone || onOpen) && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
@@ -160,7 +160,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
         )}
         {(longer || open) && !alone && !onOpen && (
           <div class="ends">
-            <button type="button" class="more" tabIndex={tab} title={tip(open ? 'Show less' : 'Show more', 'Enter')} aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more' + (time && ` · ${time}`)}<Icon name="down" /></button>
+            <button type="button" class="more" tabIndex={tab} title={tip(open ? 'Show less' : 'Show more', 'Enter')} aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
           </div>
         )}
       </div>

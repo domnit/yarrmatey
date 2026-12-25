@@ -57,14 +57,18 @@ test('a footnote opens in a short post without opening the post', async ({ page 
   await expect(p.locator('.more')).toHaveCount(0)
 })
 
-test('a long post says how long it takes by Show more, and a saved one under its title', async ({ page }) => {
+test('a long post says how long it takes on the line that says when it was posted, saved or not', async ({ page }) => {
   await start(page, 'notes')
   await open(page, 'Notes')
   const p = page.locator('article', { hasText: 'Notes post 2' }), more = p.locator('.more')
-  await expect(more).toHaveText('Show more · 1 min')
+  await expect(p.locator('.meta')).toHaveText(/^[A-Z][a-z]+ \d+\s*1 min read\s*Someone With/)
+  const lines = await p.locator('.byline').evaluate(e => new Set([...e.children].map(c => { const b = c.getBoundingClientRect(); return Math.round(b.y + b.height / 2) })).size)
+  expect(lines).toBe(1) // however long the name
+  await expect(more).toHaveText('Show more')
   await expect(page.locator('article', { hasText: 'Notes post 3' })).not.toContainText('min')
   await more.tap()
   await expect(more).toHaveText('Show less')
+  await expect(p.locator('.meta')).toContainText('1 min read')
   await more.tap()
   await swipe(page, p, 'left')
   await goBack(page)
