@@ -6,7 +6,7 @@ import { mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
 import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
-import { canShare, Header, newSection, pickSection, showBar } from './parts.tsx'
+import { canShare, Header, moveFeed, newSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { act, changed, engine, state, useStore } from './store.ts'
 import { update } from './update.ts'
@@ -32,7 +32,7 @@ export function SourceSettings({ id }: { id: number }) {
         {f.missedAt ? <p class="note">Some posts may have been missed on {fullDate(f.missedAt)}, because this feed only lists its newest. Fetching hourly instead of daily would help; that’s a setting in the deploy script.</p> : null}
         <div class="list">
           <button type="button" onClick={() => rename(f)}><span>Name</span><span class="quiet">{nameOf(f)}</span></button>
-          <button type="button" onClick={() => pickSection(id)}><span>Section</span><span class="quiet">{section}</span></button>
+          <button type="button" onClick={() => moveFeed(id)}><span>Section</span><span class="quiet">{section}</span></button>
           <label><span>Mute<small>Never goes bold or moves up</small></span><input type="checkbox" checked={!!f.muted} onChange={() => mute(f)} /></label>
           <label><span>Private<small>Never sent to a model, if one is ever added</small></span><input type="checkbox" checked={!!f.private} onChange={() => void act({ type: 'private', feed: id, on: !f.private })} /></label>
           <button type="button" onClick={() => void engine.refresh('manual', id)} disabled={s.status.refreshing}><span>{s.status.refreshing ? 'Checking…' : 'Refresh now'}</span></button>

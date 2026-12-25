@@ -17,7 +17,7 @@ const tabs = ['Sources', 'Catch up', 'Read later'] as const
 
 function App() {
   useStore()
-  const layers = useNav()
+  const layers = useNav().filter(l => !l.choice)
   const wide = useWide()
   const tab = wide && !nav.tab ? 1 : nav.tab // the list is always there, so Catch up is what's beside it
   const top = layers.filter(l => !l.leaving).at(-1)

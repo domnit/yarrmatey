@@ -123,6 +123,11 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .warn { flex: none; width: 1.15em; height: 1.15em; border: 1.5px solid var(--danger); border-radius: 50%; color: var(--danger); font-size: var(--tiny); line-height: 1.05em; text-align: center; font-weight: 700; }
 .site { flex: none; width: 24px; height: 24px; border-radius: var(--tile); }
 .letter { display: grid; place-items: center; background: var(--press); color: var(--quiet); font-size: var(--label); }
+.tick { display: grid; place-items: center; background: var(--bar); color: var(--on-bar); }
+.site.tick svg { width: 18px; height: 18px; }
+.picked .row { background: var(--here); }
+.choosing .tools .icon { visibility: hidden; } /* pressing there selects, like the rest of the row */
+.chosen > * { animation: appear var(--ease); }
 .section { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-right: 2px; }
 .section .main { min-height: 44px; padding: 0; justify-content: space-between; }
 .section h2 { font-size: var(--label); font-weight: 400; color: var(--quiet); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -287,7 +292,7 @@ button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange
 .leaving .ring { opacity: 0; }
 .shade.over:has(+ .layer .ring) { background: var(--dimmer); }
 @starting-style { .ring button { transform: scale(.4); opacity: 0; } }
-@media (pointer: coarse) { .post, .headlines { -webkit-user-select: none; user-select: none; } }
+@media (pointer: coarse) { .post, .headlines, #sources { -webkit-user-select: none; user-select: none; } }
 
 input[type=text], select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
 .form { padding: 16px 16px 0; }
@@ -334,7 +339,7 @@ fieldset { border: 0; padding: 0; }
   .places { flex: none; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .places .main { min-height: 44px; padding-block: 0; }
   .side :is(.at, .held) .row { background: var(--press); }
-  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
+  .side :is(.here, .picked) .row, .side .section.here, .side .places .here { background: var(--here); }
   .pane { left: var(--list); overflow: clip; border-left: 1px solid var(--line); }
   .under { transform: none; }
   .layer.pane { box-shadow: none; }
@@ -422,7 +427,7 @@ fieldset { border: 0; padding: 0; }
   .side :is(.row, .main, .section, .rest):hover { background: var(--press); }
   .side .main:hover { background: none; }
   .side .places .main:hover { background: var(--press); }
-  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
+  .side :is(.here, .picked) .row, .side .section.here, .side .places .here { background: var(--here); }
 
   /* A row's buttons take the place of its time and count, so nothing moves. */
   .side .tools { position: absolute; right: 6px; top: 2px; display: flex; opacity: 0; }
@@ -432,7 +437,7 @@ fieldset { border: 0; padding: 0; }
   .side .section .main:last-child .go { padding-right: 0; }
   .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
   .side :is(.row:hover, .row:has(:focus-visible), .held) .tools, .side .section:is(:hover, :has(:focus-visible)) :is(.go, .icon) { opacity: 1; }
-  .side :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
+  .side .scroll:not(.choosing) :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
 
   .pane .bar .icon:first-child { margin-right: 12px; }
   .icon:hover { background: var(--here); color: var(--ink); }

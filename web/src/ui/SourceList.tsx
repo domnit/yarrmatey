@@ -5,10 +5,12 @@ import { isBold, sectionUnread } from '../core/order.ts'
 import { nameOf, type Feed, type Section } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
-import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
+import { choosing, chosen, isChosen, toggle as toggleChosen, useChoose } from './chosen.ts'
+import { chosenMenu, feedMenu, markAllRead, markChosenRead, markChosenUnread, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
+import { byFinger } from './Ring.tsx'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
-import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
+import { back, goTab, open as openBeside, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
@@ -23,15 +25,15 @@ const Warn = ({ text }: { text: string }) => <span class="warn" title={text}>!</
 /** What's open beside the list. `card` is a source being gone through in Catch up. */
 interface Beside { wide: boolean; row: string; card: number; held: number }
 
-const Row = memo(function Row({ feed: f, wide, here, card, held }: { feed: Feed; wide: boolean; here: boolean; card: boolean; held: boolean }) {
+const Row = memo(function Row({ feed: f, wide, here, card, held, picked }: { feed: Feed; wide: boolean; here: boolean; card: boolean; held: boolean; picked?: boolean }) {
   const bold = isBold(f)
   const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
   return (
-    <li class={'swipe' + (here ? ' here' : card ? ' at' : '') + (held ? ' held' : '')} data-feed={f.id}>
+    <li class={'swipe' + (here ? ' here' : card ? ' at' : '') + (held ? ' held' : '') + (picked ? ' picked' : '')} data-feed={f.id}>
       <Hint right="check" left="undo" />
       <div class={'row' + (bold ? ' unread' : '') + (f.muted ? ' muted' : '')}>
-        <button type="button" class="main" data-row={'s' + f.id} aria-label={label} aria-current={here ? 'page' : undefined} onClick={() => openFeed(f.id)}>
-          <SiteIcon feed={f} />
+        <button type="button" class="main" data-row={'s' + f.id} aria-label={label} aria-current={here ? 'page' : undefined} aria-pressed={picked} onClick={() => openFeed(f.id)}>
+          {picked ? <span class="site tick"><Icon name="check" /></span> : <SiteIcon feed={f} />}
           <span class="name">{nameOf(f)}</span>
           {failing(f) && <Warn text={errorText(f.error!)} />}
           {f.latest && <time>{ago(f.latest.published)}</time>}
@@ -47,7 +49,7 @@ const Row = memo(function Row({ feed: f, wide, here, card, held }: { feed: Feed;
 })
 
 const Rows = ({ feeds, beside: { wide, row, card, held } }: { feeds: Feed[]; beside: Beside }) => (
-  <>{feeds.map(f => <Row key={f.id} feed={f} wide={wide} here={wide && row === 's' + f.id} card={wide && card === f.id} held={wide && held === f.id} />)}</>
+  <>{feeds.map(f => <Row key={f.id} feed={f} wide={wide} here={wide && row === 's' + f.id} card={wide && card === f.id} held={wide && held === f.id} picked={choosing() ? isChosen(f.id) : undefined} />)}</>
 )
 
 function sectionMenu(s: Section, feeds: Feed[]) {
@@ -132,6 +134,19 @@ function Notices() {
   return null
 }
 
+/** What can be done with the selected sources, in place of the list's own bar. */
+function Chosen() {
+  const all = chosen()
+  return (
+    <header class="bar chosen" key="chosen">
+      <IconButton icon="close" label="Cancel" hotkey="Esc" onClick={() => back()} />
+      <h1><span role="status">{all.length} selected</span></h1>
+      <IconButton icon="check" label="Mark read" hotkey="→" onClick={markChosenRead} disabled={!all.some(f => f.unread)} />
+      <IconButton icon="more" label="Options" hotkey="m" onClick={chosenMenu} />
+    </header>
+  )
+}
+
 /** Where the other two tabs went. */
 const Places = ({ row }: { row: string }) => (
   <div class="places">
@@ -146,14 +161,16 @@ const Places = ({ row }: { row: string }) => (
 function walk(): Keys {
   const all = allRows(), on = document.activeElement?.closest<HTMLElement>('[data-row]'), at = on ? all.indexOf(on) : -1
   const kind = on?.dataset.row![0], f = kind === 's' && state.feeds.get(Number(on!.dataset.row!.slice(1)))
+  const many = choosing()
   const fold = (open: boolean) => () => {
     const b = kind === 'f' ? on : kind === 'g' && on!.closest('.section')!.querySelector<HTMLElement>('.turn')
     if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click()
   }
   return {
     ArrowDown: () => toRow(all[at + 1]), ArrowUp: () => toRow(all[at - 1]), Home: () => toRow(all[0]), End: () => toRow(all.at(-1)),
-    ArrowRight: f ? () => markRead(f) : fold(true), ArrowLeft: f ? () => { if (f.prevMarker < f.marker) markUnread(f) } : fold(false),
-    m: !!on && (() => on.closest('li, .section')?.querySelector<HTMLElement>('.icon:last-child:not(.turn)')?.click()),
+    ArrowRight: many ? markChosenRead : f ? () => markRead(f) : fold(true), ArrowLeft: many ? markChosenUnread : f ? () => { if (f.prevMarker < f.marker) markUnread(f) } : fold(false),
+    x: !!f && (() => toggleChosen(f.id)),
+    m: many ? () => document.querySelector<HTMLElement>('.side .bar .icon:last-child')!.click() : !!on && (() => on.closest('li, .section')?.querySelector<HTMLElement>('.icon:last-child:not(.turn)')?.click()),
   }
 }
 
@@ -176,6 +193,7 @@ export const SourceList = memo(function SourceList() {
   // What's open always shows here.
   useEffect(() => { if (wide) rowOf(beside.row)?.scrollIntoView({ block: 'nearest' }) }, [beside.row])
   usePull(list, refreshAll)
+  useChoose(list)
   useSwipe(list, (side, start) => {
     const li = start.closest<HTMLElement>('li[data-feed]')
     const f = li && state.feeds.get(Number(li.dataset.feed))
@@ -197,13 +215,13 @@ export const SourceList = memo(function SourceList() {
   }
   return (
     <>
-      <header class="bar">
+      {choosing() ? <Chosen /> : <header class="bar" key="all">
         <h1><img class="logo" src="/icon-192.png" alt="" width="24" height="24" />YarrMatey</h1>
         <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
         <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
-      </header>
+      </header>}
       {wide && <Places row={beside.row} />}
       <Notices />
       {updated > 0 && (
@@ -213,12 +231,20 @@ export const SourceList = memo(function SourceList() {
       )}
       <div class="pullbox">
       <p class="pullsign" aria-hidden="true"><Icon name="refresh" /></p>
-      <div ref={list} class="scroll" id="sources" onScroll={touch} onPointerDown={touch}
+      <div ref={list} class={choosing() ? 'scroll choosing' : 'scroll'} id="sources" onScroll={touch} onPointerDown={touch}
+        onClickCapture={e => {
+          const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-feed]')
+          if (li && (choosing() || e.ctrlKey || e.metaKey)) { e.stopPropagation(); toggleChosen(Number(li.dataset.feed)) }
+        }}
         onContextMenu={e => {
           const el = e.target as HTMLElement
           const li = el.closest<HTMLElement>('li[data-feed]')
           const sec = el.closest<HTMLElement>('.section')
-          if (li) { e.preventDefault(); feedMenu(Number(li.dataset.feed)) }
+          if (li) {
+            const id = Number(li.dataset.feed)
+            e.preventDefault()
+            if (!byFinger(e)) isChosen(id) ? chosenMenu() : feedMenu(id)
+          }
           else if (sec?.dataset.section) {
             e.preventDefault()
             const g = rows.find(r => r.section?.id === sec.dataset.section)

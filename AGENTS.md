@@ -42,6 +42,8 @@ What the owner has asked for. Hold new work to it.
 - **Oldest first**, in sources and in Catch up.
 - **Dense lists.** One line a source, unread ones showing, the rest folded.
 - **Leave the browser what it does well**, such as its menu on a held picture.
+- **Holding a source selects it**, sliding on takes in those it passes, and then a
+  tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **Few settings**, each a plain choice between things people would really pick.
 
 In a wide window, and with keys:

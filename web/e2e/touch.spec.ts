@@ -47,6 +47,12 @@ for (const [name, use] of [
     await look('a question')
     await closed()
 
+    const r = (await row(page, 'Friend').boundingBox())!, h = await finger(page, r.x + 120, r.y + 22)
+    await expect(page.locator('.bar.chosen')).toBeVisible()
+    await h.lift()
+    await look('the list, with one selected')
+    await closed()
+
     await open(page, 'Tables')
     const post = page.locator('.feed article', { hasText: 'Tables post 2' })
     await look('a source')

@@ -196,27 +196,29 @@ export function newSection(then: (id: string) => void) {
   })
 }
 
-function SectionPicker({ feed }: { feed: number }) {
+function SectionPicker({ feeds, move }: { feeds: number[]; move: (section: string) => void }) {
   const s = useStore()
-  const move = (section: string) => void act({ type: 'move', feed, section })
-  const now = s.feeds.get(feed)?.section ?? ''
+  const all = new Set(feeds.map(id => s.feeds.get(id)?.section ?? '')), now = all.size === 1 ? [...all][0] : undefined
   return (
     <Sheet title="Move to section" menu>
       <h2>Move to section</h2>
       {[...s.sections].sort((a, b) => a.position - b.position).map(x => (
         <button type="button" key={x.id} aria-current={x.id === now} onClick={() => back(() => move(x.id))}>{x.name}</button>
       ))}
-      <button type="button" aria-current={!now} onClick={() => back(() => move(''))}>Other</button>
+      <button type="button" aria-current={now === ''} onClick={() => back(() => move(''))}>Other</button>
       <button type="button" onClick={() => back(() => newSection(move))}>New section…</button>
       <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
     </Sheet>
   )
 }
 
-export function pickSection(feed: number) {
+/** Asks which section some sources go to. */
+export function pickSection(feeds: number[], move: (section: string) => void) {
   aim()
-  push(() => <SectionPicker feed={feed} />, { sheet: true, held: feed })
+  push(() => <SectionPicker feeds={feeds} move={move} />, { sheet: true, held: feeds.length === 1 ? feeds[0] : undefined })
 }
+
+export const moveFeed = (feed: number) => pickSection([feed], section => void act({ type: 'move', feed, section }))
 
 // --- Things you can do with an item ---
 
