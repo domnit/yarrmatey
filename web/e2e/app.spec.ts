@@ -659,6 +659,23 @@ test.describe('safety', () => {
   })
 })
 
+test('the logo winks when it is pressed, every time', async ({ page }) => {
+  await start(page)
+  const logo = page.locator('.logo'), seen = (part: string) => logo.locator(part).evaluate(e => Number(getComputedStyle(e).opacity))
+  const halfway = () => logo.evaluate(e => { for (const a of e.getAnimations({ subtree: true })) { a.pause(); a.currentTime = 300 } })
+  const finish = () => logo.evaluate(e => { for (const a of e.getAnimations({ subtree: true })) a.finish() })
+  for (const motion of ['no-preference', 'no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion: motion })
+    expect([await seen('.eye'), await seen('.lid')]).toEqual([1, 0])
+    await page.getByRole('button', { name: 'YarrMatey' }).click()
+    await halfway()
+    expect([await seen('.eye'), await seen('.lid')]).toEqual([0, 1])
+    expect(await logo.locator('.face').evaluate(e => getComputedStyle(e).transform !== 'none')).toBe(motion !== 'reduce')
+    await finish()
+    await expect(logo).not.toHaveClass(/wink/)
+  }
+})
+
 test('everything works offline, and changes are sent later', async ({ page, context }) => {
   await start(page)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}))
@@ -666,7 +683,6 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await context.setOffline(true)
   await page.reload()
   await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-  await expect.poll(() => page.locator('.logo').evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(192)
   await open(page, 'Friend')
   await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
   await expect(page.locator('.feed article.unread')).toHaveCount(0)

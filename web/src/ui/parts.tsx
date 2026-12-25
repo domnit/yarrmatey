@@ -27,6 +27,27 @@ export function Icon({ name, filled }: { name: keyof typeof paths; filled?: bool
   )
 }
 
+/** The app's name and its icon, drawn as in icon.svg so that it can wink. */
+export function Logo() {
+  const svg = useRef<SVGSVGElement>(null)
+  return (
+    <button type="button" class="plain name" onClick={() => svg.current!.classList.add('wink')}>
+      <svg ref={svg} class="logo" viewBox="0 0 512 512" aria-hidden="true" onAnimationEnd={() => svg.current!.classList.remove('wink')}>
+        <g class="face">
+          <g class="eye"><circle transform="translate(144.8 260.1) rotate(-45) scale(1.04)" cx="24" cy="-24" r="24" /></g>
+          <path class="lid" d="M95 231Q144.8 243 194.6 231" stroke-width="25" />
+          <g class="brow"><path transform="translate(144.8 260.1) rotate(-45) scale(1.04)" d="M116 0H82A82 82 0 0 0 0-82V-116A116 116 0 0 1 116 0Z" /></g>
+          <g class="grin"><path transform="translate(256 238.1) rotate(135) scale(1.04)" d="M175 0H140A140 140 0 0 0 0-140V-175A175 175 0 0 1 175 0Z" /></g>
+          <g class="patch" transform="translate(360.8 138.1) rotate(13)">
+            <path d="M-600 0H600" stroke-width="35" />
+            <path d="M-68-7Q0-21 68-7C72 69 39 120 0 120S-72 69-68-7Z" stroke-width="48" stroke-linejoin="round" />
+          </g>
+        </g>
+      </svg>YarrMatey
+    </button>
+  )
+}
+
 /** The logo's smile, for having nothing left to read. */
 export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
 
