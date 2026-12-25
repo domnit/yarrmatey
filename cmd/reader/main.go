@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/domnit/yarrmatey/internal/api"
+	"github.com/domnit/yarrmatey/internal/confine"
 	"github.com/domnit/yarrmatey/internal/fetch"
 	"github.com/domnit/yarrmatey/internal/job"
 	"github.com/domnit/yarrmatey/internal/opml"
@@ -57,6 +58,11 @@ func main() {
 
 func command(name string, args []string) error {
 	fl := flag.NewFlagSet(name, flag.ExitOnError)
+	if name == "fetch" || name == "preview" {
+		if err := confine.Fetcher(); err != nil {
+			return err
+		}
+	}
 	data := fl.String("data", "data", "folder for the database and its backups")
 	switch name {
 	case "serve":
@@ -127,6 +133,9 @@ func open(dir string) (*store.Store, error) {
 }
 
 func serve(where string, port int, origin, dir string) error {
+	if err := confine.Server(); err != nil {
+		return err
+	}
 	p, err := platform.New(where)
 	if err != nil {
 		return err

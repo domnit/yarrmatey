@@ -11,9 +11,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/domnit/yarrmatey/internal/store"
 )
 
 var bin string
@@ -138,6 +142,40 @@ func TestCommands(t *testing.T) {
 	}
 	if _, err = reader(t, "", "nonsense"); err == nil {
 		t.Error("unknown command accepted")
+	}
+}
+
+// What reads from outside gives up what it doesn't need before it starts.
+func TestWhatReadsFeedsIsConfined(t *testing.T) {
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		t.Skip("only on a Sprite")
+	}
+	data := t.TempDir()
+	s, err := store.Open(filepath.Join(data, "reader.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if _, ok, err := s.Lock(); !ok || err != nil { // the fetch waits for it
+		t.Fatal(ok, err)
+	}
+	for _, args := range [][]string{{"fetch", "--data", data}, {"preview"}} {
+		cmd := exec.Command(bin, args...)
+		in, _ := cmd.StdinPipe() // preview waits for this
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		ok := false
+		for deadline := time.Now().Add(5 * time.Second); !ok && time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+			b, _ := os.ReadFile("/proc/" + strconv.Itoa(cmd.Process.Pid) + "/status")
+			ok = strings.Contains(string(b), "Seccomp:\t2")
+		}
+		if !ok {
+			t.Errorf("%s runs unconfined", args[0])
+		}
+		in.Close()
+		cmd.Process.Kill()
+		cmd.Wait()
 	}
 }
 

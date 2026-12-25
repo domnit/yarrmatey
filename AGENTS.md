@@ -11,6 +11,9 @@ its owner).
   No flag, variable or build setting may loosen it. The server makes none; it
   starts `reader fetch` or `reader preview`, or, when the owner taps "Update the
   app", the Sprite's own `update` job. Nothing in the request reaches that job.
+- `reader fetch` and `reader preview` give up everything but internet sockets and
+  files before they read anything, in `internal/confine`. Anything on a Sprite
+  can use its control socket to become root, so they must never need it.
 - Reads never change data.
 - The screen never waits for the network.
 - Feed text is cleaned by `internal/clean` before it is stored. Cleaned HTML
