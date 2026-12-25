@@ -4,14 +4,14 @@ import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks'
 import { back, goTab, nav, spot, top, type Layer } from './nav.ts'
 import { state } from './store.ts'
-import { useWide, wide } from './wide.ts'
+import { touch, useWide, wide } from './wide.ts'
 
 export type Keys = Record<string, ((e: KeyboardEvent) => void) | false | null | undefined>
 type Where = 'here' | 'list' | 'anywhere'
 interface Screen { box: RefObject<HTMLElement | null>; keys: () => Keys; where: Where }
 
 const screens = new Set<Screen>()
-let keyed = false // whether any key was used, which is how a phone with a keyboard shows
+let keyed = false // whether any key was used, which is how a phone or tablet with a keyboard shows
 const listeners = new Set<() => void>()
 
 /** What keys do while the screen in `box` is open. The source list's do it
@@ -38,8 +38,11 @@ export function useKeyed(): boolean {
   return w || keyed
 }
 
+/** Whether to say which keys there are. By touch, not until one was used. */
+export const saysKeys = () => keyed || (wide.matches && !touch.matches)
+
 /** What pointing at something says: what it does, and its key. */
-export const tip = (label: string, key?: string) => (wide.matches || keyed ? (key ? `${label} (${key})` : label) : undefined)
+export const tip = (label: string, key?: string) => (saysKeys() ? (key ? `${label} (${key})` : label) : undefined)
 
 const reachable = (el: Element | null | undefined) => !!el?.isConnected && !el.closest('[inert]') && el.getClientRects().length > 0
 const typing = (el: Element) => el.matches('textarea, select, input:not([type=checkbox], [type=radio], [type=file])')

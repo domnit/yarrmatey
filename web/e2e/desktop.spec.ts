@@ -411,6 +411,36 @@ test.describe('on a tablet', () => {
     await expect(title(page)).toHaveText('Catch up')
   })
 
+  test('it says nothing about keys, until one is used', async ({ page }) => {
+    await start(page)
+    const keys = page.locator('.layer:not(.leaving) .form').getByRole('button', { name: 'Keys' })
+    await expect(page.locator('[title]:not(.warn)')).toHaveCount(0)
+    await row(page, 'Friend').getByLabel('Options for Friend').tap()
+    await expect(menu(page).getByText('Mark read')).toBeVisible()
+    await expect(menu(page).locator('kbd')).toHaveCount(0)
+    await page.goBack()
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await expect(page.getByRole('button', { name: 'Export the list' })).toBeVisible()
+    await expect(keys).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await expect(keys).toBeVisible()
+    await expect(page.getByLabel('Refresh all')).toHaveAttribute('title', 'Refresh all (r)')
+  })
+
+  test("a button that can't be seen can't be pressed", async ({ page }) => {
+    await start(page)
+    await row(page, 'Friend').locator('.main').tap()
+    await expect(cur(page)).toHaveText(['Friend post 4'])
+    const save = await box(post(page, 'Friend post 5').getByLabel('Save to Read later'))
+    await page.touchscreen.tap(save.x + save.width / 2, save.y + save.height / 2)
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await page.waitForTimeout(300)
+    await expect(page.locator('.toast')).toHaveText('')
+    await page.touchscreen.tap(save.x + save.width / 2, save.y + save.height / 2) // now it can
+    await expect(page.locator('.toast')).toContainText('Saved to Read later')
+  })
+
   test('its rows show their buttons, with nothing to point with', async ({ page }) => {
     await start(page)
     await expect(row(page, 'Friend').getByLabel('Options for Friend')).toBeVisible()

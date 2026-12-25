@@ -45,8 +45,12 @@ In a wide window, and with keys:
 
 - **The list stays, everything else opens beside it.** One readable column in
   the middle, with the time and the buttons in its margins.
+- **By touch it keeps the phone's sizes.** Everything pressed is at least 44 px,
+  but for links in a post: `web/e2e/touch.spec.ts` measures it. Only with a
+  mouse does it sit closer together.
 - **Everything has a key**, and `web/src/ui/KeyList.tsx` lists it. Right is done
   and left is keep, everywhere. A button's tooltip says its key.
+  By touch, nothing mentions keys until one is used.
 - **One post is current**, always one that shows. The pointer, scrolling and
   keys all move it. Going on with `j` reads the post it leaves.
 - **The focus shows and is never lost.** What closes gives it back; when
