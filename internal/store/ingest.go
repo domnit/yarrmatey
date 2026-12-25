@@ -72,6 +72,7 @@ type existing struct {
 	cleaner                                                int
 	link, title, author, html, excerpt, thumb, aurl, atype string
 	published                                              int64
+	paid                                                   bool
 }
 
 // Ingest stores a parsed feed and returns how many items were added or
@@ -86,10 +87,10 @@ func (s *Store) Ingest(feed int64, f *fetch.Feed) (changes int, err error) {
 		if err != nil {
 			return err
 		}
-		const cols = `SELECT id, removed, cleaner, link, title, author, html, excerpt, thumbnail, attach_url, attach_type, published FROM items WHERE feed = ? AND `
+		const cols = `SELECT id, removed, cleaner, link, title, author, html, excerpt, thumbnail, attach_url, attach_type, published, paid FROM items WHERE feed = ? AND `
 		find := func(where string, arg string) (*existing, error) {
 			var e existing
-			err := t.QueryRow(cols+where, feed, arg).Scan(&e.id, &e.removed, &e.cleaner, &e.link, &e.title, &e.author, &e.html, &e.excerpt, &e.thumb, &e.aurl, &e.atype, &e.published)
+			err := t.QueryRow(cols+where, feed, arg).Scan(&e.id, &e.removed, &e.cleaner, &e.link, &e.title, &e.author, &e.html, &e.excerpt, &e.thumb, &e.aurl, &e.atype, &e.published, &e.paid)
 			if errors.Is(err, sql.ErrNoRows) {
 				return nil, nil
 			}
@@ -131,7 +132,7 @@ func (s *Store) Ingest(feed int64, f *fetch.Feed) (changes int, err error) {
 				published = e.published
 			}
 			if e != nil && e.link == it.Link && e.title == it.Title && e.author == it.Author && e.html == it.HTML && e.thumb == it.Thumbnail &&
-				e.excerpt == it.Excerpt && e.aurl == it.AttachURL && e.atype == it.AttachType && e.published == published && e.cleaner == clean.Version {
+				e.excerpt == it.Excerpt && e.aurl == it.AttachURL && e.atype == it.AttachType && e.paid == it.Paid && e.published == published && e.cleaner == clean.Version {
 				continue
 			}
 			changes++
@@ -300,7 +301,7 @@ func (s *Store) Reclean() error {
 				n = len(all)
 				for _, r := range all {
 					c := clean.HTML(r.html, r.link)
-					if _, err := t.Exec(`UPDATE `+table+` SET html=?, excerpt=?, paid=?, cleaner=?, rev=? WHERE `+key+`=?`, c.HTML, c.Excerpt, c.Paid, clean.Version, t.rev(), r.id); err != nil {
+					if _, err := t.Exec(`UPDATE `+table+` SET html=?, excerpt=?, cleaner=?, rev=? WHERE `+key+`=?`, c.HTML, c.Excerpt, clean.Version, t.rev(), r.id); err != nil {
 						return err
 					}
 				}

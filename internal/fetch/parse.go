@@ -40,7 +40,7 @@ type Item struct {
 	Published                time.Time
 	HTML, Excerpt, Thumbnail string
 	TextLen                  int
-	Paid                     bool
+	Paid                     bool // the rest is for paying subscribers
 	AttachURL, AttachType    string
 	Removed                  []clean.Removal
 }
@@ -102,9 +102,12 @@ func Parse(body []byte, feedURL string, now time.Time) (feed *Feed, err error) {
 		items = append(items, dated{it, at})
 	}
 	sort.SliceStable(items, func(i, j int) bool { return items[i].at.Before(items[j].at) })
+	// Substack doesn't say which posts are for paying subscribers, but it cuts
+	// off just those. Others cut off all of theirs, so it has to be Substack.
+	substack := strings.TrimSpace(raw.Generator) == "Substack"
 	seen := map[string]bool{}
 	for i := len(items) - 1; i >= 0 && len(f.Items) < keepPerFetch; i-- {
-		it := convert(items[i].Item, items[i].at, feedURL, f.Site)
+		it := convert(items[i].Item, items[i].at, feedURL, f.Site, substack)
 		if !seen[it.Key] {
 			seen[it.Key] = true
 			f.Items = append(f.Items, it)
@@ -157,7 +160,7 @@ func tooManyJSON(body []byte) bool {
 	return false
 }
 
-func convert(raw *gofeed.Item, at time.Time, feedURL, site string) Item {
+func convert(raw *gofeed.Item, at time.Time, feedURL, site string, substack bool) Item {
 	it := Item{
 		Title:     clean.Text(raw.Title, clean.MaxText),
 		Link:      clean.URL(raw.Link, feedURL),
@@ -179,7 +182,8 @@ func convert(raw *gofeed.Item, at time.Time, feedURL, site string) Item {
 		src = plainToHTML(src)
 	}
 	c := clean.HTML(src, base)
-	it.HTML, it.Excerpt, it.Thumbnail, it.TextLen, it.Paid, it.Removed = c.HTML, c.Excerpt, c.Thumbnail, c.TextLen, c.Paid, c.Removed
+	it.HTML, it.Excerpt, it.Thumbnail, it.TextLen, it.Removed = c.HTML, c.Excerpt, c.Thumbnail, c.TextLen, c.Removed
+	it.Paid = substack && c.CutOff
 	if it.Thumbnail == "" {
 		it.Thumbnail = clean.ImageURL(raw.Image.URL, base)
 	}

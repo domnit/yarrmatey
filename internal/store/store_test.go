@@ -684,14 +684,20 @@ func TestPaidPosts(t *testing.T) {
 	}
 	marked("fetched", true)
 
-	// Posts from before this was looked for are found when cleaned again.
+	// Cleaning again can't tell who made the feed, so it changes nothing.
 	for _, table := range []string{"items", "saved"} {
-		key := map[string]string{"items": "id", "saved": "item"}[table]
-		must(s.db.Exec(`UPDATE `+table+` SET cleaner = 0, paid = 0, link = 'https://a.example/p/2', html = '<p>x</p><p><a href="https://a.example/p/2">Read more</a></p>' WHERE `+key+` = ?`, id))
+		must(s.db.Exec(`UPDATE ` + table + ` SET cleaner = 0`))
 	}
-	marked("before", false)
 	must(0, s.Reclean())
 	marked("cleaned again", true)
+
+	// A post from before this was looked for is marked when next fetched,
+	// though nothing else about it has changed.
+	must(s.db.Exec(`UPDATE items SET paid = 0`))
+	if n := ingest(t, s, f, posts); n != 1 {
+		t.Errorf("%d changes", n)
+	}
+	marked("fetched again", true)
 
 	// The writer opens it to everyone.
 	posts[1].Paid, posts[1].HTML = false, "<p>all of it</p>"

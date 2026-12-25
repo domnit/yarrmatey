@@ -37,7 +37,7 @@ type Removal struct{ Kind, Site string }
 type Result struct {
 	HTML, Excerpt, Thumbnail string
 	TextLen                  int  // characters of plain text
-	Paid                     bool // the rest is for paying subscribers
+	CutOff                   bool // it ends with only a link to read more of it
 	Removed                  []Removal
 }
 
@@ -102,9 +102,9 @@ func HTML(src, base string) Result {
 		body.AppendChild(n)
 	}
 	w.children(body)
-	paid := w.paid(body)
+	cut := w.cutOff(body)
 	out := limit(policy.Sanitize(render(body)))
-	r := Result{HTML: strings.TrimSpace(out), Thumbnail: w.thumb, Paid: paid}
+	r := Result{HTML: strings.TrimSpace(out), Thumbnail: w.thumb, CutOff: cut}
 	text := Text(plainText(r.HTML), 1<<30)
 	r.TextLen = utf8.RuneCountInString(text)
 	r.Excerpt = cutRunes(text, excerptLen)
@@ -118,19 +118,14 @@ func HTML(src, base string) Result {
 	return r
 }
 
-// paid reports whether a post stops where only paying subscribers can go on.
-// Substack doesn't say so in its feeds, but it ends just those posts with a
-// paragraph that is only a "Read more" link to the post itself. Other blogs end
-// their summaries much the same way, so the address has to look like Substack's.
-func (w *walker) paid(body *html.Node) bool {
-	if w.base == nil || !strings.HasPrefix(w.base.Path, "/p/") {
-		return false
-	}
+// cutOff reports whether a post ends with a paragraph that is only a "Read
+// more" link to the post itself.
+func (w *walker) cutOff(body *html.Node) bool {
 	n := body
 	for n != nil && n.DataAtom != atom.A {
 		n = lastChild(n)
 	}
-	if n == nil || n.Parent.DataAtom != atom.P || attr(n, "href") != w.base.String() {
+	if w.base == nil || n == nil || n.Parent.DataAtom != atom.P || attr(n, "href") != w.base.String() {
 		return false
 	}
 	for c := n.PrevSibling; c != nil; c = c.PrevSibling {

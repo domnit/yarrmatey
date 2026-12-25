@@ -106,10 +106,15 @@ func TestParseTroublesomeFeeds(t *testing.T) {
 func TestParsePaidPosts(t *testing.T) {
 	const post = `<item><guid>%[1]s</guid><title>%[1]s</title><link>https://blog.example/p/%[1]s</link><description>In short</description>
 		<content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[<p>Text.</p>%[2]s]]></content:encoded></item>`
-	f := parse(t, rss(fmt.Sprintf(post, "free", "")+fmt.Sprintf(post, "paid", "\n<p>\n<a href=\"https://blog.example/p/paid\">\nRead more\n</a>\n</p>\n")))
-	for _, it := range f.Items {
-		if it.Paid != (it.Title == "paid") {
-			t.Errorf("%s: %v", it.Title, it.Paid)
+	posts := fmt.Sprintf(post, "free", "") + fmt.Sprintf(post, "cut", "\n<p>\n<a href=\"https://blog.example/p/cut\">\nRead more\n</a>\n</p>\n")
+	for maker, substack := range map[string]bool{
+		"<generator>Substack</generator>": true, "<generator> Substack\n</generator>": true,
+		"<generator>https://wordpress.org/?v=6.9</generator>": false, "": false, // they end summaries this way too
+	} {
+		for _, it := range parse(t, rss(maker+posts)).Items {
+			if it.Paid != (substack && it.Title == "cut") {
+				t.Errorf("%q: %s is %v", maker, it.Title, it.Paid)
+			}
 		}
 	}
 }

@@ -37,8 +37,7 @@ func TestHTML(t *testing.T) {
 	}
 }
 
-// What Substack ends a post with when the rest is for paying subscribers.
-func TestPaid(t *testing.T) {
+func TestCutOff(t *testing.T) {
 	const link = "https://blog.example/p/post"
 	const more = `<p>How it starts.</p><h4>Next</h4>
       <p>
@@ -60,15 +59,14 @@ func TestPaid(t *testing.T) {
 		{"to another post", more, "https://blog.example/p/other", false},
 		{"in a sentence", `<p>Like it? <a href="` + link + `">Read more</a></p>`, link, false},
 		{"other words", `<p><a href="` + link + `">Share</a></p>`, link, false},
-		{"a summary from another kind of blog", `<p>It starts.</p><p><a href="https://blog.example/2026/post">Read more</a></p>`, "https://blog.example/2026/post", false},
 		{"no link", more, "", false},
 	} {
 		r := HTML(c.in, c.link)
-		if r.Paid != c.want {
-			t.Errorf("%s: %v", c.name, r.Paid)
+		if r.CutOff != c.want {
+			t.Errorf("%s: %v", c.name, r.CutOff)
 		}
-		if again := HTML(r.HTML, c.link); again.Paid != c.want {
-			t.Errorf("%s: %v once cleaned", c.name, again.Paid)
+		if again := HTML(r.HTML, c.link); again.CutOff != c.want {
+			t.Errorf("%s: %v once cleaned", c.name, again.CutOff)
 		}
 	}
 }
