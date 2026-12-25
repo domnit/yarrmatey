@@ -45,6 +45,8 @@ What the owner has asked for. Hold new work to it.
 - **Everything starts from the list.** On a phone, Catch up and Read later are
   side by side under it, for a thumb, and open over it as a source does. A swipe
   right goes back, on every screen but a card.
+- **Holding a source selects it**, sliding on takes in those it passes, and then a
+  tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **Few settings**, each a plain choice between things people would really pick.
 
 In a wide window, and with keys:

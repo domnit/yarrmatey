@@ -2,7 +2,7 @@
 // says what keys do in it, and they do it while that screen is open.
 import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks'
-import { back, nav, spot, top, type Layer } from './nav.ts'
+import { back, nav, shown, spot, top, type Layer } from './nav.ts'
 import { state } from './store.ts'
 import { touch, useWide, wide } from './wide.ts'
 
@@ -185,4 +185,4 @@ export function keepFocus(app: HTMLElement) {
   new MutationObserver(recover).observe(app, { childList: true, subtree: true, attributeFilter: ['inert'] })
 }
 
-export const nowOpen = () => ({ layer: top(), asked: nav.asked })
+export const nowOpen = () => ({ layer: shown(), asked: nav.asked })

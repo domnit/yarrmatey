@@ -2,8 +2,9 @@ import { nextSource } from '../core/order.ts'
 import { nameOf, type Feed, type OpBody } from '../core/types.ts'
 import { FeedView } from './FeedView.tsx'
 import { SourceSettings } from './Settings.tsx'
-import { open, push, spot } from './nav.ts'
-import { openMenu, pickSection, prompt, undo } from './parts.tsx'
+import { chosen } from './chosen.ts'
+import { back, open, push, spot } from './nav.ts'
+import { moveFeed, openMenu, pickSection, prompt, undo } from './parts.tsx'
 import { act, engine, state } from './store.ts'
 
 /** `item` opens the feed at that post, already open, instead of at the New line. */
@@ -68,10 +69,42 @@ export function feedMenu(id: number, from: 'list' | 'card' | 'feed' = 'list') {
     f.unread > 0 && { label: 'Mark read', key: from !== 'feed' && '→', run: () => markRead(f) },
     f.prevMarker < f.marker && { label: 'Put last batch back to unread', key: from === 'list' && '←', run: () => markUnread(f) },
     { label: 'Refresh', run: () => void engine.refresh('manual', id) },
-    { label: 'Move to section', run: () => pickSection(id) },
+    { label: 'Move to section', run: () => moveFeed(id) },
     { label: f.muted ? 'Unmute' : 'Mute', run: () => mute(f) },
     { label: 'Rename', run: () => rename(f) },
     { label: 'Settings', run: () => settings(id) },
     { label: 'Unsubscribe', run: () => unsubscribe(f), danger: true },
   ], id)
+}
+
+// --- With every source that's selected. Each lets go of them. ---
+
+const called = (all: Feed[]) => (all.length === 1 ? nameOf(all[0]) : all.length + ' sources')
+
+export function markChosenRead() {
+  const all = chosen()
+  if (!all.some(f => f.unread)) return
+  markAllRead(all, called(all))
+  back()
+}
+
+export function markChosenUnread() {
+  const all = chosen().filter(f => f.prevMarker < f.marker)
+  if (!all.length) return
+  for (const f of all) void act({ type: 'marker', feed: f.id, marker: f.prevMarker, prev: f.prevMarker })
+  undo(`Put ${called(all)} back to unread`, () => all.forEach(f => restore(f)()))
+  back()
+}
+
+export function chosenMenu() {
+  const all = chosen(), what = called(all), muted = all.every(f => f.muted)
+  if (!all.length) return
+  const each = (f: (x: Feed) => OpBody) => { for (const x of all) void act(f(x)) }
+  const done = (text: string, op: (x: Feed) => OpBody, restore: (x: Feed) => OpBody) => { each(op); undo(text, () => each(restore)); back() }
+  openMenu(what, [
+    all.some(f => f.prevMarker < f.marker) && { label: 'Put last batch back to unread', key: '←', run: markChosenUnread },
+    { label: 'Move to section', run: () => pickSection(all.map(f => f.id), section => done(`Moved ${what}`, f => ({ type: 'move', feed: f.id, section }), f => ({ type: 'move', feed: f.id, section: f.section ?? '' }))) },
+    { label: muted ? 'Unmute' : 'Mute', run: () => done(`${muted ? 'Unmuted' : 'Muted'} ${what}`, f => ({ type: 'mute', feed: f.id, on: !muted }), f => ({ type: 'mute', feed: f.id, on: !!f.muted })) },
+    { label: 'Unsubscribe', danger: true, run: () => done(`Unsubscribed from ${what}`, f => ({ type: 'unsubscribe', feed: f.id }), f => ({ type: 'restore', feed: f.id })) },
+  ])
 }

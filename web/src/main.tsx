@@ -6,7 +6,7 @@ import { nextFeed } from './ui/feedactions.tsx'
 import { keepFocus, moved, nowOpen, useKeys } from './ui/keys.ts'
 import { showKeys } from './ui/KeyList.tsx'
 import { Layer } from './ui/Layer.tsx'
-import { live, nav, push, useNav } from './ui/nav.ts'
+import { shown, live, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar, takeBack } from './ui/parts.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { adopt, engine, reload, state, useStore } from './ui/store.ts'
@@ -14,9 +14,9 @@ import { useWide } from './ui/wide.ts'
 
 function App() {
   useStore()
-  const layers = useNav()
+  const layers = useNav().filter(l => !l.choice)
   const wide = useWide()
-  const top = live().at(-1), first = live()[0]?.row
+  const top = shown(), first = live()[0]?.row
   // Whether a whole screen, not just a menu, lies over the one before `i`.
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
   useKeys(useRef(document.body), () => ({

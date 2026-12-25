@@ -15,6 +15,9 @@ interface Options {
   aside?: boolean
   /** The source a menu is about. */
   held?: number
+  /** Shows nothing of its own: some sources are selected, and back lets them go.
+   *  Only a menu lies over it. Any other screen ends it. */
+  choice?: boolean
   /** Takes the place of what's open in a small window too. */
   instead?: boolean
 }
@@ -45,10 +48,13 @@ export function useNav() {
 
 export const live = () => nav.layers.filter(l => !l.leaving)
 export const top = () => live().at(-1)
+/** The top one that can be seen. */
+export const shown = () => live().filter(l => !l.choice).at(-1)
 const layer = (view: Layer['view'], opts: Options): Layer => ({ ...opts, key: ++keys, view, sheet: !!opts.sheet, leaving: false })
 
 export function push(view: Layer['view'], opts: Options = {}) {
   if (waiting) return void waiting.push(() => push(view, opts))
+  if (!opts.sheet && top()?.choice) return back(() => push(view, opts))
   nav.layers = [...nav.layers, layer(view, opts)]
   document.documentElement.classList.remove('still')
   history.pushState({ depth: depth() }, '')
@@ -82,7 +88,7 @@ export function openCatchUp(view: Layer['view']): void {
 /** Where the source list is, in a wide window: the row that's open, the source
  *  being decided or read from a card, and the one a menu is about. */
 export function spot(): { row: string; card: number; held: number } {
-  const first = live().find(l => !l.sheet && !l.aside)
+  const first = live().find(l => !l.sheet && !l.aside && !l.choice)
   const row = first?.row ?? 'catch'
   return { row, card: row === 'catch' ? nav.cards.all : row[0] === 'g' ? nav.cards.section : 0, held: live().at(-1)?.held ?? 0 }
 }

@@ -8,7 +8,10 @@ export const isBold = (f: Feed) => f.unread > 0 && !f.muted
 /** Unread, or so new that it has never had a post. */
 const inSight = (f: Feed) => isBold(f) || !f.latestId
 
-const byRow = (a: Feed, b: Feed) => Number(inSight(b)) - Number(inSight(a)) || b.latestId - a.latestId || a.id - b.id
+/** The time its row shows. */
+const newest = (f: Feed) => f.latest?.published ?? 0
+
+const byRow = (a: Feed, b: Feed) => Number(inSight(b)) - Number(inSight(a)) || newest(b) - newest(a) || b.latestId - a.latestId || a.id - b.id
 
 /** The source list: sections in their own order, then sources without one. */
 export function groupFeeds(feeds: Feed[], sections: Section[]): Group[] {

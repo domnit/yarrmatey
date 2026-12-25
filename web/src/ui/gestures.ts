@@ -346,6 +346,78 @@ export function useDragDown(ref: RefObject<HTMLElement | null>, find: () => HTML
   }, [])
 }
 
+const HOLD = 300 // ms, well before Android's own long press, usually at 400
+
+/** What a held finger does from then on. A finger the system takes away never lets go. */
+export interface Held { move: (x: number, y: number) => void; up?: () => void; end?: () => void }
+
+/** Starts something once a finger has been held still, and gives it that finger
+ *  until it's gone. */
+export function useHeld(ref: RefObject<HTMLElement | null>, begin: (start: HTMLElement, x: number, y: number) => Held | null) {
+  const latest = useRef(begin)
+  latest.current = begin
+  useEffect(() => {
+    const root = ref.current!
+    let id = -1, x0 = 0, y0 = 0, timer: ReturnType<typeof setTimeout> | undefined
+    let held: Held | null = null
+
+    const reset = () => {
+      clearTimeout(timer)
+      held?.end?.()
+      if (held) holding.id = -1
+      id = -1; held = null
+    }
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary) return reset() // a second finger means something else
+      if (e.pointerType === 'mouse') return
+      reset()
+      const start = e.target as HTMLElement
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY
+      timer = setTimeout(() => {
+        held = latest.current(start, x0, y0)
+        if (!held) return reset()
+        holding.id = id // the same finger no longer swipes or scrolls
+        buzz()
+      }, HOLD)
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      if (held) held.move(e.clientX, e.clientY)
+      else if (Math.hypot(e.clientX - x0, e.clientY - y0) >= SLOP) reset()
+    }
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return
+      const was = held
+      reset()
+      if (!was) return
+      noClick()
+      if (e.type === 'pointerup') was.up?.()
+    }
+    // Only while something is held. Otherwise the browser scrolls as usual.
+    const still = (e: TouchEvent) => { if (held && e.cancelable) e.preventDefault() }
+
+    // Android's long press comes while the finger is down, and lands on
+    // whatever is now under it. Unless it's stopped, Chrome ends the touch there.
+    const own = (e: Event) => { if (held) { e.preventDefault(); e.stopPropagation() } }
+
+    addEventListener('contextmenu', own, { capture: true })
+    root.addEventListener('pointerdown', down)
+    root.addEventListener('pointermove', move)
+    root.addEventListener('pointerup', up)
+    root.addEventListener('pointercancel', up)
+    root.addEventListener('touchmove', still, { passive: false })
+    return () => {
+      reset()
+      removeEventListener('contextmenu', own, { capture: true })
+      root.removeEventListener('pointerdown', down)
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerup', up)
+      root.removeEventListener('pointercancel', up)
+      root.removeEventListener('touchmove', still)
+    }
+  }, [])
+}
+
 const PULL = 90
 export const LIFT = 120
 
