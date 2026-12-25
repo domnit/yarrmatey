@@ -56,10 +56,11 @@ export const ReadLater = memo(function ReadLater({ shown: open }: { shown: boole
   const list = useRef<HTMLDivElement>(null)
   const { cur, on, set: setCur, look, go, find: article } = useCurrent(list)
   const [items, setItems] = useState<Saved[] | null>(null)
-  const loaded = useRef<Set<number> | null>(null) // what was saved when these were loaded
+  const loaded = useRef<Set<number> | null>(null) // what was saved when these were asked for
   useEffect(() => {
     let live = true
-    void engine.savedList().then(v => { if (live) { loaded.current = s.saved; setItems(v) } })
+    const saved = s.saved // more may be by the time it answers
+    void engine.savedList().then(v => { if (live) { loaded.current = saved; setItems(v) } })
     return () => { live = false }
   }, [s.saved, s.ready])
   const shown = items?.filter(i => s.saved.has(i.id)) ?? []
@@ -70,9 +71,10 @@ export const ReadLater = memo(function ReadLater({ shown: open }: { shown: boole
   if (at >= 0) place.current = at
   useLayoutEffect(() => { if (at < 0) setCur((shown[place.current] ?? shown.at(-1))?.id ?? 0) })
   // It opens on the first that shows, once what was saved last is there too.
+  // That's chosen before it opens, for the focus to find.
   const settled = useRef(false)
   useLayoutEffect(() => {
-    if (!open) settled.current = false
+    if (!open) { settled.current = false; look(true) }
     else if (!settled.current && loaded.current === s.saved) { settled.current = true; look(true) }
   }, [open, items])
   const item = shown[at]
