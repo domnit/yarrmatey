@@ -49,6 +49,10 @@ What the owner has asked for. Hold new work to it.
   right goes back, on every screen but a card.
 - **Holding a source selects it**, sliding on takes in those it passes, and then a
   tap adds or removes one. Its menu is behind its three dots, or a right click.
+- **A long saved post opens where it was left**, unless that was its end.
+- **What's playing goes on when its post closes.** Its bar is under everything, or
+  under the list in a wide window, and leads back to it.
+- **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 
 In a wide window, and with keys:
@@ -83,7 +87,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
 - **The logo shows once**, at the top of the list, and winks when pressed. Its
-  smile is only for being caught up.
+  smile is only for being caught up. In the dark, its patch is over the other eye.
 
 ## Working here
 

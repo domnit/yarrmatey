@@ -3,9 +3,11 @@ import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ago } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
+import { audible } from './audio.ts'
 import { slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
 import { tip } from './keys.ts'
+import { Listen } from './Listen.tsx'
 import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { byFinger } from './Ring.tsx'
@@ -17,7 +19,7 @@ const SHORT = 600 // characters; the server counts them
 function Attachment({ item }: { item: Item }) {
   const src = item.attachUrl!.replace(/^http:/, 'https:')
   const type = item.attachType ?? ''
-  if (type.startsWith('audio/')) return <audio controls preload="none" src={src} />
+  if (audible(item)) return <Listen item={item} />
   if (type.startsWith('video/')) return <video controls preload="none" src={src} />
   return <p><a href={item.attachUrl} target="_blank" rel="noopener noreferrer">Open attachment</a></p>
 }
@@ -29,7 +31,7 @@ function Thumb({ src }: { src: string }) {
 
 /** Holding a picture or a link is for the browser, whose menu shows a
  *  picture's description. */
-export const browsersOwn = (el: Element) => !!el.closest('img, audio, video, .html a')
+export const browsersOwn = (el: Element) => !!el.closest('img, .listen, video, .html a')
 
 /** Whether a menu asked for on a post is the app's to show. A mouse has the
  *  post's buttons beside it, so in a wide window it gets the browser's menu. */
@@ -111,14 +113,14 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const longer = !short || cut
   const tap = (e: MouseEvent) => {
     if (e.defaultPrevented && !open && longer && (e.target as HTMLElement).closest('.video')) return void turn(true) // none of what plays is cut off
-    if ((e.target as HTMLElement).closest('a, button, audio, video') || open || !longer) return
+    if ((e.target as HTMLElement).closest('a, button, video, .listen') || open || !longer) return
     void turn(true)
   }
   const tab = cur === undefined || cur ? undefined : -1
   // With no "Show more" to press, the text itself is the button.
   const opens = onOpen && { role: 'button' as const, tabIndex: tab ?? 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
   useLayoutEffect(() => {
-    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, audio, video, iframe)')) el.tabIndex = cur ? 0 : -1
+    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .listen button, input)')) el.tabIndex = cur ? 0 : -1
   }, [cur, open, html])
   const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'

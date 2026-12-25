@@ -676,6 +676,16 @@ test('the logo winks when it is pressed, every time', async ({ page }) => {
   }
 })
 
+test('in the dark the patch is over the other eye', async ({ page }) => {
+  await start(page)
+  const x = (part: string) => page.locator('.logo ' + part).evaluate(e => { const b = e.getBoundingClientRect(), l = e.closest('svg')!.getBoundingClientRect(); return (b.x + b.width / 2 - l.x) / l.width })
+  for (const [colorScheme, eye, patch] of [['light', 0.28, 0.7], ['dark', 0.72, 0.3]] as const) {
+    await page.emulateMedia({ colorScheme })
+    expect(await x('.eye')).toBeCloseTo(eye, 1)
+    expect(await x('.patch path:last-child')).toBeCloseTo(patch, 1)
+  }
+})
+
 test('everything works offline, and changes are sent later', async ({ page, context }) => {
   await start(page)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}))

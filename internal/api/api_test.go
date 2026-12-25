@@ -352,3 +352,14 @@ func TestOPML(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+func TestStats(t *testing.T) {
+	e := setup(t)
+	r := e.do("GET", "/api/stats", "")
+	if r.Code != 200 || !strings.Contains(r.Body.String(), `"feeds":[]`) || !strings.Contains(r.Body.String(), `"times":[]`) {
+		t.Errorf("%d %s", r.Code, r.Body)
+	}
+	if r := e.do("GET", "/api/stats", "", func(h http.Header) { h.Del("X-Reader") }); r.Code != http.StatusForbidden {
+		t.Errorf("without its header: %d", r.Code)
+	}
+}

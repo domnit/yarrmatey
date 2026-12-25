@@ -53,6 +53,8 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .logo .lid { fill: none; stroke: var(--white); opacity: 0; }
 .name:active { background: none; } /* the wink answers */
 .face { transform-origin: 256px 256px; } .eye, .lid { transform-origin: 144.8px 236px; } .grin { transform-origin: 256px 238px; }
+/* Pirates wore a patch to keep one eye ready for the dark. */
+@media (prefers-color-scheme: dark) { .face { scale: -1 1; } }
 .wink .face { animation: face 640ms both; } .wink .eye { animation: eye 640ms both; } .wink .lid { animation: lid 640ms both; } .wink .brow { animation: brow 640ms both; } .wink .grin { animation: grin 640ms both; }
 @keyframes eye {
   0% { transform: none; opacity: 1; animation-timing-function: ease-in; }
@@ -95,6 +97,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 /* The room at the end is where the message shows, so it never covers the last thing there. */
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; position: relative; overflow-anchor: none; padding-bottom: calc(72px + var(--bottom)); }
 .card .scroll { padding-bottom: 72px; }
+.steady { overflow-anchor: auto; } /* pictures arriving above leave the text where it is */
 .screen:has(> .fresh) > .feed { padding-bottom: calc(124px + var(--bottom)); }
 .bar { display: flex; align-items: center; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--line); flex: none; }
 .bar h1 { flex: 1; min-width: 0; padding-left: 12px; font-size: var(--title); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -122,6 +125,23 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; }
   .wink .eye { animation: hide 450ms !important; } .wink .lid { animation: show 450ms !important; } /* the eye only shuts */
 }
+
+/* What's playing is under everything, which ends where it begins. */
+#app:has(.playing:not(.leaving)) { --player: calc(56px + var(--bottom)); }
+#app:has(.playing:not(.leaving)) :is(.home, .layer:not(.over)) { bottom: var(--player); --bottom: 0px; }
+.playing { position: fixed; inset: auto 0 0; z-index: 4; display: flex; align-items: center; height: calc(56px + var(--bottom)); padding: 0 4px var(--bottom); background: var(--bg); border-top: 1px solid var(--line); touch-action: pan-y; transition: transform var(--ease); }
+.playing.leaving { transform: translate3d(0, 100%, 0); }
+@starting-style { .playing { transform: translate3d(0, 100%, 0); } }
+.playing .far { position: absolute; inset: -1px 0 auto; height: 2px; background: var(--ink); transform-origin: 0; }
+.playing .what { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; padding-left: 4px; }
+.playing .what > * { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.playing small { color: var(--quiet); font-size: var(--small); }
+.left { flex: none; color: var(--quiet); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.listen { display: flex; align-items: center; margin-left: -10px; }
+.post .listen .icon { margin: 0; color: var(--ink); }
+.listen input { flex: 1; min-width: 0; height: 44px; margin: 0 10px 0 4px; accent-color: var(--ink); }
+.listen .left { min-width: 3.5em; text-align: right; }
+.speed { flex: none; min-width: 52px; text-align: center; font-size: var(--label); font-variant-numeric: tabular-nums; }
 
 /* Lists */
 .swipe { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -241,7 +261,7 @@ a.video::after { width: 18px; height: 20px; background: var(--white); clip-path:
 .html hr { border: 0; border-top: 1px solid var(--line); }
 .swipe:not(.open) .html > * + * { margin-top: .5em; }
 .alt { color: var(--quiet); font-style: normal; border: 1px solid var(--line); padding: 2px 8px; font-size: .875em; }
-audio, video { width: 100%; }
+video { width: 100%; }
 
 /* Catch up */
 .deckbar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 44px; color: var(--quiet); font-size: var(--label); }
@@ -289,7 +309,7 @@ button:is(.fresh, .primary):active { background: color-mix(in srgb, var(--orange
 .notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: var(--label); }
 .notice span { flex: 1 1 55%; }
 .notice button, .button { font-weight: 700; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
-.toast { position: fixed; inset: auto 12px calc(12px + var(--bottom)); z-index: 5; pointer-events: none; display: flex; justify-content: center; transition: transform var(--ease); }
+.toast { position: fixed; inset: auto 12px calc(12px + var(--player, var(--bottom))); z-index: 5; pointer-events: none; display: flex; justify-content: center; transition: transform var(--ease); }
 /* Clear of the buttons there. */
 #app:not(:has(.layer:not(.over, .leaving))) .toast { transform: translate3d(0, -52px, 0); }
 #app:has(.layer:not(.leaving) .fresh) .toast { transform: translate3d(0, -52px, 0); }
@@ -349,6 +369,20 @@ kbd { font: inherit; color: var(--quiet); white-space: pre; }
 .list select { width: auto; max-width: 45%; }
 .list input[type=file] { max-width: 52%; font-size: var(--small); }
 ::file-selector-button { font: inherit; color: inherit; background: none; border: 1px solid var(--quiet); border-radius: var(--corner); padding: 7px 10px; margin-right: 8px; }
+.stats h2 { margin: 28px 0 4px; }
+.stats dl { display: flex; gap: 32px; }
+.stats dt { color: var(--quiet); font-size: var(--small); }
+.stats dd { margin: 0; font-size: 1.75em; font-weight: 700; line-height: 1.2; }
+.stats li { margin-inline: -16px; border-bottom: 1px solid var(--line); }
+.stats .main { width: 100%; min-height: 52px; padding-right: 16px; }
+.stats .of { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.stats .of i { height: 4px; background: var(--quiet); transform-origin: 0; }
+.stats small { color: var(--quiet); font-size: var(--small); }
+.stats .n { flex: none; min-width: 2em; text-align: right; font-variant-numeric: tabular-nums; }
+.day { display: flex; gap: 2px; height: 120px; padding: 8px 0 24px; }
+.day span { flex: 1; min-width: 0; position: relative; border-bottom: 1px solid var(--line); }
+.day i { display: block; height: 100%; background: var(--quiet); transform-origin: bottom; }
+.day small { position: absolute; top: calc(100% + 4px); left: 0; white-space: nowrap; }
 fieldset { border: 0; padding: 0; }
 .choice { display: flex !important; align-items: center; gap: 10px; min-height: 48px; color: var(--ink) !important; font-size: 1rem !important; }
 .preview li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
@@ -368,6 +402,9 @@ fieldset { border: 0; padding: 0; }
   .side .bar h1 { font-size: 1rem; }
   .side .main { width: 100%; }
   .side .scroll { scrollbar-width: thin; padding-bottom: 16px; }
+  #app:has(.playing:not(.leaving)) :is(.home, .layer:not(.over)) { bottom: 0; }
+  #app:has(.playing:not(.leaving)) .home > .side { bottom: var(--player); }
+  .playing { right: auto; width: var(--list); background: var(--side); border-right: 1px solid var(--line); }
   .places { display: block; padding-bottom: 8px; border: 0; border-bottom: 1px solid var(--line); }
   .places .main { min-height: 44px; padding-left: 16px; justify-content: flex-start; gap: 12px; }
   .side :is(.at, .held) .row { background: var(--press); }

@@ -8,6 +8,7 @@ import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
 import { canShare, Header, moveFeed, newSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
+import { Stats } from './Stats.tsx'
 import { act, changed, engine, state, useStore } from './store.ts'
 import { update } from './update.ts'
 
@@ -95,6 +96,7 @@ export function AppSettings() {
       <div class="scroll form">
         <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
+          <button type="button" onClick={() => push(() => <Stats />)}><span>Stats</span></button>
           {saysKeys() && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
           <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}</span></button>
         </div>

@@ -2,6 +2,7 @@ import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { current } from '../core/current.ts'
 import type { Item } from '../core/types.ts'
+import { audible, toggle } from './audio.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
 import { copy } from './parts.tsx'
@@ -74,5 +75,6 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
 /** What keys do with any post that's current. */
 export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined): Keys => ({
   o: !!a && (() => a.querySelector<HTMLElement>('h3 .plain')!.click()),
+  p: !!item && audible(item) && (() => toggle(item)),
   c: !!item?.link && (() => void copy(item.link!)),
 })

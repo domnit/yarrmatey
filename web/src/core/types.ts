@@ -85,6 +85,10 @@ export interface Delta { feeds?: Feed[]; sections?: Section[]; saved?: number[];
 
 export interface Window { items: Item[]; hasOlder: boolean; hasNewer: boolean }
 
+/** What the last days' use adds up to. `times` are half hours and how often
+ *  something was opened in them. */
+export interface Stats { days: number; first: number; feeds: { id: number; visits: number; opened: number; skipped: number; saved: number; new: number }[]; times: [number, number][] }
+
 export interface Candidate { url: string; title: string; site: string; items: { title: string; excerpt: string; published: number }[] }
 
 export const nameOf = (f: Feed) => f.name || f.title || 'Untitled source'

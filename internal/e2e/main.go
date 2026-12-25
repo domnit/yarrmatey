@@ -87,6 +87,15 @@ func pictures(int) string {
 	return `<p>Look at <a href="https://example.com/cats">this</a>.</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
 }
 
+// Many screens long, with a picture near its start that says nothing of its size.
+func essay(int) string {
+	out := `<p>It begins.</p><img src="https://example.com/late.png" alt="A map">`
+	for n := range 60 {
+		out += fmt.Sprintf("<p>Paragraph %d. %s</p>", n+1, strings.Repeat("Some words to read. ", 20))
+	}
+	return out
+}
+
 // As Substack sends them.
 func embeds(n int) string {
 	if n == 1 { // taller than what a closed post shows
@@ -104,6 +113,14 @@ func seed(dir, profile string) *world {
 	switch profile {
 	case "embeds":
 		w.add("Embeds", "", 2, 0, embeds)
+	case "talks":
+		id := w.add("Talks", "", 1, 1, nil)
+		for n := 2; n <= 3; n++ {
+			it := item("Talks", n, fmt.Sprintf("Talks post %d", n), "<p>Notes.</p>")
+			it.AttachURL, it.AttachType = fmt.Sprintf("https://example.com/%d.wav", n), "audio/wav"
+			must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{it}}))
+		}
+		w.add("Essays", "", 2, 1, essay)
 	case "empty":
 	case "large":
 		for i := range 300 {
