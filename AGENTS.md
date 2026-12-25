@@ -76,7 +76,8 @@ What the owner has asked for. Hold new work to it.
   post is there. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
-  under the list in a wide window, has all its controls, and leads back to it. A video that plays goes
+  under the list in a wide window, has all its controls, and leads back to it, at the sentence
+  that's being said. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
 - **A newer version is a dot on Settings**, whether it's on GitHub or already
   here. What it changes is under "Update the app", in its commits' own titles, so

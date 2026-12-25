@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
-import { sourceOf, stop, useSound } from './audio.ts'
+import { aloudFrom, sourceOf, stop, useSound } from './audio.ts'
 import { openFeed } from './feedactions.tsx'
+import { goToSaid } from './Follow.tsx'
 import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
 import { Listen } from './Listen.tsx'
 import { top, useNav } from './nav.ts'
@@ -11,12 +12,14 @@ import { read } from './ReadLater.tsx'
 import { state } from './store.ts'
 import { film, goToFilm, holder, look, putAway, toggleFilm } from './video.ts'
 
-/** Goes to the post it's in: on the screen that's open, or over it. */
+/** Goes to the post it's in, on the screen that's open or over it, and there to
+ *  the video or to what's being said. */
 function show(i: Item | Saved) {
   const open = [...document.querySelectorAll<HTMLElement>('.home > .pane, .layer:not(.over, .leaving)')].at(-1)
   const a = open?.dataset.row !== 'later' && open?.querySelector<HTMLElement>(`article[data-item="${i.id}"]`), list = a && a.closest<HTMLElement>('.scroll')
-  if (film.away) {
-    if (goToFilm(a || null)) return
+  const aloud = !film.away && !!aloudFrom(i)
+  if (film.away || aloud) {
+    if (aloud ? goToSaid(i, a || null) : goToFilm(a || null)) return
     if (a) a.querySelector<HTMLElement>('.more[aria-expanded=false]')?.click()
   }
   if (list) scrollTo(list, a, () => {})

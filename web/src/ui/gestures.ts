@@ -52,11 +52,11 @@ export function release(...els: (HTMLElement | null | undefined)[]) {
 
 const glides = new WeakMap<HTMLElement, number>()
 
-/** Scrolls until `to` is at the top. Asked again on the way, it goes on from
- *  where it is, and so it does if things load meanwhile. */
-export function scrollTo(list: HTMLElement, to: HTMLElement, then: () => void) {
+/** Scrolls until `to` is at the top, or to where it says. Asked again on the
+ *  way, it goes on from where it is, and so it does if things load meanwhile. */
+export function scrollTo(list: HTMLElement, to: HTMLElement | (() => number), then: () => void) {
   cancelAnimationFrame(glides.get(list) ?? 0)
-  const goal = () => Math.max(0, Math.min(to.offsetTop - 8, list.scrollHeight - list.clientHeight))
+  const goal = () => Math.max(0, Math.min(typeof to === 'function' ? to() : to.offsetTop - 8, list.scrollHeight - list.clientHeight))
   const far = goal() - list.scrollTop, t0 = performance.now()
   const go = (t: number) => {
     const left = reduced.matches ? 0 : 1 - Math.min(1, Math.max(0, (t - t0) / SETTLE))

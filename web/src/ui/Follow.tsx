@@ -3,10 +3,15 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Speech } from '../core/speech.ts'
 import type { Item } from '../core/types.ts'
 import { aloudFrom, seek, sound, useSound } from './audio.ts'
-import { reduced } from './gestures.ts'
+import { reduced, scrollTo } from './gestures.ts'
 
 const UNSAID = 'pre, figcaption, .mark, .fold, .alt, video' // internal/speak leaves these out
 const FAR = 500 // characters that can be skipped to find a sentence
+
+// Where each open post that's being read aloud has what's being said.
+const spots = new Map<HTMLElement, () => Range | null | undefined>()
+let wanted: { post: number; glide: boolean } | null = null // gone to once it's open
+for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { wanted = null }, { capture: true, passive: true }) // they've gone on
 
 const squeeze = (s: string) => s.replace(/\s+/g, '')
 
@@ -75,6 +80,16 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
   useLayoutEffect(() => {
     found.current = null
     was.current = -1
+    if (!speech) return
+    const el = text.current!
+    // Not every sentence is on the page. It's after the last one that is.
+    spots.set(el, () => ranges().slice(0, speech.sentence(sound.at) + 1).findLast(Boolean))
+    if (wanted?.post === item.id) {
+      const { glide } = wanted
+      wanted = null
+      requestAnimationFrame(() => go(el, glide)) // once the screen has been put where it opens
+    }
+    return () => { spots.delete(el) }
   }, [speech])
 
   useLayoutEffect(() => {
@@ -104,6 +119,27 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
   return null
 }
 
+/** How far down a list is with a sentence near its top. */
+const below = (list: HTMLElement, r: Range) => list.scrollTop + r.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight * 0.2
+
+function go(el: HTMLElement, glide: boolean) {
+  const list = el.closest<HTMLElement>('.scroll'), spot = spots.get(el)
+  if (!list || !spot?.()) return false
+  const to = () => { const r = spot(); return r ? below(list, r) : list.scrollTop }
+  if (glide) scrollTo(list, to, () => {})
+  else list.scrollTop = to()
+  return true
+}
+
+/** Goes to the sentence that's being said in a post, or once it's open there.
+ *  `post` is it, if it's on the screen. */
+export function goToSaid(item: Item, post?: HTMLElement | null) {
+  if (!aloudFrom(item)) return false
+  const el = post && [...spots.keys()].find(el => post.contains(el))
+  wanted = el ? null : { post: item.id, glide: !!post }
+  return !!el && go(el, true)
+}
+
 /** Scrolls on once the voice has gone past what shows, but only if the sentence
  *  before did show: otherwise they're reading somewhere else. */
 function keepInSight(before: Range, now: Range, el: HTMLElement) {
@@ -111,5 +147,5 @@ function keepInSight(before: Range, now: Range, el: HTMLElement) {
   if (!list) return
   const view = list.getBoundingClientRect(), a = before.getBoundingClientRect(), b = now.getBoundingClientRect()
   if (a.bottom < view.top || a.top > view.bottom || (b.top >= view.top && b.bottom <= view.bottom)) return
-  list.scrollBy({ top: b.top - view.top - view.height * 0.2, behavior: reduced.matches ? 'auto' : 'smooth' })
+  list.scrollTo({ top: below(list, now), behavior: reduced.matches ? 'auto' : 'smooth' })
 }
