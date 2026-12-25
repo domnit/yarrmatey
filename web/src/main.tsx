@@ -11,6 +11,7 @@ import { shown, live, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar, takeBack } from './ui/parts.tsx'
 import { Playing } from './ui/Playing.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
+import { useKeeping } from './ui/spoken.ts'
 import { adopt, engine, reload, reorder, state, useStore } from './ui/store.ts'
 import { look } from './ui/update.ts'
 import { film, toggleFilm } from './ui/video.ts'
@@ -18,6 +19,7 @@ import { useWide } from './ui/wide.ts'
 
 function App() {
   useStore()
+  useKeeping()
   const layers = useNav().filter(l => !l.choice)
   const wide = useWide()
   const top = shown(), first = live()[0]?.row

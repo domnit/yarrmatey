@@ -23,6 +23,7 @@ function appShell(): Plugin {
         for (const f of extra) hash.update(readFileSync('public/' + f))
         const sw = bundle['sw.js']
         if (sw?.type !== 'chunk') throw new Error('no service worker')
+        if (sw.imports?.length) throw new Error('the service worker shares code with the app, so it couldn’t start')
         const list = ['/', ...[...files.filter(f => f !== 'index.html'), ...extra].map(f => '/' + f)]
         sw.code = `self.__SHELL={version:${JSON.stringify(hash.digest('hex').slice(0, 12))},files:${JSON.stringify(list)}};` + sw.code
       },

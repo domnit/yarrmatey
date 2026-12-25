@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
+import { offerable, want } from './spoken.ts'
 import { settled, useSwipe } from './gestures.ts'
 import { act, state, useStore } from './store.ts'
 import { tip } from './keys.ts'
@@ -17,7 +18,7 @@ const paths = {
   play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 5v14M15.5 5v14',
   byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
-  deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
+  listen: 'M6.5 19v-6h-3v6zM17.5 19v-6h3v6zM3.5 14v-1.5a8.5 8.5 0 0 1 17 0V14', deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
 
 /** Lines are cut square, like the logo's. Only the dots are round.
@@ -264,6 +265,13 @@ export function save(item: Item, screen: 'feed' | 'catchup', has = state.saved.h
   undo('Saved to Read later', () => void act({ type: 'unsave', item: item.id }))
 }
 
+/** Saves a post, if it isn't yet, and has it read aloud to listen to anywhere. */
+export function later(item: Item, screen: 'feed' | 'catchup') {
+  if (state.saved.has(item.id)) mention('Getting audio')
+  else save(item, screen, false)
+  want(item)
+}
+
 export async function copy(link: string) {
   try {
     await navigator.clipboard.writeText(link)
@@ -288,6 +296,7 @@ export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: Menu
   title: item.title || item.excerpt || 'Post',
   items: [
     { icon: 'save', key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, has) },
+    offerable(item) && { icon: 'listen', key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen) },
     item.link && { icon: 'copy', key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
     item.link && { icon: 'open', key: screen === 'feed' && 'o', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
     item.link && { icon: 'share', label: 'Share', run: () => void share(item) },

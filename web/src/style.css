@@ -498,8 +498,8 @@ fieldset { border: 0; padding: 0; }
   .cur .meta time { color: var(--ink); }
   article:focus-visible .post::before { inset: 14px auto 14px -12px; }
   .pane .body, .pane .ends { padding-right: 0; }
-  .acts { position: absolute; inset: 0 auto 0 calc(100% + var(--beside)); }
-  .acts > div { position: sticky; top: 0; display: flex; padding-top: 4px; }
+  .acts { position: absolute; inset: 0 auto 0 calc(100% + var(--beside)); width: calc(var(--right) - var(--beside)); pointer-events: none; }
+  .acts > div { position: sticky; top: 0; display: flex; flex-wrap: wrap; padding-top: 4px; } /* only an open post has more than fit in one line */
   .post .acts .icon { margin: 0; opacity: 0; pointer-events: none; } /* one that can't be seen can't be pressed */
   .acts svg { width: 20px; height: 20px; }
   .post .acts :is(.on, :focus-visible), .cur .acts .icon { opacity: 1; pointer-events: auto; }

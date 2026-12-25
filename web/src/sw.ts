@@ -1,4 +1,4 @@
-// Stores the app itself, never data. A new version waits until the app is
+// Stores the app itself, never data. What's read aloud is kept by ui/spoken.ts. A new version waits until the app is
 // next launched, or asked for in Settings, so nothing changes while you're
 // reading.
 import { openDB } from './core/db.ts'
@@ -26,7 +26,7 @@ self.addEventListener('message', e => { if (e.data === 'now') void self.skipWait
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== NAME) await caches.delete(k)
+    for (const k of await caches.keys()) if (k.startsWith('app-') && k !== NAME) await caches.delete(k)
     await self.clients.claim()
   })())
 })

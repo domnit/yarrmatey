@@ -24,6 +24,9 @@ export function clock(seconds: number): string {
 /** How long a post takes to read, or nothing for one that shows in full. */
 export const minutes = (characters: number) => (characters < 600 ? '' : `${Math.max(1, Math.round(characters / 1400))} min`)
 
+/** How long something plays for. */
+export const playtime = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))} min`
+
 /** How many characters of text cleaned HTML has, without its footnotes. */
 export const textLength = (html: string) => html.replace(/<(sup|aside) data-note.*?<\/\1>/gs, '').replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, '_').trim().length
 

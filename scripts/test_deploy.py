@@ -1,3 +1,4 @@
+import hashlib
 import importlib.machinery
 import importlib.util
 import json
@@ -18,8 +19,9 @@ HTTP = {"endpoint": {"port": 8080}, "public_url": "https://http--r.sprites.app",
 class Fake(d.Sprite):
     """Answers like flyctl 0.5.41, and records what it was asked."""
 
-    def __init__(self, services=None, automations=(), before="", unhealthy=0):
+    def __init__(self, services=None, automations=(), before="", unhealthy=0, mute=False):
         super().__init__("r")
+        self.mute = mute
         self.services = services if services is not None else {"http": HTTP}
         self.automations, self.before, self.unhealthy, self.log = automations, before, unhealthy, []
 
@@ -27,9 +29,11 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY", "OFFER"):
+            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY", "SPEAK", "OFFER"):
                 if script == getattr(d, name):
                     self.log[-1] = " ".join((name, *rest))
+            if script == d.SPEAK and self.mute:
+                raise d.Failed("no voice")
             if script == d.HEALTHY and self.unhealthy:
                 self.unhealthy -= 1
                 raise d.Failed("unhealthy")
@@ -58,10 +62,10 @@ class Deploy(unittest.TestCase):
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
             "file push", "PREPARE", "INSTALL abc123", "SWITCH abc123", "services register",
-            "services restart", "HEALTHY 1", "TIDY", "automations create", "OFFER exec"])
+            "services restart", "HEALTHY 1", "TIDY", "SPEAK engine.whl", "automations create", "OFFER exec"])
         self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[4])
-        self.assertIn("--cron 17 11 * * *", steps[8])
-        self.assertTrue(steps[9].endswith("https://github.com/o/r"))
+        self.assertIn("--cron 17 11 * * *", steps[9])
+        self.assertTrue(steps[10].endswith("https://github.com/o/r"))
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
             "https://r.sprites.app/", "https://r.sprites.app/api/sync"])
@@ -79,6 +83,12 @@ class Deploy(unittest.TestCase):
             self.go(s)
         self.assertIn("SWITCH old", s.log)
         self.assertFalse([line for line in s.log if line.startswith(("automations create", "TIDY"))])
+
+    def test_the_app_goes_on_without_a_voice(self):
+        s, said = Fake(before="old", mute=True), []
+        d.deploy(s, False, d.DAILY, said.append)
+        self.assertIn("isn't there", " ".join(said))
+        self.assertTrue(said[-1].startswith("Done:"))
 
     def test_a_public_address_fails(self):
         d.signed_out = lambda u: False
@@ -134,8 +144,8 @@ class OnTheSprite(unittest.TestCase):
             "cp /build/reader /tmp/yarrmatey-abc123",
             "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
         scripts = [c[2] for c in self.log if c[0] == "bash"]
-        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.OFFER)],
-                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.OFFER])
+        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER)],
+                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER])
         service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
         self.assertIn("https://r.sprites.app", service)
         self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
@@ -324,6 +334,57 @@ class Tidy(unittest.TestCase):
             code, left = self.tidy(current)
             self.assertNotEqual(code, 0)
             self.assertEqual(left, ["new", "old", "older"])
+
+
+class Speak(unittest.TestCase):
+    """Runs the real script, with a stand-in for the reader and small files."""
+
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t)
+        for folder in ("bin", "current", "from/a.data/data/bin", "from/sherpa_onnx/lib", "from/v/espeak-ng-data"):
+            os.makedirs(f"{self.t}/{folder}")
+        for f in ("a.data/data/bin/sherpa-onnx-offline-tts", "sherpa_onnx/lib/libonnxruntime.so", "sherpa_onnx/lib/libsherpa-onnx-c-api.so",
+                  "v/en.onnx", "v/tokens.txt", "v/MODEL_CARD", "v/espeak-ng-data/x"):
+            with open(f"{self.t}/from/{f}", "w") as out:
+                out.write(f)
+        self.script("bin/sudo", 'while [[ $1 == -* ]]; do case $1 in -u) shift 2;; *) shift;; esac; done; [ "$1" != chown ] || exit 0; exec "$@"')
+        self.script("current/reader", "echo OpusHead")
+        self.files = []
+        for name, what in (("engine.whl", "a.data"), ("lib.whl", "sherpa_onnx"), ("voice.tar.bz2", "v")):
+            subprocess.run(["tar", "-cjf", f"{self.t}/{name}", "-C", f"{self.t}/from", what] if name.endswith("bz2") else
+                           ["python3", "-m", "zipfile", "-c", f"{self.t}/{name}", f"{self.t}/from/{what}"], check=True)
+            with open(f"{self.t}/{name}", "rb") as f:
+                self.files += [name, hashlib.sha256(f.read()).hexdigest(), f"file://{self.t}/{name}"]
+
+    def script(self, name, body):
+        with open(f"{self.t}/{name}", "w") as f:
+            f.write("#!/bin/bash\n" + body)
+        os.chmod(f"{self.t}/{name}", 0o755)
+
+    def go(self, files):
+        env = {**os.environ, "PATH": f"{self.t}/bin:{os.environ['PATH']}"}
+        return subprocess.run(["bash", "-euo", "pipefail", "-c", d.SPEAK.replace(d.APP, self.t), "deploy", *files], env=env, capture_output=True, text=True)
+
+    def test_puts_it_there_once(self):
+        r = self.go(self.files)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(os.listdir(f"{self.t}/voice")), ["MODEL_CARD", "engine", "espeak-ng-data", "id", "lib", "tokens.txt", "voice.onnx"])
+        self.assertTrue(os.access(f"{self.t}/voice/engine", os.X_OK))
+        os.remove(f"{self.t}/voice.tar.bz2")
+        self.assertEqual(self.go(self.files).returncode, 0)  # nothing to fetch
+
+    def test_keeps_the_old_one_unless_the_new_one_is_right(self):
+        os.makedirs(f"{self.t}/voice")
+        with open(f"{self.t}/voice/id", "w") as f:
+            f.write("old")
+        wrong = [*self.files]
+        wrong[4] = "0" * 64
+        self.assertNotEqual(self.go(wrong).returncode, 0)
+        self.assertEqual(os.listdir(f"{self.t}/voice"), ["id"])
+        self.script("current/reader", "exit 1")
+        self.assertNotEqual(self.go(self.files).returncode, 0)
+        self.assertEqual(os.listdir(f"{self.t}/voice"), ["id"])
 
 
 if __name__ == "__main__":

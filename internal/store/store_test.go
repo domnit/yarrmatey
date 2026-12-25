@@ -819,3 +819,27 @@ func TestPermanentRedirect(t *testing.T) {
 		t.Errorf("%+v", r)
 	}
 }
+
+func TestPost(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	ingest(t, s, f, batch(1, 2))
+	id := must(s.Sync(0)).Items[0].ID
+	want := must(s.Post(id))
+	if want == "" || must(s.Post(id+99)) != "" {
+		t.Errorf("%q", want)
+	}
+	if err := s.Apply(Op{ID: "save", Type: "save", Item: id, At: t0.UnixMilli()}); err != nil {
+		t.Fatal(err)
+	}
+	must(s.db.Exec(`DELETE FROM items WHERE id = ?`, id)) // long ago
+	if got := must(s.Post(id)); got != want {
+		t.Errorf("only saved: %q", got)
+	}
+	if err := s.Apply(Op{ID: "unsave", Type: "unsave", Item: id, At: t0.UnixMilli() + 1}); err != nil {
+		t.Fatal(err)
+	}
+	if got := must(s.Post(id)); got != "" {
+		t.Errorf("taken out: %q", got)
+	}
+}

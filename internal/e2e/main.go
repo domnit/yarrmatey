@@ -7,8 +7,10 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -23,6 +25,7 @@ import (
 	"github.com/domnit/yarrmatey/internal/fetch"
 	"github.com/domnit/yarrmatey/internal/job"
 	"github.com/domnit/yarrmatey/internal/platform"
+	"github.com/domnit/yarrmatey/internal/speak"
 	"github.com/domnit/yarrmatey/internal/store"
 	"github.com/domnit/yarrmatey/internal/webapp"
 )
@@ -77,7 +80,9 @@ type world struct {
 	mu      sync.Mutex
 	waiting map[int64][]fetch.Item // found by the next refresh
 	previews,
-	posts int
+	posts,
+	spoken int
+	speaks, cut bool
 }
 
 func item(feed string, n int, title, html string) fetch.Item {
@@ -210,6 +215,10 @@ func seed(dir, profile string) *world {
 				check(w.store.Apply(store.Op{ID: fmt.Sprint("opened-", name, n), Type: "event", Feed: id, Action: "opened", Screen: "list"}))
 			}
 		}
+	case "spoken":
+		w.speaks = true
+		w.add("Essays", "", 3, 0, essay)
+		w.add("Shorts", "", 2, 0, nil)
 	case "empty":
 	case "large":
 		for i := range 300 {
@@ -255,6 +264,37 @@ func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 	}
 	return []fetch.Candidate{{URL: "https://new.example/feed", Title: "New Source",
 		Items: []fetch.PreviewItem{{Title: "A first post", Published: time.Now().Unix()}}}}, nil
+}
+
+// Speak hums for four seconds in each of three pieces, a while apart. It breaks
+// off after one if /test/cut said so.
+func (w *world) Speaks() bool { return w.speaks }
+
+func (w *world) Speak(ctx context.Context, post string, from int, out io.Writer) error {
+	w.mu.Lock()
+	w.spoken++
+	cut := w.cut
+	w.cut = false
+	w.mu.Unlock()
+	const rate, long = 24000, 4
+	for n := from; n < 3; n++ {
+		hum := make([]int16, long*rate)
+		for i := range hum {
+			hum[i] = int16(3000 * math.Sin(float64(i)*float64(n+2)/40))
+		}
+		if err := speak.Send(out, hum, rate, (2-n)*long*1100); err != nil {
+			return err
+		}
+		if cut {
+			return speak.ErrVoice
+		}
+		select {
+		case <-time.After(300 * time.Millisecond):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return nil
 }
 
 func main() {
@@ -331,6 +371,16 @@ func main() {
 		mu.Lock()
 		defer mu.Unlock()
 		app = http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) })
+	})
+	http.HandleFunc("/test/cut", func(http.ResponseWriter, *http.Request) { // the next speech, once
+		now.mu.Lock()
+		defer now.mu.Unlock()
+		now.cut = true
+	})
+	http.HandleFunc("/test/spoken", func(w http.ResponseWriter, _ *http.Request) { // how often it was asked to
+		now.mu.Lock()
+		defer now.mu.Unlock()
+		fmt.Fprint(w, now.spoken)
 	})
 	http.HandleFunc("/test/previews", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, now.previews) })
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

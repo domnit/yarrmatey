@@ -119,9 +119,9 @@ func (s *server) refresh(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Command starts this same program's fetch and preview commands, without a
-// shell. Only ids go in arguments; addresses go on standard input.
-type Command struct{ Path, DataDir string }
+// Command starts this same program's fetch, preview and speak commands, without a
+// shell. Only ids and numbers go in arguments; the rest goes on standard input.
+type Command struct{ Path, DataDir, Voice string }
 
 func (c Command) start(ctx context.Context, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, c.Path, args...)

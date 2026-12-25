@@ -5,6 +5,9 @@
 // and no account is kept from it. The fetcher, which reads what strangers send,
 // has no use for the socket. It does need the database and the internet, so
 // this doesn't keep the owner's data from it.
+//
+// What reads posts aloud needs neither. It does have to start the voice, which
+// is as confined as it is.
 package confine
 
 import (
@@ -15,11 +18,12 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var errFailed = errors.New("can't give up what fetching doesn't need; refusing to fetch")
+var errFailed = errors.New("can't give up what this doesn't need; refusing to go on")
 
-// never is what the fetcher gives up besides most sockets.
+var starting = []uint32{unix.SYS_EXECVE, unix.SYS_EXECVEAT} // programs
+
+// never is what both give up besides sockets.
 var never = []uint32{
-	unix.SYS_EXECVE, unix.SYS_EXECVEAT, // starting programs
 	unix.SYS_SOCKETPAIR,                              // a socket that could be pointed elsewhere
 	unix.SYS_IO_URING_SETUP, unix.SYS_IO_URING_ENTER, // these make sockets too, unseen by this filter
 	unix.SYS_PTRACE, unix.SYS_PROCESS_VM_READV, unix.SYS_PROCESS_VM_WRITEV, // other processes
@@ -31,6 +35,14 @@ var never = []uint32{
 // reach into another process. There's no going back. Call it before reading
 // anything from outside, and stop if it fails.
 func Fetcher() error {
+	return confine(append(starting, never...), unix.AF_INET, unix.AF_INET6)
+}
+
+// Speaker leaves this process, and what it starts, no sockets at all. There's no
+// going back from this either.
+func Speaker() error { return confine(never) }
+
+func confine(never []uint32, families ...uint32) error {
 	const (
 		load  = unix.BPF_LD | unix.BPF_W | unix.BPF_ABS
 		equal = unix.BPF_JMP | unix.BPF_JEQ | unix.BPF_K
@@ -55,11 +67,11 @@ func Fetcher() error {
 		unix.SockFilter{Code: equal, K: unix.SYS_SOCKET, Jt: 1},
 		unix.SockFilter{Code: ret, K: unix.SECCOMP_RET_ALLOW},
 		unix.SockFilter{Code: load, K: first},
-		unix.SockFilter{Code: equal, K: unix.AF_INET, Jt: 2},
-		unix.SockFilter{Code: equal, K: unix.AF_INET6, Jt: 1},
-		unix.SockFilter{Code: ret, K: refuse},
-		unix.SockFilter{Code: ret, K: unix.SECCOMP_RET_ALLOW},
 	)
+	for _, n := range families {
+		f = append(f, unix.SockFilter{Code: equal, K: n, Jf: 1}, unix.SockFilter{Code: ret, K: unix.SECCOMP_RET_ALLOW})
+	}
+	f = append(f, unix.SockFilter{Code: ret, K: refuse})
 	prog := unix.SockFprog{Len: uint16(len(f)), Filter: &f[0]}
 
 	runtime.LockOSThread() // both calls must come from one thread; the second covers them all

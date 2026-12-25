@@ -29,7 +29,7 @@ export const state = {
   feeds: new Map<number, Feed>(),
   sections: [] as Section[],
   saved: new Set<number>(),
-  status: { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, lastRun: 0, app: { commit: '' }, synced: false, queued: 0 } as Status,
+  status: { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, speaks: false, lastRun: 0, app: { commit: '' }, synced: false, queued: 0 } as Status,
   layout: [] as Row[],
   pending: new Set<number>(), // sources updated since the list was last sorted
   touched: false,

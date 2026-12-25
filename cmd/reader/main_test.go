@@ -3,6 +3,8 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
+	"fmt"
 	"io"
 	"io/fs"
 	"net"
@@ -14,9 +16,11 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
+	"github.com/domnit/yarrmatey/internal/api"
 	"github.com/domnit/yarrmatey/internal/store"
 )
 
@@ -209,4 +213,49 @@ func TestNoRequestsOutsideTheGuardedClient(t *testing.T) {
 		}
 		return nil
 	})
+}
+
+// The voice is a stand-in. The real one only comes with a deploy.
+func TestSpeak(t *testing.T) {
+	voice := t.TempDir()
+	engine := func(script string) {
+		if err := os.WriteFile(filepath.Join(voice, "engine"), []byte("#!/bin/bash\nPATH=/usr/bin:/bin\n"+script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	engine(`: 2>net </dev/tcp/127.0.0.1/9
+printf 'RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x40\x1f\x00\x00\x80\x3e\x00\x00\x02\x00\x10\x00data\x40\x1f\x00\x00' >&3
+head -c 8000 /dev/zero >&3`)
+	out, err := reader(t, "<p>Hello</p>", "speak", "--voice", voice)
+	if err != nil || !strings.Contains(out, "OpusHead") {
+		t.Fatalf("%v %q", err, out[:min(len(out), 200)])
+	}
+	if b, _ := os.ReadFile(filepath.Join(voice, "net")); runtime.GOOS == "linux" && runtime.GOARCH == "amd64" && !strings.Contains(string(b), "not permitted") {
+		t.Errorf("the voice can reach the network: %q", b)
+	}
+
+	// The voice goes when what asked for it does.
+	engine("echo $$ >pid; exec sleep 60")
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error)
+	go func() { done <- api.Command{Path: bin, Voice: voice}.Speak(ctx, "<p>Hello</p>", 0, io.Discard) }()
+	var pid int
+	for i := 0; pid == 0 && i < 100; i++ {
+		time.Sleep(50 * time.Millisecond)
+		b, _ := os.ReadFile(filepath.Join(voice, "pid"))
+		pid, _ = strconv.Atoi(strings.TrimSpace(string(b)))
+	}
+	cancel()
+	if err := <-done; err == nil || pid == 0 {
+		t.Fatal(err, pid)
+	}
+	for i := 0; syscall.Kill(pid, 0) == nil; i++ {
+		if b, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid)); strings.Contains(string(b), ") Z ") {
+			break // dead, and nobody here has collected it
+		}
+		if i == 50 {
+			t.Fatal("the voice goes on")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
 }

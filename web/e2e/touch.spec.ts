@@ -145,6 +145,13 @@ for (const [name, use] of [
     await page.getByRole('button', { name: 'Play' }).first().tap()
     await expect(page.locator('.playing')).toBeVisible()
     await look('something playing')
+
+    await start(page, 'spoken')
+    await open(page, 'Essays')
+    await page.getByRole('button', { name: 'Show more' }).first().tap()
+    await look('a post to listen to')
+    await page.getByRole('button', { name: 'Listen' }).tap()
+    await look('a post being read aloud')
     expect(found).toEqual([])
   })
 })

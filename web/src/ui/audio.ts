@@ -1,9 +1,11 @@
 // What's playing. It belongs to no screen, so it goes on when its post closes.
 import { useEffect, useReducer } from 'preact/hooks'
 import { remembered } from '../core/places.ts'
+import type { Speech } from '../core/speech.ts'
 import { nameOf, type Item, type Saved } from '../core/types.ts'
 import { showBar } from './parts.tsx'
 import { pref, setPref } from './prefs.ts'
+import { leave, speakable, speech } from './spoken.ts'
 import { state } from './store.ts'
 import { close } from './video.ts'
 
@@ -29,6 +31,9 @@ export function useSound() {
 export const audible = (i: Item) => !!i.attachUrl && !!i.attachType?.startsWith('audio/')
 export const sourceOf = (i: Item | Saved) => { const f = state.feeds.get(i.feed); return f ? nameOf(f) : 'feedTitle' in i ? i.feedTitle : '' }
 
+/** Whether a post has a place to go on from, or is playing. */
+export const begun = (i: Item) => sound.item?.id === i.id || !!heard.get(i.id)
+
 /** How far a post was heard, and how long it is, or 0 until that's known. */
 export const heardOf = (i: Item): [number, number] => (sound.item?.id === i.id ? [sound.at, sound.length] : heard.get(i.id) ?? [0, 0])
 
@@ -40,6 +45,9 @@ export function faster() {
 }
 
 let el: HTMLAudioElement | undefined
+let said: Speech | undefined // when it's a post being read aloud
+let piece = -1 // the one of it that's in the player, if any is
+let address = ''
 let kept = 0 // where it was when that was last stored
 
 function keep() {
@@ -54,21 +62,35 @@ function player(): HTMLAudioElement {
   a.preload = 'none'
   const on = (type: string, f: () => void) => a.addEventListener(type, () => { if (sound.item) { f(); changed() } })
   on('loadedmetadata', () => {
+    a.playbackRate = speed()
+    if (said) {
+      if (piece >= 0) a.currentTime = sound.at - said.pieces[piece].at
+      return tell()
+    }
     sound.length = Number.isFinite(a.duration) ? a.duration : 0 // a live one has no end
     if (sound.at && sound.at < sound.length) a.currentTime = sound.at
-    a.playbackRate = speed()
     tell()
   })
   on('timeupdate', () => {
-    if (!a.readyState || a.seeking) return
-    sound.at = a.currentTime
+    if (!a.readyState || a.seeking || (said && piece < 0)) return
+    sound.at = where()
     if (Math.abs(sound.at - kept) > 5) keep()
   })
-  on('seeked', () => { sound.at = a.currentTime; keep(); tell() })
+  on('seeked', () => { if (!said || piece >= 0) { sound.at = where(); keep(); tell() } })
   on('play', () => { sound.playing = true })
-  on('pause', () => { sound.playing = false; keep() })
-  on('ended', () => { const { id } = sound.item!; clear(); heard.delete(id) })
-  on('error', () => { stop(); showBar({ text: navigator.onLine ? 'This can’t be played' : 'You’re offline, so this can’t be played' }) })
+  on('pause', () => { if (!a.ended) { sound.playing = false; keep() } })
+  on('ended', () => {
+    if (said) {
+      if (piece < 0) return // that was only the silence
+      const p = said.pieces[piece]
+      sound.at = p.at + p.length
+      if (!said.done || said.pieces[piece + 1]) return put()
+    }
+    const { id } = sound.item!
+    clear()
+    heard.delete(id)
+  })
+  on('error', fail)
   addEventListener('pagehide', keep)
   const m = navigator.mediaSession
   if (m) for (const [what, f] of [
@@ -79,6 +101,42 @@ function player(): HTMLAudioElement {
   return a
 }
 
+function fail() {
+  stop()
+  showBar({ text: navigator.onLine ? 'This can’t be played' : 'You’re offline, so this can’t be played' })
+}
+
+const where = () => el!.currentTime + (said ? said.pieces[piece].at : 0)
+
+/** A moment of silence. A browser only lets something start by itself in a
+ *  player that a tap has started, and speech takes a moment to come. */
+const silence = () => {
+  const b = new DataView(new ArrayBuffer(844)), text = (at: number, s: string) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)))
+  text(0, 'RIFF'); b.setUint32(4, 836, true); text(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true)
+  b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); text(36, 'data'); b.setUint32(40, 800, true)
+  return new Blob([b], { type: 'audio/wav' })
+}
+
+function load(b: Blob) {
+  URL.revokeObjectURL(address)
+  el!.src = address = URL.createObjectURL(b)
+  if (sound.playing) void el!.play().catch(() => {})
+}
+
+/** Puts in the piece of speech it's at. Until that's here, it waits. */
+function put() {
+  const n = said!.find(sound.at)
+  if (n < 0) {
+    if (said!.failed) return fail()
+    if (piece < 0) return
+    keep()
+    piece = -1
+    return load(silence())
+  }
+  piece = n
+  load(said!.pieces[n].sound)
+}
+
 /** Tells the lock screen how far it is. */
 function tell() {
   if (sound.length) navigator.mediaSession?.setPositionState?.({ duration: sound.length, position: Math.min(sound.at, sound.length), playbackRate: speed() })
@@ -87,13 +145,25 @@ function tell() {
 /** Plays or pauses a post, or without one, whatever was playing. */
 export function toggle(i: Item | Saved | null = sound.item) {
   if (!i) return
-  const a = player()
+  const a = player(), aloud = !audible(i)
+  if (aloud && sound.item?.id !== i.id && !speakable(i)) return
   if (sound.item?.id !== i.id) {
     if (sound.item) stop()
     const [at, length] = heard.get(i.id) ?? [0, 0]
     Object.assign(sound, { item: i, at, length })
     kept = at
-    a.src = i.attachUrl!.replace(/^http:/, 'https:')
+    if (aloud) {
+      const s = said = speech(i)
+      piece = -1
+      load(silence())
+      s.more = () => {
+        sound.length = s.length
+        if (piece < 0) put()
+        tell()
+        changed()
+      }
+      if (s.pieces.length) s.more()
+    } else a.src = i.attachUrl!.replace(/^http:/, 'https:')
     if (navigator.mediaSession) {
       const art = i.thumbnail || state.feeds.get(i.feed)?.icon
       navigator.mediaSession.metadata = new MediaMetadata({ title: i.title || i.excerpt || '', artist: sourceOf(i), artwork: art ? [{ src: art }] : [] })
@@ -103,7 +173,10 @@ export function toggle(i: Item | Saved | null = sound.item) {
     close() // only one thing plays
     sound.playing = true // at once, whatever the network does
     void a.play().catch(() => {}) // what's wrong is said by 'error'
-  } else a.pause()
+  } else {
+    sound.playing = false
+    a.pause()
+  }
   changed()
 }
 
@@ -111,7 +184,8 @@ export function seek(to: number, i: Item | null = sound.item) {
   if (!i) return
   if (sound.item?.id === i.id) {
     sound.at = Math.max(0, Math.min(to, sound.length || to))
-    if (el!.readyState) el!.currentTime = sound.at
+    if (said && (piece < 0 || said.find(sound.at) !== piece)) put()
+    else if (el!.readyState) el!.currentTime = sound.at - (said ? said.pieces[piece].at : 0)
   } else heard.set(i.id, [to, heard.get(i.id)?.[1] ?? 0])
   changed()
 }
@@ -121,6 +195,9 @@ function clear() {
   el!.pause()
   el!.removeAttribute('src')
   el!.load()
+  if (said) leave(said)
+  said = undefined
+  URL.revokeObjectURL(address)
   if (navigator.mediaSession) navigator.mediaSession.metadata = null
 }
 

@@ -191,6 +191,50 @@ now=$(readlink -e {APP}/current)
 sudo find {APP}/releases -mindepth 1 -maxdepth 1 ! -name "$(basename "$now")" -exec rm -rf {{}} +
 """
 
+# What reads posts aloud: sherpa-onnx (Apache 2.0, with espeak-ng inside, which is
+# GPL 3 and so stays a program of its own) and Piper's LJ voice (public domain).
+# Its 2.x can't say what this voice needs. internal/speak runs it.
+VOICE = [
+    ("engine.whl", "cb835b6fd48a1d74809bf327b01515ec94c93428203c858885e9b09f3fe63227",
+     "https://files.pythonhosted.org/packages/bd/4b/21755f37fbdc8b5eb8a482f549f1d8f22e8b15d5c35f09848fa9ad3d0507/sherpa_onnx_bin-1.13.8-py3-none-manylinux2014_x86_64.whl"),
+    ("lib.whl", "4da90acf435373d7b2ba9cc0be806e7e274d28f63f5780880b5dea6721626e36",
+     "https://files.pythonhosted.org/packages/b6/ca/e27c1fb5c54b181d4a5450f3d5c789d9da02eb42dc9b20cfdab5dda4c864/sherpa_onnx_core-1.13.8-py3-none-manylinux2014_x86_64.whl"),
+    ("voice.tar.bz2", "3dfb4b759d8be032a4903a9538d128b0fda2a06ab1de6cbc2d93a97e2dd83dba",
+     "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium.tar.bz2"),
+]
+
+# Fetches that once, and keeps it for every version of the app. It's there only
+# if it's what was asked for and can speak.
+SPEAK = f"""
+id=$(echo "$*" | sha256sum | cut -c1-16)
+[ "$(cat {APP}/voice/id 2>/dev/null || true)" != "$id" ] || exit 0
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+cd "$d"
+while [ $# -gt 0 ]; do
+  curl -fsSL --retry 3 --max-time 240 -o "$1" "$3"
+  echo "$2  $1" | sha256sum --check --quiet
+  shift 3
+done
+for f in engine lib; do python3 -I -m zipfile -e $f.whl $f; done
+mkdir voice
+python3 -I -m tarfile --filter data -e voice.tar.bz2 voice
+mkdir -p new/lib
+cp engine/*.data/data/bin/sherpa-onnx-offline-tts new/engine
+cp lib/sherpa_onnx/lib/libonnxruntime.so lib/sherpa_onnx/lib/libsherpa-onnx-c-api.so new/lib/
+cp voice/*/*.onnx new/voice.onnx
+cp -r voice/*/tokens.txt voice/*/MODEL_CARD voice/*/espeak-ng-data new/
+echo "$id" > new/id
+chmod -R u=rwX,go=rX new
+chmod 755 new/engine
+sudo rm -rf {APP}/voice.new
+sudo cp -r new {APP}/voice.new
+sudo chown -R root:root {APP}/voice.new
+echo '<p>Hello.</p>' | sudo -n -u reader -- {APP}/current/reader speak --voice {APP}/voice.new | grep -q OpusHead
+sudo rm -rf {APP}/voice
+sudo mv -T {APP}/voice.new {APP}/voice
+"""
+
 # Settings shows it; internal/platform reads it. An update goes on without it.
 STEP = f"""
 echo "$1" | sudo tee {APP}/step >/dev/null || true
@@ -304,6 +348,11 @@ def deploy(s, create, schedule, say, step=lambda name: None):
         raise Failed(f"{e}. {before} is running again") from None
     say("The app is running")
     s.sh(TIDY)
+    try:
+        s.sh(SPEAK, *(x for f in VOICE for x in f))
+        say("It can read posts aloud")
+    except Failed as e:
+        say(f"The voice for reading aloud isn't there as it should be: {e}")  # and all else is
 
     s.fly("automations", "create", "fetch", "--cron", schedule, "--exec", "--timeout", "30m", "--after", "sleep_if_woken", "--",
           *AS_READER, "fetch", "--mode", "daily", "--data", DATA)

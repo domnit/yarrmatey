@@ -1,0 +1,205 @@
+package speak
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"errors"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/kazzmir/opus-go/ogg"
+	"github.com/kazzmir/opus-go/opus"
+	"github.com/kazzmir/opus-go/resample"
+)
+
+// Dir is where scripts/deploy puts the voice.
+const Dir = "/opt/yarrmatey/voice"
+
+const (
+	hz      = 24000 // Opus takes this, and it's above all the voice has
+	frame   = hz / 50
+	bitrate = 32000
+	maxWAV  = 64 << 20 // about 25 minutes, where a piece takes 5
+)
+
+// Failures, for the app. None has any of the post in it.
+var (
+	ErrNothing = errors.New("nothing to say")
+	ErrVoice   = errors.New("the voice failed")
+)
+
+// Here reports whether there is a voice in a folder.
+func Here(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, "engine"))
+	return err == nil
+}
+
+// Post writes a cleaned post as speech, from its nth piece on. Each piece is a
+// file that plays by itself, sent as soon as it's made, after three numbers:
+// its size in bytes, how long it is, and about how long all that follows is,
+// both in milliseconds. After the last piece nothing follows, so that number is
+// 0 only there. web/src/core/speech.ts reads this.
+func Post(ctx context.Context, dir, post string, from int, w io.Writer) error {
+	all := pieces(Text(post))
+	if len(all) == 0 {
+		return ErrNothing
+	}
+	from = min(max(from, 0), len(all)-1)
+	left := 0
+	for _, p := range all[from:] {
+		left += len(p)
+	}
+	var said, made int
+	for i, p := range all[from:] {
+		samples, rate, err := say(ctx, dir, p)
+		if err != nil {
+			return err
+		}
+		ms := len(samples) * 1000 / rate
+		said, made, left = said+len(p), made+ms, left-len(p)
+		follows := 0
+		if from+i < len(all)-1 {
+			follows = max(1, left*made/said)
+		}
+		if err := Send(w, samples, rate, follows); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Send writes one piece.
+func Send(w io.Writer, samples []int16, rate, follows int) error {
+	file, err := encode(samples, rate)
+	if err != nil {
+		return ErrVoice
+	}
+	head := make([]byte, 0, 12+len(file))
+	for _, n := range []int{len(file), len(samples) * 1000 / rate, follows} {
+		head = binary.BigEndian.AppendUint32(head, uint32(n))
+	}
+	_, err = w.Write(append(head, file...))
+	return err
+}
+
+// say has the engine speak. The text can't be taken for one of its options,
+// because of the space before it.
+func say(ctx context.Context, dir, text string) ([]int16, int, error) {
+	in := func(name string) string { return filepath.Join(dir, name) }
+	r, w, err := os.Pipe()
+	if err != nil {
+		return nil, 0, ErrVoice
+	}
+	defer r.Close()
+	cmd := exec.CommandContext(ctx, in("engine"), "--vits-model="+in("voice.onnx"), "--vits-tokens="+in("tokens.txt"), "--vits-data-dir="+in("espeak-ng-data"),
+		"--num-threads=4", "--output-filename=/dev/fd/3", " "+text)
+	cmd.Env = []string{"LD_LIBRARY_PATH=" + in("lib")}
+	cmd.Dir = dir
+	cmd.ExtraFiles = []*os.File{w}
+	cmd.WaitDelay = time.Second
+	if err := cmd.Start(); err != nil {
+		w.Close()
+		return nil, 0, ErrVoice
+	}
+	w.Close()
+	b, rerr := io.ReadAll(io.LimitReader(r, maxWAV))
+	r.Close() // more than that, and it stops there
+	if err := cmd.Wait(); err != nil || rerr != nil {
+		return nil, 0, ErrVoice
+	}
+	return wav(b)
+}
+
+// wav reads the one kind of file the engine writes: 16 bits, one channel.
+func wav(b []byte) ([]int16, int, error) {
+	if len(b) < 12 || string(b[:4]) != "RIFF" || string(b[8:12]) != "WAVE" {
+		return nil, 0, ErrVoice
+	}
+	rate := 0
+	for b = b[12:]; len(b) >= 8; {
+		id, size := string(b[:4]), int(binary.LittleEndian.Uint32(b[4:]))
+		if b = b[8:]; id == "data" {
+			b = b[:min(size, len(b))]
+			out := make([]int16, len(b)/2)
+			for i := range out {
+				out[i] = int16(binary.LittleEndian.Uint16(b[2*i:]))
+			}
+			if rate < 8000 || rate > 96000 || len(out) == 0 {
+				return nil, 0, ErrVoice
+			}
+			return out, rate, nil
+		}
+		if id == "fmt " && size >= 16 && len(b) >= 16 {
+			if binary.LittleEndian.Uint16(b[2:]) != 1 || binary.LittleEndian.Uint16(b[14:]) != 16 {
+				return nil, 0, ErrVoice
+			}
+			rate = int(binary.LittleEndian.Uint32(b[4:]))
+		}
+		b = b[min(size+size%2, len(b)):]
+	}
+	return nil, 0, ErrVoice
+}
+
+// encode makes an Ogg Opus file.
+func encode(samples []int16, rate int) ([]byte, error) {
+	const to48 = 48000 / hz // Opus counts at 48 kHz, whatever it's given
+	in := resample.Int16(samples, 1, rate, hz)
+	e, err := opus.NewEncoder(hz, 1, opus.ApplicationVoIP)
+	if err != nil {
+		return nil, err
+	}
+	defer e.Close()
+	if err := e.SetBitrate(bitrate); err != nil {
+		return nil, err
+	}
+	skip, err := e.PreSkip()
+	if err != nil {
+		return nil, err
+	}
+	end := uint64(skip) + uint64(len(in))*to48
+	for uint64(len(in))*to48 < end || len(in)%frame != 0 { // what the encoder holds back must come out too
+		in = append(in, 0)
+	}
+
+	var out bytes.Buffer
+	pw := ogg.NewPacketWriter(&out, 1)
+	head := append([]byte("OpusHead"), 1, 1)
+	head = binary.LittleEndian.AppendUint16(head, uint16(skip))
+	head = binary.LittleEndian.AppendUint32(head, uint32(rate))
+	head = append(head, 0, 0, 0)
+	tags := append([]byte("OpusTags"), 0, 0, 0, 0, 0, 0, 0, 0)
+	for i, p := range [][]byte{head, tags} { // each on a page of its own
+		if err := pw.WritePacket(p, 0, i == 0, false); err != nil {
+			return nil, err
+		}
+		if err := pw.Flush(); err != nil {
+			return nil, err
+		}
+	}
+	buf := make([]byte, 4000)
+	for at := frame; at <= len(in); at += frame {
+		n, err := e.Encode(in[at-frame:at], frame, buf)
+		if err != nil {
+			return nil, err
+		}
+		if err := pw.WritePacket(bytes.Clone(buf[:n]), min(uint64(at)*to48, end), false, at == len(in)); err != nil {
+			return nil, err
+		}
+	}
+	err = pw.Flush()
+	return out.Bytes(), err
+}
+
+// Command is the speak command: a post on in, speech on out.
+func Command(dir string, from int, in io.Reader, out io.Writer) error {
+	b, err := io.ReadAll(io.LimitReader(in, 16<<20))
+	if err != nil {
+		return ErrVoice
+	}
+	return Post(context.Background(), dir, strings.ToValidUTF8(string(b), ""), from, out)
+}

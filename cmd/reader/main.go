@@ -24,6 +24,7 @@ import (
 	"github.com/domnit/yarrmatey/internal/job"
 	"github.com/domnit/yarrmatey/internal/opml"
 	"github.com/domnit/yarrmatey/internal/platform"
+	"github.com/domnit/yarrmatey/internal/speak"
 	"github.com/domnit/yarrmatey/internal/store"
 	"github.com/domnit/yarrmatey/internal/webapp"
 )
@@ -36,6 +37,7 @@ const usage = `usage: reader <command> [flags]
   serve      run the web server
   fetch      fetch feeds; --mode daily also makes the backup
   preview    find feeds at the address on standard input
+  speak      read the post on standard input aloud, as sound on standard output
   import     subscribe to the OPML list on standard input
   export     print subscriptions as OPML
   removals   total what the cleaner removes from posts
@@ -63,6 +65,11 @@ func command(name string, args []string) error {
 			return err
 		}
 	}
+	if name == "speak" {
+		if err := confine.Speaker(); err != nil {
+			return err
+		}
+	}
 	data := fl.String("data", "data", "folder for the database and its backups")
 	switch name {
 	case "serve":
@@ -79,6 +86,11 @@ func command(name string, args []string) error {
 	case "preview":
 		fl.Parse(args)
 		return preview()
+	case "speak":
+		from := fl.Int("from", 0, "the piece to start with")
+		voice := fl.String("voice", speak.Dir, "folder with the voice")
+		fl.Parse(args)
+		return speak.Command(*voice, *from, os.Stdin, os.Stdout)
 	case "version":
 		fmt.Println(commit)
 		return nil

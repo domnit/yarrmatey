@@ -15,7 +15,7 @@ const SECOND_THOUGHT = 60000 // ms; internal/store has the same number
 const INLINE = 600 // posts shorter than this show in full
 const DATA = ['feeds', 'sections', 'items', 'bodies', 'saved', 'queue', 'kv'] as const
 
-interface Page { epoch: string; rev: number; next: number; more: boolean; lastRun: number; diskLow?: boolean; app?: App; feeds: Feed[]; sections: Section[]; items: Item[]; saved: Saved[] }
+interface Page { epoch: string; rev: number; next: number; more: boolean; lastRun: number; diskLow?: boolean; speaks?: boolean; app?: App; feeds: Feed[]; sections: Section[]; items: Item[]; saved: Saved[] }
 
 const reversed = (s: Get, feed: number, before: number, n: number) =>
   new Promise<Item[]>((ok, no) => {
@@ -32,7 +32,7 @@ const reversed = (s: Get, feed: number, before: number, n: number) =>
 
 export class Engine {
   private db!: IDBDatabase
-  private status: Status = { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, lastRun: 0, app: { commit: '' }, synced: false, queued: 0 }
+  private status: Status = { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, speaks: false, lastRun: 0, app: { commit: '' }, synced: false, queued: 0 }
   private running: Promise<void> | null = null
   private again = false
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -47,10 +47,10 @@ export class Engine {
   async open() {
     this.db = await openDB(this.opts.dbName ?? 'reader')
     await tx(this.db, ['kv', 'queue'], 'readonly', async s => {
-      const [run, disk, app, since, queued] = await Promise.all([
-        done(s('kv').get('lastRun')), done(s('kv').get('diskLow')), done(s('kv').get('app')), done(s('kv').get('since')), done(s('queue').count()),
+      const [run, disk, speaks, app, since, queued] = await Promise.all([
+        done(s('kv').get('lastRun')), done(s('kv').get('diskLow')), done(s('kv').get('speaks')), done(s('kv').get('app')), done(s('kv').get('since')), done(s('queue').count()),
       ])
-      Object.assign(this.status, { lastRun: run ?? 0, diskLow: !!disk, app: app ?? this.status.app, synced: since !== undefined, queued })
+      Object.assign(this.status, { lastRun: run ?? 0, diskLow: !!disk, speaks: !!speaks, app: app ?? this.status.app, synced: since !== undefined, queued })
     })
   }
 
@@ -311,11 +311,12 @@ export class Engine {
       s('kv').put(page.next, 'since')
       s('kv').put(page.lastRun, 'lastRun')
       s('kv').put(!!page.diskLow, 'diskLow')
+      s('kv').put(!!page.speaks, 'speaks')
       if (page.app) s('kv').put(page.app, 'app')
       return true
     })
     if (!fits) return false
-    this.setStatus({ lastRun: page.lastRun, diskLow: !!page.diskLow, ...(page.app && { app: page.app }) })
+    this.setStatus({ lastRun: page.lastRun, diskLow: !!page.diskLow, speaks: !!page.speaks, ...(page.app && { app: page.app }) })
     if (delta.feeds?.length || delta.sections || delta.saved || delta.reset) this.opts.emit(delta)
     return true
   }

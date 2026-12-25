@@ -7,7 +7,7 @@ import { audible } from './audio.ts'
 import { following, slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
 import { tip } from './keys.ts'
-import { Listen } from './Listen.tsx'
+import { Kept, Listen, ReadAloud, ReadButton } from './Listen.tsx'
 import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { byFinger } from './Ring.tsx'
@@ -111,6 +111,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     else openOriginal(item.link)
   }
   const longer = !short || cut
+  const aloud = open && !!html && !audible(item)
   const tap = (e: MouseEvent) => {
     if (e.defaultPrevented && !open && longer && (e.target as HTMLElement).closest('.video, .mark')) return void turn(true) // none of what opens is cut off
     if ((e.target as HTMLElement).closest('a, button, video, .listen') || open || !longer) return
@@ -134,13 +135,15 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <h3>{link
             ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
-          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{(alone || onOpen) && time && <span>{time} read</span>}{item.paid && <span>Paid</span>}{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
+          <p class="meta">{from && <span>{from}</span>}<time>{ago(item.published ?? 0)}</time>{(alone || onOpen) && time && <span>{time} read</span>}{(alone || onOpen) && <Kept item={item} />}{item.paid && <span>Paid</span>}{item.author && <span>{item.author}</span>}{saved && !desk && <span>Saved</span>}{item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
+        {!desk && aloud && <ReadButton item={item} />}
         {!desk ? <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} /> : (
           <div class="acts"><div>
             <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave?.(item)} />
+            {aloud && <ReadButton item={item} desk tab={tab} />}
             {item.link && <IconButton icon="copy" label="Copy link" hotkey="c" tabIndex={tab} onClick={() => void copy(item.link!)} />}
             {onTurn && <IconButton icon={unread ? 'check' : 'unread'} label={unread ? 'Mark read' : 'Mark unread'} hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
           </div></div>
@@ -148,6 +151,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
         {(short || open) && (
           <div class="body">
             {item.attachUrl && <Attachment item={item} />}
+            {aloud && <ReadAloud item={item} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
               {html ? <Html html={html} item={item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>

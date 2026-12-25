@@ -5,4 +5,5 @@
 package confine
 
 func Fetcher() error { return nil }
+func Speaker() error { return nil }
 func Server() error  { return nil }

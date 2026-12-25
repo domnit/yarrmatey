@@ -5,7 +5,8 @@ import type { Item } from '../core/types.ts'
 import { audible, toggle } from './audio.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
-import { copy } from './parts.tsx'
+import { copy, later } from './parts.tsx'
+import { offerable, speakable } from './spoken.ts'
 
 /** Keeps track of the current post in a list. The pointer moves it, and so do
  *  focus and `go`; scrolling only once it's out of sight. */
@@ -75,6 +76,7 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
 /** What keys do with any post that's current. */
 export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined): Keys => ({
   o: !!a && (() => a.querySelector<HTMLElement>('h3 .plain')!.click()),
-  p: !!item && audible(item) && (() => toggle(item)),
+  p: !!item && (audible(item) || (a?.matches('.open:not(.waiting)') && speakable(item))) && (() => toggle(item)),
+  l: !!item && offerable(item) && (() => later(item, 'feed')),
   c: !!item?.link && (() => void copy(item.link!)),
 })

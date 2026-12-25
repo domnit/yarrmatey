@@ -86,6 +86,7 @@ export interface Status {
   notPrivate: boolean
   reload: boolean
   diskLow: boolean
+  speaks: boolean // the server can read posts aloud
   lastRun: number
   app: App
   synced: boolean // has ever completed a sync

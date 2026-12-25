@@ -6,7 +6,7 @@ export const UNDO = /Mac|iP/.test(navigator.platform) ? '⌘ Z' : 'Ctrl Z'
 
 const groups: [string, ...[string, string][]][] = [
   ['Anywhere', ['j  k', 'Next or previous post'], ['J  K', 'Next or previous source with something new'], ['1', 'Catch up'], ['2', 'Read later'], ['m', 'Options for the source'], ['r', 'Refresh all'], ['a', 'Sort by name, or the newest first'], ['p', 'Play or pause'], [UNDO, 'Undo'], ['Esc', 'Back, in the end to the list'], ['?', 'This list']],
-  ['On a post', ['Enter', 'Open or fold it'], ['o', 'Open the original'], ['s', 'Save to Read later, or remove'], ['u', 'Mark unread or read'], ['c', 'Copy its link']],
+  ['On a post', ['Enter', 'Open or fold it'], ['o', 'Open the original'], ['s', 'Save to Read later, or remove'], ['l', 'Listen later'], ['u', 'Mark unread or read'], ['c', 'Copy its link']],
   ['In the list', ['↑  ↓', 'Move'], ['Home  End', 'First or last'], ['Enter', 'Open'], ['→', 'Mark read, or unfold'], ['←', 'Back to unread, or fold'], ['x', 'Select']],
   ['In Catch up', ['→', 'Mark read'], ['←', 'Skip'], ['↑  ↓', 'Move through headlines'], ['Enter', 'Open']],
 ]

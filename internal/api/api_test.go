@@ -19,6 +19,7 @@ import (
 	"github.com/domnit/yarrmatey/internal/fetch"
 	"github.com/domnit/yarrmatey/internal/job"
 	"github.com/domnit/yarrmatey/internal/platform"
+	"github.com/domnit/yarrmatey/internal/speak"
 	"github.com/domnit/yarrmatey/internal/store"
 )
 
@@ -50,6 +51,19 @@ func (p *plat) Update() error {
 type child struct {
 	refreshes, previews atomic.Int32
 	gate                chan bool
+	mute                bool
+	spoke               []string
+	speak               func(ctx context.Context, w io.Writer) error
+}
+
+func (c *child) Speaks() bool { return !c.mute }
+
+func (c *child) Speak(ctx context.Context, post string, from int, w io.Writer) error {
+	c.spoke = append(c.spoke, fmt.Sprint(from, " ", post))
+	if c.speak == nil {
+		return speak.ErrVoice
+	}
+	return c.speak(ctx, w)
 }
 
 func (c *child) Refresh(_ context.Context, mode store.DueMode, one int64, emit func(job.Line)) error {
@@ -117,12 +131,12 @@ func set(k, v string) func(http.Header) {
 
 var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
 	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/feeds"},
-	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
+	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
 func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
 	t.Helper()
 	for k, v := range map[string]string{
-		"Content-Security-Policy":      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+		"Content-Security-Policy":      "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 		"X-Content-Type-Options":       "nosniff",
 		"Referrer-Policy":              "no-referrer",
 		"Cross-Origin-Resource-Policy": "same-origin",
@@ -323,6 +337,97 @@ func TestRefreshStreamsAndJoins(t *testing.T) {
 	}
 	if w := e.do("POST", "/api/refresh", `{"mode":"nope"}`); w.Code != 400 {
 		t.Error(w.Code)
+	}
+}
+
+func TestSpoken(t *testing.T) {
+	e := setup(t)
+	id, err := e.s.Subscribe("https://a.example/feed", "A", "", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.s.Ingest(id, &fetch.Feed{Items: []fetch.Item{{Key: "1", Title: "One", HTML: "<p>Hello</p>"}}}); err != nil {
+		t.Fatal(err)
+	}
+	p, _ := e.s.Sync(0)
+	path := fmt.Sprint("/api/spoken/", p.Items[0].ID)
+	e.c.speak = func(_ context.Context, w io.Writer) error {
+		io.WriteString(w, "one")
+		io.WriteString(w, "two")
+		return nil
+	}
+	if w := e.do("GET", path+"?from=2", ""); w.Code != 200 || w.Body.String() != "onetwo" || !w.Flushed || len(e.c.spoke) != 1 || e.c.spoke[0] != "2 <p>Hello</p>" {
+		t.Error(w.Code, w.Body, e.c.spoke)
+	}
+	if w := e.do("GET", "/api/sync?since=0", ""); !strings.Contains(w.Body.String(), `"speaks":true`) {
+		t.Error("the app isn't told")
+	}
+	for want, err := range map[string]error{"nothing": speak.ErrNothing, "voice": speak.ErrVoice} {
+		e.c.speak = func(context.Context, io.Writer) error { return err }
+		if w := e.do("GET", path, ""); w.Code < 400 || !strings.Contains(w.Body.String(), want) {
+			t.Error(want, w.Code, w.Body)
+		}
+	}
+	e.c.mute = true
+	if w := e.do("GET", path, ""); w.Code != 404 {
+		t.Error(w.Code)
+	}
+	if w := e.do("GET", "/api/sync?since=0", ""); strings.Contains(w.Body.String(), "speaks") {
+		t.Error("the app is told there's a voice")
+	}
+}
+
+func TestSpokenTakesItsTime(t *testing.T) {
+	e := setup(t)
+	srv := httptest.NewUnstartedServer(e.h)
+	srv.Config.ReadTimeout = 50 * time.Millisecond
+	srv.Start()
+	defer srv.Close()
+	get := func(ctx context.Context) (string, error) {
+		r, _ := http.NewRequestWithContext(ctx, "GET", srv.URL+"/api/spoken/1", nil)
+		r.Header.Set("X-Reader", "1")
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			return "", err
+		}
+		defer res.Body.Close()
+		b, err := io.ReadAll(res.Body)
+		return string(b), err
+	}
+
+	e.c.speak = func(ctx context.Context, w io.Writer) error {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(300 * time.Millisecond):
+		}
+		_, err := io.WriteString(w, "said")
+		return err
+	}
+	if got, err := get(context.Background()); got != "said" || err != nil {
+		t.Errorf("%q %v", got, err)
+	}
+
+	// Half of it doesn't look like all of it.
+	e.c.speak = func(_ context.Context, w io.Writer) error { io.WriteString(w, "sa"); return speak.ErrVoice }
+	if got, err := get(context.Background()); got != "sa" || err == nil {
+		t.Errorf("%q %v", got, err)
+	}
+
+	// It stops when the app has gone, and the next can start.
+	stopped := make(chan bool)
+	e.c.speak = func(ctx context.Context, _ io.Writer) error { <-ctx.Done(); close(stopped); return ctx.Err() }
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	get(ctx)
+	select {
+	case <-stopped:
+	case <-time.After(5 * time.Second):
+		t.Fatal("it goes on for nobody")
+	}
+	e.c.speak = func(_ context.Context, w io.Writer) error { io.WriteString(w, "next"); return nil }
+	if got, err := get(context.Background()); got != "next" || err != nil {
+		t.Errorf("%q %v", got, err)
 	}
 }
 

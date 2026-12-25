@@ -74,7 +74,7 @@ func TestFetcher(t *testing.T) {
 	if err := exec.Command("/bin/true").Run(); !errors.Is(err, unix.EPERM) {
 		t.Errorf("started a program: %v", err)
 	}
-	for _, call := range never {
+	for _, call := range append(starting, never...) {
 		if _, _, err := unix.Syscall6(uintptr(call), 0, 0, 0, 0, 0, 0); err != unix.EPERM {
 			t.Errorf("call %d: %v", call, err)
 		}
@@ -100,6 +100,36 @@ func TestFetcher(t *testing.T) {
 	}
 	if err := os.WriteFile(filepath.Join(t.TempDir(), "f"), []byte("x"), 0o600); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestSpeaker(t *testing.T) {
+	if os.Getenv("CONFINED") == "" {
+		again(t)
+		return
+	}
+	if err := Speaker(); err != nil {
+		t.Fatal(err)
+	}
+	for _, family := range []int{unix.AF_UNIX, unix.AF_INET, unix.AF_INET6, unix.AF_VSOCK, unix.AF_NETLINK, unix.AF_PACKET} {
+		if _, err := unix.Socket(family, unix.SOCK_STREAM, 0); err != unix.EPERM {
+			t.Errorf("socket family %d: %v", family, err)
+		}
+	}
+	for _, call := range never {
+		if _, _, err := unix.Syscall6(uintptr(call), 0, 0, 0, 0, 0, 0); err != unix.EPERM {
+			t.Errorf("call %d: %v", call, err)
+		}
+	}
+	// What it starts is no freer.
+	if err := exec.Command("/bin/bash", "-c", "true").Run(); err != nil {
+		t.Errorf("can't start the voice: %v", err)
+	}
+	if err := exec.Command("/bin/bash", "-c", ": </dev/tcp/127.0.0.1/9").Run(); err == nil {
+		t.Error("what it starts can reach the network")
+	}
+	if out, _ := exec.Command("/bin/bash", "-c", ": </dev/tcp/127.0.0.1/9").CombinedOutput(); !strings.Contains(string(out), "not permitted") {
+		t.Errorf("%s", out)
 	}
 }
 

@@ -3,6 +3,7 @@ module github.com/domnit/yarrmatey
 go 1.27.5
 
 require (
+	github.com/kazzmir/opus-go v1.7.1
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/mmcdole/gofeed/v2 v2.0.1
 	golang.org/x/image v0.49.0

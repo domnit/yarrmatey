@@ -9,12 +9,13 @@ its owner).
 
 - Every outside request uses the guarded client in `internal/fetch/guard.go`.
   No flag, variable or build setting may loosen it. The server makes none; it
-  starts `reader fetch` or `reader preview`, or, when the owner taps "Update the
+  starts `reader fetch`, `reader preview` or `reader speak`, or, when the owner taps "Update the
   app", the Sprite's own `update` job. Nothing in the request reaches that job.
   What's newer on GitHub is `reader fetch`'s to ask, in `internal/job/newest.go`.
 - `reader fetch` and `reader preview` give up everything but internet sockets and
   files before they read anything, in `internal/confine`. Anything on a Sprite
   can use its control socket to become root, so they must never need it.
+  `reader speak` gives up every socket, and so does the voice it starts.
 - Reads never change data.
 - The screen never waits for the network.
 - Feed text is cleaned by `internal/clean` before it is stored. Cleaned HTML
@@ -65,6 +66,11 @@ What the owner has asked for. Hold new work to it.
 - **Holding a source selects it**, sliding on takes in those it passes, and then a
   tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **A long saved post opens where it was left**, unless that was its end.
+- **Any open post can be read aloud**, by a play button beside its title. All of
+  it comes at once, so that the Sprite can sleep while it plays.
+- **Read later is the list of downloads.** Audio stays on a device only while its
+  post is there. Listen later saves a post with its audio. Offline, only what's on
+  the device has a play button.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
   under the list in a wide window, and leads back to it. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
@@ -123,6 +129,11 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - A window is wide from 900 px: `web/src/ui/wide.ts` and `style.css` must match.
 - A screen's keys go through `useKeys` in `web/src/ui/keys.ts`, never its own
   listener.
+- The voice is `VOICE` in `scripts/deploy`, which fetches it once, into
+  `/opt/yarrmatey/voice`. Tests use stand-ins. Its engine has GPL code in it, so
+  it stays a separate program, and out of this repository. Check a new voice's
+  license: many come from recordings that are only for research.
+- `web/src/sw.ts` can't share a module with the app; the build fails if it does.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
 - `Version` in `internal/api/api.go` and `web/src/core/version.ts` must match.

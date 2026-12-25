@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"sort"
 )
 
@@ -98,6 +99,7 @@ type SyncPage struct {
 	Items    []ItemRow    `json:"items"`
 	Saved    []SavedRow   `json:"saved"`
 	App      *AppRow      `json:"app,omitempty"`
+	Speaks   bool         `json:"speaks,omitempty"` // it can read posts aloud
 }
 
 // AppRow is the version that answers, and what a newer one would change. The
@@ -302,6 +304,15 @@ func readItem(t querier, id int64, full bool) (it ItemRow, err error) {
 		Scan(&it.ID, &it.Feed, &it.Link, &it.Title, &it.Author, &it.Published, &html, &it.Excerpt, &it.TextLen, &it.Paid, &it.Thumbnail, &it.AttachURL, &it.AttachType, &it.Removed)
 	if full && !it.Removed {
 		it.HTML = &html
+	}
+	return
+}
+
+// Post returns a post's text, whether it's still in its source or only saved.
+func (s *Store) Post(id int64) (html string, err error) {
+	err = s.read.QueryRow(`SELECT html FROM items WHERE id = ? AND removed = 0 UNION ALL SELECT html FROM saved WHERE item = ? AND removed_at = 0 LIMIT 1`, id, id).Scan(&html)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
 	}
 	return
 }

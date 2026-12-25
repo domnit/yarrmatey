@@ -29,12 +29,16 @@ import (
 // deploy can't lose queued changes. Keep it equal to web/src/core/version.ts.
 const Version = 1
 
-const csp = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; media-src https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const csp = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; media-src https: blob:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
-// Child starts the fetch command.
+// Child starts the commands that do what the server may not.
 type Child interface {
 	Refresh(ctx context.Context, mode store.DueMode, one int64, emit func(job.Line)) error
 	Preview(ctx context.Context, addr string) ([]fetch.Candidate, error)
+	// Speaks reports whether there's a voice here. Speak has it read a cleaned
+	// post aloud, from its nth piece on.
+	Speaks() bool
+	Speak(ctx context.Context, post string, from int, w io.Writer) error
 }
 
 type Config struct {
@@ -49,11 +53,12 @@ type Config struct {
 type server struct {
 	Config
 	refresher
+	voice chan struct{} // held by the one post being read aloud
 }
 
 // New returns the complete handler, access checks included.
 func New(c Config) http.Handler {
-	s := &server{Config: c}
+	s := &server{Config: c, voice: make(chan struct{}, 1)}
 	s.refresher.config = &s.Config
 	api := http.NewServeMux()
 	api.HandleFunc("GET /api/sync", s.sync)
@@ -66,6 +71,7 @@ func New(c Config) http.Handler {
 	api.HandleFunc("DELETE /api/feeds/{id}", s.unsubscribe)
 	api.HandleFunc("GET /api/opml", s.export)
 	api.HandleFunc("POST /api/opml", s.importOPML)
+	api.HandleFunc("GET /api/spoken/{item}", s.spoken)
 	api.HandleFunc("POST /api/update", s.update)
 	api.HandleFunc("GET /api/update", s.updating)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -193,6 +199,7 @@ func (s *server) sync(w http.ResponseWriter, r *http.Request) {
 		broken(w, "sync")
 		return
 	}
+	p.Speaks = s.Child.Speaks()
 	p.App = &store.AppRow{Commit: s.Commit}
 	if n.From == s.Commit { // what another version found out says nothing about this one
 		p.App.Checked, p.App.Passed, p.App.Changes, p.App.Titles = n.Checked, n.Passed, n.Changes, n.Titles
