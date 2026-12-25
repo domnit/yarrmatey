@@ -1,6 +1,6 @@
 // What's kept when a post closes: how far it was read, and what's playing.
 import { expect, test, type Page } from '@playwright/test'
-import { desk, drag, goBack, goTo, open, start, swipe, title } from './help.ts'
+import { desk, drag, goBack, goTo, open, start, swipe, title, wav } from './help.ts'
 
 const top = (page: Page) => page.locator('.layer').last()
 const later = (page: Page) => page.locator('.layer[data-row=later] article')
@@ -69,14 +69,6 @@ test.describe('a long saved post', () => {
     expect((await first(page)).text).toBe('It begins.')
   })
 })
-
-/** A minute of silence. */
-function wav() {
-  const n = 60 * 8000, b = Buffer.alloc(44 + n, 128)
-  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
-  b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40)
-  return b
-}
 
 test.describe('something to listen to', () => {
   const bar = (page: Page) => page.locator('.playing:not(.leaving)')

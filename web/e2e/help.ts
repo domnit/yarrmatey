@@ -113,6 +113,14 @@ export const toEnd = (page: Page) => page.locator('.scroll.feed').evaluate(async
   }
 })
 
+/** A minute of silence. */
+export function wav() {
+  const n = 60 * 8000, b = Buffer.alloc(44 + n, 128)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
+  b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40)
+  return b
+}
+
 // --- In a wide window, with a mouse and keys ---
 
 export const desk = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }

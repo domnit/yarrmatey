@@ -1,32 +1,9 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import type { Item, Saved } from '../core/types.ts'
 import { SETTLE, reduced } from './gestures.ts'
 import { canShare, share } from './parts.tsx'
 import { pref } from './prefs.ts'
-
-const page = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})(?:&t=(\d+)s)?$/
-
-/** Whether a link is only a video's picture. That's what
- *  internal/clean/embed.go makes of a YouTube player. */
-function isVideo(a: HTMLAnchorElement) {
-  const id = a.href.match(page)?.[1], img = a.childNodes.length === 1 && a.firstElementChild
-  return !!id && img instanceof HTMLImageElement && img.src.startsWith(`https://i.ytimg.com/vi/${id}/`)
-}
-
-/** Puts YouTube's player where the picture was. It's the only thing here that
- *  isn't the app's own, so it's made from an id alone and kept in a box. It
- *  won't play without knowing which site it's on, and that's all it's told. */
-function play(a: HTMLAnchorElement) {
-  const [, id, start = '0'] = a.href.match(page)!
-  const f = document.createElement('iframe')
-  f.className = 'video'
-  f.title = a.querySelector('img')?.alt ?? a.textContent
-  f.referrerPolicy = 'strict-origin'
-  f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox')
-  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'
-  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${start}`
-  a.replaceWith(f)
-  f.focus({ preventScroll: true })
-}
+import { isVideo, place, watch } from './video.ts'
 
 const notes = new WeakMap<Element, HTMLElement>()
 
@@ -87,7 +64,7 @@ function tapped(e: MouseEvent) {
   const a = (e.target as Element).closest('a')
   if (a?.matches('.video') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
     e.preventDefault()
-    return play(a)
+    return watch(a.parentElement!)
   }
   if (!a || !/^https?:/.test(a.href) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
   if (pref('openIn') !== 'share' || !canShare) return
@@ -96,15 +73,22 @@ function tapped(e: MouseEvent) {
 }
 
 /** The only place feed HTML enters the page. The server has cleaned it. */
-export function Html({ html, class: c }: { html: string; class?: string }) {
+export function Html({ html, item, class: c }: { html: string; item: Item | Saved; class?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const t = document.createElement('template')
     t.innerHTML = html
+    const videos: HTMLElement[] = []
     for (const a of t.content.querySelectorAll('a')) {
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
-      if (isVideo(a)) a.className = 'video'
+      if (!isVideo(a)) continue
+      a.className = 'video'
+      const spot = document.createElement('span') // keeps its room, whichever of the picture and the player is there
+      spot.className = 'spot'
+      a.replaceWith(spot)
+      spot.append(a)
+      videos.push(spot)
     }
     for (const img of t.content.querySelectorAll('img')) {
       img.loading = 'lazy'
@@ -125,6 +109,8 @@ export function Html({ html, class: c }: { html: string; class?: string }) {
     }
     footnotes(t.content)
     ref.current!.replaceChildren(t.content)
+    const gone = videos.map((el, n) => place(el, { item, n }))
+    return () => { for (const f of gone) f() }
   }, [html])
   return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} />
 }

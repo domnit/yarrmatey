@@ -1,48 +1,73 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { sourceOf, stop, toggle, useSound } from './audio.ts'
 import { openFeed } from './feedactions.tsx'
-import { scrollTo, settled, useSwipe } from './gestures.ts'
+import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
 import { top, useNav } from './nav.ts'
 import { IconButton } from './parts.tsx'
 import { read } from './ReadLater.tsx'
 import { state } from './store.ts'
+import { film, goToFilm, holder, look, putAway, toggleFilm } from './video.ts'
 
 /** Goes to the post it's in: on the screen that's open, or over it. */
 function show(i: Item | Saved) {
   const open = [...document.querySelectorAll<HTMLElement>('.home > .pane, .layer:not(.over, .leaving)')].at(-1)
   const a = open?.dataset.row !== 'later' && open?.querySelector<HTMLElement>(`article[data-item="${i.id}"]`), list = a && a.closest<HTMLElement>('.scroll')
+  if (film.away) {
+    if (goToFilm(a || null)) return
+    if (a) a.querySelector<HTMLElement>('.more[aria-expanded=false]')?.click()
+  }
   if (list) scrollTo(list, a, () => {})
   else if ('feedTitle' in i && state.saved.has(i.id)) read(i)
   else openFeed(i.feed, 'catchup', undefined, i.id)
 }
 
-/** What's playing, under everything, until it ends or is put away. */
+/** Has a video shrink into the bar from where it was. */
+function shrink() {
+  const { from } = film, el = holder.current!, bar = el.parentElement!
+  film.from = undefined
+  if (!from || reduced.matches) return
+  const rising = new DOMMatrixReadOnly(getComputedStyle(bar).transform).m42 // the bar brings it up as well
+  el.animate([{ transform: `translate(${from.x - bar.offsetLeft}px,${from.y - bar.offsetTop - rising}px) scale(${from.width / el.offsetWidth})` }, { transform: 'none' }], glide)
+}
+
+/** What's playing, under everything, until it ends or is put away. A video is
+ *  here only while it doesn't show in its post. */
 export function Playing() {
   useNav()
-  const { item, playing, at, length } = useSound()
+  const s = useSound(), seen = film.away
+  const { item, playing, at, length } = seen ? film : s
   const [last, setLast] = useState<Item | Saved | null>(null) // still sliding away
   const pushed = useRef(false)
   const box = useRef<HTMLDivElement>(null)
+  const end = seen ? putAway : stop
   useEffect(() => {
     if (item) return setLast(item)
     if (pushed.current) { pushed.current = false; setLast(null) }
     else settled(() => setLast(now => (now === last ? null : now)))
   }, [item])
-  useSwipe(box, () => ({ el: box.current!.firstElementChild as HTMLElement, host: box.current!, leaves: true, commit: () => { pushed.current = true; stop() } }))
+  useLayoutEffect(() => {
+    if (seen) shrink() // not before the bar shows
+    look()
+  })
+  useSwipe(box, () => ({ el: box.current!.firstElementChild as HTMLElement, host: box.current!, leaves: true, commit: () => { pushed.current = true; end() } }))
   const i = item ?? last
   return (
     <div ref={box}>
-      {i && (
-        <aside key={i.id} class={item ? 'playing' : 'playing leaving'} aria-label="Playing" inert={!item || !!top()?.sheet}>
-          <span class="far" style={{ transform: `scaleX(${length ? Math.min(1, at / length) : 0})` }} />
-          <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={() => toggle()} />
-          <button type="button" class="what" onClick={() => show(i)}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
-          <span class="left">{length ? '−' + clock(length - at) : ''}</span>
-          <IconButton icon="close" label="Stop" onClick={stop} />
-        </aside>
-      )}
+      {/* Always there, because a video has to have somewhere to go before the bar shows. */}
+      <aside class={i ? (item ? 'playing' : 'playing leaving') : undefined} hidden={!i} aria-label="Playing" inert={!item || !!top()?.sheet}>
+        <div class="film" ref={holder} inert />
+        {i && (
+          <>
+            <span class="far" style={{ transform: `scaleX(${length ? Math.min(1, at / length) : 0})` }} />
+            <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={() => (seen ? toggleFilm() : toggle())} />
+            <button type="button" class="what" onClick={() => show(i)}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
+            <span class="left">{length > at ? '−' + clock(length - at) : ''}</span>
+            <IconButton icon="close" label="Stop" onClick={end} />
+          </>
+        )}
+      </aside>
     </div>
   )
 }

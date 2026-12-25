@@ -5,6 +5,7 @@ import { nameOf, type Item, type Saved } from '../core/types.ts'
 import { showBar } from './parts.tsx'
 import { pref, setPref } from './prefs.ts'
 import { state } from './store.ts'
+import { close } from './video.ts'
 
 const SPEEDS = [1, 1.25, 1.5, 2]
 const heard = remembered<[at: number, length: number]>('heard')
@@ -12,7 +13,7 @@ const heard = remembered<[at: number, length: number]>('heard')
 export const sound = { item: null as Item | Saved | null, playing: false, at: 0, length: 0 }
 
 const listeners = new Set<() => void>()
-const changed = () => { for (const f of [...listeners]) f() }
+export const changed = () => { for (const f of [...listeners]) f() }
 
 /** Re-renders the component as it plays. */
 export function useSound() {
@@ -99,6 +100,7 @@ export function toggle(i: Item | Saved | null = sound.item) {
     }
   }
   if (!sound.playing) {
+    close() // only one thing plays
     sound.playing = true // at once, whatever the network does
     void a.play().catch(() => {}) // what's wrong is said by 'error'
   } else a.pause()

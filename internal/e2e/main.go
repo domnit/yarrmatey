@@ -153,8 +153,12 @@ func embeds(n int) string {
 	if n == 1 { // taller than what a closed post shows
 		return `<p>Watch.</p><img src="https://example.com/cat.png" width="300" height="200"><iframe src="https://www.youtube.com/embed/aaaaaaaaaa1?start=90"></iframe><p>` + strings.Repeat("More words. ", 30) + `</p>`
 	}
+	more := ""
+	if n == 3 { // long enough to fold
+		more = "<p>" + strings.Repeat("More words. ", 60) + "</p>"
+	}
 	return `<p>Watch this.</p><div class="youtube-wrap"><iframe src="https://www.youtube-nocookie.com/embed/aaaaaaaaaa2?rel=0" title="A talk"></iframe></div>` +
-		`<div class="twitter-embed" data-attrs="{&quot;url&quot;:&quot;https://x.com/ann/status/1&quot;,&quot;full_text&quot;:&quot;First line.\n\nSecond line &lt;img src=x onerror=window.pwned=6&gt;.&quot;,&quot;username&quot;:&quot;ann&quot;,&quot;name&quot;:&quot;Ann&quot;,&quot;date&quot;:&quot;2026-12-19T20:10:32.000Z&quot;,&quot;photos&quot;:[],&quot;quoted_tweet&quot;:{&quot;full_text&quot;:&quot;What Bob said.&quot;,&quot;username&quot;:&quot;bob&quot;,&quot;name&quot;:&quot;Bob&quot;}}"></div>`
+		`<div class="twitter-embed" data-attrs="{&quot;url&quot;:&quot;https://x.com/ann/status/1&quot;,&quot;full_text&quot;:&quot;First line.\n\nSecond line &lt;img src=x onerror=window.pwned=6&gt;.&quot;,&quot;username&quot;:&quot;ann&quot;,&quot;name&quot;:&quot;Ann&quot;,&quot;date&quot;:&quot;2026-12-19T20:10:32.000Z&quot;,&quot;photos&quot;:[],&quot;quoted_tweet&quot;:{&quot;full_text&quot;:&quot;What Bob said.&quot;,&quot;username&quot;:&quot;bob&quot;,&quot;name&quot;:&quot;Bob&quot;}}"></div>` + more
 }
 
 func seed(dir, profile string) *world {
@@ -164,7 +168,10 @@ func seed(dir, profile string) *world {
 	}
 	switch profile {
 	case "embeds":
-		w.add("Embeds", "", 2, 0, embeds)
+		id := w.add("Embeds", "", 3, 0, embeds)
+		it := item("Embeds", 4, "Embeds post 4", "<p>Listen.</p>")
+		it.AttachURL, it.AttachType = "https://example.com/4.wav", "audio/wav"
+		must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{it}}))
 	case "talks":
 		id := w.add("Talks", "", 1, 1, nil)
 		for n := 2; n <= 3; n++ {

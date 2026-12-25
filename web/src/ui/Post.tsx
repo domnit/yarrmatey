@@ -149,7 +149,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <div class="body">
             {item.attachUrl && <Attachment item={item} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
-              {html ? <Html html={html} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
+              {html ? <Html html={html} item={item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>
           </div>
         )}
