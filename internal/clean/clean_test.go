@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"golang.org/x/net/html"
 )
 
 func TestHTML(t *testing.T) {
@@ -20,7 +22,8 @@ func TestHTML(t *testing.T) {
 		{"relative image", `<img src="a.png">`, `<img src="https://blog.example/posts/a.png"/>`},
 		{"tracking pixel", `<p>a<img src="https://t.example/p.gif" width="1" height="1"></p>`, `<p>a</p>`},
 		{"svg and math", `<svg><script>alert(1)</script><a href="https://x.example">t</a></svg><math><mi>x</mi></math>b`, `b`},
-		{"frame becomes link", `<iframe src="https://www.youtube.com/embed/abc?x=1"></iframe>`, `<p><a href="https://www.youtube.com/embed/abc?x=1">https://www.youtube.com/embed/abc?x=1</a></p>`},
+		{"frame becomes link", `<iframe src="https://www.youtube.com/embed/abc?x=1"></iframe>`, `<p><a href="https://www.youtube.com/embed/abc?x=1">youtube.com</a></p>`},
+		{"frame named by its title", `<iframe src="https://player.example/1" title=" A &lt;b&gt; talk "></iframe>`, `<p><a href="https://player.example/1">A &lt;b&gt; talk</a></p>`},
 		{"hostile frame", `<iframe src="javascript:alert(1)"></iframe>x`, `x`},
 		{"form text kept, controls gone", `<form action="/x"><p>hi</p><input name="a"><button>Go</button></form>`, `<p>hi</p>`},
 		{"unknown element unwrapped", `<div><section><blink>hey</blink></section></div>`, `<p>hey</p>`},
@@ -32,6 +35,79 @@ func TestHTML(t *testing.T) {
 			t.Errorf("%s:\n got %s\nwant %s", c.name, got, c.want)
 		}
 		if again := HTML(got, base).HTML; again != got {
+			t.Errorf("%s: not stable: %s", c.name, again)
+		}
+	}
+}
+
+// What a video becomes. The app plays exactly this, so web/src/ui/Html.tsx must match.
+func video(id, at string) string {
+	return `<a href="https://www.youtube.com/watch?v=` + id + at + `"><img src="https://i.ytimg.com/vi/` + id + `/hqdefault.jpg" alt="YouTube video"/></a>`
+}
+
+func TestVideos(t *testing.T) {
+	const id = "zDumkKT-_lw"
+	for in, want := range map[string]string{
+		// As Substack sends it.
+		`<div id="youtube2-` + id + `" class="youtube-wrap" data-attrs="{&quot;videoId&quot;:&quot;` + id + `&quot;}"><div class="youtube-inner"><iframe src="https://www.youtube-nocookie.com/embed/` + id + `?rel=0&amp;autoplay=0" width="728" height="409"></iframe></div></div>`: "<p>" + video(id, "") + "</p>",
+		`<p>a <iframe src="//youtube.com/embed/` + id + `?start=90&amp;x=2"></iframe></p>`:         "<p>a " + video(id, "&amp;t=90s") + "</p>",
+		`<iframe src="http://www.youtube.com/embed/` + id + `/?start=1m" title="A talk"></iframe>`: strings.Replace("<p>"+video(id, "")+"</p>", "YouTube video", "A talk", 1),
+		// As it was cleaned before, in posts whose feed no longer has them.
+		`<p><a href="https://www.youtube.com/embed/` + id + `?rel=0">https://www.youtube.com/embed/` + id + `?rel=0</a></p>`: "<p>" + video(id, "") + "</p>",
+		`<a href="https://www.youtube.com/embed/` + id + `">my talk</a>`:                                                     `<a href="https://www.youtube.com/embed/` + id + `">my talk</a>`,
+		// Not one video, or not theirs.
+		`<iframe src="https://www.youtube.com/embed/videoseries?list=PL1"></iframe>`:                        `<p><a href="https://www.youtube.com/embed/videoseries?list=PL1">youtube.com</a></p>`,
+		`<iframe src="https://www.youtube.com/embed/live_stream?channel=C1"></iframe>`:                      `<p><a href="https://www.youtube.com/embed/live_stream?channel=C1">youtube.com</a></p>`,
+		`<iframe src="https://youtube.com.example/embed/` + id + `"></iframe>`:                              `<p><a href="https://youtube.com.example/embed/` + id + `">youtube.com.example</a></p>`,
+		`<iframe src="https://www.youtube.com/embed/` + id + `%22onload=x"></iframe>`:                       `<p><a href="https://www.youtube.com/embed/` + id + `%22onload=x">youtube.com</a></p>`,
+		`<a href="https://a.example/"><iframe src="https://www.youtube.com/embed/` + id + `"></iframe></a>`: `<a href="https://a.example/">youtube.com</a>`,
+	} {
+		r := HTML(in, "https://blog.example/")
+		if r.HTML != want {
+			t.Errorf("%s:\n got %s\nwant %s", in, r.HTML, want)
+		}
+		if again := HTML(r.HTML, "").HTML; again != r.HTML {
+			t.Errorf("not stable: %s", again)
+		}
+	}
+	r := HTML(`<iframe src="https://www.youtube.com/embed/`+id+`"></iframe>`, "")
+	if r.Removed != nil || r.Thumbnail != "https://i.ytimg.com/vi/"+id+"/hqdefault.jpg" {
+		t.Errorf("%+v", r)
+	}
+}
+
+// Substack sends a tweet or another post as an empty box, with what's in it
+// kept beside it as data.
+func TestSubstackCards(t *testing.T) {
+	box := func(class, data string) string {
+		return `<p>Before</p><div class="` + class + `" data-attrs="` + html.EscapeString(data) + `"><a href="https://x.example/">theirs</a></div><p>After</p>`
+	}
+	const tweet = `{"url":"https://x.com/ann/status/1","full_text":"One &amp; <b>two</b>\nthree\n\nfour ","username":"ann","name":"Ann <i>","date":"2026-12-19T20:10:32.000Z"`
+	const head = `<blockquote><p><a href="https://x.com/ann/status/1"><strong>Ann &lt;i&gt;</strong></a> @ann · Dec 19, 2026</p><p>One &amp; &lt;b&gt;two&lt;/b&gt;<br/>three</p><p>four</p>`
+	for _, c := range []struct{ name, in, want string }{
+		{"tweet", box("twitter-embed", tweet+`,"photos":[],"quoted_tweet":{}}`), head + `</blockquote>`},
+		{"with a picture", box("twitter-embed", tweet+`,"photos":[{"img_url":"https://i.example/a.jpg"},{"img_url":"javascript:x"}]}`),
+			head + `<p><img src="https://i.example/a.jpg"/></p></blockquote>`},
+		{"with a video", box("twitter-embed", tweet+`,"photos":[{"img_url":"https://i.example/a.jpg"}],"video_url":"https://v.example/a.mp4"}`),
+			head + `<p><a href="https://x.com/ann/status/1"><img src="https://i.example/a.jpg"/></a></p></blockquote>`},
+		{"quoting another", box("twitter-embed", tweet+`,"quoted_tweet":{"full_text":"five","username":"bob","name":"Bob","photos":[{"img_url":"https://i.example/b.jpg"}]}}`),
+			head + `<blockquote><p><strong>Bob</strong> @bob</p><p>five</p><p><img src="https://i.example/b.jpg"/></p></blockquote></blockquote>`},
+		{"cut off", box("twitter-embed", `{"url":"https://x.com/a/status/1","username":"a","full_text":"`+strings.Repeat("word ", 55)+`"}`),
+			`<blockquote><p><a href="https://x.com/a/status/1"><strong>@a</strong></a></p><p>` + strings.TrimSpace(strings.Repeat("word ", 55)) + `…</p></blockquote>`},
+		{"post", box("digest-post-embed", `{"canonical_url":"https://p.example/p/a","title":"A post","caption":"It begins…","publication_name":"Papers","post_date":"2026-11-11T08:51:56.921Z","id":5}`),
+			`<blockquote><p><a href="https://p.example/p/a"><strong>A post</strong></a></p><p>Papers · Nov 11, 2026</p><p>It begins…</p></blockquote>`},
+		{"older post", box("x embedded-post-wrap", `{"url":"https://p.example/p/a","title":"A post","truncated_body_text":"It begins…","publication_name":"Papers","date":"no"}`),
+			`<blockquote><p><a href="https://p.example/p/a"><strong>A post</strong></a></p><p>Papers</p><p>It begins…</p></blockquote>`},
+		// Anything it can't read is left as it came.
+		{"broken", box("twitter-embed", `{"url":`), `<p><a href="https://x.example/">theirs</a></p>`},
+		{"bad address", box("twitter-embed", `{"url":"javascript:alert(1)","full_text":"x","name":"y"}`), `<p><a href="https://x.example/">theirs</a></p>`},
+		{"nothing said", box("twitter-embed", `{"url":"https://x.com/a/status/1"}`), `<p><a href="https://x.example/">theirs</a></p>`},
+	} {
+		r := HTML(c.in, "https://blog.example/")
+		if want := "<p>Before</p>" + c.want + "<p>After</p>"; r.HTML != want {
+			t.Errorf("%s:\n got %s\nwant %s", c.name, r.HTML, want)
+		}
+		if again := HTML(r.HTML, "").HTML; again != r.HTML {
 			t.Errorf("%s: not stable: %s", c.name, again)
 		}
 	}

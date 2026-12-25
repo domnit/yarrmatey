@@ -15,6 +15,9 @@ its owner).
 - Feed text is cleaned by `internal/clean` before it is stored. Cleaned HTML
   enters the page in one component, `web/src/ui/Html.tsx`. Everything else is
   shown as text.
+- No other site's code runs in the page. Embeds are remade as plain quotes, links
+  and pictures in `internal/clean/embed.go`. The one frame is YouTube's player,
+  which `Html.tsx` makes from a video's id once its picture is tapped.
 - Feed addresses are secrets. Store and log fixed error codes and source ids,
   never addresses, network errors or response bodies.
 - Only `internal/platform` talks to Sprites.

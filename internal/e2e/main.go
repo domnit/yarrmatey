@@ -81,12 +81,23 @@ func pictures(int) string {
 	return `<p>Look at <a href="https://example.com/cats">this</a>.</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
 }
 
+// As Substack sends them.
+func embeds(n int) string {
+	if n == 1 { // taller than what a closed post shows
+		return `<p>Watch.</p><img src="https://example.com/cat.png" width="300" height="200"><iframe src="https://www.youtube.com/embed/aaaaaaaaaa1?start=90"></iframe><p>` + strings.Repeat("More words. ", 30) + `</p>`
+	}
+	return `<p>Watch this.</p><div class="youtube-wrap"><iframe src="https://www.youtube-nocookie.com/embed/aaaaaaaaaa2?rel=0" title="A talk"></iframe></div>` +
+		`<div class="twitter-embed" data-attrs="{&quot;url&quot;:&quot;https://x.com/ann/status/1&quot;,&quot;full_text&quot;:&quot;First line.\n\nSecond line &lt;img src=x onerror=window.pwned=6&gt;.&quot;,&quot;username&quot;:&quot;ann&quot;,&quot;name&quot;:&quot;Ann&quot;,&quot;date&quot;:&quot;2026-12-19T20:10:32.000Z&quot;,&quot;photos&quot;:[],&quot;quoted_tweet&quot;:{&quot;full_text&quot;:&quot;What Bob said.&quot;,&quot;username&quot;:&quot;bob&quot;,&quot;name&quot;:&quot;Bob&quot;}}"></div>`
+}
+
 func seed(dir, profile string) *world {
 	w := &world{store: must(store.Open(filepath.Join(dir, "reader.db"))), waiting: map[int64][]fetch.Item{}}
 	for i, n := range []string{"News", "People"} {
 		check(w.store.Apply(store.Op{ID: "section-" + n, Type: "section", Section: section(i + 1), Name: &n, Position: ptr(float64(i + 1))}))
 	}
 	switch profile {
+	case "embeds":
+		w.add("Embeds", "", 2, 0, embeds)
 	case "empty":
 	case "large":
 		for i := range 300 {
