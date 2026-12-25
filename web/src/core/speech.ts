@@ -2,7 +2,7 @@
 // made, that play one after another. internal/speak writes them.
 
 /** One of them. Times are in seconds. */
-export interface Piece { sound: Blob; at: number; length: number }
+export interface Piece { sound: Uint8Array; at: number; length: number }
 
 /** When a sentence of the post starts. */
 export interface Start { at: number; text: string }
@@ -54,8 +54,9 @@ export class Speech {
         const head = new DataView(had.buffer, had.byteOffset), from = 16 + head.getUint32(12), size = from + head.getUint32(0)
         if (had.length < size) break
         const last = this.pieces.at(-1), at = last ? last.at + last.length : 0
-        this.raw.push(had.slice(0, size))
-        this.pieces.push({ sound: new Blob([had.slice(from, size)], { type: 'audio/ogg' }), at, length: head.getUint32(4) / 1000 })
+        const raw = had.slice(0, size)
+        this.raw.push(raw)
+        this.pieces.push({ sound: raw.subarray(from), at, length: head.getUint32(4) / 1000 })
         for (const [ms, text] of JSON.parse(new TextDecoder().decode(had.subarray(16, from))) as [number, string][]) this.starts.push({ at: at + ms / 1000, text })
         this.left = head.getUint32(8) / 1000
         this.done = !this.left

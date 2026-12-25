@@ -17,18 +17,18 @@ const body = (bytes: Uint8Array[], size: number) => new ReadableStream<Uint8Arra
   },
 })
 const three = [piece('one', 4000, 7000, [[0, 'Où?'], [1500, 'There.']]), piece('', 2000, 5000), piece('three', 3000, 0, [[500, 'End.']])]
-const says = (s: Speech) => Promise.all(s.pieces.map(p => p.sound.text()))
+const says = (s: Speech) => s.pieces.map(p => new TextDecoder().decode(p.sound))
 
 test.each([1, 7, 1000])('takes in the pieces, however they arrive (%i bytes at a time)', async size => {
   const s = new Speech(1, 'x'), more = s.more = vi.fn()
   await s.read(body(three, size))
-  expect(await says(s)).toEqual(['one', '', 'three'])
+  expect(says(s)).toEqual(['one', '', 'three'])
   expect(s.pieces.map(p => [p.at, p.length])).toEqual([[0, 4], [4, 2], [6, 3]])
   expect([s.done, s.length, more.mock.calls.length]).toEqual([true, 9, 3])
 
   const again = new Speech(1, 'x') // from where it was kept
   await again.read(s.whole().stream() as ReadableStream<Uint8Array>)
-  expect(await says(again)).toEqual(['one', '', 'three'])
+  expect(says(again)).toEqual(['one', '', 'three'])
   expect(again.done).toBe(true)
 })
 
@@ -38,7 +38,7 @@ test('one that was cut off isn’t done, and goes on from the whole pieces it ha
   expect([s.done, s.pieces.length, s.length]).toEqual([false, 1, 11])
   await s.read(body(three.slice(1), 6))
   expect([s.done, s.length]).toEqual([true, 9])
-  expect(await says(s)).toEqual(['one', '', 'three'])
+  expect(says(s)).toEqual(['one', '', 'three'])
 })
 
 test('finds the piece for a time', async () => {

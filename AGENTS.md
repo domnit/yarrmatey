@@ -140,6 +140,9 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - `internal/speak/text.go` cuts sentences where the engine does, by its rules, and
   `web/src/ui/Follow.tsx` finds them in the page. What one leaves out, so must the
   other. Raise `CACHE` in `web/src/ui/spoken.ts` when what's sent changes.
+- What's read aloud is one stream from start to end, which `web/src/ui/audio.ts`
+  feeds piece by piece. A phone stops a page in the background if its player goes
+  from one file to the next, so never give it another in between.
 - `web/src/sw.ts` can't share a module with the app; the build fails if it does.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.

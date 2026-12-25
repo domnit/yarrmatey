@@ -61,6 +61,24 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   expect(await kept(page)).toBe(0) // it isn't in Read later
 })
 
+test('one player goes from start to end without a break, or a phone would stop it in the background', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: string[] = [], known = new WeakSet<HTMLMediaElement>(), play = HTMLMediaElement.prototype.play
+    Object.assign(window, { seen })
+    HTMLMediaElement.prototype.play = function () {
+      if (!known.has(this)) for (const e of ['emptied', 'pause', 'ended']) this.addEventListener(e, () => seen.push(e))
+      known.add(this)
+      return play.call(this)
+    }
+  })
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => at(page), { timeout: 15000 }).toBeGreaterThan(8.2) // it's in the third piece
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([])
+})
+
 const said = (page: Page) => page.evaluate(() => [...(CSS.highlights.get('said') ?? [])].map(String).join('|'))
 /** The middle of some words of a post, from the nth time they're there. */
 const spot = (page: Page, words: string, nth = 0) => page.locator('.pane:not([inert]) .open .html').evaluate((el, [words, nth]) => {
