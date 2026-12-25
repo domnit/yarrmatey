@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { ago, minutes, textLength } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
-import { slideFrom, spots } from './gestures.ts'
+import { following, slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
 import { tip } from './keys.ts'
 import { Listen } from './Listen.tsx'
@@ -98,7 +98,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if (to && html === undefined) setHtml(await engine.body(item.feed, item.id).catch(() => null))
     const el = root.current
     if (!el) return
-    from0.current = spots(el.nextElementSibling)
+    from0.current = spots(following(el))
     setOpen(to)
     onRead?.(item, true)
     const list = el.closest<HTMLElement>('.scroll')

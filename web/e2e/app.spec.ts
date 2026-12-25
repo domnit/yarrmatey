@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, drag, finger, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo } from './help.ts'
+import { desk, card, drag, finger, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo } from './help.ts'
 
 /** Notes what the app asks the browser to open, instead of opening it. */
 const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
@@ -833,8 +833,8 @@ test('sources are one line each, with the read ones folded away', async ({ page 
   await expect(other.locator('li[data-feed]')).toHaveCount(3) // nothing goes while you're looking
   await page.waitForTimeout(500)
   await page.reload()
-  const more = other.getByRole('button', { name: '3 more' })
-  await expect(more).toBeVisible()
+  const more = other.getByRole('button', { name: 'More in Other' })
+  await expect(more).toHaveText('More')
   await expect(other.locator('li[data-feed]')).toHaveCount(0)
   await expect(row(page, 'Daily')).toBeVisible()
   const at = (await more.boundingBox())!.y
@@ -846,6 +846,46 @@ test('sources are one line each, with the read ones folded away', async ({ page 
   await expect(other.locator('li[data-feed]')).toHaveCount(0)
 })
 
+test('sources go by name or by time, unread ones first, and it stays that way', async ({ page }) => {
+  await start(page)
+  const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) })
+  const names = () => other.locator('.name').allTextContents()
+  const toggle = page.getByRole('button', { name: 'Sort by name' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await toggle.tap()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(await names()).toEqual(['Hostile', 'Tables', 'Pictures']) // nothing new in the last
+
+  await swipe(page, row(page, 'Hostile'), 'right')
+  await swipe(page, row(page, 'Tables'), 'right')
+  await page.waitForTimeout(500)
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await other.getByRole('button', { name: 'More in Other' }).tap()
+  await expect.poll(names).toEqual(['Hostile', 'Pictures', 'Tables'])
+  await toggle.tap()
+  await expect.poll(names).toEqual(['Hostile', 'Tables', 'Pictures'])
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+})
+
+for (const [where, use] of [
+  ['a small phone', { viewport: { width: 360, height: 740 } }],
+  ['a tablet', { viewport: { width: 1180, height: 820 } }],
+  ['a computer', desk],
+] as const) test.describe('on ' + where, () => {
+  test.use(use)
+  test('the app’s name fits beside the buttons, offline too', async ({ page }) => {
+    await start(page)
+    const whole = () => page.locator('.side .bar h1').evaluate(h => [h, h.firstElementChild!].every(e => e.scrollWidth <= e.clientWidth))
+    expect(await whole()).toBe(true)
+    await page.request.get('/test/down')
+    await page.getByLabel('Refresh all').click()
+    await expect(page.locator('.side .state')).toHaveText('Offline')
+    expect(await whole()).toBe(true)
+  })
+})
+
 test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
   await start(page)
   const menu = (n: string, what: string) => row(page, n).getByLabel(/^Options/).tap().then(() => page.locator('.layer:not(.leaving) .sheet').getByText(what, { exact: true }).tap())
@@ -853,7 +893,7 @@ test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
   await expect(row(page, 'Daily').locator('.row')).toHaveClass(/muted/)
   await menu('Friend', 'Move to section')
   await page.locator('.layer:not(.leaving) .sheet').getByText('News', { exact: true }).tap()
-  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).getByRole('button')).toContainText(['Catch up', 'Friend', '2 more'].map(t => new RegExp(t)))
+  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).getByRole('button')).toContainText(['Catch up', 'Friend', 'More'].map(t => new RegExp(t)))
   await menu('Friend', 'Unsubscribe')
   await expect(row(page, 'Friend')).toHaveCount(0)
   await undo(page).tap()

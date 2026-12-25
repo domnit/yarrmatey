@@ -37,6 +37,12 @@ describe('source list order', () => {
     expect(shown([feed(1), feed(2), feed(3, { latestId: 0 })])).toEqual([1])
     expect(groupFeeds([feed(1), feed(2), feed(3, { latestId: 0 })], [])[0].feeds.map(f => f.id)).toEqual([3, 2, 1])
   })
+  test('by name, unread ones still come first, and what is folded away stays the same', () => {
+    const all = [feed(1, { title: 'delta', unread: 1 }), feed(2, { title: 'Zoo', name: 'Alpha' }), feed(3, { title: 'Éclair', unread: 1 }), feed(4, { title: 'beta' }), feed(5, { title: 'Part 10' }), feed(6, { title: 'Part 9' }), feed(7, { title: 'Fig', unread: 1 }), feed(8, { title: 'Aye', unread: 4, muted: true })]
+    const g = groupFeeds(all, [], true)[0]
+    expect(g.feeds.map(f => f.id)).toEqual([1, 3, 7, 2, 8, 4, 6, 5])
+    expect(g.shown).toBe(groupFeeds(all, [])[0].shown)
+  })
   test('muted sources never move up', () => {
     const g = groupFeeds([feed(1, { unread: 1 }), feed(9, { unread: 5, muted: true })], [])
     expect(g[0].feeds.map(f => f.id)).toEqual([1, 9])
@@ -197,6 +203,9 @@ describe('a source folded away that is unread again', () => {
     expect(surface(row, 7, feeds)).toEqual({ ids: [9, 7, 5, 3], shown: 3 })
     expect(surface(row, 5, feeds)).toBe(row)
     expect(surface(row, 4, feeds)).toBe(row)
+  })
+  test('comes back by name when the list is by name', () => {
+    expect(surface({ ids: [5, 9, 3, 7], shown: 2 }, 7, feeds, true)).toEqual({ ids: [5, 7, 9, 3], shown: 3 })
   })
 })
 

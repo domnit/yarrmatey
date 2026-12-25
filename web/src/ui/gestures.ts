@@ -231,10 +231,15 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
 export const atTop = (el: HTMLElement) => el.scrollTop <= 0
 export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1
 
-/** Where `first` and the things after it are, so they can slide from there. */
-export function spots(first: Element | null | undefined): Map<Element, number> {
+/** Everything after `el` in what it's in. */
+export function* following(el: Element) {
+  for (let e = el.nextElementSibling; e; e = e.nextElementSibling) yield e
+}
+
+/** Where things are, from the top down, so they can slide from there. */
+export function spots(all: Iterable<Element>): Map<Element, number> {
   const at = new Map<Element, number>()
-  for (let e = first; e; e = e.nextElementSibling) {
+  for (const e of all) {
     const y = e.getBoundingClientRect().y
     if (y > innerHeight * 2) break
     at.set(e, y)
@@ -258,20 +263,22 @@ export function slideFrom(before: Map<Element, number>) {
 
 /** When `key` changes, what's in a list slides to its new place and anything
  *  new fades in, over whatever is still sliding off its place, so that a
- *  finger there gets the one that's staying. */
-export function useGlide(ref: RefObject<HTMLElement | null>, key: string) {
+ *  finger there gets the one that's staying. What's in it is its children, or
+ *  what `inner` finds. */
+export function useGlide(ref: RefObject<HTMLElement | null>, key: string, inner?: string) {
+  const all = () => spots((inner ? ref.current?.querySelectorAll(inner) : ref.current?.children) ?? [])
   const last = useRef(key)
   const before = useRef<Map<Element, number> | null>(null)
   if (last.current !== key) { // still drawn the old way
     last.current = key
-    before.current = spots(ref.current?.firstElementChild)
+    before.current = all()
   }
   useLayoutEffect(() => {
     const was = before.current
     before.current = null
     if (!was?.size || reduced.matches) return
     slideFrom(was)
-    for (const el of spots(ref.current?.firstElementChild).keys()) if (!was.has(el)) el.animate([{ opacity: 0, zIndex: 1 }, { opacity: 1, zIndex: 1 }], glide)
+    for (const el of all().keys()) if (!was.has(el)) el.animate([{ opacity: 0, zIndex: 1 }, { opacity: 1, zIndex: 1 }], glide)
   }, [key])
 }
 

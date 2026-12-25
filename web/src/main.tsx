@@ -11,7 +11,7 @@ import { shown, live, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar, takeBack } from './ui/parts.tsx'
 import { Playing } from './ui/Playing.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
-import { adopt, engine, reload, state, useStore } from './ui/store.ts'
+import { adopt, engine, reload, reorder, state, useStore } from './ui/store.ts'
 import { useWide } from './ui/wide.ts'
 
 function App() {
@@ -23,7 +23,7 @@ function App() {
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: catchUp, 2: readLater,
-    r: () => { if (!state.status.refreshing) refreshAll() }, p: () => toggle(), undo: takeBack, '?': showKeys,
+    r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, p: () => toggle(), undo: takeBack, '?': showKeys,
   }), 'anywhere')
   useEffect(() => keepFocus(document.getElementById('app')!), [])
   const starting = useRef(true)

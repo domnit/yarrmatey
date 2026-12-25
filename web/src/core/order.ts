@@ -1,7 +1,7 @@
 import { asking } from './trial.ts'
-import type { Feed, Section } from './types.ts'
+import { nameOf, type Feed, type Section } from './types.ts'
 
-/** `shown` of the feeds come first; the rest wait behind "12 more". */
+/** `shown` of the feeds come first; the rest wait behind "More". */
 export interface Group { section: Section | null; feeds: Feed[]; shown: number }
 
 export const isBold = (f: Feed) => f.unread > 0 && !f.muted
@@ -12,10 +12,13 @@ const inSight = (f: Feed) => isBold(f) || !f.latestId || asking(f)
 /** The time its row shows. */
 const newest = (f: Feed) => f.latest?.published ?? 0
 
-const byRow = (a: Feed, b: Feed) => Number(inSight(b)) - Number(inSight(a)) || newest(b) - newest(a) || b.latestId - a.latestId || a.id - b.id
+const names = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
-/** The source list: sections in their own order, then sources without one. */
-export function groupFeeds(feeds: Feed[], sections: Section[]): Group[] {
+const byRow = (a: Feed, b: Feed, byName: boolean) => Number(inSight(b)) - Number(inSight(a)) || (byName && names.compare(nameOf(a), nameOf(b))) || newest(b) - newest(a) || b.latestId - a.latestId || a.id - b.id
+
+/** The source list: sections in their own order, then sources without one. In
+ *  each, unread ones come first, then the newest, or go by name. */
+export function groupFeeds(feeds: Feed[], sections: Section[], byName = false): Group[] {
   const live = sections.filter(s => !s.deleted).sort((a, b) => a.position - b.position || (a.name < b.name ? -1 : 1))
   const groups = new Map<string, Group>(live.map(s => [s.id, { section: s, feeds: [], shown: 0 }]))
   const other: Group = { section: null, feeds: [], shown: 0 }
@@ -23,9 +26,9 @@ export function groupFeeds(feeds: Feed[], sections: Section[]): Group[] {
   const all = [...groups.values()]
   if (other.feeds.length || !all.length) all.push(other)
   for (const g of all) {
-    g.feeds.sort(byRow)
+    g.feeds.sort((a, b) => byRow(a, b, byName))
     g.shown = g.feeds.filter(inSight).length
-    if (g.feeds.length - g.shown === 1) g.shown++ // a row takes no more room than "1 more"
+    if (g.feeds.length - g.shown === 1) g.shown++ // a row takes no more room than "More"
   }
   return all
 }
@@ -34,11 +37,11 @@ export const sectionUnread = (feeds: Feed[]) => feeds.reduce((n, f) => n + (f.mu
 
 /** Brings a source folded away among the read ones back into sight, once it's
  *  unread again. Nothing else moves. */
-export function surface<R extends { ids: number[]; shown: number }>(row: R, id: number, feeds: Map<number, Feed>): R {
+export function surface<R extends { ids: number[]; shown: number }>(row: R, id: number, feeds: Map<number, Feed>, byName = false): R {
   const at = row.ids.indexOf(id), f = feeds.get(id)
   if (at < row.shown || !f || !isBold(f)) return row
   const ids = row.ids.filter(i => i !== id)
-  let to = ids.findIndex((i, n) => n >= row.shown || byRow(f, feeds.get(i) ?? f) < 0)
+  let to = ids.findIndex((i, n) => n >= row.shown || byRow(f, feeds.get(i) ?? f, byName) < 0)
   if (to < 0) to = row.shown
   ids.splice(to, 0, id)
   return { ...row, ids, shown: row.shown + 1 }

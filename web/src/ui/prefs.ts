@@ -2,6 +2,7 @@
 import { useEffect, useReducer } from 'preact/hooks'
 
 type Key =
+  | 'order' // the source list's: 'name', or anything else for the newest first
   | 'openIn' // 'share', or anything else to open
   | 'speed' // how fast things play
 

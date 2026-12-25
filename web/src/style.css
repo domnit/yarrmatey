@@ -87,6 +87,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 @keyframes hide { from, to { opacity: 0; } }
 @keyframes show { from, to { opacity: 1; } }
 .icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--quiet); }
+.bar .icon[aria-pressed=true] { color: var(--ink); }
 .icon:disabled svg { opacity: .5; }
 .plain { min-height: 0; min-width: 0; font-weight: inherit; }
 
@@ -103,7 +104,8 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .bar h1 { flex: 1; min-width: 0; padding-left: 12px; font-size: var(--title); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar .icon + h1 { padding-left: 4px; }
 .bar h1 button { max-width: 100%; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
-.state { color: var(--quiet); font-size: var(--small); padding: 0 6px; }
+.state { color: var(--quiet); font-size: var(--small); margin-right: -8px; } /* into the room around the first icon */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only said aloud: the icon shows it */
 .layer { touch-action: pan-y; will-change: transform; box-shadow: var(--shadow); }
 .home, .layer { transition: transform var(--ease); }
 .under { transform: translate3d(-20%, 0, 0); }
@@ -433,7 +435,7 @@ fieldset { border: 0; padding: 0; }
 /* A wide window keeps the source list beside what's open. wide.ts has the same
    number. By touch, everything in it keeps the size it has on a phone. */
 @media (min-width: 900px) {
-  :root { --list: 336px; --beside: 6px; --margin: 144px; }
+  :root { --list: 352px; --beside: 6px; --margin: 144px; }
   .home > .side { right: auto; width: var(--list); background: var(--side); }
   .side :is(.pullbox > .scroll, section, .row) { background: var(--side); }
   .side .bar { border: 0; }
@@ -517,6 +519,8 @@ fieldset { border: 0; padding: 0; }
   :root { --list: 288px; --beside: 14px; --margin: 136px; }
   .side { font-size: var(--label); }
   .side .bar { padding: 0 6px 0 4px; }
+  .side .state { margin-right: -1px; }
+  .side .bar .icon { width: 28px; height: 28px; }
   .side .logo { width: 20px; height: 20px; margin-right: 10px; vertical-align: -5px; }
   .side .icon, .pane .bar .icon, .post .acts .icon { width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: var(--corner); }
   .side svg { width: 20px; height: 20px; }

@@ -15,6 +15,7 @@ const paths = {
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 5v14M15.5 5v14',
+  byName: 'M3.5 11L7 3l3.5 8M4.7 8.3h4.6M4 14h6l-6 6.5h6.5M17 4v16M13 16l4 4 4-4',
   deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
 
@@ -52,9 +53,9 @@ export function Logo() {
 /** The logo's smile, for having nothing left to read. */
 export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
 
-export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
+export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; pressed?: boolean; disabled?: boolean; tabIndex?: number }) {
   return (
-    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
+    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} aria-pressed={p.pressed} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
       <Icon name={p.icon} filled={p.filled} />
     </button>
   )

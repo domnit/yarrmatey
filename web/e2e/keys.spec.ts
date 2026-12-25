@@ -346,6 +346,20 @@ test.describe('keys in the source list', () => {
     await at(page).toContain('post ')
   })
 
+  test('a sorts by name, and back, and the focus stays on its row', async ({ page }) => {
+    await start(page)
+    const names = () => page.locator('#sources .unfolded .name').allTextContents()
+    await read(page, 'Friend', 'Friend post 4')
+    await press(page, 'Escape', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'a')
+    await at(page).toBe('row More') // where what was just read went
+    await press(page, 'ArrowRight', 'End')
+    await expect.poll(names).toEqual(['Hostile', 'Pictures', 'Tables'])
+    await at(page).toBe('row Tables')
+    await press(page, 'a')
+    await expect.poll(names).toEqual(['Hostile', 'Tables', 'Pictures'])
+    await at(page).toBe('row Tables')
+  })
+
   test('right is done and left is keep, or unfold and fold', async ({ page }) => {
     await start(page)
     await read(page, 'Friend', 'Friend post 4')

@@ -15,7 +15,7 @@ import { back, open as openBeside, openCatchUp, push, spot, useNav } from './nav
 import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { ReadLater } from './ReadLater.tsx'
 import { AppSettings, download } from './Settings.tsx'
-import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
+import { act, adopt, byName, changed, engine, refreshed, reorder, state, useStore } from './store.ts'
 import { update } from './update.ts'
 import { useWide } from './wide.ts'
 
@@ -103,12 +103,12 @@ const unfolded = new Set<string>() // groups showing their read sources, until t
 
 /** Stands for the sources with nothing new. They open below it, so it stays
  *  under the finger. */
-function Rest({ id, feeds, open, beside, toggle }: { id: string; feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
+function Rest({ id, name, feeds, open, beside, toggle }: { id: string; name?: string; feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
   const bad = !open && feeds.some(failing)
   return (
     <>
-      <button type="button" class="rest turn" data-row={'f' + id} aria-expanded={open} onClick={toggle}>
-        <Icon name="down" /><span>{feeds.length} more</span>{bad && <Warn text="One of these isn’t updating" />}
+      <button type="button" class="rest turn" data-row={'f' + id} aria-label={(name ? `More in ${name}` : 'More') + (bad ? ', one isn’t updating' : '')} aria-expanded={open} onClick={toggle}>
+        <Icon name="down" /><span>More</span>{bad && <Warn text="One of these isn’t updating" />}
       </button>
       {open && <ul class="unfolded"><Rows feeds={feeds} beside={beside} /></ul>}
     </>
@@ -214,6 +214,7 @@ export const SourceList = memo(function SourceList() {
   const headers = s.layout.some(g => g.section)
   const empty = !rows.some(g => g.feeds.length)
   useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed) + (unfolded.has(g.section?.id ?? '') ? 2 : 0)).join())
+  useGlide(list, String(byName()), 'li[data-feed], .section, .rest')
   const unfold = (id: string) => { if (!unfolded.delete(id)) unfolded.add(id); changed() }
   const toggle = (x: Section | null, c: boolean) => {
     if (x) void act({ type: 'section', section: x.id, name: x.name, collapsed: !c })
@@ -223,7 +224,8 @@ export const SourceList = memo(function SourceList() {
     <>
       {choosing() ? <Chosen /> : <header class="bar" key="all">
         <h1><Logo /></h1>
-        <span class="state" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
+        <span class="state" role="status">{s.status.refreshing ? <span class="unseen">Checking…</span> : s.status.offline ? 'Offline' : ''}</span>
+        <IconButton icon="byName" label="Sort by name" hotkey="a" pressed={byName()} onClick={reorder} />
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
         <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
@@ -270,7 +272,7 @@ export const SourceList = memo(function SourceList() {
             <section key={g.section?.id ?? 'other'}>
               {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} here={wide && beside.row === 'g' + (g.section?.id ?? '')} toggle={() => toggle(live, collapsed)} />}
               {!collapsed && <ul><Rows feeds={g.feeds.slice(0, g.feeds.length - g.rest.length)} beside={beside} /></ul>}
-              {!collapsed && g.rest.length > 0 && <Rest id={g.section?.id ?? ''} feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
+              {!collapsed && g.rest.length > 0 && <Rest id={g.section?.id ?? ''} name={headers ? live?.name ?? 'Other' : undefined} feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
             </section>
           )
         })}

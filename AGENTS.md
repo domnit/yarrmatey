@@ -48,7 +48,8 @@ What the owner has asked for. Hold new work to it.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
 - **One order for sources**, the list's: by section, unread ones first, then by the
-  time the row shows. Catch up goes through them in it.
+  time the row shows, or by name if the button over the list says so. Catch up
+  goes through them in it.
 - **A trial's end asks, and does nothing else.** The source stays until it's
   answered: Keep or Unsubscribe, the only words for it. It's asked after the
   posts, under the source's last one and on Catch up's last card, which has them

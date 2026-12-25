@@ -4,6 +4,7 @@ import { useEffect, useReducer } from 'preact/hooks'
 import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
 import { groupFeeds, surface } from '../core/order.ts'
+import { pref, setPref } from './prefs.ts'
 import type { Delta, Feed, OpBody, Section, Status, Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
@@ -67,10 +68,18 @@ export function onFeeds(f: (ids: Set<number>, remote: boolean) => void) {
   return () => { feedListeners.delete(f) }
 }
 
+export const byName = () => pref('order') === 'name'
+
+/** Puts the list in its other order: by name, or the newest first. */
+export function reorder() {
+  setPref('order', byName() ? '' : 'name')
+  adopt()
+}
+
 /** Sorts the list afresh. Called only when rows may move. */
 export function adopt() {
   state.pending.clear()
-  state.layout = groupFeeds([...state.feeds.values()], state.sections).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id), shown: g.shown }))
+  state.layout = groupFeeds([...state.feeds.values()], state.sections, byName()).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id), shown: g.shown }))
   changed()
   preload()
 }
@@ -88,7 +97,7 @@ function merge(d: Delta) {
     state.feeds.set(f.id, f)
     ids.add(f.id)
     windows.delete(f.id)
-    if (!old || (old.section ?? '') !== (f.section ?? '') || !!old.deletedAt !== !!f.deletedAt) sort = true
+    if (!old || (old.section ?? '') !== (f.section ?? '') || !!old.deletedAt !== !!f.deletedAt || (byName() && old.name !== f.name)) sort = true
     else if (d.remote && f.latestId > old.latestId) state.pending.add(f.id)
   }
   if (d.sections) { state.sections = d.sections; sort = true }
@@ -127,7 +136,7 @@ export async function act(op: OpBody, unread?: number): Promise<string> {
     const f = state.feeds.get(op.feed)
     if (f) state.feeds.set(f.id, foresee(f, mine))
     windows.delete(op.feed)
-    state.layout = state.layout.map(g => surface(g, op.feed, state.feeds))
+    state.layout = state.layout.map(g => surface(g, op.feed, state.feeds, byName()))
     changed()
   }
   if (op.type === 'save' || op.type === 'unsave') { state.saved = foreseeSaved(state.saved, [mine]); changed() }
