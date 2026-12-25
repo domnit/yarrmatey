@@ -165,6 +165,23 @@ describe('what the screen shows before the copy answers', () => {
   test('other sources are left alone', () => {
     expect(foresee(before, { op: { ...read, feed: 2 } })).toBe(before)
   })
+  test('a post reads as read at once, and can be put back at once', () => {
+    const f = { ...before, marker: 4, kept: [2], unread: 4 }
+    const gone = foresee(f, { op: { type: 'read', feed: 1, items: [2, 6], from: 4 } })
+    expect([2, 5, 6, 7].filter(id => isUnread(gone, id))).toEqual([5, 7])
+    expect(gone.unread).toBe(2)
+    expect(foresee(gone, { op: { type: 'read', feed: 1, items: [6], from: 4 } }).unread).toBe(2) // it was already
+    const back = foresee(gone, { op: { type: 'unread', feed: 1, item: 6 } })
+    expect([2, 5, 6, 7].filter(id => isUnread(back, id))).toEqual([5, 6, 7])
+    expect(back.unread).toBe(3)
+    // Moving the marker says what's unread, whatever was read before it.
+    const undone = foresee(gone, { op: { type: 'marker', feed: 1, marker: 4, prev: 2, kept: [2] }, unread: 4 })
+    expect([2, 5, 6, 7].filter(id => isUnread(undone, id))).toEqual([2, 5, 6, 7])
+    expect(undone.unread).toBe(4)
+    const seen = foresee(f, { op: { type: 'read', feed: 1, items: [6], from: 4 } })
+    expect(isUnread(foresee(seen, { op: { type: 'marker', feed: 1, marker: 4, prev: 2, kept: [2] }, unread: 4 }), 6)).toBe(true)
+  })
+
   test('saves', () => {
     const later = [{ op: { type: 'save', item: 7 } }, { op: { type: 'unsave', item: 3 } }] as Ahead[]
     expect([...foreseeSaved([3, 4], later)]).toEqual([4, 7])

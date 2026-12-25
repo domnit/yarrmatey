@@ -15,16 +15,17 @@ export function foresee(f: Feed, { op, unread }: Ahead): Feed {
   if (op.type === 'read') {
     // The marker stays: only the copy knows every post that was passed over.
     const n = op.items.filter(id => isUnread(f, id)).length
-    return n ? { ...f, unread: Math.max(0, f.unread - n), kept: f.kept?.filter(id => !op.items.includes(id)) } : f
+    return n ? { ...f, unread: Math.max(0, f.unread - n), kept: f.kept?.filter(id => !op.items.includes(id)), seen: [...(f.seen ?? []), ...op.items] } : f
   }
   if (op.type === 'unread') {
+    if (op.item > f.marker && f.seen?.includes(op.item)) return { ...f, unread: f.unread + 1, seen: f.seen.filter(id => id !== op.item) }
     const now = afterKeeping(f, op.item)
     return now ? { ...f, ...now, unread: f.unread + 1 } : f
   }
   if (op.type !== 'marker') return f
   const kept = keptUpTo(op.kept ?? f.kept ?? [], op.marker)
-  if (f.marker === op.marker && f.prevMarker === op.prev && String(f.kept ?? []) === String(kept)) return f // it's in, and this count is the real one
-  return { ...f, marker: op.marker, prevMarker: op.prev, kept, unread: op.marker >= f.latestId ? kept.length : unread ?? f.unread }
+  if (!f.seen && f.marker === op.marker && f.prevMarker === op.prev && String(f.kept ?? []) === String(kept)) return f // it's in, and this count is the real one
+  return { ...f, marker: op.marker, prevMarker: op.prev, kept, seen: undefined, unread: op.marker >= f.latestId ? kept.length : unread ?? f.unread }
 }
 
 export function foreseeSaved(ids: Iterable<number>, ahead: Ahead[]): Set<number> {
