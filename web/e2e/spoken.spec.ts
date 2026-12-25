@@ -160,6 +160,36 @@ test('it goes on from where it was cut off', async ({ page }) => {
   expect(await spoken(page)).toBe(2)
 })
 
+test('its button spins while there’s nothing to hear yet', async ({ page }) => {
+  await start(page, 'spoken')
+  await page.request.get('/test/cut') // only the first piece comes, until it's asked for the rest
+  const go: (() => void)[] = []
+  await page.route('**/api/spoken/*', async r => { await new Promise<void>(ok => go.push(ok)); await r.continue() })
+  const spins = page.locator('.listen .spin'), pause = essay(page, 1).getByRole('button', { name: 'Pause' })
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(spins).toHaveCount(2) // in its post and in the bar
+  await expect(pause).toHaveAttribute('aria-busy', 'true')
+  await pause.tap() // it can still be stopped
+  await expect(essay(page, 1).getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(spins).toHaveCount(0)
+  await essay(page, 1).getByRole('button', { name: 'Play' }).tap()
+  await expect(spins).toHaveCount(2)
+  go.shift()!()
+  await expect(spins).toHaveCount(0)
+  await expect(pause).toBeVisible()
+
+  // It's ahead of what's here.
+  await to(page, 9)
+  await expect(spins).toHaveCount(2)
+  await expect.poll(() => go.length, { timeout: 10000 }).toBe(1)
+  await expect(spins).toHaveCount(2)
+  go.shift()!()
+  await expect(spins).toHaveCount(0)
+  await expect.poll(() => at(page)).toBeGreaterThan(9.1)
+})
+
 test('listen later saves a post with its audio, which goes when the post does', async ({ page, context }) => {
   await start(page, 'spoken')
   await open(page, 'Essays')

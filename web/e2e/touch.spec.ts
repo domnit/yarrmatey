@@ -4,7 +4,7 @@ import { drag, finger, goBack, menu, open, row, start } from './help.ts'
 /** Everything that can be pressed and doesn't take a finger anywhere in the
  *  44 px around its middle. Links in a post are as big as their words. */
 const small = (page: Page, where: string) => page.evaluate(async where => {
-  await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})))
+  await Promise.all(document.getAnimations().filter(a => a.effect!.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))
   const out: string[] = []
   for (const e of document.querySelectorAll<HTMLElement>('button, select, input, a:not(.html a)')) {
     const target = e.closest('label') ?? e, b = target.getBoundingClientRect()

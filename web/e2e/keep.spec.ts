@@ -80,6 +80,21 @@ test.describe('something to listen to', () => {
     await start(page, 'talks')
   }
 
+  test('its button spins until it can be heard', async ({ page }) => {
+    await begin(page)
+    let go = () => {}
+    const held = new Promise<void>(ok => { go = ok })
+    await page.route('https://example.com/*.wav', async r => { await held; await r.fallback() })
+    const spins = page.locator('.listen .spin')
+    await open(page, 'Talks')
+    await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
+    await expect(spins).toHaveCount(2) // in its post and in the bar
+    go()
+    await expect(spins).toHaveCount(0)
+    await expect(talk(page, 2).getByRole('button', { name: 'Pause' })).toBeVisible()
+    await expect.poll(() => at(page, 2)).toBeGreaterThan(0)
+  })
+
   test('goes on after its post is closed, and its bar leads back to it', async ({ page }) => {
     await begin(page)
     await open(page, 'Talks')

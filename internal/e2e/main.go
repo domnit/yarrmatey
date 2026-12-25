@@ -295,13 +295,13 @@ func (w *world) Speak(ctx context.Context, post string, from int, out io.Writer)
 		if err := speak.Send(out, hum, rate, (2-n)*long*1100, says(n)); err != nil {
 			return err
 		}
-		if cut {
-			return speak.ErrVoice
-		}
 		select {
 		case <-time.After(700 * time.Millisecond):
 		case <-ctx.Done():
 			return ctx.Err()
+		}
+		if cut { // not at once, or the browser drops what it just got
+			return speak.ErrVoice
 		}
 	}
 	return nil

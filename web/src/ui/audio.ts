@@ -3,6 +3,7 @@ import { useEffect, useReducer } from 'preact/hooks'
 import { remembered } from '../core/places.ts'
 import type { Speech } from '../core/speech.ts'
 import { nameOf, type Item, type Saved } from '../core/types.ts'
+import { SETTLE } from './gestures.ts'
 import { showBar } from './parts.tsx'
 import { pref, setPref } from './prefs.ts'
 import { leave, speakable, speech } from './spoken.ts'
@@ -48,7 +49,12 @@ let el: HTMLAudioElement | undefined
 let said: Speech | undefined // when it's a post being read aloud
 let piece = -1 // the one of it that's in the player, if any is
 let address = ''
+let late = false // it had nothing to play, when last heard of
+let hitch: ReturnType<typeof setTimeout> | undefined
 let kept = 0 // where it was when that was last stored
+
+/** Whether it would play, but for what's still on its way. */
+export const coming = () => sound.playing && (said ? piece < 0 : late && el!.readyState < 3)
 
 function keep() {
   if (!sound.item || !sound.length) return
@@ -78,6 +84,9 @@ function player(): HTMLAudioElement {
   })
   on('seeked', () => { if (!said || piece >= 0) { sound.at = where(); keep(); tell() } })
   on('play', () => { sound.playing = true })
+  // Going to what's already here takes a moment too, which isn't worth showing.
+  on('waiting', () => { clearTimeout(hitch); hitch = setTimeout(() => { late = true; changed() }, SETTLE) })
+  on('playing', () => { clearTimeout(hitch); late = false })
   on('pause', () => { if (!a.ended) { sound.playing = false; keep() } })
   on('ended', () => {
     if (said) {
@@ -163,7 +172,10 @@ export function toggle(i: Item | Saved | null = sound.item) {
         changed()
       }
       if (s.pieces.length) s.more()
-    } else a.src = i.attachUrl!.replace(/^http:/, 'https:')
+    } else {
+      late = true
+      a.src = i.attachUrl!.replace(/^http:/, 'https:')
+    }
     if (navigator.mediaSession) {
       const art = i.thumbnail || state.feeds.get(i.feed)?.icon
       navigator.mediaSession.metadata = new MediaMetadata({ title: i.title || i.excerpt || '', artist: sourceOf(i), artwork: art ? [{ src: art }] : [] })
@@ -202,6 +214,7 @@ export function seek(to: number, i: Item | null = sound.item) {
 }
 
 function clear() {
+  clearTimeout(hitch)
   Object.assign(sound, { item: null, playing: false, at: 0, length: 0 })
   el!.pause()
   el!.removeAttribute('src')
