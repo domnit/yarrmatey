@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { hours } from './stats.ts'
-import { clock } from './format.ts'
+import { clock, minutes, textLength } from './format.ts'
 import { remembered } from './places.ts'
 
 const disk = new Map<string, string>()
@@ -35,4 +35,9 @@ test('times are added up by the hour of the day here', () => {
   const n = hours([[at(1, 8, 0), 2], [at(2, 8, 30), 1], [at(2, 23, 0), 4]])
   expect(n).toHaveLength(24)
   expect([n[8], n[23], n[0]]).toEqual([3, 4, 0])
+})
+
+test('how long a post takes', () => {
+  expect([0, 599, 600, 2000, 2200, 14000].map(minutes)).toEqual(['', '', '1 min', '1 min', '2 min', '10 min'])
+  expect(textLength('<p>One <a href="https://x.example/">two</a><sup data-note="1">1</sup> &amp;</p><aside data-note="1"><p>Not this</p></aside>')).toBe(9)
 })

@@ -105,6 +105,17 @@ for (const [name, use] of [
     await look("a source's settings")
     await closed()
 
+    await start(page, 'notes')
+    await open(page, 'Notes')
+    await page.locator('article', { hasText: 'Notes post 3' }).getByRole('button', { name: 'Note 1' }).tap()
+    await page.waitForTimeout(250)
+    await look('footnotes')
+    await closed()
+    await page.getByLabel('Add a source').tap()
+    await expect(page.locator('.linked button').first()).toBeVisible()
+    await look('Add a source')
+    await closed()
+
     await start(page, 'talks')
     await open(page, 'Talks')
     await page.getByRole('button', { name: 'Play' }).first().tap()

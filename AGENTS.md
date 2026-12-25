@@ -39,6 +39,9 @@ What the owner has asked for. Hold new work to it.
   opens as its own screen: back keeps it, lifting it away at its end removes it.
 - **Read means scrolled past.** Opening a source reads nothing, read posts turn
   grey, and any one can be put back. Catch up can mark a whole source read.
+- **A footnote opens under the line its number is on.** Its note is nowhere else.
+- **How long a post takes** is by Show more, and under a saved one's title.
+- **What sources link to** is only on Add a source, under everything.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
 - **One order for sources**, the list's: by section, unread ones first, then by the

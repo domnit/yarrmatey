@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import { SETTLE, reduced } from './gestures.ts'
 import { canShare, share } from './parts.tsx'
 import { pref } from './prefs.ts'
 
@@ -27,9 +28,62 @@ function play(a: HTMLAnchorElement) {
   f.focus({ preventScroll: true })
 }
 
+const notes = new WeakMap<Element, HTMLElement>()
+
+/** Makes the numbers of the footnotes that internal/clean/notes.go found into
+ *  buttons. The notes stay out of the page until they're asked for. */
+function footnotes(t: DocumentFragment) {
+  const all = new Map<string, HTMLElement>()
+  for (const note of t.querySelectorAll<HTMLElement>('aside[data-note]')) {
+    note.remove()
+    all.set(note.dataset.note!, note)
+  }
+  for (const sup of [t, ...all.values()].flatMap(x => [...x.querySelectorAll<HTMLElement>('sup[data-note]')])) {
+    const note = all.get(sup.dataset.note!)
+    if (!note) continue // too long a post was cut before it
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'mark'
+    b.textContent = sup.textContent
+    b.ariaLabel = 'Note ' + sup.textContent
+    b.ariaExpanded = 'false'
+    notes.set(b, note)
+    sup.replaceWith(b)
+  }
+}
+
+/** Opens a note under the line its number is on, or puts it away. */
+function unfold(b: HTMLElement) {
+  const open = b.ariaExpanded !== 'true'
+  let fold = b.nextElementSibling as HTMLElement | null
+  if (!fold?.matches('.fold')) {
+    fold = document.createElement('div')
+    fold.className = 'fold'
+    const says = document.createElement('div')
+    says.append(...notes.get(b)!.cloneNode(true).childNodes)
+    // A copy's numbers need their notes too.
+    const from = notes.get(b)!.querySelectorAll('.mark')
+    says.querySelectorAll('.mark').forEach((x, i) => notes.set(x, notes.get(from[i])!))
+    fold.append(says)
+    b.after(fold)
+  }
+  const el = fold, was = el.getAnimations().length ? el.offsetHeight : open ? 0 : el.offsetHeight // it can turn back on the way
+  for (const a of el.getAnimations()) a.cancel()
+  b.ariaExpanded = String(open)
+  const done = () => { if (!open) el.remove() }
+  if (reduced.matches) return done()
+  const to = open ? el.offsetHeight : 0
+  el.animate([{ height: was + 'px', opacity: was ? 1 : 0 }, { height: to + 'px', opacity: open ? 1 : 0 }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = done
+}
+
 /** Shares a tapped link, if that's what tapping a title does. Asking for a new
  *  tab or window still gets one, and only web addresses can be shared. */
 function tapped(e: MouseEvent) {
+  const note = (e.target as Element).closest<HTMLElement>('.mark')
+  if (note) {
+    e.preventDefault()
+    return unfold(note)
+  }
   const a = (e.target as Element).closest('a')
   if (a?.matches('.video') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
     e.preventDefault()
@@ -69,6 +123,7 @@ export function Html({ html, class: c }: { html: string; class?: string }) {
       table.replaceWith(box)
       box.append(table)
     }
+    footnotes(t.content)
     ref.current!.replaceChildren(t.content)
   }, [html])
   return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} />

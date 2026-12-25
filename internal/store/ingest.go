@@ -304,6 +304,11 @@ func (s *Store) Reclean() error {
 					if _, err := t.Exec(`UPDATE `+table+` SET html=?, excerpt=?, cleaner=?, rev=? WHERE `+key+`=?`, c.HTML, c.Excerpt, clean.Version, t.rev(), r.id); err != nil {
 						return err
 					}
+					if table == "items" {
+						if _, err := t.Exec(`UPDATE items SET text_len=? WHERE id=?`, c.TextLen, r.id); err != nil {
+							return err
+						}
+					}
 				}
 				return nil
 			})

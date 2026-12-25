@@ -446,3 +446,12 @@ test('stats are asked for, and the last ones are kept for when there is no conne
   await e.freshStats()
   expect(await e.stats()).toMatchObject({ days: 30 })
 })
+
+test('what sources link to is kept too', async () => {
+  const e = await make()
+  expect(await e.linked()).toBeNull()
+  await e.freshLinked()
+  server.mode = 'offline'
+  expect(await e.freshLinked()).toEqual({ error: 'offline' })
+  expect(await e.linked()).toEqual([{ site: 'blog.example', feeds: [1], posts: 2 }])
+})

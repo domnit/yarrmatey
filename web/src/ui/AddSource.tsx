@@ -1,9 +1,37 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ago, errorText } from '../core/format.ts'
-import type { Candidate } from '../core/types.ts'
+import { nameOf, type Candidate, type Linked } from '../core/types.ts'
 import { back } from './nav.ts'
-import { Header, newSection, showBar } from './parts.tsx'
+import { Header, Icon, newSection, showBar } from './parts.tsx'
 import { engine, useStore } from './store.ts'
+
+/** Sites the sources link to. It's the last list there was, so that nothing
+ *  moves under a finger, and the next time there's a newer one. */
+function LinkedTo({ pick }: { pick: (site: string) => void }) {
+  const s = useStore()
+  const [sites, set] = useState<Linked[]>([])
+  useEffect(() => {
+    let live = true
+    void engine.linked().then(async was => {
+      if (live && was) set(was)
+      const now = await engine.freshLinked()
+      if (live && !was?.length && !('error' in now)) set(now)
+    }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (!sites.length) return null
+  return (
+    <section class="linked">
+      <h2>Your sources link to</h2>
+      <ul>{sites.slice(0, 8).map(x => (
+        <li key={x.site}><button type="button" onClick={() => pick(x.site)}>
+          <span><span class="name">{x.site}</span><small>{x.feeds.flatMap(id => { const f = s.feeds.get(id); return f && !f.deletedAt ? [nameOf(f)] : [] }).join(', ')}</small></span>
+          <span class="n">{x.posts}</span><Icon name="plus" />
+        </button></li>
+      ))}</ul>
+    </section>
+  )
+}
 
 export function AddSource({ address = '', section: initial = '' }: { address?: string; section?: string }) {
   const s = useStore()
@@ -17,11 +45,10 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
   // A shared address only fills the box. Nothing is fetched until you tap.
   useEffect(() => { if (!address) input.current?.focus({ preventScroll: true }) }, [])
 
-  const look = async (e: Event) => {
-    e.preventDefault()
-    if (!url.trim() || busy) return
+  const find = async (address: string) => {
+    if (!address || busy) return
     setBusy('Looking for feeds…'); setError(''); setFound(null); setPicked(0)
-    const r = await engine.preview(url.trim()).catch(() => ({ error: 'internal' }))
+    const r = await engine.preview(address).catch(() => ({ error: 'internal' }))
     setBusy('')
     if (r.error !== undefined) setError(errorText(r.error))
     else setFound((r as { feeds: Candidate[] }).feeds)
@@ -39,7 +66,7 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
     <div class="screen">
       <Header title="Add a source" />
       <div class="scroll form">
-        <form onSubmit={look}>
+        <form onSubmit={e => { e.preventDefault(); void find(url.trim()) }}>
           <label for="address">Feed or site address</label>
           <input id="address" ref={input} type="text" inputMode="url" autocomplete="off" autocapitalize="off" spellcheck={false} placeholder="example.com" value={url}
             onInput={e => { setUrl(e.currentTarget.value); setFound(null); setError('') }} />
@@ -47,6 +74,7 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
         </form>
         <p role="status">{busy}</p>
         {error && <p class="error" role="alert">{error}</p>}
+        {!found && !busy && !url.trim() && <LinkedTo pick={site => { setUrl(site); void find(site) }} />}
         {found && found.length > 1 && (
           <fieldset>
             <legend>This site has {found.length} feeds</legend>

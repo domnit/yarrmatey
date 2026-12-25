@@ -393,3 +393,10 @@ func TestUpdate(t *testing.T) {
 		t.Error("another site can start an update")
 	}
 }
+
+func TestLinked(t *testing.T) {
+	e := setup(t)
+	if r := e.do("GET", "/api/linked", ""); r.Code != 200 || strings.TrimSpace(r.Body.String()) != `[]` {
+		t.Errorf("%d %s", r.Code, r.Body)
+	}
+}

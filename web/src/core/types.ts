@@ -89,6 +89,9 @@ export interface Window { items: Item[]; hasOlder: boolean; hasNewer: boolean }
  *  something was opened in them. */
 export interface Stats { days: number; first: number; feeds: { id: number; visits: number; opened: number; skipped: number; saved: number; new: number }[]; times: [number, number][] }
 
+/** A site the sources link to that isn't one of them. */
+export interface Linked { site: string; feeds: number[]; posts: number }
+
 export interface Candidate { url: string; title: string; site: string; items: { title: string; excerpt: string; published: number }[] }
 
 export const nameOf = (f: Feed) => f.name || f.title || 'Untitled source'

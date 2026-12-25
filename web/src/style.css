@@ -231,6 +231,8 @@ section { background: var(--bg); }
 .body > * + * { margin-top: 10px; }
 @keyframes appear { from { opacity: 0; } }
 .swipe:not(.open) .clip { max-height: 50svh; overflow: hidden; }
+.clip:first-child { padding-top: 16px; margin-top: -16px; } /* room to press a number on its first line */
+.swipe:not(.open) .clip:first-child { max-height: calc(50svh + 16px); }
 .clip.cut { mask-image: linear-gradient(black calc(100% - 56px), transparent); }
 .ends { flex: 0 0 100%; display: flex; justify-content: space-between; padding-right: 16px; margin-bottom: -10px; }
 .ends button { display: flex; align-items: center; gap: 4px; color: var(--quiet); font-size: var(--label); }
@@ -252,6 +254,18 @@ section { background: var(--bg); }
 a.video::before, a.video::after { content: ''; position: absolute; inset: 0; margin: auto; }
 a.video::before { width: 64px; height: 48px; border-radius: var(--corner); background: var(--patch); }
 a.video::after { width: 18px; height: 20px; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.html sup, .html sub { font-size: .72em; line-height: 0; }
+/* A number, and its note: a float as wide as the text goes under the line it's
+   on, which stays as it is. */
+.mark { position: relative; display: inline-block; min-width: 0; min-height: 0; padding: 0 3px; border-radius: var(--corner); color: var(--link); font-size: .72em; font-weight: 700; font-style: normal; line-height: 1.4; text-align: center; top: -.5em; }
+.mark::after { content: ''; position: absolute; inset: -15px -17px; }
+.mark[aria-expanded=true] { background: var(--ink); color: var(--bg); }
+.html a { position: relative; z-index: 1; } /* over the space around a number */
+.fold { float: left; clear: both; width: 100%; overflow: hidden; font-weight: 400; font-style: normal; color: var(--ink); line-height: 1.45; text-align: left; }
+.fold > div { margin: 6px 0 10px; padding: 10px 14px; border-radius: var(--corner); background: var(--press); font-size: .9em; }
+.fold > div > * + * { margin-top: .6em; }
+.html :is(p, li, dd, td, th, blockquote, figcaption, h1, h2, h3, h4, h5, h6):has(.fold)::after { content: ''; display: block; clear: both; }
+.swipe:not(.open) .clip:has(.fold) { max-height: none; }
 .html pre, .wide { overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
 .html pre { padding: 12px; background: var(--press); font-size: .875em; overflow-wrap: normal; }
 .html code { font-family: ui-monospace, monospace; font-size: .9em; }
@@ -368,6 +382,12 @@ kbd { font: inherit; color: var(--quiet); white-space: pre; }
 .list select { width: auto; max-width: 45%; }
 .list input[type=file] { max-width: 52%; font-size: var(--small); }
 ::file-selector-button { font: inherit; color: inherit; background: none; border: 1px solid var(--quiet); border-radius: var(--corner); padding: 7px 10px; margin-right: 8px; }
+.linked ul { margin: 8px -16px 0; border-top: 1px solid var(--line); }
+.linked button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 16px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.linked button > :first-child { flex: 1; min-width: 0; display: grid; }
+.linked button span span, .linked small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.linked :is(small, .n) { color: var(--quiet); font-size: var(--small); }
+.linked svg { flex: none; width: 20px; height: 20px; color: var(--quiet); }
 .stats h2 { margin: 28px 0 4px; }
 .stats dl { display: flex; gap: 32px; }
 .stats dt { color: var(--quiet); font-size: var(--small); }

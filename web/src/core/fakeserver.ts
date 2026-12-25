@@ -62,6 +62,7 @@ export class FakeServer {
       this.touch(f.id)
       return json({ ok: true })
     }
+    if (u.pathname === '/api/linked') return json([{ site: 'blog.example', feeds: [1], posts: 2 }])
     if (u.pathname === '/api/stats') return json({ days: 30, first: 0, feeds: [], times: [] })
     if (u.pathname === '/api/refresh') return new Response('{"feed":1,"changed":true}\n{"done":true}\n')
     if (u.pathname === '/api/sync' && u.searchParams.has('feed')) {
