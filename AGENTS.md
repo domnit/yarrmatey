@@ -49,6 +49,11 @@ What the owner has asked for. Hold new work to it.
 - **Oldest first**, in sources and in Catch up.
 - **One order for sources**, the list's: by section, unread ones first, then by the
   time the row shows. Catch up goes through them in it.
+- **A trial's end asks, and does nothing else.** The source stays until it's
+  answered: Keep or Unsubscribe, the only words for it. It's asked after the
+  posts, under the source's last one and on Catch up's last card, which has them
+  all. There, right puts it off until tomorrow, left skips it as on any card, and
+  no swipe answers. The row says "Keep?" until then, among the unread ones.
 - **Dense lists.** One line a source, unread ones showing, the rest folded.
 - **Leave the browser what it does well**, such as its menu on a held picture.
 - **Everything starts from the list.** On a phone, Catch up and Read later are

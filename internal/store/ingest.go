@@ -27,10 +27,17 @@ const (
 	startUnread = 3
 	eraseAfter  = 7 * 24 * time.Hour
 	maxWait     = 24 * time.Hour
+	maxTrial    = 365 // days
 )
 
-// Subscribe adds a source, or brings back one that was removed.
-func (s *Store) Subscribe(addr, title, section string) (id int64, err error) {
+// Subscribe adds a source, or brings back one that was removed. With days, it's
+// on trial for that long.
+func (s *Store) Subscribe(addr, title, section string, days int) (id int64, err error) {
+	var from, until int64
+	if days > 0 {
+		from = s.Now().Unix()
+		until = from + int64(min(days, maxTrial))*24*3600
+	}
 	err = s.write(func(t *tx) error {
 		var deleted int64
 		err := t.QueryRow(`SELECT id, deleted_at FROM feeds WHERE url = ? AND erased = 0`, addr).Scan(&id, &deleted)
@@ -38,7 +45,7 @@ func (s *Store) Subscribe(addr, title, section string) (id int64, err error) {
 			if deleted == 0 {
 				return ErrExists
 			}
-			_, err = t.Exec(`UPDATE feeds SET deleted_at = 0, gone = 0, rev = ? WHERE id = ?`, t.rev(), id)
+			_, err = t.Exec(`UPDATE feeds SET deleted_at = 0, gone = 0, trial_from = ?, trial_until = ?, trial_later = 0, rev = ? WHERE id = ?`, from, until, t.rev(), id)
 			return err
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
@@ -47,8 +54,8 @@ func (s *Store) Subscribe(addr, title, section string) (id int64, err error) {
 		if !sectionExists(t, section) {
 			section = ""
 		}
-		return t.QueryRow(`INSERT INTO feeds (url, title, section, cleaner, rev) VALUES (?, ?, ?, ?, ?) RETURNING id`,
-			addr, clean.Text(title, clean.MaxText), section, clean.Version, t.rev()).Scan(&id)
+		return t.QueryRow(`INSERT INTO feeds (url, title, section, cleaner, trial_from, trial_until, rev) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			addr, clean.Text(title, clean.MaxText), section, clean.Version, from, until, t.rev()).Scan(&id)
 	})
 	return
 }
@@ -246,7 +253,7 @@ func (s *Store) Housekeep() error {
 				}
 			}
 			if _, err := t.Exec(`UPDATE feeds SET erased=1, url='', old_url='', site='', title='', name='', icon=NULL, etag='', last_modified='', validator_host='',
-				body_hash='', moved_to='', error='', section='', rev=? WHERE id=?`, t.rev(), id); err != nil {
+				body_hash='', moved_to='', error='', section='', trial_from=0, trial_until=0, trial_later=0, rev=? WHERE id=?`, t.rev(), id); err != nil {
 				return err
 			}
 		}
@@ -502,6 +509,15 @@ type Op struct {
 	Action    string   `json:"action"`
 	Screen    string   `json:"screen"`
 	Event     string   `json:"event"`
+	Trial     *Trial   `json:"trial"` // none keeps the source
+}
+
+// Trial is a source being tried, in seconds. Nothing happens when it ends, but
+// that the app asks whether to keep it.
+type Trial struct {
+	From  int64 `json:"from"`
+	Until int64 `json:"until"`
+	Later int64 `json:"later,omitempty"` // when to ask again
 }
 
 // Apply makes one change. A repeated id is a success that does nothing.
@@ -589,6 +605,12 @@ func applyOp(t *tx, op Op) (err error) {
 			op.Section = ""
 		}
 		return feed(`section = ?`, op.Section)
+	case "trial":
+		var v Trial
+		if op.Trial != nil && op.Trial.Until > 0 {
+			v = *op.Trial
+		}
+		return feed(`trial_from = ?, trial_until = ?, trial_later = ?`, max(v.From, 0), v.Until, max(v.Later, 0))
 	case "restore":
 		return feed(`deleted_at = 0`)
 	case "section":
@@ -620,8 +642,13 @@ func applyOp(t *tx, op Op) (err error) {
 		default:
 			return ErrInvalid
 		}
-		if _, err := t.Exec(`INSERT OR IGNORE INTO events VALUES (?,?,?,?,?)`, op.ID, op.Feed, op.Action, op.Screen, op.At); err != nil || op.Screen != "catchup" {
+		if _, err := t.Exec(`INSERT OR IGNORE INTO events VALUES (?,?,?,?,?)`, op.ID, op.Feed, op.Action, op.Screen, op.At); err != nil {
 			return err
+		}
+		// Older apps show how Catch up went, and a trial shows what came of it.
+		var trial bool
+		if t.QueryRow(`SELECT trial_until > 0 FROM feeds WHERE id = ?`, op.Feed).Scan(&trial); !trial && op.Screen != "catchup" {
+			return nil
 		}
 		return feed(`id = id`)
 	case "event_undo":

@@ -172,6 +172,7 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .unread .name, .unread .post h3 { font-weight: 700; }
 .muted .name { color: var(--quiet); }
 .count { flex: none; min-width: 1.5em; text-align: right; color: var(--accent); font-weight: 700; font-size: var(--label); font-variant-numeric: tabular-nums; }
+.keep { flex: none; font-size: var(--small); font-weight: 700; }
 .muted .count { color: var(--quiet); font-weight: 400; }
 .warn { flex: none; width: 1.15em; height: 1.15em; border: 1.5px solid var(--danger); border-radius: 50%; color: var(--danger); font-size: var(--tiny); line-height: 1.05em; text-align: center; font-weight: 700; }
 .site { flex: none; width: 24px; height: 24px; border-radius: var(--tile); }
@@ -306,6 +307,20 @@ video { width: 100%; }
 .choices button:active { background: var(--press); }
 .stack:has(.front[data-armed=right]) .choices [data-to=right],
 .stack:has(.front[data-armed=left]) .choices [data-to=left] { background: var(--bar); border-color: var(--bar); color: var(--on-bar); }
+/* A trial that's over. The answer takes as much room as the question. */
+.card li { border-top: 1px solid var(--line); }
+.ask { padding: 0 16px 14px; }
+.ask .main { width: 100%; padding: 8px 0; }
+.ask .main:disabled { opacity: 1; }
+.about { flex: 1; min-width: 0; display: grid; }
+.about small { color: var(--quiet); font-size: var(--small); }
+.answered :is(.name, strong) { color: var(--quiet); }
+.answers { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.answers span { flex: 1; color: var(--quiet); font-size: var(--label); }
+.answers span:empty { display: none; }
+.answers button:not(.link) { flex: 1; border: 1px solid var(--quiet); border-radius: var(--corner); text-align: center; }
+.feed > .ask { padding: 24px 16px 0; }
+.feed > .ask .answers { margin-top: 12px; }
 .end h2 { padding: 8px 16px; font-size: var(--label); color: var(--quiet); }
 .end li { border-top: 1px solid var(--line); }
 .end .main { width: 100%; padding-right: 16px; }
@@ -361,7 +376,7 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 @starting-style { .ring button { transform: scale(.4); opacity: 0; } }
 @media (pointer: coarse) { .post, .headlines, #sources { -webkit-user-select: none; user-select: none; } }
 
-input[type=text], select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
+input:is([type=text], [type=number], [type=date]), select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
 .form { padding: 16px 16px 0; }
 .form > * + *, .form form > * + * { margin-top: 12px; }
 .form > label, .form form label { display: block; font-size: var(--label); color: var(--quiet); }
@@ -379,7 +394,7 @@ kbd { font: inherit; color: var(--quiet); white-space: pre; }
 .keys dl div { display: flex; gap: 16px; padding: 5px 0; font-size: var(--text); }
 .keys dt { flex: none; width: 92px; font-weight: 700; white-space: pre; }
 .keys dd { margin: 0; color: var(--quiet); }
-.list select { width: auto; max-width: 45%; }
+.list :is(select, [type=date]) { width: auto; max-width: 45%; }
 .list input[type=file] { max-width: 52%; font-size: var(--small); }
 ::file-selector-button { font: inherit; color: inherit; background: none; border: 1px solid var(--quiet); border-radius: var(--corner); padding: 7px 10px; margin-right: 8px; }
 .linked ul { margin: 8px -16px 0; border-top: 1px solid var(--line); }
@@ -404,6 +419,10 @@ kbd { font: inherit; color: var(--quiet); white-space: pre; }
 .day small { position: absolute; top: calc(100% + 4px); left: 0; white-space: nowrap; }
 fieldset { border: 0; padding: 0; }
 .choice { display: flex !important; align-items: center; gap: 10px; min-height: 48px; color: var(--ink) !important; font-size: 1rem !important; }
+.try { display: flex; align-items: center; gap: 10px; }
+.try label { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.try input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+.try input[type=number] { width: 5em; }
 .preview li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .note { color: var(--quiet); font-size: var(--label); }
 .error { color: var(--danger); }
@@ -463,6 +482,7 @@ fieldset { border: 0; padding: 0; }
   .pane .newline span { position: absolute; right: calc(100% - var(--left) + 20px); }
   .nextup { display: flex; align-items: center; gap: 10px; width: calc(100% - var(--left) - var(--right) + 24px); margin: 14px 0 0 calc(var(--left) - 12px); padding: 0 12px; border-radius: var(--corner); }
   .nextup .site { width: 20px; height: 20px; font-size: var(--tiny); }
+  .pane .feed > .ask { padding: 24px var(--right) 14px var(--left); }
   .pane .form { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); align-content: start; padding-inline: 0; }
   .pane .form > * { grid-column: 2; }
   .pane .form > button { justify-self: start; }
@@ -525,7 +545,7 @@ fieldset { border: 0; padding: 0; }
   .side .section .main:last-child .go { padding-right: 0; }
   .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
   .side :is(.row:hover, .row:has(:focus-visible), .held) .tools, .side .section:is(:hover, :has(:focus-visible)) :is(.go, .icon) { opacity: 1; }
-  .side .scroll:not(.choosing) :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
+  .side .scroll:not(.choosing) :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .keep, .count) { visibility: hidden; }
 
   .pane .bar .icon:first-child { margin-right: 12px; }
   .icon:hover { background: var(--here); color: var(--ink); }
@@ -536,7 +556,7 @@ fieldset { border: 0; padding: 0; }
   .pane .ends button { min-height: 32px; }
   .pane .ends button:hover { color: var(--ink); }
   .acts > div { top: 8px; padding-top: 10px; }
-  .nextup:hover, .choices button:hover, .headlines button:hover, .sheet button:hover { background: var(--press); }
+  .nextup:hover, .choices button:hover, .answers button:not(.link):hover, .ask .main:hover, .headlines button:hover, .sheet button:hover { background: var(--press); }
 
   .sheet { font-size: var(--label); }
   .sheet button { min-height: 32px; padding: 0 14px; }

@@ -170,6 +170,7 @@ export class Engine {
         return edit(op.feed, f => { f.section = known ? op.section : '' })
       }
       case 'unsubscribe': return edit(op.feed, f => { f.deletedAt = Math.floor(op.at / 1000) })
+      case 'trial': return edit(op.feed, f => { if (op.trial) f.trial = op.trial; else delete f.trial })
       case 'restore': return edit(op.feed, f => { f.deletedAt = 0 })
       case 'section': {
         const old = (await done(s('sections').get(op.section))) as Section | undefined
@@ -497,9 +498,9 @@ export class Engine {
 
   preview = (url: string) => this.ask<{ feeds: Candidate[]; error?: undefined }>('/api/feeds/preview', { method: 'POST', body: JSON.stringify({ url }) })
 
-  async subscribe(url: string, title: string, section: string): Promise<{ id: number; error?: undefined } | { error: string }> {
+  async subscribe(url: string, title: string, section: string, days = 0): Promise<{ id: number; error?: undefined } | { error: string }> {
     await this.flush() // the section may be new too
-    const r = await this.ask<{ id: number; error?: undefined }>('/api/feeds', { method: 'POST', body: JSON.stringify({ url, title, section }) })
+    const r = await this.ask<{ id: number; error?: undefined }>('/api/feeds', { method: 'POST', body: JSON.stringify({ url, title, section, days }) })
     if (r.error === undefined) {
       await this.sync()
       void this.refresh('manual', r.id)

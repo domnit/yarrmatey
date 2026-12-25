@@ -14,6 +14,7 @@ export class FakeServer {
   seen = new Set<string>()
   mode: 'ok' | 'offline' | 'redirect' | 'drop-reply' | 'old' = 'ok'
   requests: string[] = []
+  bodies: any[] = [] // of new subscriptions
   page = 7
   afterPage: (() => Promise<void>) | undefined // runs once a page has been made but not delivered
 
@@ -38,6 +39,7 @@ export class FakeServer {
     const f = this.feeds.get(op.feed)
     if (op.type === 'marker' && f && op.at >= f.markerAt) { f.marker = op.marker; f.prevMarker = op.prev; f.kept = (op.kept ?? f.kept ?? []).filter((i: number) => i <= op.marker); f.markerAt = op.at; this.touch(op.feed) }
     if (op.type === 'mute' && f) { f.muted = op.on; this.touch(op.feed) }
+    if (op.type === 'trial' && f) { if (op.trial) f.trial = op.trial; else delete f.trial; this.touch(op.feed) }
     if (op.type === 'move' && f) { f.section = this.sections.has(op.section) ? op.section : ''; this.touch(op.feed) }
     if (op.type === 'section') this.sections.set(op.section, { id: op.section, name: op.name, position: op.position ?? 0, collapsed: !!op.collapsed, rev: ++this.rev })
     if (op.type === 'unsave' && this.saved.has(op.item)) Object.assign(this.saved.get(op.item)!, { removedAt: op.at, rev: ++this.rev })
@@ -62,6 +64,7 @@ export class FakeServer {
       this.touch(f.id)
       return json({ ok: true })
     }
+    if (u.pathname === '/api/feeds') { this.bodies.push(JSON.parse(init.body as string)); return json({ id: 1 }) }
     if (u.pathname === '/api/linked') return json([{ site: 'blog.example', feeds: [1], posts: 2 }])
     if (u.pathname === '/api/stats') return json({ days: 30, first: 0, feeds: [], times: [] })
     if (u.pathname === '/api/refresh') return new Response('{"feed":1,"changed":true}\n{"done":true}\n')

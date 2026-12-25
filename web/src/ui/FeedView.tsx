@@ -2,17 +2,19 @@ import { Fragment } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { errorText } from '../core/format.ts'
 import { nextSource } from '../core/order.ts'
+import { answer, asking } from '../core/trial.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
 import { postKeys, useCurrent } from './current.ts'
 import { feedMenu, nextFeed, settings } from './feedactions.tsx'
 import { atEnd, useLift, useSwipe } from './gestures.ts'
 import { useKeys } from './keys.ts'
-import { Header, Hint, IconButton, itemChoices, itemMenu, save, SiteIcon, type MenuItem } from './parts.tsx'
+import { Header, Hint, IconButton, itemChoices, itemMenu, save, SiteIcon, takeBack, type MenuItem } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
+import { Ask, unanswer } from './Trial.tsx'
 import { useWide } from './wide.ts'
 
 const REST = 1000 // ms at the end before what shows there is read
@@ -32,6 +34,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const [newer, setNewer] = useState(false)
   const [fresh, setFresh] = useState(0)
   const from = useRef(feed?.marker ?? 0).current // everything after this is new
+  const asked = useRef(feed && asking(feed) ? feed.trial : undefined).current // it stays once answered, for Undo
   const limit = useRef(feed?.latestId ?? 0) // items past this wait behind the "new" button
   const busy = useRef({ older: false, newer: false })
   const hold = useRef<{ height: number; top: number } | null>(null)
@@ -241,6 +244,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     j: () => step(1), k: () => step(-1), m: () => screen.current!.querySelector<HTMLElement>('.bar h1 + .icon')!.click(),
     Enter: () => article(cur)?.querySelector<HTMLElement>('.more')?.click(),
     s: !!item && (() => save(item, 'feed')), u: !!item && (() => turn(item).run()),
+    undo: !!asked && (() => { if (!takeBack() && feed && answer(feed)) unanswer(id, asked) }),
   }))
   const actions = useRef({
     read: (item: Item) => {
@@ -274,6 +278,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
               desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
+        {asked && items && !newer && <Ask feed={feed} was={asked} inside />}
         {next && <button type="button" class="nextup" onClick={() => nextFeed(1)}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
       </div>
       {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}

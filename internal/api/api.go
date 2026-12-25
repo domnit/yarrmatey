@@ -270,7 +270,10 @@ func (s *server) preview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) subscribe(w http.ResponseWriter, r *http.Request) {
-	var in struct{ URL, Title, Section string }
+	var in struct {
+		URL, Title, Section string
+		Days                int // to try it for, or 0 for good
+	}
 	if !read(w, r, &in) {
 		return
 	}
@@ -279,7 +282,7 @@ func (s *server) subscribe(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "blocked")
 		return
 	}
-	id, err := s.Store.Subscribe(u.String(), in.Title, in.Section)
+	id, err := s.Store.Subscribe(u.String(), in.Title, in.Section, in.Days)
 	if errors.Is(err, store.ErrExists) {
 		reply(w, r, http.StatusConflict, map[string]any{"error": "exists", "id": id})
 		return

@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { catchUpOrder } from '../core/order.ts'
 import { ago } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
-import { nameOf, type Feed, type Item } from '../core/types.ts'
+import { asking, due, toAsk, tomorrow } from '../core/trial.ts'
+import { nameOf, type Feed, type Item, type Trial } from '../core/types.ts'
 import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { UNDO } from './KeyList.tsx'
@@ -13,13 +14,19 @@ import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
+import { TrialCard, unanswer, type Asked } from './Trial.tsx'
 
+const TRIALS = 0 // stands in a deck for the card with the trials that are over
+
+/** On that card: an answer, or the card put off or skipped. */
+interface Reply { id: typeof TRIALS; at: number; kind: 'answered' | 'later' | 'skipped'; to?: Side; asked: Asked }
 interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
 interface Deck {
   ids: number[]
   at: number
   browse: boolean
-  choices: Choice[]
+  choices: (Choice | Reply)[]
+  asked: Asked // what's on the card with the trials
   gone: number[] // places in ids whose cards are still leaving the display
 }
 
@@ -27,19 +34,26 @@ function deal(section?: string): Deck {
   let ids = catchUpOrder(state.layout, state.feeds, section)
   const browse = !ids.length && section !== undefined
   if (browse) ids = catchUpOrder(state.layout, state.feeds, section, true)
-  return { ids, at: 0, browse, choices: [], gone: [] }
+  // Last, so that it's asked once everything else is read. A section has none.
+  const asked: Asked = section === undefined ? toAsk(state.layout, state.feeds).map(id => [id, state.feeds.get(id)!.trial!]) : []
+  if (asked.length) ids.push(TRIALS)
+  return { ids, at: 0, browse, choices: [], gone: [], asked }
 }
 
 /** Deals again before anything is decided. The card being looked at stays. */
 function dealAgain(d: Deck, section?: string): Deck {
   const deck = deal(section), front = d.ids[d.at], f = state.feeds.get(front)
+  if (front === TRIALS && stillAsking(d)) return { ...deck, ids: [front, ...deck.ids.filter(id => id !== front)], asked: d.asked }
   if (!f || f.deletedAt || deck.browse !== d.browse || !(d.browse || f.unread)) return deck
   return { ...deck, ids: [front, ...deck.ids.filter(id => id !== front)] }
 }
 
+const stillAsking = (d: Deck) => d.asked.some(([id]) => due(state.feeds.get(id)))
+
 /** The next place in the deck, past any source handled somewhere else meanwhile. */
 function following(d: Deck, at: number): number {
   for (at++; at < d.ids.length; at++) {
+    if (d.ids[at] === TRIALS && stillAsking(d)) break
     const f = state.feeds.get(d.ids[at])
     if (f && (d.browse || f.unread)) break
   }
@@ -103,10 +117,12 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   useEffect(() => { if (shown && !deck.choices.length && !reading.current) setDeck(d => dealAgain(d, section)) }, [shown, s.layout])
 
   const feed = s.feeds.get(deck.ids[deck.at])
+  const trials = deck.ids[deck.at] === TRIALS
+  const unanswered = deck.asked.filter(([id]) => { const f = s.feeds.get(id); return f && asking(f) })
   const behind = following(deck, deck.at)
   useEffect(() => setCard(section === undefined ? 'all' : 'section', feed?.id ?? 0), [feed?.id])
 
-  const next = (c: Choice, speed = 0) => {
+  const next = (c: Choice | Reply, speed = 0) => {
     showBar(null) // its Undo would be for something before this
     const el = cards.get(c.at)
     const leaves = c.to && el && !reduced.matches
@@ -116,6 +132,11 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   }
   const opened = () => (kept.visited?.at === deck.at ? kept.visited.event : undefined)
   const choose = (kind: Choice['kind'], to: Side, speed?: number) => {
+    if (trials) {
+      const later = to === 'right'
+      if (later) for (const [id] of unanswered) void act({ type: 'trial', feed: id, trial: { ...s.feeds.get(id)!.trial!, later: tomorrow() } })
+      return next({ id: TRIALS, at: deck.at, kind: later ? 'later' : 'skipped', to, asked: later ? unanswered : [] }, speed)
+    }
     if (!feed) return
     const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, ...reach(feed) }
     if (!deck.browse) {
@@ -140,13 +161,19 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   const undo = () => {
     const c = deck.choices.at(-1)
     if (!c) return
-    if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
+    if ('asked' in c) {
+      // One that was put off may have been answered somewhere else since.
+      for (const [id, was] of c.asked) if (c.kind === 'answered' || state.feeds.get(id)?.trial) unanswer(id, was)
+    } else if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
     showBar(null)
     kept.visited = undefined
-    void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
+    if ('event' in c) void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
     if (c.to) returning.current = { at: c.at, side: c.to }
     setDeck(d => ({ ...d, at: c.at, choices: d.choices.slice(0, -1), gone: d.gone.filter(x => x !== c.at) }))
   }
+  const replied = (id: number, was: Trial) => setDeck(d => ({ ...d, choices: [...d.choices, { id: TRIALS, at: d.at, kind: 'answered', asked: [[id, was]] }] }))
+  /** Taken back beside its name, so it's no longer there for Undo above. */
+  const unreplied = (id: number) => setDeck(d => ({ ...d, choices: d.choices.filter(c => !('asked' in c && c.kind === 'answered' && c.asked[0][0] === id)) }))
   useLayoutEffect(() => {
     const r = returning.current, el = r && cards.get(r.at)
     returning.current = null
@@ -156,7 +183,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   // The card may still be on its way back when a finger lands where it's going.
   useSwipe(box, side => {
     const el = cards.get(deck.at)
-    if (!el || !feed) return null
+    if (!el || !(feed || trials)) return null
     return {
       el, host: el, free: true,
       // The next card comes forward as this one goes.
@@ -188,7 +215,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
         <button type="button" class="link" title={tip('Undo', UNDO)} onClick={undo} disabled={!deck.choices.length}>Undo</button>
       </div>
       <div class="deck" ref={box}>
-        {!feed && (
+        {!feed && !trials && (
           <div class="scroll end">
             <div class="empty"><Smile /><p>{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p></div>
             {skipped.length > 0 && (
@@ -205,13 +232,19 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
         {[...deck.gone, deck.at, behind].sort((a, b) => a - b).map(at => {
           const f = s.feeds.get(deck.ids[at])
           const role = at === deck.at ? 'front' : at === behind ? 'next' : 'gone'
-          return f && (
-            <div key={f.id + ':' + at} class={'card ' + role} inert={role !== 'front'} ref={el => { if (el) cards.set(at, el); else cards.delete(at) }}>
-              <Card feed={f} open={open} browse={deck.browse} gone={role === 'gone'} />
+          return (f || deck.ids[at] === TRIALS) && (
+            <div key={deck.ids[at] + ':' + at} class={'card ' + role} inert={role !== 'front'} ref={el => { if (el) cards.set(at, el); else cards.delete(at) }}>
+              {!f ? <TrialCard asked={deck.asked} done={!unanswered.length} onReply={replied} onUndo={unreplied} /> : <Card feed={f} open={open} browse={deck.browse} gone={role === 'gone'} />}
             </div>
           )
         })}
       </div>
+      {trials && (
+        <div class="choices">
+          {unanswered.length > 0 && <button type="button" data-to="left" title={tip('Skip', '←')} onClick={() => choose('skipped', 'left')}><Icon name="toLeft" />Skip</button>}
+          <button type="button" data-to="right" title={tip(unanswered.length ? 'Tomorrow' : 'Done', '→')} onClick={() => choose('read', 'right')}>{unanswered.length ? 'Tomorrow' : 'Done'}<Icon name="toRight" /></button>
+        </div>
+      )}
       {feed && (
         <div class="choices">
           <button type="button" data-to="left" title={tip(deck.browse ? 'Next' : 'Skip', '←')} onClick={() => choose('skipped', 'left')}><Icon name="toLeft" />{deck.browse ? 'Next' : 'Skip'}</button>

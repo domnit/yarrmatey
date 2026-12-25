@@ -260,6 +260,30 @@ describe('changes made on the phone', () => {
   })
 })
 
+describe('trials', () => {
+  const trial = { from: 1, until: 2, posts: 4, opened: 1, saved: 0 }
+
+  test('keeping a source ends its trial, and Undo puts it back', async () => {
+    server.feeds.get(1)!.trial = trial
+    server.touch(1)
+    const e = await make()
+    await e.sync()
+    expect(await feedOf(e, 1)).toMatchObject({ trial })
+    await e.act({ type: 'trial', feed: 1, trial: null })
+    expect((await feedOf(e, 1)).trial).toBeUndefined()
+    await e.sync()
+    expect(server.feeds.get(1)!.trial).toBeUndefined()
+    await e.act({ type: 'trial', feed: 1, trial })
+    expect(await feedOf(e, 1)).toMatchObject({ trial })
+  })
+
+  test('subscribing says for how long', async () => {
+    const e = await make()
+    await e.subscribe('https://a.example/feed', 'A', '', 30)
+    expect(server.bodies.at(-1)).toMatchObject({ url: 'https://a.example/feed', days: 30 })
+  })
+})
+
 describe('reading post by post', () => {
   test('posts read leave the count, and the ones passed over stay', async () => {
     const e = await make()

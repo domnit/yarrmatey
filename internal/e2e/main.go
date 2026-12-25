@@ -88,7 +88,7 @@ func linked(feed string, n int, title, src, link string) fetch.Item {
 }
 
 func (w *world) add(name, section string, posts, read int, html func(int) string) int64 {
-	id := must(w.store.Subscribe("https://"+strings.ReplaceAll(strings.ToLower(name), " ", "-")+".example/feed", name, section))
+	id := must(w.store.Subscribe("https://"+strings.ReplaceAll(strings.ToLower(name), " ", "-")+".example/feed", name, section, 0))
 	f := &fetch.Feed{Title: name, Site: "https://example.com/"}
 	for n := 1; n <= posts; n++ {
 		body := ""
@@ -176,6 +176,22 @@ func seed(dir, profile string) *world {
 	case "notes":
 		w.add("Notes", "", 3, 1, notes)
 		w.add("Others", "", 1, 1, func(int) string { return `<p><a href="https://both.example/">x</a></p>` })
+	case "trials":
+		w.add("Friend", "", 6, 3, nil)
+		w.add("Quiet", "", 2, 2, nil)
+		w.add("Quieter", "", 2, 2, nil)
+		for i, name := range []string{"Some Blog", "Another Site", "Third One", "Just Begun"} {
+			id := w.add(name, "", 5, 5-i%2*2, nil)
+			now := time.Now().Unix()
+			t := store.Trial{From: now - 60*86400, Until: now - 86400}
+			if name == "Just Begun" {
+				t.Until = now + 9*86400
+			}
+			check(w.store.Apply(store.Op{ID: "trial-" + name, Type: "trial", Feed: id, Trial: &t}))
+			for n := range i {
+				check(w.store.Apply(store.Op{ID: fmt.Sprint("opened-", name, n), Type: "event", Feed: id, Action: "opened", Screen: "list"}))
+			}
+		}
 	case "empty":
 	case "large":
 		for i := range 300 {

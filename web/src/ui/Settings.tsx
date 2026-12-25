@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks'
 import { ago, errorText, fullDate } from '../core/format.ts'
+import { asking, tomorrow } from '../core/trial.ts'
 import { nameOf, type Feed } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
-import { mute, rename, unsubscribe } from './feedactions.tsx'
+import { keep, mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
 import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
@@ -13,6 +14,8 @@ import { act, changed, engine, state, useStore } from './store.ts'
 import { update } from './update.ts'
 
 const WEEK = 7 * 86400
+
+const date = (seconds: number) => { const d = new Date(seconds * 1000); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') }
 
 export function SourceSettings({ id }: { id: number }) {
   const s = useStore()
@@ -34,6 +37,11 @@ export function SourceSettings({ id }: { id: number }) {
         <div class="list">
           <button type="button" onClick={() => rename(f)}><span>Name</span><span class="quiet">{nameOf(f)}</span></button>
           <button type="button" onClick={() => moveFeed(id)}><span>Section</span><span class="quiet">{section}</span></button>
+          {f.trial && <label><span>{asking(f) ? 'Trial ended' : 'Trial ends'}</span><input type="date" value={date(f.trial.until)} min={date(tomorrow())} onChange={e => {
+            const until = new Date(e.currentTarget.value + 'T00:00').getTime() / 1000
+            if (until > Date.now() / 1000) void act({ type: 'trial', feed: id, trial: { ...f.trial!, until, later: 0 } }) // while a year is typed, it's long ago
+          }} /></label>}
+          {f.trial && <button type="button" onClick={() => keep(f)}><span>Keep</span></button>}
           <label><span>Mute<small>Never goes bold or moves up</small></span><input type="checkbox" checked={!!f.muted} onChange={() => mute(f)} /></label>
           <label><span>Private<small>Never sent to a model, if one is ever added</small></span><input type="checkbox" checked={!!f.private} onChange={() => void act({ type: 'private', feed: id, on: !f.private })} /></label>
           <button type="button" onClick={() => void engine.refresh('manual', id)} disabled={s.status.refreshing}><span>{s.status.refreshing ? 'Checking…' : 'Refresh now'}</span></button>

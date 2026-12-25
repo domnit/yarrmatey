@@ -127,4 +127,10 @@ ALTER TABLE feeds ADD COLUMN kept TEXT NOT NULL DEFAULT '[]';
 -- Whether the rest of a post is for paying subscribers.
 ALTER TABLE items ADD COLUMN paid INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE saved ADD COLUMN paid INTEGER NOT NULL DEFAULT 0;
+`, `
+-- A source being tried: since when, until when, and when to ask again whether
+-- to keep it. In seconds, and 0 when it isn't on trial.
+ALTER TABLE feeds ADD COLUMN trial_from INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE feeds ADD COLUMN trial_until INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE feeds ADD COLUMN trial_later INTEGER NOT NULL DEFAULT 0;
 `}

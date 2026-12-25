@@ -48,7 +48,7 @@ func batch(from, to int) (out []fetch.Item) {
 
 func addFeed(t *testing.T, s *Store, n int) int64 {
 	t.Helper()
-	id := must(s.Subscribe(fmt.Sprintf("https://f%d.example/feed", n), fmt.Sprintf("F%d", n), ""))
+	id := must(s.Subscribe(fmt.Sprintf("https://f%d.example/feed", n), fmt.Sprintf("F%d", n), "", 0))
 	return id
 }
 
@@ -398,7 +398,7 @@ func TestUnsubscribeUndo(t *testing.T) {
 	if again != f {
 		t.Errorf("%d != %d", again, f)
 	}
-	if _, err := s.Subscribe("https://f1.example/feed", "", ""); err != ErrExists {
+	if _, err := s.Subscribe("https://f1.example/feed", "", "", 0); err != ErrExists {
 		t.Error(err)
 	}
 }

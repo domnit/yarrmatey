@@ -227,7 +227,7 @@ func TestAssets(t *testing.T) {
 
 func TestSubscribeSyncOps(t *testing.T) {
 	e := setup(t)
-	w := e.do("POST", "/api/feeds", `{"url":"https://A.example/feed#x","title":"A"}`)
+	w := e.do("POST", "/api/feeds", `{"url":"https://A.example/feed#x","title":"A","days":7}`)
 	var res struct{ ID int64 }
 	json.Unmarshal(w.Body.Bytes(), &res)
 	if w.Code != 200 || res.ID == 0 {
@@ -244,7 +244,7 @@ func TestSubscribeSyncOps(t *testing.T) {
 	var p store.SyncPage
 	w = e.do("GET", "/api/sync?since=0", "")
 	json.Unmarshal(w.Body.Bytes(), &p)
-	if len(p.Feeds) != 1 || p.Feeds[0].URL != "https://a.example/feed" {
+	if len(p.Feeds) != 1 || p.Feeds[0].URL != "https://a.example/feed" || p.Feeds[0].Trial == nil || p.Feeds[0].Trial.Until-p.Feeds[0].Trial.From != 7*24*3600 {
 		t.Fatalf("%s", w.Body)
 	}
 	w = e.do("POST", "/api/ops", fmt.Sprintf(`{"ops":[{"id":"1","type":"mute","feed":%d,"on":true},{"id":"2","type":"bogus"},{"id":"3","type":"rename","feed":%d,"name":"N"}]}`, res.ID, res.ID), set("X-Epoch", p.Epoch))

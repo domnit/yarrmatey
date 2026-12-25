@@ -2,6 +2,7 @@ import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { ago, errorText } from '../core/format.ts'
 import { isBold, sectionUnread } from '../core/order.ts'
+import { asking } from '../core/trial.ts'
 import { nameOf, type Feed, type Section } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
@@ -28,7 +29,7 @@ interface Beside { wide: boolean; row: string; card: number; held: number }
 
 const Row = memo(function Row({ feed: f, wide, here, card, held, picked }: { feed: Feed; wide: boolean; here: boolean; card: boolean; held: boolean; picked?: boolean }) {
   const bold = isBold(f)
-  const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}`
+  const label = `${nameOf(f)}, ${f.unread ? f.unread + ' unread' : 'nothing unread'}${f.muted ? ', muted' : ''}${failing(f) ? ', not updating' : ''}${asking(f) ? ', keep?' : ''}`
   return (
     <li class={'swipe' + (here ? ' here' : card ? ' at' : '') + (held ? ' held' : '') + (picked ? ' picked' : '')} data-feed={f.id}>
       <Hint right="check" left="undo" />
@@ -37,7 +38,7 @@ const Row = memo(function Row({ feed: f, wide, here, card, held, picked }: { fee
           {picked ? <span class="site tick"><Icon name="check" /></span> : <SiteIcon feed={f} />}
           <span class="name">{nameOf(f)}</span>
           {failing(f) && <Warn text={errorText(f.error!)} />}
-          {f.latest && <time>{ago(f.latest.published)}</time>}
+          {asking(f) ? <span class="keep">Keep?</span> : f.latest && <time>{ago(f.latest.published)}</time>}
           {f.unread > 0 && <span class="count">{f.unread}</span>}
         </button>
         <span class="tools">

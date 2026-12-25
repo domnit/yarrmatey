@@ -40,6 +40,16 @@ type FeedRow struct {
 	CatchUp    string  `json:"catchUp"` // last 20 appearances, 1 for opened; only older apps use it
 	DeletedAt  int64   `json:"deletedAt,omitempty"`
 	Erased     bool    `json:"erased,omitempty"`
+
+	Trial *TrialRow `json:"trial,omitempty"`
+}
+
+// TrialRow is a trial and what came of it so far.
+type TrialRow struct {
+	Trial
+	Posts  int `json:"posts"`
+	Opened int `json:"opened"` // times the source was opened
+	Saved  int `json:"saved"`
 }
 
 type SectionRow struct {
@@ -243,17 +253,27 @@ func itemRefs(t *sql.Tx, since int64, refs *[]ref) error {
 func readFeed(t *sql.Tx, id int64) (f FeedRow, err error) {
 	var icon []byte
 	var kept string
+	var trial TrialRow
 	err = t.QueryRow(`SELECT id, url, old_url, site, title, name, icon, section, muted, private, marker, marker_at, prev_marker, kept,
 		(SELECT count(*) FROM items WHERE feed = feeds.id AND removed = 0 AND id > marker)
 			+ (SELECT count(*) FROM items WHERE id IN (SELECT value FROM json_each(kept)) AND feed = feeds.id AND removed = 0),
 		coalesce((SELECT max(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		coalesce((SELECT min(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		error, error_since, missed_at, deleted_at, erased,
-		coalesce((SELECT group_concat(x, '') FROM (SELECT x FROM (SELECT action = 'opened' AS x, at, rowid AS r FROM events WHERE feed = feeds.id AND screen = 'catchup' ORDER BY at DESC, rowid DESC LIMIT 20) ORDER BY at, r)), '')
+		coalesce((SELECT group_concat(x, '') FROM (SELECT x FROM (SELECT action = 'opened' AS x, at, rowid AS r FROM events WHERE feed = feeds.id AND screen = 'catchup' ORDER BY at DESC, rowid DESC LIMIT 20) ORDER BY at, r)), ''),
+		trial_from, trial_until, trial_later
 		FROM feeds WHERE id = ?`, id).Scan(&f.ID, &f.URL, &f.OldURL, &f.Site, &f.Title, &f.Name, &icon, &f.Section, &f.Muted, &f.Private,
-		&f.Marker, &f.MarkerAt, &f.PrevMarker, &kept, &f.Unread, &f.LatestID, &f.OldestID, &f.Error, &f.ErrorSince, &f.MissedAt, &f.DeletedAt, &f.Erased, &f.CatchUp)
+		&f.Marker, &f.MarkerAt, &f.PrevMarker, &kept, &f.Unread, &f.LatestID, &f.OldestID, &f.Error, &f.ErrorSince, &f.MissedAt, &f.DeletedAt, &f.Erased, &f.CatchUp,
+		&trial.From, &trial.Until, &trial.Later)
 	if err == nil {
 		err = json.Unmarshal([]byte(kept), &f.Kept)
+	}
+	if err == nil && trial.Until > 0 {
+		f.Trial = &trial
+		// Posts let go of since still count. Opened and saved are as in Stats.
+		err = t.QueryRow(`SELECT (SELECT count(*) FROM items WHERE feed = ?1 AND published >= ?2),
+			(SELECT count(*) FROM events WHERE feed = ?1 AND action = 'opened' AND screen IN ('list', 'catchup') AND at >= ?2 * 1000),
+			(SELECT count(*) FROM events WHERE feed = ?1 AND action = 'saved' AND at >= ?2 * 1000)`, id, trial.From).Scan(&trial.Posts, &trial.Opened, &trial.Saved)
 	}
 	if len(icon) > 0 {
 		f.Icon = "data:image/png;base64," + base64.StdEncoding.EncodeToString(icon)

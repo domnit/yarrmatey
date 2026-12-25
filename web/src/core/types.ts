@@ -23,7 +23,11 @@ export interface Feed {
   deletedAt?: number
   erased?: boolean
   latest?: { title: string; published: number } // kept by the phone
+  trial?: Trial
 }
+
+/** A source being tried, in seconds, and what came of it so far. */
+export interface Trial { from: number; until: number; later?: number /* when to ask again */; posts: number; opened: number; saved: number }
 
 export interface Section { id: string; name: string; position: number; collapsed: boolean; deleted?: boolean }
 
@@ -53,6 +57,7 @@ type Change =
   | { type: 'rename'; feed: number; name: string }
   | { type: 'move'; feed: number; section: string }
   | { type: 'restore' | 'unsubscribe'; feed: number }
+  | { type: 'trial'; feed: number; trial: Trial | null } // null keeps it for good
   | { type: 'section'; section: string; name?: string; position?: number; collapsed?: boolean }
   | { type: 'section_delete'; section: string }
   | { type: 'event'; feed: number; action: 'opened' | 'skipped' | 'marked read' | 'saved'; screen: 'list' | 'feed' | 'article' | 'catchup' | 'saved' }

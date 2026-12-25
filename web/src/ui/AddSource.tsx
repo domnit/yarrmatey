@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ago, errorText } from '../core/format.ts'
+import { day } from '../core/trial.ts'
 import { nameOf, type Candidate, type Linked } from '../core/types.ts'
 import { back } from './nav.ts'
 import { Header, Icon, newSection, showBar } from './parts.tsx'
@@ -41,6 +42,8 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
   const [picked, setPicked] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  const [trial, setTrial] = useState(false)
+  const [days, setDays] = useState('30')
   const input = useRef<HTMLInputElement>(null)
   // A shared address only fills the box. Nothing is fetched until you tap.
   useEffect(() => { if (!address) input.current?.focus({ preventScroll: true }) }, [])
@@ -53,13 +56,14 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
     if (r.error !== undefined) setError(errorText(r.error))
     else setFound((r as { feeds: Candidate[] }).feeds)
   }
+  const n = Number(days), fits = Number.isInteger(n) && n >= 1 && n <= 365 // the server has the same limit
   const subscribe = async () => {
     const c = found![picked]
     setBusy('Subscribing…'); setError('')
-    const r = await engine.subscribe(c.url, c.title, section).catch(() => ({ error: 'internal' }))
+    const r = await engine.subscribe(c.url, c.title, section, trial ? n : 0).catch(() => ({ error: 'internal' }))
     setBusy('')
     if (r.error !== undefined) return setError(errorText(r.error))
-    back(() => showBar({ text: `Subscribed to ${c.title || 'this source'}` }))
+    back(() => showBar({ text: trial ? `Trying ${c.title || 'this source'} until ${day(Date.now() / 1000 + n * 86400)}` : `Subscribed to ${c.title || 'this source'}` }))
   }
   const c = found?.[picked]
   return (
@@ -99,7 +103,12 @@ export function AddSource({ address = '', section: initial = '' }: { address?: s
               {s.sections.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
               <option value="+">New section…</option>
             </select>
-            <button type="button" class="primary" onClick={() => void subscribe()} disabled={!!busy}>Subscribe</button>
+            <div class="try">
+              <label><input type="checkbox" checked={trial} onChange={e => setTrial(e.currentTarget.checked)} />Try it for</label>
+              <input type="number" inputMode="numeric" min={1} max={365} aria-label="Days" value={days} onInput={e => { setDays(e.currentTarget.value); setTrial(true) }} />
+              <span>{n === 1 ? 'day' : 'days'}</span>
+            </div>
+            <button type="button" class="primary" onClick={() => void subscribe()} disabled={!!busy || (trial && !fits)}>{trial && fits ? `Try for ${n} ${n === 1 ? 'day' : 'days'}` : 'Subscribe'}</button>
           </>
         )}
       </div>

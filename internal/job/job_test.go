@@ -79,7 +79,7 @@ func setup(t *testing.T, h func(string, *fetch.Validators) (*fetch.Response, err
 }
 
 func (e *env) add(url string) int64 {
-	id, err := e.s.Subscribe(url, "", "")
+	id, err := e.s.Subscribe(url, "", "", 0)
 	if err != nil {
 		e.Fatal(err)
 	}

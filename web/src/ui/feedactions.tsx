@@ -57,6 +57,12 @@ export function unsubscribe(f: Feed) {
   undo(`Unsubscribed from ${nameOf(f)}`, () => void act({ type: 'restore', feed: f.id }))
 }
 
+/** Ends a trial by keeping the source. */
+export function keep(f: Feed) {
+  void act({ type: 'trial', feed: f.id, trial: null })
+  undo(`Kept ${nameOf(f)}`, () => void act({ type: 'trial', feed: f.id, trial: f.trial! }))
+}
+
 export const mute = (f: Feed) => void act({ type: 'mute', feed: f.id, on: !f.muted })
 export const rename = (f: Feed) => prompt('Rename source', nameOf(f), name => void act({ type: 'rename', feed: f.id, name }))
 export const settings = (id: number) => push(() => <SourceSettings id={id} />)
@@ -66,6 +72,7 @@ export function feedMenu(id: number, from: 'list' | 'card' | 'feed' = 'list') {
   const f = state.feeds.get(id)
   if (!f) return
   openMenu(nameOf(f), [
+    f.trial && { label: 'Keep', run: () => keep(f) },
     f.unread > 0 && { label: 'Mark read', key: from !== 'feed' && '→', run: () => markRead(f) },
     f.prevMarker < f.marker && { label: 'Put last batch back to unread', key: from === 'list' && '←', run: () => markUnread(f) },
     { label: 'Refresh', run: () => void engine.refresh('manual', id) },
@@ -97,11 +104,16 @@ export function markChosenUnread() {
 }
 
 export function chosenMenu() {
-  const all = chosen(), what = called(all), muted = all.every(f => f.muted)
+  const all = chosen(), what = called(all), muted = all.every(f => f.muted), tried = all.filter(f => f.trial)
   if (!all.length) return
   const each = (f: (x: Feed) => OpBody) => { for (const x of all) void act(f(x)) }
   const done = (text: string, op: (x: Feed) => OpBody, restore: (x: Feed) => OpBody) => { each(op); undo(text, () => each(restore)); back() }
   openMenu(what, [
+    tried.length > 0 && { label: 'Keep', run: () => {
+      for (const f of tried) void act({ type: 'trial', feed: f.id, trial: null })
+      undo(`Kept ${called(tried)}`, () => { for (const f of tried) void act({ type: 'trial', feed: f.id, trial: f.trial! }) })
+      back()
+    } },
     all.some(f => f.prevMarker < f.marker) && { label: 'Put last batch back to unread', key: '←', run: markChosenUnread },
     { label: 'Move to section', run: () => pickSection(all.map(f => f.id), section => done(`Moved ${what}`, f => ({ type: 'move', feed: f.id, section }), f => ({ type: 'move', feed: f.id, section: f.section ?? '' }))) },
     { label: muted ? 'Unmute' : 'Mute', run: () => done(`${muted ? 'Unmuted' : 'Muted'} ${what}`, f => ({ type: 'mute', feed: f.id, on: !muted }), f => ({ type: 'mute', feed: f.id, on: !!f.muted })) },

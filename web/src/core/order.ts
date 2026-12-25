@@ -1,3 +1,4 @@
+import { asking } from './trial.ts'
 import type { Feed, Section } from './types.ts'
 
 /** `shown` of the feeds come first; the rest wait behind "12 more". */
@@ -5,8 +6,8 @@ export interface Group { section: Section | null; feeds: Feed[]; shown: number }
 
 export const isBold = (f: Feed) => f.unread > 0 && !f.muted
 
-/** Unread, or so new that it has never had a post. */
-const inSight = (f: Feed) => isBold(f) || !f.latestId
+/** Unread, or so new that it has never had a post, or waiting for an answer. */
+const inSight = (f: Feed) => isBold(f) || !f.latestId || asking(f)
 
 /** The time its row shows. */
 const newest = (f: Feed) => f.latest?.published ?? 0
