@@ -9,6 +9,32 @@ works offline.
 On a phone it works by touch. In a wide window the source list stays beside what
 you read, and everything has a key: press `?` to see them.
 
+## What it does
+
+- **Catch up**: a card for each source with something new. Swipe right to mark
+  it read, left to skip it.
+- **Read in place**: long posts start short and open where they are. Posts turn
+  grey as you scroll past them. Footnotes open under their line.
+- **Read later**: saved posts stay on your device, and long ones open where you
+  left off.
+- **Listen**: any post can be read aloud, by a voice that runs on your own
+  server. The sentence being said is marked; tap another to go to it. Keep the
+  audio with a saved post to play it offline.
+- **Videos**: YouTube and Vimeo play in the post, and go on in a small player
+  when you scroll away.
+- **Add a source** from a site's address or its feed's. It also suggests sites
+  your sources link to.
+- **Trials**: try a source for some days, then choose whether to keep it.
+- **Sections**: group sources, by newest or by name. Mute the ones that
+  shouldn't stand out.
+- **Undo** for swipes, marking read and unsubscribing.
+- **Stats**: what you open, when you read, and which sources you only skip or
+  have gone quiet.
+- **Take it with you**: import and export OPML, or download a backup with
+  everything in Read later.
+- **Private**: posts are stripped of scripts, and no other site's code runs in
+  the page but a video's player, once you tap it.
+
 ## Try it
 
 Needs Go 1.27, Node 22 and Make.
