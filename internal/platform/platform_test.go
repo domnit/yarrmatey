@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -104,5 +105,52 @@ func TestLocal(t *testing.T) {
 		if p.HostOK(host) != want {
 			t.Errorf("%q", host)
 		}
+	}
+}
+
+func TestSpriteUpdate(t *testing.T) {
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "sprite-env")
+	p := &sprite{sock: "/none", env: bin, wait: 5 * time.Second}
+	if p.Update() == nil || p.Updating() != UpdateFailed {
+		t.Error("updated without sprite-env")
+	}
+	// As a Sprite running 2.0.20 answers.
+	says := func(run int, fields string) {
+		os.WriteFile(bin, []byte(fmt.Sprintf("#!/bin/sh\necho \"$@\" >> %s/log\n[ \"$2\" = get ] || exit %d\necho '{\"data\":{\"name\":\"update\"%s}}'\n", dir, run, fields)), 0o755)
+	}
+	at := func(ago time.Duration) string { return time.Now().Add(-ago).UTC().Format(time.RFC3339) }
+	ran := func(code string) string {
+		return `,"last_triggered_at":"` + at(time.Minute) + `","last_finished_at":"` + at(time.Second) + `","last_exit_code":` + code
+	}
+	began := func(ago time.Duration) string {
+		return `,"last_exit_code":0,"last_finished_at":"` + at(48*time.Hour) + `","last_triggered_at":"` + at(ago) + `"`
+	}
+	for _, c := range []struct{ fields, want string }{
+		{ran("0"), UpdateDone}, {ran("10"), UpdateNone}, {ran("11"), UpdateChecking}, {ran("12"), UpdateRefused},
+		{ran("1"), UpdateFailed}, {ran("null"), UpdateFailed}, {"", UpdateFailed},
+		{began(time.Minute), UpdateRunning}, {began(time.Hour), UpdateFailed},
+		{`,"last_triggered_at":"` + at(time.Second) + `"`, UpdateRunning}, // the first ever
+	} {
+		says(0, c.fields)
+		if got := p.Updating(); got != c.want {
+			t.Errorf("%s: %s, want %s", c.fields, got, c.want)
+		}
+	}
+	os.Remove(filepath.Join(dir, "log"))
+	says(0, "")
+	if err := p.Update(); err != nil {
+		t.Error(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "log")); string(b) != "automation run update\n" {
+		t.Errorf("ran %q", b)
+	}
+	says(1, began(time.Minute))
+	if p.Update() != nil {
+		t.Error("asking twice is an error")
+	}
+	says(1, ran("0"))
+	if p.Update() == nil {
+		t.Error("it didn't start, and nothing said so")
 	}
 }

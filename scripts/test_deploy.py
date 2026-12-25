@@ -27,7 +27,7 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY"):
+            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY", "OFFER"):
                 if script == getattr(d, name):
                     self.log[-1] = " ".join((name, *rest))
             if script == d.HEALTHY and self.unhealthy:
@@ -44,6 +44,8 @@ class Fake(d.Sprite):
 class Deploy(unittest.TestCase):
     def setUp(self):
         self.asked = []
+        self.addCleanup(setattr, d, "repo", d.repo)
+        d.repo = lambda: "o/r"
         d.build = lambda: ("abc123", "/build/reader", "f00d")
         d.signed_out = lambda u: self.asked.append(u) or True
 
@@ -56,9 +58,10 @@ class Deploy(unittest.TestCase):
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
             "file push", "PREPARE", "INSTALL abc123", "SWITCH abc123", "services register",
-            "services restart", "HEALTHY 1", "TIDY", "automations create"])
+            "services restart", "HEALTHY 1", "TIDY", "automations create", "OFFER exec"])
         self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[4])
         self.assertIn("--cron 17 11 * * *", steps[8])
+        self.assertTrue(steps[9].endswith("https://github.com/o/r"))
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
             "https://r.sprites.app/", "https://r.sprites.app/api/sync"])
@@ -109,6 +112,8 @@ class OnTheSprite(unittest.TestCase):
         self.services = {"http": {**HTTP, "process": {"argv": serve}}}
         self.addCleanup(setattr, d, "run", d.run)
         self.addCleanup(setattr, d, "ask", d.ask)
+        self.addCleanup(setattr, d, "repo", d.repo)
+        self.repo, d.repo = d.repo, lambda: "o/r"
         d.run = self.run_
         d.build = lambda: ("abc123", "/build/reader", "f00d")
         d.signed_out = lambda u: True
@@ -129,8 +134,8 @@ class OnTheSprite(unittest.TestCase):
             "cp /build/reader /tmp/yarrmatey-abc123",
             "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
         scripts = [c[2] for c in self.log if c[0] == "bash"]
-        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY)],
-                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY])
+        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.OFFER)],
+                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.OFFER])
         service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
         self.assertIn("https://r.sprites.app", service)
         self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
@@ -151,7 +156,7 @@ class OnTheSprite(unittest.TestCase):
             if cmd[1] == "merge-base" and not main:
                 raise d.Failed(name)
             return {"rev-parse": SHA, "remote": remote}.get(cmd[1], "") + "\n"
-        d.run = run
+        d.run, d.repo = run, self.repo
         d.ask = lambda url: self.asked.append(url) or {"check_runs": runs}
         self.asked = []
         d.passed()
@@ -160,12 +165,44 @@ class OnTheSprite(unittest.TestCase):
         self.check([GREEN])
         self.assertEqual(self.asked, [f"https://api.github.com/repos/o/r/commits/{SHA}/check-runs"])
         self.check([GREEN], remote="https://github.com/o/r")
-        for runs, why in (([], "hasn't started"), ([{**GREEN, "status": "in_progress", "conclusion": None}], "still running"),
-                          ([GREEN, {**GREEN, "conclusion": "failure"}], "failed")):
-            with self.assertRaisesRegex(d.Failed, why):
+        for runs, why, code in (([], "hasn't started", 11), ([{**GREEN, "status": "in_progress", "conclusion": None}], "still running", 11),
+                                ([GREEN, {**GREEN, "conclusion": "failure"}], "failed", 12)):
+            with self.assertRaisesRegex(d.Failed, why) as e:
                 self.check(runs)
+            self.assertEqual(e.exception.code, code)
         with self.assertRaisesRegex(d.Failed, "main"):
             self.check([GREEN], main=False)
+
+
+    def test_an_update_stops_when_nothing_is_new(self):
+        now = {"readlink": "abc123", "rev-parse": "abc123"}
+        d.run = lambda cmd, name="", **kw: (now["readlink"] if cmd[0] == "bash" else now["rev-parse"] if cmd[0] == "git" else self.run_(cmd)) + "\n"
+        self.automations = [{"name": "update"}, {"name": "fetch", "when": {"expression": d.HOURLY}}]
+        with self.assertRaises(d.Nothing) as e:
+            d.news(d.Here())
+        self.assertEqual(e.exception.code, 10)
+        now["rev-parse"] = "def456"
+        self.assertEqual(d.news(d.Here()), d.HOURLY)  # it stays as it was set
+
+
+class Update(unittest.TestCase):
+    """Runs the button's job for real, on a stand-in for the repository."""
+
+    def test_the_exit_code_says_how_it_went(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(f"{t}/repo/scripts")
+            with open(f"{t}/repo/scripts/deploy", "w") as f:
+                f.write('#!/bin/sh\necho "$@"\nexit 11\n')
+            os.chmod(f"{t}/repo/scripts/deploy", 0o755)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {"HOME": t, "TMPDIR": t}
+            for c in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"]):
+                subprocess.run(["git", "-C", f"{t}/repo", *c], check=True, env=env)
+            go = lambda where: subprocess.run(["bash", "-c", d.UPDATE, "update", where], env=env).returncode
+            self.assertEqual(go(f"{t}/repo"), 11)
+            with open(f"{t}/yarrmatey-update.log") as f:
+                self.assertEqual(f.read(), "--here --update\n")
+            self.assertNotIn(go(f"{t}/none"), (0, 10, 11, 12))
+            self.assertEqual(sorted(os.listdir(t)), ["repo", "yarrmatey-update.log"])  # nothing left behind
 
 
 class Healthy(unittest.TestCase):

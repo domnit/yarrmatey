@@ -9,7 +9,8 @@ its owner).
 
 - Every outside request uses the guarded client in `internal/fetch/guard.go`.
   No flag, variable or build setting may loosen it. The server makes none; it
-  starts `reader fetch` or `reader preview`.
+  starts `reader fetch` or `reader preview`, or, when the owner taps "Update the
+  app", the Sprite's own `update` job. Nothing in the request reaches that job.
 - Reads never change data.
 - The screen never waits for the network.
 - Feed text is cleaned by `internal/clean` before it is stored. Cleaned HTML
@@ -104,7 +105,11 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-Deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
+"Update the app" in Settings puts the newest `main` there once it has passed CI.
+The job is `UPDATE` in `scripts/deploy`; its last run is in
+`~/yarrmatey-update.log` on the Sprite.
+
+Otherwise, deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
 1. Push to `main` and wait for CI to pass. The script refuses anything else.

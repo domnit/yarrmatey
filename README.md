@@ -36,6 +36,8 @@ It saves no checkpoint of your data.
 | Check feeds hourly | `scripts/deploy my-reader --hourly` |
 | Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
 
+After that, "Update the app" in Settings takes the newest `main` that passed CI.
+
 An agent with only Fly's MCP tools can update it too, without your login; see
 [AGENTS.md](AGENTS.md).
 

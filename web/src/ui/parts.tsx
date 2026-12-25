@@ -103,7 +103,7 @@ export function showBar(b: Bar | null, ms = 5000, slide = true) {
 }
 
 /** Says something that isn't worth losing an Undo for. */
-export const mention = (text: string) => { if (!bar) showBar({ text }, 2500) }
+export const mention = (text: string, action?: string, run?: () => void) => { if (!bar) showBar({ text, action, run }, run ? 5000 : 2500) }
 
 const barKeys = new WeakMap<Bar, number>()
 let barKey = 0
