@@ -29,6 +29,8 @@ func TestText(t *testing.T) {
 		`<p>See <a href="https://x.example/">https://www.x.example/a/b?c=d</a> for more</p>`:                      "See x.example for more.",
 		`<table><tr><th>City</th><th>Rent</th></tr><tr><td>Oslo</td><td>9</td></tr></table>`:                      "City, Rent.\nOslo, 9.",
 		`<p>He said “stop.”</p><p>Yay 🎉</p><p>🎉</p><p>***</p><p>20°</p>`:                                          "He said “stop.”\nYay.\n20°.",
+		`<p>Dr. Jones vs. Mr. Smith, i.e. us. No. I see No. 10.</p>`:                                              "Dr Jones vs Mr Smith, that is, us. No. I see No 10.",
+		`<p>The U.S. and J. R. Smith, e.g., in 1.5 days. Plan B. We</p>`:                                          "The U S and J R Smith, for example, in 1.5 days. Plan B. We.",
 		`<p>a<br>b</p>loose <em>words</em>`:                                                                       "a.\nb.\nloose words.",
 		`<p>--output-filename=/x</p>`:                                                                             "--output-filename=/x.",
 		``:                                                                                                        "",

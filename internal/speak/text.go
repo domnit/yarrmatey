@@ -18,6 +18,13 @@ const (
 	longest = 4000 // in any piece; each is about twice the one before
 )
 
+// The voice rests after every full stop, so those that end nothing go.
+var (
+	short    = regexp.MustCompile(`\b(Mr|Mrs|Ms|Dr|Prof|St|Mt|Gen|Sen|Rep|Gov|Lt|Col|Sgt|Capt|Rev|vs)\.( )|\b(No)\.( \d)`)
+	initials = regexp.MustCompile(`\b[A-Z]\.(?: ?[A-Z]\.)+`) // one alone may end a sentence
+	latin    = strings.NewReplacer("i.e.,", "that is,", "i.e.", "that is,", "e.g.,", "for example,", "e.g.", "for example,")
+)
+
 var address = regexp.MustCompile(`https?://[^\s<>"]+`)
 
 // Text is what to say of a cleaned post, a line for each paragraph. Pictures,
@@ -114,6 +121,10 @@ func (r *reader) end() {
 		return c
 	}, strings.ToValidUTF8(s, ""))
 	s = strings.TrimRight(strings.Join(strings.Fields(s), " "), ", ")
+	s = short.ReplaceAllString(latin.Replace(s), "$1$2$3$4")
+	s = initials.ReplaceAllStringFunc(s, func(i string) string {
+		return strings.Join(strings.Fields(strings.ReplaceAll(i, ".", " ")), " ")
+	})
 	if strings.IndexFunc(s, func(c rune) bool { return unicode.IsLetter(c) || unicode.IsNumber(c) }) < 0 {
 		return
 	}
