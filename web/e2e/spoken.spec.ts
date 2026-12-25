@@ -180,6 +180,16 @@ test('it goes on from where it was cut off', async ({ page }) => {
   expect(await spoken(page)).toBe(2)
 })
 
+test('a voice that falls behind is waited for, to the end', async ({ page }) => {
+  await start(page, 'spoken')
+  await page.request.get('/test/slow')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => at(page), { timeout: 20000, intervals: [100] }).toBeGreaterThan(5)
+  await expect(bar(page)).toHaveCount(0)
+})
+
 test('its button spins while there’s nothing to hear yet', async ({ page }) => {
   await start(page, 'spoken')
   await page.request.get('/test/cut') // only the first piece comes, until it's asked for the rest

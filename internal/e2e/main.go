@@ -82,7 +82,7 @@ type world struct {
 	previews,
 	posts,
 	spoken int
-	speaks, cut bool
+	speaks, cut, slow bool
 }
 
 func item(feed string, n int, title, html string) fetch.Item {
@@ -278,26 +278,31 @@ func says(n int) []speak.Start {
 }
 
 // Speak hums for four seconds in each of three pieces, a while apart. It breaks
-// off after one if /test/cut said so.
+// off after one if /test/cut said so. After /test/slow it's six of a second, each
+// a little later than it's needed.
 func (w *world) Speaks() bool { return w.speaks }
 
 func (w *world) Speak(ctx context.Context, post string, from int, out io.Writer) error {
 	w.mu.Lock()
 	w.spoken++
-	cut := w.cut
+	cut, slow := w.cut, w.slow
 	w.cut = false
 	w.mu.Unlock()
-	const rate, long = 24000, 4
-	for n := from; n < 3; n++ {
+	const rate = 24000
+	long, count, pause := 4, 3, 700*time.Millisecond
+	if slow {
+		long, count, pause = 1, 6, 1050*time.Millisecond
+	}
+	for n := from; n < count; n++ {
 		hum := make([]int16, long*rate)
 		for i := range hum {
 			hum[i] = int16(3000 * math.Sin(float64(i)*float64(n+2)/40))
 		}
-		if err := speak.Send(out, hum, rate, (2-n)*long*1100, says(n)); err != nil {
+		if err := speak.Send(out, hum, rate, (count-1-n)*long*1100, says(n%3)); err != nil {
 			return err
 		}
 		select {
-		case <-time.After(700 * time.Millisecond):
+		case <-time.After(pause):
 		case <-ctx.Done():
 			return ctx.Err()
 		}
@@ -387,6 +392,11 @@ func main() {
 		now.mu.Lock()
 		defer now.mu.Unlock()
 		now.cut = true
+	})
+	http.HandleFunc("/test/slow", func(http.ResponseWriter, *http.Request) { // all speech, until the next reset
+		now.mu.Lock()
+		defer now.mu.Unlock()
+		now.slow = true
 	})
 	http.HandleFunc("/test/spoken", func(w http.ResponseWriter, _ *http.Request) { // how often it was asked to
 		now.mu.Lock()

@@ -114,13 +114,14 @@ function fail() {
 
 /** Whether the player has all of a piece that's still to be heard. */
 function has(p: Piece) {
-  const from = Math.max(p.at, sound.at) + SLACK, to = p.at + p.length - SLACK, b = into!.buffered
+  const slack = Math.min(SLACK, p.length / 4), from = Math.max(p.at, sound.at) + slack, to = p.at + p.length - slack, b = into!.buffered
   for (let i = 0; i < b.length; i++) if (b.start(i) <= from && b.end(i) >= to) return true
   return from >= to
 }
 
-/** Sees to it that the player has the piece it's at, and in time the next. All
- *  of it could be too much: it drops what it has no room for. `but` is one that it
+/** Sees to it that the player has the piece it's at, and those that are soon to
+ *  come. One may not do: once it ran out, it waits for a few seconds' worth. All
+ *  of it could be too much, and it drops what it has no room for. `but` is one that it
  *  has just been given, so that one it can't use isn't given again at once. */
 function feed(but = -1) {
   if (!said || !into || into.updating) return
@@ -129,7 +130,7 @@ function feed(but = -1) {
     if (failed) fail()
     return // it waits until that's here
   }
-  const lacks = [n, n + 1].filter(i => i !== but && pieces[i] && !has(pieces[i]))
+  const lacks = [...pieces.keys()].filter(i => i >= n && i !== but && !has(pieces[i]))
   const next = lacks.find(i => pieces[i].at - sound.at < AHEAD)
   try {
     if (next !== undefined) {
@@ -137,7 +138,7 @@ function feed(but = -1) {
       into.timestampOffset = pieces[next].at
       into.appendBuffer(webm(pieces[next].sound, pieces[next].length))
       given = next
-    } else if (!lacks.length && (done || failed) && n >= pieces.length - 2 && source!.readyState === 'open') source!.endOfStream()
+    } else if (!lacks.length && (done || failed) && source!.readyState === 'open') source!.endOfStream()
   } catch { /* no room until more of it was heard */ }
 }
 
