@@ -7,6 +7,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -14,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"testing/fstest"
 	"time"
 
 	"github.com/domnit/yarrmatey/internal/api"
@@ -153,6 +155,9 @@ func main() {
 	var now *world
 	var app http.Handler
 	var dir string
+	serve := func(assets fs.FS) {
+		app = api.New(api.Config{Store: now.store, Platform: p, Origin: p.Origin("", *port), Assets: assets, Child: now})
+	}
 	reset := func(profile string) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -162,7 +167,7 @@ func main() {
 		}
 		dir = must(os.MkdirTemp("", "yarrmatey-e2e-"))
 		now = seed(dir, profile)
-		app = api.New(api.Config{Store: now.store, Platform: p, Origin: p.Origin("", *port), Assets: webapp.Files(), Child: now})
+		serve(webapp.Files())
 	}
 	reset("small")
 	http.HandleFunc("/test/reset", func(_ http.ResponseWriter, r *http.Request) { reset(r.FormValue("profile")) })
@@ -173,6 +178,16 @@ func main() {
 		now.posts++
 		now.waiting[id] = append(now.waiting[id], item("late", 1000+now.posts, r.FormValue("title"), ""))
 	})
+	http.HandleFunc("/test/ship", func(_ http.ResponseWriter, r *http.Request) { // a new version of the app
+		mu.Lock()
+		defer mu.Unlock()
+		serve(ship(r.FormValue("name"), r.FormValue("broken") != ""))
+	})
+	http.HandleFunc("/test/down", func(http.ResponseWriter, *http.Request) { // until the next reset
+		mu.Lock()
+		defer mu.Unlock()
+		app = http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) })
+	})
 	http.HandleFunc("/test/previews", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, now.previews) })
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		mu.RLock()
@@ -180,6 +195,31 @@ func main() {
 		app.ServeHTTP(w, r)
 	})
 	log.Fatal(http.ListenAndServe(p.Listen(*port), nil))
+}
+
+// ship is the app under another version, named on its page. A broken one lists
+// a file that isn't there.
+func ship(name string, broken bool) fs.FS {
+	app := fstest.MapFS{}
+	check(fs.WalkDir(webapp.Files(), ".", func(f string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			app[f] = &fstest.MapFile{Data: must(fs.ReadFile(webapp.Files(), f))}
+		}
+		return err
+	}))
+	change := func(f, old, new string) {
+		was := string(app[f].Data)
+		if !strings.Contains(was, old) {
+			log.Fatalf("%s has no %s", f, old)
+		}
+		app[f].Data = []byte(strings.Replace(was, old, new, 1))
+	}
+	change("index.html", "<html", `<html data-version="`+name+`"`)
+	change("sw.js", `version:"`, `version:"`+name)
+	if broken {
+		change("sw.js", `files:[`, `files:["/gone.js",`)
+	}
+	return app
 }
 
 func section(n int) string {
