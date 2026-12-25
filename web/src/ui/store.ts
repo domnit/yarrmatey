@@ -33,6 +33,7 @@ export const state = {
   pending: new Set<number>(), // sources updated since the list was last sorted
   touched: false,
   lastExport: 0,
+  updating: false, // the app itself, to a new version
 }
 
 let ahead: Ahead[] = [] // changes the worker hasn't answered yet
