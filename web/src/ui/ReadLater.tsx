@@ -9,6 +9,7 @@ import { backUp, lift } from './Layer.tsx'
 import { back, push } from './nav.ts'
 import { Header, Hint, Icon, itemChoices, openMenu, undo } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
+import { usePlace } from './place.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, useStore } from './store.ts'
 import { useWide } from './wide.ts'
@@ -32,6 +33,7 @@ function SavedPost({ item }: { item: Saved }) {
   const desk = useWide(), on = useKeyed()
   const box = useRef<HTMLDivElement>(null)
   const mine = () => choices(item, () => back(() => remove(item)))
+  usePlace(box, item.id)
   const menu = useRef(() => { const c = mine(); openMenu(c.title, c.items) }).current
   const done = useRef(() => back(() => remove(item))).current
   useKeys(box, () => ({ ...postKeys(box.current, item), s: done }))
@@ -40,7 +42,7 @@ function SavedPost({ item }: { item: Saved }) {
   return (
     <div class="screen">
       <Header title={item.feedTitle} />
-      <div class="scroll" ref={box} onContextMenu={e => { if ((e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu() } }}>
+      <div class="scroll steady" ref={box} onContextMenu={e => { if ((e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu() } }}>
         <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={desk} onSave={done} />
       </div>
       <p class="liftsign" aria-hidden="true"><Icon name="close" />Remove</p>
@@ -48,7 +50,7 @@ function SavedPost({ item }: { item: Saved }) {
   )
 }
 
-const read = (item: Item) => push(() => <SavedPost item={item as Saved} />)
+export const read = (item: Item) => push(() => <SavedPost item={item as Saved} />)
 
 export const ReadLater = memo(function ReadLater() {
   const s = useStore()

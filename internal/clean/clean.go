@@ -22,7 +22,7 @@ import (
 const (
 	// Version is stored with every cleaned item. Raise it whenever the output
 	// changes, and older items are cleaned again.
-	Version    = 3
+	Version    = 4
 	MaxHTML    = 512 << 10
 	MaxText    = 1 << 10
 	MaxURL     = 4 << 10
@@ -36,7 +36,7 @@ type Removal struct{ Kind, Site string }
 // Result is a cleaned post.
 type Result struct {
 	HTML, Excerpt, Thumbnail string
-	TextLen                  int  // characters of plain text
+	TextLen                  int  // characters of plain text, without its footnotes
 	CutOff                   bool // it ends with only a link to read more of it
 	Removed                  []Removal
 }
@@ -46,6 +46,8 @@ var policy = func() *bluemonday.Policy {
 	p.AllowElements("h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li", "dl", "dt", "dd",
 		"blockquote", "pre", "code", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td",
 		"figure", "figcaption", "b", "strong", "i", "em", "s", "del", "sup", "sub")
+	p.AllowElements("aside")
+	p.AllowAttrs("data-note").Matching(noteNumber).OnElements("sup", "aside")
 	p.AllowAttrs("href").OnElements("a")
 	p.AllowAttrs("src", "alt").OnElements("img")
 	p.AllowAttrs("width", "height").Matching(regexp.MustCompile(`^[0-9]{1,5}$`)).OnElements("img")
@@ -83,13 +85,14 @@ type walker struct {
 	base    *url.URL
 	removed map[Removal]bool
 	thumb   string
+	notes   map[*html.Node]bool // the numbers and notes that footnotes made
 }
 
 // HTML cleans one post. Base is the address relative links are resolved
 // against; with none, relative links are dropped.
 func HTML(src, base string) Result {
 	src = strings.ToValidUTF8(src, "\uFFFD")
-	w := &walker{removed: map[Removal]bool{}}
+	w := &walker{removed: map[Removal]bool{}, notes: map[*html.Node]bool{}}
 	if u, err := url.Parse(base); err == nil && u.IsAbs() {
 		w.base = u
 	}
@@ -101,8 +104,11 @@ func HTML(src, base string) Result {
 	for _, n := range nodes {
 		body.AppendChild(n)
 	}
+	notes := w.footnotes(body)
 	w.children(body)
 	cut := w.cutOff(body)
+	w.children(notes)
+	unwrapInto(body, notes)
 	out := limit(policy.Sanitize(render(body)))
 	r := Result{HTML: strings.TrimSpace(out), Thumbnail: w.thumb, CutOff: cut}
 	text := Text(plainText(r.HTML), 1<<30)
@@ -313,6 +319,7 @@ func (w *walker) node(p, n *html.Node) {
 	}
 	w.children(n)
 	switch {
+	case w.notes[n]:
 	case n.DataAtom == atom.A:
 		href := w.resolve(attr(n, "href"))
 		if href == "" {
@@ -355,6 +362,11 @@ func hasBlock(n *html.Node) bool {
 		}
 	}
 	return false
+}
+
+func unwrapInto(p, n *html.Node) {
+	p.AppendChild(n)
+	unwrap(p, n)
 }
 
 func unwrap(p, n *html.Node) {
@@ -412,18 +424,32 @@ func tokenText(s string) string {
 	}
 }
 
-// plainText extracts text from already cleaned HTML.
+// plainText extracts text from already cleaned HTML, without its footnotes.
 func plainText(s string) string {
 	z := html.NewTokenizer(strings.NewReader(s))
 	var b strings.Builder
+	skip := "" // the end of what isn't wanted
 	for {
-		switch z.Next() {
-		case html.ErrorToken:
+		t := z.Next()
+		if t == html.ErrorToken {
 			return b.String()
+		}
+		name, attrs := z.TagName()
+		if skip != "" {
+			if t == html.EndTagToken && string(name) == skip {
+				skip = ""
+			}
+			continue
+		}
+		switch t {
 		case html.TextToken:
 			b.Write(z.Raw())
 		default:
-			switch name, _ := z.TagName(); string(name) {
+			if t == html.StartTagToken && attrs && (string(name) == "sup" || string(name) == "aside") { // only footnotes have any
+				skip = string(name)
+				continue
+			}
+			switch string(name) {
 			case "a", "b", "strong", "i", "em", "s", "del", "sup", "sub", "code":
 			default:
 				b.WriteByte(' ')

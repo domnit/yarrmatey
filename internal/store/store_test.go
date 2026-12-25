@@ -646,8 +646,8 @@ func TestRecleanAfterCleanerChange(t *testing.T) {
 	must(0, s.Reclean())
 	p := syncAll(t, s, 0)
 	for _, it := range p.Items {
-		if *it.HTML != "<p>old</p>" {
-			t.Fatalf("item not cleaned: %s", *it.HTML)
+		if *it.HTML != "<p>old</p>" || it.TextLen != 3 {
+			t.Fatalf("item not cleaned: %s, %d", *it.HTML, it.TextLen)
 		}
 	}
 	if *p.Saved[0].HTML != "<p>old</p>" {

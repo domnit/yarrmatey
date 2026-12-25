@@ -122,6 +122,32 @@ func pictures(int) string {
 	return `<p>Look at <a href="https://example.com/cats">this</a>.</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
 }
 
+// Many screens long, with a picture near its start that says nothing of its size.
+func essay(int) string {
+	out := `<p>It begins.</p><img src="https://example.com/late.png" alt="A map">`
+	for n := range 60 {
+		out += fmt.Sprintf("<p>Paragraph %d. %s</p>", n+1, strings.Repeat("Some words to read. ", 20))
+	}
+	return out
+}
+
+// Footnotes as Substack sends them. The third post is short.
+func notes(n int) string {
+	more, end := strings.Repeat("Some words to read. ", 40), "<p>The end.</p>"
+	if n == 3 {
+		more, end = "", ""
+	}
+	mark := func(n int) string {
+		return fmt.Sprintf(`<a class="footnote-anchor" id="footnote-anchor-%d" href="#footnote-%d" target="_self">%d</a>`, n, n, n)
+	}
+	note := func(n int, body string) string {
+		return fmt.Sprintf(`<div class="footnote"><a id="footnote-%d" href="#footnote-anchor-%d" class="footnote-number">%d</a><div class="footnote-content">%s</div></div>`, n, n, n, body)
+	}
+	return `<p>The first line says something` + mark(1) + ` and then goes on for long enough that it wraps onto another line or two of the display.</p><p>` + more + `Another` + mark(2) + ` and one that is paid for` + mark(3) + `.</p>` + end +
+		`<p><a href="https://both.example/">One</a> and <a href="https://blog.example/p/a">two</a>.</p>` +
+		note(1, `<p>A note with <a href="https://example.com/note">a link</a>.</p><p>And a second part.</p>`) + note(2, `<p>The other note.</p>`)
+}
+
 // As Substack sends them.
 func embeds(n int) string {
 	if n == 1 { // taller than what a closed post shows
@@ -139,6 +165,17 @@ func seed(dir, profile string) *world {
 	switch profile {
 	case "embeds":
 		w.add("Embeds", "", 2, 0, embeds)
+	case "talks":
+		id := w.add("Talks", "", 1, 1, nil)
+		for n := 2; n <= 3; n++ {
+			it := item("Talks", n, fmt.Sprintf("Talks post %d", n), "<p>Notes.</p>")
+			it.AttachURL, it.AttachType = fmt.Sprintf("https://example.com/%d.wav", n), "audio/wav"
+			must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{it}}))
+		}
+		w.add("Essays", "", 2, 1, essay)
+	case "notes":
+		w.add("Notes", "", 3, 1, notes)
+		w.add("Others", "", 1, 1, func(int) string { return `<p><a href="https://both.example/">x</a></p>` })
 	case "empty":
 	case "large":
 		for i := range 300 {

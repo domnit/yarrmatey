@@ -26,6 +26,7 @@ for (const [name, use] of [
   test.use(use)
 
   test('everything there is to press is big enough for a finger', async ({ page }) => {
+    await page.route('https://example.com/*.wav', () => {}) // it never arrives
     await page.addInitScript(() => { navigator.share = async () => {} })
     const tablet = name === 'a tablet', found: string[] = []
     const look = async (where: string) => { found.push(...await small(page, where)) }
@@ -90,6 +91,10 @@ for (const [name, use] of [
     await closed()
     await page.getByLabel('Settings', { exact: true }).tap()
     await look('Settings')
+    await page.getByRole('button', { name: 'Stats' }).tap()
+    await expect(page.locator('.stats li').first()).toBeVisible()
+    await look('Stats')
+    await closed()
     await closed()
     await page.getByLabel('Add a source').tap()
     await look('adding a source')
@@ -98,6 +103,24 @@ for (const [name, use] of [
     await menu(page).getByText('Settings').tap()
     await expect(page.locator('.layer .form')).toBeVisible()
     await look("a source's settings")
+    await closed()
+
+    await start(page, 'notes')
+    await open(page, 'Notes')
+    await page.locator('article', { hasText: 'Notes post 3' }).getByRole('button', { name: 'Note 1' }).tap()
+    await page.waitForTimeout(250)
+    await look('footnotes')
+    await closed()
+    await page.getByLabel('Add a source').tap()
+    await expect(page.locator('.linked button').first()).toBeVisible()
+    await look('Add a source')
+    await closed()
+
+    await start(page, 'talks')
+    await open(page, 'Talks')
+    await page.getByRole('button', { name: 'Play' }).first().tap()
+    await expect(page.locator('.playing')).toBeVisible()
+    await look('something playing')
     expect(found).toEqual([])
   })
 })

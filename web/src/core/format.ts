@@ -9,6 +9,18 @@ export function ago(seconds: number, now = Date.now() / 1000): string {
   return then.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short' })
 }
 
+/** A length of time in seconds, like 1:02:03. */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds)), two = (n: number) => String(n).padStart(2, '0')
+  return s < 3600 ? `${Math.floor(s / 60)}:${two(s % 60)}` : `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`
+}
+
+/** How long a post takes to read, or nothing for one that shows in full. */
+export const minutes = (characters: number) => (characters < 600 ? '' : `${Math.max(1, Math.round(characters / 1400))} min`)
+
+/** How many characters of text cleaned HTML has, without its footnotes. */
+export const textLength = (html: string) => html.replace(/<(sup|aside) data-note.*?<\/\1>/gs, '').replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, '_').trim().length
+
 export const fullDate = (seconds: number) =>
   new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 

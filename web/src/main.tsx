@@ -1,5 +1,6 @@
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
+import { toggle } from './ui/audio.ts'
 import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
 import { nextFeed } from './ui/feedactions.tsx'
@@ -8,6 +9,7 @@ import { showKeys } from './ui/KeyList.tsx'
 import { Layer } from './ui/Layer.tsx'
 import { shown, live, nav, push, useNav } from './ui/nav.ts'
 import { BottomBar, takeBack } from './ui/parts.tsx'
+import { Playing } from './ui/Playing.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { adopt, engine, reload, state, useStore } from './ui/store.ts'
 import { useWide } from './ui/wide.ts'
@@ -21,7 +23,7 @@ function App() {
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: catchUp, 2: readLater,
-    r: () => { if (!state.status.refreshing) refreshAll() }, undo: takeBack, '?': showKeys,
+    r: () => { if (!state.status.refreshing) refreshAll() }, p: () => toggle(), undo: takeBack, '?': showKeys,
   }), 'anywhere')
   useEffect(() => keepFocus(document.getElementById('app')!), [])
   const starting = useRef(true)
@@ -34,6 +36,7 @@ function App() {
         {wide && first !== 'catch' && <main class="pane" inert={hidden(0)}><CatchUp shown={state.ready && first !== 'later'} /></main>}
       </div>
       {layers.map((l, i) => <Layer key={l.key} layer={l} active={l === top} covered={hidden(i + 1)} />)}
+      <Playing />
       <BottomBar />
     </>
   )

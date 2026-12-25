@@ -56,6 +56,8 @@ func New(c Config) http.Handler {
 	s.refresher.config = &s.Config
 	api := http.NewServeMux()
 	api.HandleFunc("GET /api/sync", s.sync)
+	api.HandleFunc("GET /api/stats", s.stats)
+	api.HandleFunc("GET /api/linked", s.linked)
 	api.HandleFunc("POST /api/ops", s.ops)
 	api.HandleFunc("POST /api/refresh", s.refresh)
 	api.HandleFunc("POST /api/feeds/preview", s.preview)
@@ -186,6 +188,24 @@ func (s *server) sync(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	reply(w, r, 200, p)
+}
+
+func (s *server) stats(w http.ResponseWriter, r *http.Request) {
+	v, err := s.Store.Stats()
+	if err != nil {
+		broken(w, "stats")
+		return
+	}
+	reply(w, r, 200, v)
+}
+
+func (s *server) linked(w http.ResponseWriter, r *http.Request) {
+	v, err := s.Store.Linked()
+	if err != nil {
+		broken(w, "linked")
+		return
+	}
+	reply(w, r, 200, v)
 }
 
 func (s *server) ops(w http.ResponseWriter, r *http.Request) {

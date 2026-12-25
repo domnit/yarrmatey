@@ -42,6 +42,9 @@ What the owner has asked for. Hold new work to it.
   opens as its own screen: back keeps it, lifting it away at its end removes it.
 - **Read means scrolled past.** Opening a source reads nothing, read posts turn
   grey, and any one can be put back. Catch up can mark a whole source read.
+- **A footnote opens under the line its number is on.** Its note is nowhere else.
+- **How long a post takes** is by Show more, and under a saved one's title.
+- **What sources link to** is only on Add a source, under everything.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
 - **One order for sources**, the list's: by section, unread ones first, then by the
@@ -53,6 +56,10 @@ What the owner has asked for. Hold new work to it.
   right goes back, on every screen but a card.
 - **Holding a source selects it**, sliding on takes in those it passes, and then a
   tap adds or removes one. Its menu is behind its three dots, or a right click.
+- **A long saved post opens where it was left**, unless that was its end.
+- **What's playing goes on when its post closes.** Its bar is under everything, or
+  under the list in a wide window, and leads back to it.
+- **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 
 In a wide window, and with keys:
@@ -89,7 +96,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
 - **The logo shows once**, at the top of the list, and winks when pressed. Its
-  smile is only for being caught up.
+  smile is only for being caught up. In the dark, its patch is over the other eye.
 
 ## Working here
 

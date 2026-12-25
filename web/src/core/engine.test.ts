@@ -434,3 +434,24 @@ describe('reading', () => {
     expect((await e.snapshot()).status.refreshing).toBe(false)
   })
 })
+
+test('stats are asked for, and the last ones are kept for when there is no connection', async () => {
+  const e = await make()
+  expect(await e.stats()).toBeNull()
+  server.mode = 'offline'
+  expect(await e.freshStats()).toEqual({ error: 'offline' })
+  server.mode = 'ok'
+  expect(await e.freshStats()).toMatchObject({ days: 30 })
+  server.mode = 'offline'
+  await e.freshStats()
+  expect(await e.stats()).toMatchObject({ days: 30 })
+})
+
+test('what sources link to is kept too', async () => {
+  const e = await make()
+  expect(await e.linked()).toBeNull()
+  await e.freshLinked()
+  server.mode = 'offline'
+  expect(await e.freshLinked()).toEqual({ error: 'offline' })
+  expect(await e.linked()).toEqual([{ site: 'blog.example', feeds: [1], posts: 2 }])
+})

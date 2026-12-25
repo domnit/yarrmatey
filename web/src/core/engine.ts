@@ -3,7 +3,7 @@
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
-import type { Candidate, Delta, Feed, Item, Op, OpBody, Saved, Section, Snapshot, Status, Window } from './types.ts'
+import type { Candidate, Delta, Feed, Item, Linked, Op, OpBody, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
 
 export interface Options { fetch: Fetch; now: () => number; emit: (d: Delta) => void; dbName?: string; sendDelay?: number }
 
@@ -375,7 +375,7 @@ export class Engine {
   private async reset() {
     await tx(this.db, STORES, 'readwrite', async s => {
       for (const n of ['feeds', 'sections', 'items', 'bodies', 'saved'] as const) s(n).clear()
-      for (const k of ['since', 'epoch']) s('kv').delete(k)
+      for (const k of ['since', 'epoch', 'stats', 'linked']) s('kv').delete(k)
       const [keys, ops] = await Promise.all([done(s('queue').getAllKeys()), done(s('queue').getAll()) as Promise<Op[]>])
       ops.forEach((op, i) => {
         if (op.type === 'marker' || op.type === 'save' || op.type === 'unsave') s('queue').delete(keys[i])
@@ -480,6 +480,20 @@ export class Engine {
     const v = await res.json().catch(() => ({ error: 'internal' }))
     return res.ok || v.error ? v : { error: 'internal' }
   }
+
+  // What only the server can add up. The last answer is kept, to show at once.
+  private kept = <T>(key: string) => tx(this.db, ['kv'], 'readonly', async s => ((await done(s('kv').get(key))) ?? null) as T | null)
+  private async fresh<T extends object>(key: string): Promise<T | { error: string }> {
+    await this.flush() // what was just done counts too
+    const v = await this.ask<T>('/api/' + key, {})
+    if (!('error' in v)) await tx(this.db, ['kv'], 'readwrite', async s => { s('kv').put(v, key) })
+    return v
+  }
+
+  stats = () => this.kept<Stats>('stats')
+  freshStats = () => this.fresh<Stats>('stats')
+  linked = () => this.kept<Linked[]>('linked')
+  freshLinked = () => this.fresh<Linked[]>('linked')
 
   preview = (url: string) => this.ask<{ feeds: Candidate[]; error?: undefined }>('/api/feeds/preview', { method: 'POST', body: JSON.stringify({ url }) })
 

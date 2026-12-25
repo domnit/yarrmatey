@@ -365,6 +365,17 @@ func TestOPML(t *testing.T) {
 	}
 }
 
+func TestStats(t *testing.T) {
+	e := setup(t)
+	r := e.do("GET", "/api/stats", "")
+	if r.Code != 200 || !strings.Contains(r.Body.String(), `"feeds":[]`) || !strings.Contains(r.Body.String(), `"times":[]`) {
+		t.Errorf("%d %s", r.Code, r.Body)
+	}
+	if r := e.do("GET", "/api/stats", "", func(h http.Header) { h.Del("X-Reader") }); r.Code != http.StatusForbidden {
+		t.Errorf("without its header: %d", r.Code)
+	}
+}
+
 func TestUpdate(t *testing.T) {
 	e := setup(t)
 	says := func(method, want string, updates int) {
@@ -380,5 +391,12 @@ func TestUpdate(t *testing.T) {
 	says("POST", "failed", 2)
 	if w := e.do("POST", "/api/update", "", set("Origin", "https://evil.example")); w.Code != 403 || e.p.updates != 2 {
 		t.Error("another site can start an update")
+	}
+}
+
+func TestLinked(t *testing.T) {
+	e := setup(t)
+	if r := e.do("GET", "/api/linked", ""); r.Code != 200 || strings.TrimSpace(r.Body.String()) != `[]` {
+		t.Errorf("%d %s", r.Code, r.Body)
 	}
 }
