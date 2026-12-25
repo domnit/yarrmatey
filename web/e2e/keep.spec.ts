@@ -73,8 +73,8 @@ test.describe('a long saved post', () => {
 test.describe('something to listen to', () => {
   const bar = (page: Page) => page.locator('.playing:not(.leaving)')
   const talk = (page: Page, n: number) => page.locator('.feed article', { hasText: `Talks post ${n}` })
-  const to = (page: Page, n: number, s: number) => talk(page, n).getByRole('slider').evaluate((e: HTMLInputElement, s) => { e.value = String(s); e.dispatchEvent(new Event('input', { bubbles: true })) }, s)
-  const at = (page: Page, n: number) => talk(page, n).getByRole('slider').evaluate((e: HTMLInputElement) => Number(e.value))
+  const to = (page: Page, s: number) => bar(page).getByRole('slider').evaluate((e: HTMLInputElement, s) => { e.value = String(s); e.dispatchEvent(new Event('input', { bubbles: true })) }, s)
+  const at = (page: Page) => bar(page).getByRole('slider').evaluate((e: HTMLInputElement) => Number(e.value))
   const begin = async (page: Page) => {
     await page.route('https://example.com/*.wav', r => r.fulfill({ contentType: 'audio/wav', body: wav(), headers: { 'Accept-Ranges': 'bytes' } }))
     await start(page, 'talks')
@@ -85,14 +85,14 @@ test.describe('something to listen to', () => {
     let go = () => {}
     const held = new Promise<void>(ok => { go = ok })
     await page.route('https://example.com/*.wav', async r => { await held; await r.fallback() })
-    const spins = page.locator('.listen .spin')
+    const spins = page.locator(':is(article, .playing) .spin')
     await open(page, 'Talks')
     await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
     await expect(spins).toHaveCount(2) // in its post and in the bar
     go()
     await expect(spins).toHaveCount(0)
     await expect(talk(page, 2).getByRole('button', { name: 'Pause' })).toBeVisible()
-    await expect.poll(() => at(page, 2)).toBeGreaterThan(0)
+    await expect.poll(() => at(page)).toBeGreaterThan(0)
   })
 
   test('goes on after its post is closed, and its bar leads back to it', async ({ page }) => {
@@ -102,7 +102,7 @@ test.describe('something to listen to', () => {
     await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
     await expect(bar(page)).toContainText('Talks post 2')
     await expect(talk(page, 2).getByRole('button', { name: 'Pause' })).toBeVisible()
-    await expect.poll(() => at(page, 2)).toBeGreaterThan(0)
+    await expect.poll(() => at(page)).toBeGreaterThan(0)
     await goBack(page)
     const was = await bar(page).textContent()
     await expect.poll(() => bar(page).textContent()).not.toBe(was)
@@ -124,9 +124,9 @@ test.describe('something to listen to', () => {
     await begin(page)
     await open(page, 'Talks')
     await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
-    await expect(talk(page, 2).getByRole('slider')).toBeEnabled()
-    await to(page, 2, 30)
-    await expect.poll(() => at(page, 2)).toBeGreaterThanOrEqual(30)
+    await expect(bar(page).getByRole('slider')).toBeEnabled()
+    await to(page, 30)
+    await expect.poll(() => at(page)).toBeGreaterThanOrEqual(30)
     await talk(page, 3).getByRole('button', { name: 'Play' }).tap()
     await expect(bar(page)).toContainText('Talks post 3')
     await expect(talk(page, 2).getByRole('button', { name: 'Play' })).toBeVisible()
@@ -134,11 +134,13 @@ test.describe('something to listen to', () => {
     await expect(bar(page)).toHaveCount(0)
     await page.goto('/')
     await open(page, 'Talks')
-    expect(await at(page, 2)).toBeGreaterThanOrEqual(30)
+    await expect(talk(page, 2).locator('.meta')).toContainText('1 min left')
+    await expect(talk(page, 3).locator('.meta')).toContainText('Audio')
+    await expect(talk(page, 2).getByRole('slider')).toHaveCount(0) // that's only in the bar
     await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
     await expect(talk(page, 2).getByRole('button', { name: 'Pause' })).toBeVisible()
     await page.waitForTimeout(500)
-    expect(await at(page, 2)).toBeGreaterThanOrEqual(30)
+    expect(await at(page)).toBeGreaterThanOrEqual(30)
   })
 
   test('its bar can be pushed away, and goes by itself at the end', async ({ page }) => {
@@ -146,7 +148,7 @@ test.describe('something to listen to', () => {
     await open(page, 'Talks')
     const play = async () => {
       await talk(page, 2).getByRole('button', { name: 'Play' }).tap()
-      await expect(talk(page, 2).getByRole('slider')).toBeEnabled()
+      await expect(bar(page).getByRole('slider')).toBeEnabled()
       await page.waitForTimeout(300)
     }
     await play()
@@ -156,9 +158,9 @@ test.describe('something to listen to', () => {
     await expect(title(page)).toHaveText('Talks') // the screen stayed
     await page.waitForTimeout(400)
     await play()
-    await to(page, 2, 59.5)
+    await to(page, 59.5)
     await expect(bar(page)).toHaveCount(0)
-    expect(await at(page, 2)).toBe(0)
+    await expect(talk(page, 2).locator('.meta')).toContainText('Audio')
   })
 
   test('says so if it can’t be played', async ({ page }) => {

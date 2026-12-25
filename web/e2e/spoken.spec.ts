@@ -3,7 +3,7 @@ import { click, desk, drag, goBack, goTo, open, post, start, title } from './hel
 
 const bar = (page: Page) => page.locator('.playing:not(.leaving)')
 const essay = (page: Page, n: number) => page.locator('.pane:not([inert]) article', { hasText: `Essays post ${n}` })
-const slider = (page: Page) => page.locator('.pane:not([inert]) .listen').getByRole('slider')
+const slider = (page: Page) => bar(page).getByRole('slider')
 const at = (page: Page) => slider(page).evaluate((e: HTMLInputElement) => Number(e.value))
 const to = (page: Page, s: number) => slider(page).evaluate((e: HTMLInputElement, s) => { e.value = String(s); e.dispatchEvent(new Event('input', { bubbles: true })) }, s)
 const spoken = async (page: Page) => Number(await (await page.request.get('/test/spoken')).text())
@@ -26,7 +26,9 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   await expect(slider(page)).toHaveCount(0)
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
   await expect(bar(page)).toContainText('Essays post 1')
-  await expect(essay(page, 1).getByRole('button', { name: 'Listen' })).toHaveCount(0)
+  // The bar has the controls. Its post only shows that it plays.
+  await expect(essay(page, 1).getByRole('button', { name: 'Pause' })).toHaveCount(1)
+  await expect(essay(page, 1).getByRole('slider')).toHaveCount(0)
   await expect.poll(() => at(page)).toBeGreaterThan(0.2)
   await expect(slider(page)).toHaveAttribute('max', '12')
   expect(await spoken(page)).toBe(1)
@@ -47,7 +49,7 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   await to(page, 8.5)
   await page.waitForTimeout(400)
   expect(await at(page)).toBe(8.5)
-  await essay(page, 1).getByRole('button', { name: 'Play' }).tap()
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
   await expect.poll(() => at(page)).toBeGreaterThan(8.6)
 
   // At its end the bar goes, and what's being read stays where it is.
@@ -165,16 +167,16 @@ test('its button spins while there’s nothing to hear yet', async ({ page }) =>
   await page.request.get('/test/cut') // only the first piece comes, until it's asked for the rest
   const go: (() => void)[] = []
   await page.route('**/api/spoken/*', async r => { await new Promise<void>(ok => go.push(ok)); await r.continue() })
-  const spins = page.locator('.listen .spin'), pause = essay(page, 1).getByRole('button', { name: 'Pause' })
+  const spins = page.locator(':is(article, .playing) .spin'), pause = essay(page, 1).getByRole('button', { name: 'Pause' })
   await open(page, 'Essays')
   await unfold(page, 1)
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
   await expect(spins).toHaveCount(2) // in its post and in the bar
   await expect(pause).toHaveAttribute('aria-busy', 'true')
   await pause.tap() // it can still be stopped
-  await expect(essay(page, 1).getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(essay(page, 1).getByRole('button', { name: 'Listen' })).toBeVisible()
   await expect(spins).toHaveCount(0)
-  await essay(page, 1).getByRole('button', { name: 'Play' }).tap()
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
   await expect(spins).toHaveCount(2)
   go.shift()!()
   await expect(spins).toHaveCount(0)

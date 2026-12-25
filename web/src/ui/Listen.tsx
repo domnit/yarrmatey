@@ -1,18 +1,17 @@
-import { useRef } from 'preact/hooks'
 import { clock, playtime } from '../core/format.ts'
 import type { Item } from '../core/types.ts'
-import { begun, coming, faster, heardOf, seek, speed, toggle, useSound } from './audio.ts'
+import { audible, coming, faster, heardOf, seek, speed, toggle, useSound } from './audio.ts'
 import { IconButton } from './parts.tsx'
 import { isComing, isHere, lengthHere, speakable } from './spoken.ts'
 import { useStore } from './store.ts'
 
 /** Plays or pauses a post. It spins until there's something to hear. */
-function PlayButton({ item, label, tab }: { item: Item; label: string; tab?: number }) {
+function PlayButton({ item, label, class: more = '', tab }: { item: Item; label: string; class?: string; tab?: number }) {
   const s = useSound(), on = s.item?.id === item.id && s.playing, busy = on && coming()
-  return <IconButton icon={busy ? 'coming' : on ? 'pause' : 'play'} filled={!on} class={busy ? 'spin' : ''} busy={busy} label={on ? 'Pause' : label} hotkey="p" tabIndex={tab} onClick={() => toggle(item)} />
+  return <IconButton icon={busy ? 'coming' : on ? 'pause' : 'play'} filled={!on} class={busy ? more + ' spin' : more} busy={busy} label={on ? 'Pause' : label} hotkey="p" tabIndex={tab} onClick={() => toggle(item)} />
 }
 
-/** Plays what comes with a post, from where it was left. */
+/** All there is to do with what plays. */
 export function Listen({ item }: { item: Item }) {
   useSound()
   const [at, length] = heardOf(item)
@@ -26,23 +25,20 @@ export function Listen({ item }: { item: Item }) {
   )
 }
 
-/** Has an open post read aloud. Once it was, it's played like anything else
- *  that comes with a post, and that stays, so that nothing moves. */
-export function ReadAloud({ item }: { item: Item }) {
-  useSound()
+/** Plays or pauses a post, from beside its title. All else there is to do with
+ *  what plays is in the bar. */
+export function ListenButton({ item, tab }: { item: Item; tab?: number }) {
+  const mine = useSound().item?.id === item.id, comes = audible(item)
   useStore()
-  const shown = useRef(false)
-  if (begun(item) && speakable(item)) shown.current = true
-  return shown.current ? <Listen item={item} /> : null
+  if (!comes && !mine && !speakable(item)) return null
+  return <PlayButton item={item} label={comes ? 'Play' : 'Listen'} class={(mine ? 'mine' : '') + (mine || comes ? ' on' : '')} tab={tab} />
 }
 
-/** What starts that. Beside a post it's there all along, and under a finger
- *  only until there's more to press. */
-export function ReadButton({ item, desk, tab }: { item: Item; desk?: boolean; tab?: number }) {
+/** Says how much of the audio that comes with a post is left to hear. */
+export function Left({ item }: { item: Item }) {
   useSound()
-  useStore()
-  if (!speakable(item) || (!desk && begun(item))) return null
-  return <PlayButton item={item} label="Listen" tab={tab} />
+  const [at, length] = heardOf(item)
+  return <span class="heard">{at && length ? `${playtime(length - at)} left` : 'Audio'}</span>
 }
 
 /** Says of a post in Read later that it can be listened to anywhere. */

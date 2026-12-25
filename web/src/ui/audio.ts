@@ -32,9 +32,6 @@ export function useSound() {
 export const audible = (i: Item) => !!i.attachUrl && !!i.attachType?.startsWith('audio/')
 export const sourceOf = (i: Item | Saved) => { const f = state.feeds.get(i.feed); return f ? nameOf(f) : 'feedTitle' in i ? i.feedTitle : '' }
 
-/** Whether a post has a place to go on from, or is playing. */
-export const begun = (i: Item) => sound.item?.id === i.id || !!heard.get(i.id)
-
 /** How far a post was heard, and how long it is, or 0 until that's known. */
 export const heardOf = (i: Item): [number, number] => (sound.item?.id === i.id ? [sound.at, sound.length] : heard.get(i.id) ?? [0, 0])
 

@@ -66,11 +66,12 @@ What the owner has asked for. Hold new work to it.
 - **Holding a source selects it**, sliding on takes in those it passes, and then a
   tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **A long saved post opens where it was left**, unless that was its end.
-- **Any open post can be read aloud**, by a play button beside its title. All of
-  it comes at once, so that the Sprite can sleep while it plays. Until there's
-  something to hear, the button spins, and a press still stops it. The sentence
-  that's being said is marked, and tapping one goes to it. The page goes along only
-  if the last one was in sight.
+- **Any open post can be read aloud**, by a play button beside its title, as
+  podcasts are played. It shows how that's going, and spins until there's
+  something to hear. The rest is only in the bar. All of it comes at once, so
+  that the Sprite can sleep while it plays. The sentence that's being said is
+  marked, and tapping one goes to it. The page goes along only if the last one
+  was in sight.
 - **Read later is the list of downloads.** Audio stays on a device only while its
   post is there. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
