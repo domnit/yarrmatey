@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { ago, minutes, textLength } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
+import { Follow } from './Follow.tsx'
 import { following, slideFrom, spots } from './gestures.ts'
 import { Html } from './Html.tsx'
 import { tip } from './keys.ts'
@@ -152,6 +153,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <div class="body">
             {item.attachUrl && <Attachment item={item} />}
             {aloud && <ReadAloud item={item} />}
+            {aloud && <Follow item={item} text={clip} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
               {html ? <Html html={html} item={item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>

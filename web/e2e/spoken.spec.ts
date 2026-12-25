@@ -7,7 +7,7 @@ const slider = (page: Page) => page.locator('.pane:not([inert]) .listen').getByR
 const at = (page: Page) => slider(page).evaluate((e: HTMLInputElement) => Number(e.value))
 const to = (page: Page, s: number) => slider(page).evaluate((e: HTMLInputElement, s) => { e.value = String(s); e.dispatchEvent(new Event('input', { bubbles: true })) }, s)
 const spoken = async (page: Page) => Number(await (await page.request.get('/test/spoken')).text())
-const kept = (page: Page) => page.evaluate(async () => (await (await caches.open('spoken')).keys()).length)
+const kept = (page: Page) => page.evaluate(async () => (await (await caches.open('spoken-2')).keys()).length)
 const unfold = async (page: Page, n: number) => {
   await essay(page, n).getByRole('button', { name: 'Show more' }).tap()
   await expect(essay(page, n).getByRole('button', { name: 'Show less' })).toHaveCount(1)
@@ -57,6 +57,68 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   expect((await text.boundingBox())!.y).toBe(was)
   expect(await spoken(page)).toBe(1)
   expect(await kept(page)).toBe(0) // it isn't in Read later
+})
+
+const said = (page: Page) => page.evaluate(() => [...(CSS.highlights.get('said') ?? [])].map(String).join('|'))
+/** The middle of some words of a post, from the nth time they're there. */
+const spot = (page: Page, words: string, nth = 0) => page.locator('.pane:not([inert]) .open .html').evaluate((el, [words, nth]) => {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(), left = nth as number; n; n = walk.nextNode()) for (let i = -1; (i = n.nodeValue!.indexOf(words as string, i + 1)) >= 0;) if (!left--) {
+    const r = document.createRange()
+    r.setStart(n, i)
+    r.setEnd(n, i + (words as string).length)
+    const b = r.getClientRects()[0]
+    return [b.x + b.width / 2, b.y + b.height / 2] as [number, number]
+  }
+  throw new Error('not there')
+}, [words, nth])
+
+test('the sentence that’s being said is marked, and one that’s tapped is said', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await page.touchscreen.tap(...await spot(page, 'Paragraph 1.')) // nothing plays, so nothing happens
+  await expect(bar(page)).toHaveCount(0)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => said(page)).toBe('It begins.')
+  await expect.poll(() => said(page)).toBe('Paragraph 1.') // as it goes
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await essay(page, 1).getByRole('button', { name: 'Pause' }).tap()
+
+  // The next two are the same words, so they're told apart by where they are.
+  await page.touchscreen.tap(...await spot(page, 'Some words', 1))
+  await expect.poll(() => at(page)).toBe(6)
+  await to(page, 8.5)
+  await expect.poll(() => said(page)).toBe('') // what isn't on the page isn't marked
+  await to(page, 0)
+  await expect.poll(() => said(page)).toBe('It begins.')
+
+  // It goes when what plays does.
+  await bar(page).getByRole('button', { name: 'Stop' }).tap()
+  await expect.poll(() => said(page)).toBe('')
+})
+
+test('the page goes along with whoever is following, and with nobody else', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 420 })
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  const list = page.locator('.pane:not([inert]) .scroll'), top = () => list.evaluate(e => e.scrollTop)
+  // Just the start of what's said shows, and what comes next is under it.
+  const under = async (words: string) => { const [, y] = await spot(page, words), b = (await list.boundingBox())!; await list.evaluate((e, by) => e.scrollBy(0, by), y - b.y - b.height - 20) }
+  await to(page, 8.5)
+  await under('Paragraph 2.')
+  const was = await top()
+  await expect.poll(() => said(page)).toBe('Paragraph 2.')
+  await expect.poll(top).toBeGreaterThan(was + 100)
+
+  await to(page, 8.5)
+  await list.evaluate(e => e.scrollTo(0, 3000)) // reading on elsewhere
+  await expect.poll(() => said(page)).toBe('Paragraph 2.')
+  await page.waitForTimeout(400)
+  expect(await top()).toBe(3000)
 })
 
 test('the bar does all there is to do with what plays, on any screen', async ({ page }) => {
@@ -212,6 +274,16 @@ test.describe('in a wide window', () => {
     await expect(one.locator('.acts').getByRole('button', { name: 'Listen' })).toBeVisible()
     await page.keyboard.press('l')
     await expect.poll(() => kept(page)).toBe(1)
+
+    // A sentence on, and back.
+    await to(page, 0.5)
+    await page.keyboard.press(']')
+    await expect.poll(() => at(page)).toBe(2)
+    await expect.poll(() => said(page)).toBe('Paragraph 1.')
+    await page.keyboard.press(']')
+    await expect.poll(() => at(page)).toBe(4)
+    await page.keyboard.press('[')
+    await expect.poll(() => at(page)).toBe(2)
     await page.setViewportSize({ width: 900, height: 700 })
     for (const b of await one.locator('.acts .icon').all()) {
       const { x, width } = (await b.boundingBox())!

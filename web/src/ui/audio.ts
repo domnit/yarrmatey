@@ -180,6 +180,17 @@ export function toggle(i: Item | Saved | null = sound.item) {
   changed()
 }
 
+/** What a post is being read aloud from, if it's the one that plays. */
+export const aloudFrom = (i: Item) => (sound.item?.id === i.id ? said : undefined)
+
+/** Goes a sentence back or on, or some seconds where there are none. */
+export function skip(way: -1 | 1) {
+  if (!said) return seek(sound.at + (way < 0 ? -15 : 30))
+  const n = said.sentence(sound.at), here = said.starts[n]
+  const to = way < 0 && here && sound.at - here.at > 2 ? here : said.starts[n + way] // well into one, back is to its start
+  if (to) seek(to.at)
+}
+
 export function seek(to: number, i: Item | null = sound.item) {
   if (!i) return
   if (sound.item?.id === i.id) {

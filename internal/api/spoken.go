@@ -84,7 +84,7 @@ func (c Command) voice() string {
 }
 
 func (c Command) Speak(ctx context.Context, post string, from int, w io.Writer) error {
-	if speak.Text(post) == "" {
+	if !speak.Anything(post) {
 		return speak.ErrNothing
 	}
 	cmd := c.start(ctx, "speak", "--voice", c.voice(), "--from", strconv.Itoa(from))

@@ -35,7 +35,7 @@ test('the logo in the list is drawn like the icon', () => {
 })
 
 test.each(Object.entries(themes))('words and shapes show in the %s', (_, t) => {
-  const words = { ink: ['bg', 'side', 'here', 'press', 'card', 'under', 'choice'], quiet: ['bg', 'side', 'here', 'press', 'card', 'under'], accent: ['bg', 'side', 'here', 'press', 'card'], link: ['bg', 'press', 'card'], danger: ['bg', 'card', 'press'], 'on-bar': ['bar'], 'bar-accent': ['bar'] }
+  const words = { ink: ['bg', 'side', 'here', 'press', 'card', 'under', 'choice'], quiet: ['bg', 'side', 'here', 'press', 'card', 'under'], accent: ['bg', 'side', 'here', 'press', 'card'], link: ['bg', 'press', 'card', 'here'], danger: ['bg', 'card', 'press'], 'on-bar': ['bar'], 'bar-accent': ['bar'] }
   for (const [ink, on] of Object.entries(words)) for (const bg of on) expect(contrast(t, ink, bg), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5)
   for (const bg of ['bg', 'card']) expect(contrast(t, 'orange', bg), `orange on ${bg}`).toBeGreaterThanOrEqual(3)
 })

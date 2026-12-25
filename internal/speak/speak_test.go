@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -24,7 +26,7 @@ func TestText(t *testing.T) {
 		`<p>Before</p><pre><code>rm -rf /</code></pre><p>Use <code>ls</code> now</p>`:                             "Before.\nUse ls now.",
 		`<blockquote><p>First</p><p>Second</p></blockquote><p>After</p>`:                                          "Quote. First.\nSecond.\nEnd quote.\nAfter.",
 		`<blockquote><img src="https://x.example/a.png"></blockquote>`:                                            "",
-		`<ul><li>One<ul><li>Two</li></ul></li><li>Three;</li></ul>`:                                               "One.\nTwo.\nThree;",
+		`<ul><li>One<ul><li>Two</li></ul></li><li>Three;</li></ul>`:                                               "One.\nTwo.\nThree.",
 		`<figure><img src="https://x.example/a.png" alt="A cat"><figcaption>Photo</figcaption></figure><p>Hi</p>`: "Hi.",
 		`<p>See <a href="https://x.example/">https://www.x.example/a/b?c=d</a> for more</p>`:                      "See x.example for more.",
 		`<table><tr><th>City</th><th>Rent</th></tr><tr><td>Oslo</td><td>9</td></tr></table>`:                      "City, Rent.\nOslo, 9.",
@@ -35,36 +37,64 @@ func TestText(t *testing.T) {
 		`<p>--output-filename=/x</p>`:                                                                             "--output-filename=/x.",
 		``:                                                                                                        "",
 	} {
-		if got := Text(in); got != want {
+		if got := text(sentences(in)); got != want {
+			t.Errorf("%s\n got %q\nwant %q", in, got, want)
+		}
+	}
+}
+
+func TestSplit(t *testing.T) {
+	for in, want := range map[string]string{
+		"One. Two? three! Four":                          "One.|Two?|three!|Four",
+		"At 3 p.m. we left. It cost $3.50, etc. and so":  "At 3 p.m. we left.|It cost $3.50, etc. and so",
+		"He said “stop.” She (Dr. No) left. “Yes.”":      "He said “stop.”|She (Dr. No) left.|“Yes.”",
+		"The U.S. and J. R. Smith, i.e. Bob. Plan B. We": "The U.S. and J. R. Smith, i.e. Bob.|Plan B.|We",
+		"Wait… what? Wait... What":                       "Wait… what?|Wait...|What",
+		"":                                               "",
+	} {
+		if got := strings.Join(split(in), "|"); got != want {
 			t.Errorf("%s\n got %q\nwant %q", in, got, want)
 		}
 	}
 }
 
 func TestPieces(t *testing.T) {
-	sentence := "This sentence has about fifty letters in it, or so. "
-	para := strings.TrimSpace(strings.Repeat(sentence, 8))
-	for name, text := range map[string]string{
-		"paragraphs":   strings.Repeat(para+"\n", 60),
+	line := "This sentence has about fifty letters in it, or so. "
+	for name, post := range map[string]string{
+		"paragraphs":   strings.Repeat("<p>"+strings.Repeat(line, 8)+"</p>", 60),
 		"one":          "Short.",
 		"no full stop": strings.Repeat("word ", 5000),
 		"no spaces":    strings.Repeat("é", 9000),
-		"one long":     strings.Repeat(sentence, 500),
+		"one long":     strings.Repeat(line, 500),
 	} {
-		text = strings.TrimSpace(text)
-		got := pieces(text)
-		squash := func(s string) string { return strings.Join(strings.Fields(s), "") }
-		if squash(strings.Join(got, " ")) != squash(text) {
+		all := sentences(post)
+		got := pieces(all)
+		if !slices.Equal(slices.Concat(got...), all) {
 			t.Errorf("%s: something was lost", name)
 		}
 		for i, p := range got {
-			if len(p) > longest+1 || p == "" || !utf8.ValidString(p) {
-				t.Errorf("%s: piece %d has %d bytes", name, i, len(p))
+			if n := len(text(p)); n > longest+limit || n == 0 || !utf8.ValidString(text(p)) {
+				t.Errorf("%s: piece %d has %d bytes", name, i, n)
 			}
 		}
-		if (name == "paragraphs" || name == "one long") && (len(got[0]) > 3*first || len(got) > 14) {
-			t.Errorf("%s: the first of %d has %d bytes", name, len(got), len(got[0]))
+		if name != "one" && (len(text(got[0])) > limit+10 || len(got) > 16) || name == "one long" && len(text(got[0])) > 3*first {
+			t.Errorf("%s: the first of %d has %d bytes", name, len(got), len(text(got[0])))
 		}
+	}
+}
+
+func TestStarts(t *testing.T) {
+	p := sentences(`<p>Look. It <b>says</b> 🎉:</p><blockquote><p>One. Two</p></blockquote><p>See https://x.example/a</p>`)
+	say := func(took ...int) string { b, _ := json.Marshal(starts(p, took, 6000, 1000)); return string(b) }
+	if got, want := say(100, 200, 300, 1000, 2000, 400, 2000), `[[0,"Look."],[100,"It says 🎉:"],[300,"One."],[1600,"Two"],[4000,"See https://x.example/a"]]`; got != want {
+		t.Errorf(" got %s\nwant %s", got, want)
+	}
+	// The engine cut it some other way.
+	if got := starts(p, []int{6000}, 6000, 1000); len(got) != 5 || got[0].At != 0 || got[1].At < 300 || got[4].At < 3500 || got[4].At > 5000 {
+		t.Error(got)
+	}
+	if b, _ := json.Marshal(starts(nil, nil, 0, 1000)); string(b) != "[]" {
+		t.Error(string(b))
 	}
 }
 
@@ -87,14 +117,16 @@ le() { printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $(($1 >> 8 & 255)))
 type piece struct {
 	file       []byte
 	ms, follow int
+	starts     string
 }
 
 func parse(t *testing.T, b []byte) (out []piece) {
 	for len(b) > 0 {
 		n := func(i int) int { return int(binary.BigEndian.Uint32(b[4*i:])) }
-		size := n(0)
-		out = append(out, piece{b[12 : 12+size], n(1), n(2)})
-		b = b[12+size:]
+		at := 16 + n(3)
+		end := at + n(0)
+		out = append(out, piece{b[at:end], n(1), n(2), string(b[16:at])})
+		b = b[end:]
 	}
 	return
 }
@@ -112,6 +144,9 @@ func TestPost(t *testing.T) {
 	all := parse(t, bytes.Clone(out.Bytes()))
 	if len(all) < 3 {
 		t.Fatalf("%d pieces", len(all))
+	}
+	if !strings.HasPrefix(all[1].starts, `[[0,"This is a sentence of some length."],[`) {
+		t.Error(all[1].starts)
 	}
 	after := 0
 	for i := len(all) - 1; i >= 0; i-- {

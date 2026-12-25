@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -40,60 +43,111 @@ func Here(dir string) bool {
 }
 
 // Post writes a cleaned post as speech, from its nth piece on. Each piece is a
-// file that plays by itself, sent as soon as it's made, after three numbers:
-// its size in bytes, how long it is, and about how long all that follows is,
-// both in milliseconds. After the last piece nothing follows, so that number is
-// 0 only there. web/src/core/speech.ts reads this.
+// file that plays by itself, sent as soon as it's made. Before it come four
+// numbers: its size in bytes, how long it is, about how long all that follows is,
+// both in milliseconds, and the size of the list between them and it, which says
+// when each sentence starts. After the last piece nothing follows, so that number
+// is 0 only there. web/src/core/speech.ts reads this.
 func Post(ctx context.Context, dir, post string, from int, w io.Writer) error {
-	all := pieces(Text(post))
+	all := pieces(sentences(post))
 	if len(all) == 0 {
 		return ErrNothing
 	}
 	from = min(max(from, 0), len(all)-1)
 	left := 0
 	for _, p := range all[from:] {
-		left += len(p)
+		left += len(text(p))
 	}
 	var said, made int
 	for i, p := range all[from:] {
-		samples, rate, err := say(ctx, dir, p)
+		samples, rate, took, err := speak(ctx, dir, text(p))
 		if err != nil {
 			return err
 		}
 		ms := len(samples) * 1000 / rate
-		said, made, left = said+len(p), made+ms, left-len(p)
+		n := len(text(p))
+		said, made, left = said+n, made+ms, left-n
 		follows := 0
 		if from+i < len(all)-1 {
 			follows = max(1, left*made/said)
 		}
-		if err := Send(w, samples, rate, follows); err != nil {
+		if err := Send(w, samples, rate, follows, starts(p, took, len(samples), rate)); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
+// A Start is when a sentence starts in a piece, in milliseconds, and what it is
+// in the post.
+type Start struct {
+	At   int
+	Text string
+}
+
+func (s Start) MarshalJSON() ([]byte, error) { return json.Marshal([]any{s.At, s.Text}) }
+
+// starts works out when each sentence starts from how many samples the engine
+// says each took. If it cut them some other way, they get their share.
+func starts(p []sentence, took []int, samples, rate int) []Start {
+	sum := 0
+	for _, n := range took {
+		sum += n
+	}
+	exact, all := len(took) == len(p) && sum == samples, 0
+	for _, s := range p {
+		all += len(s.said)
+	}
+	out := []Start{}
+	at, early := 0, -1
+	for i, s := range p {
+		start := at
+		if early >= 0 {
+			start = early
+		}
+		if s.shown != "" {
+			out = append(out, Start{start * 1000 / rate, s.shown})
+			early = -1
+		} else if !s.ends { // "Quote." goes with what it's about
+			early = start
+		}
+		if exact {
+			at += took[i]
+		} else {
+			at += samples * len(s.said) / all
+		}
+	}
+	return out
+}
+
 // Send writes one piece.
-func Send(w io.Writer, samples []int16, rate, follows int) error {
+func Send(w io.Writer, samples []int16, rate, follows int, starts []Start) error {
 	file, err := encode(samples, rate)
 	if err != nil {
 		return ErrVoice
 	}
-	head := make([]byte, 0, 12+len(file))
-	for _, n := range []int{len(file), len(samples) * 1000 / rate, follows} {
+	list, err := json.Marshal(starts)
+	if err != nil {
+		return ErrVoice
+	}
+	head := make([]byte, 0, 16+len(list)+len(file))
+	for _, n := range []int{len(file), len(samples) * 1000 / rate, follows, len(list)} {
 		head = binary.BigEndian.AppendUint32(head, uint32(n))
 	}
-	_, err = w.Write(append(head, file...))
+	_, err = w.Write(append(append(head, list...), file...))
 	return err
 }
 
-// say has the engine speak. The text can't be taken for one of its options,
+var progress = regexp.MustCompile(`sample=(\d+)`)
+
+// speak has the engine speak, and returns how many samples each sentence took as
+// well, by its own count. The text can't be taken for one of its options,
 // because of the space before it.
-func say(ctx context.Context, dir, text string) ([]int16, int, error) {
+func speak(ctx context.Context, dir, text string) ([]int16, int, []int, error) {
 	in := func(name string) string { return filepath.Join(dir, name) }
 	r, w, err := os.Pipe()
 	if err != nil {
-		return nil, 0, ErrVoice
+		return nil, 0, nil, ErrVoice
 	}
 	defer r.Close()
 	cmd := exec.CommandContext(ctx, in("engine"), "--vits-model="+in("voice.onnx"), "--vits-tokens="+in("tokens.txt"), "--vits-data-dir="+in("espeak-ng-data"),
@@ -101,18 +155,26 @@ func say(ctx context.Context, dir, text string) ([]int16, int, error) {
 	cmd.Env = []string{"LD_LIBRARY_PATH=" + in("lib")}
 	cmd.Dir = dir
 	cmd.ExtraFiles = []*os.File{w}
+	var says bytes.Buffer
+	cmd.Stdout = &says
 	cmd.WaitDelay = time.Second
 	if err := cmd.Start(); err != nil {
 		w.Close()
-		return nil, 0, ErrVoice
+		return nil, 0, nil, ErrVoice
 	}
 	w.Close()
 	b, rerr := io.ReadAll(io.LimitReader(r, maxWAV))
 	r.Close() // more than that, and it stops there
 	if err := cmd.Wait(); err != nil || rerr != nil {
-		return nil, 0, ErrVoice
+		return nil, 0, nil, ErrVoice
 	}
-	return wav(b)
+	samples, rate, err := wav(b)
+	var took []int
+	for _, m := range progress.FindAllStringSubmatch(says.String(), -1) {
+		n, _ := strconv.Atoi(m[1])
+		took = append(took, n)
+	}
+	return samples, rate, took, err
 }
 
 // wav reads the one kind of file the engine writes: 16 bits, one channel.

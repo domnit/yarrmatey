@@ -4,10 +4,14 @@
 /** One of them. Times are in seconds. */
 export interface Piece { sound: Blob; at: number; length: number }
 
+/** When a sentence of the post starts. */
+export interface Start { at: number; text: string }
+
 export class Speech {
   readonly id: number
   readonly name: string // what it's kept under
   pieces: Piece[] = []
+  starts: Start[] = []
   left = 0 // about how long what's still to come is
   done = false
   failed = false
@@ -32,6 +36,9 @@ export class Speech {
     return n < 0 && this.done ? this.pieces.length - 1 : n
   }
 
+  /** The sentence that's said at a time, or -1 before the first. */
+  sentence = (at: number): number => this.starts.findLastIndex(s => s.at <= at + 0.01)
+
   /** Takes in all that comes. It's done only if the last piece says so. */
   async read(body: ReadableStream<Uint8Array>) {
     const r = body.getReader()
@@ -43,12 +50,13 @@ export class Speech {
       all.set(had)
       all.set(value, had.length)
       had = all
-      for (; had.length >= 12; ) {
-        const head = new DataView(had.buffer, had.byteOffset), size = 12 + head.getUint32(0)
+      for (; had.length >= 16; ) {
+        const head = new DataView(had.buffer, had.byteOffset), from = 16 + head.getUint32(12), size = from + head.getUint32(0)
         if (had.length < size) break
-        const last = this.pieces.at(-1)
+        const last = this.pieces.at(-1), at = last ? last.at + last.length : 0
         this.raw.push(had.slice(0, size))
-        this.pieces.push({ sound: new Blob([had.slice(12, size)], { type: 'audio/ogg' }), at: last ? last.at + last.length : 0, length: head.getUint32(4) / 1000 })
+        this.pieces.push({ sound: new Blob([had.slice(from, size)], { type: 'audio/ogg' }), at, length: head.getUint32(4) / 1000 })
+        for (const [ms, text] of JSON.parse(new TextDecoder().decode(had.subarray(16, from))) as [number, string][]) this.starts.push({ at: at + ms / 1000, text })
         this.left = head.getUint32(8) / 1000
         this.done = !this.left
         had = had.subarray(size)

@@ -266,6 +266,16 @@ func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 		Items: []fetch.PreviewItem{{Title: "A first post", Published: time.Now().Unix()}}}}, nil
 }
 
+// says is the sentences of a piece of an essay: two seconds each. The first
+// piece has only what's before its picture and the start of what's after.
+func says(n int) []speak.Start {
+	return [][]speak.Start{
+		{{At: 0, Text: "It begins."}, {At: 2000, Text: "Paragraph 1."}},
+		{{At: 0, Text: "Some words to read."}, {At: 2000, Text: "Some words to  read."}},
+		{{At: 0, Text: "Not in it."}, {At: 2000, Text: "Paragraph 2."}},
+	}[n]
+}
+
 // Speak hums for four seconds in each of three pieces, a while apart. It breaks
 // off after one if /test/cut said so.
 func (w *world) Speaks() bool { return w.speaks }
@@ -282,7 +292,7 @@ func (w *world) Speak(ctx context.Context, post string, from int, out io.Writer)
 		for i := range hum {
 			hum[i] = int16(3000 * math.Sin(float64(i)*float64(n+2)/40))
 		}
-		if err := speak.Send(out, hum, rate, (2-n)*long*1100); err != nil {
+		if err := speak.Send(out, hum, rate, (2-n)*long*1100, says(n)); err != nil {
 			return err
 		}
 		if cut {

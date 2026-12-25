@@ -8,7 +8,7 @@ import { Speech } from '../core/speech.ts'
 import type { Item } from '../core/types.ts'
 import { changed, state } from './store.ts'
 
-const CACHE = 'spoken'
+const CACHE = 'spoken-2' // the number goes up when what internal/speak sends changes
 const SECOND_THOUGHT = 60000 // ms, in which a post can come back to Read later
 const TRIES = 5
 
@@ -138,7 +138,7 @@ async function tidy() {
 export function useKeeping() {
   const { saved, ready, status } = state, off = cutOff()
   useEffect(() => {
-    void caches.open(CACHE).then(c => c.keys()).then(all => {
+    void caches.keys().then(all => Promise.all(all.filter(c => c.startsWith('spoken') && c !== CACHE).map(c => caches.delete(c)))).then(() => caches.open(CACHE)).then(c => c.keys()).then(all => {
       for (const { url } of all) kept.set(idOf(url), { url, length: lengthOf(url) })
       changed()
     }).then(tidy).catch(() => {}) // there's nowhere to keep any

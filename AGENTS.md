@@ -67,7 +67,9 @@ What the owner has asked for. Hold new work to it.
   tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **A long saved post opens where it was left**, unless that was its end.
 - **Any open post can be read aloud**, by a play button beside its title. All of
-  it comes at once, so that the Sprite can sleep while it plays.
+  it comes at once, so that the Sprite can sleep while it plays. The sentence
+  that's being said is marked, and tapping one goes to it. The page goes along only
+  if the last one was in sight.
 - **Read later is the list of downloads.** Audio stays on a device only while its
   post is there. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
@@ -133,6 +135,9 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   `/opt/yarrmatey/voice`. Tests use stand-ins. Its engine has GPL code in it, so
   it stays a separate program, and out of this repository. Check a new voice's
   license: many come from recordings that are only for research.
+- `internal/speak/text.go` cuts sentences where the engine does, by its rules, and
+  `web/src/ui/Follow.tsx` finds them in the page. What one leaves out, so must the
+  other. Raise `CACHE` in `web/src/ui/spoken.ts` when what's sent changes.
 - `web/src/sw.ts` can't share a module with the app; the build fails if it does.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.
