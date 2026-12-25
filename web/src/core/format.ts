@@ -28,6 +28,7 @@ const errors: Record<string, string> = {
   exists: 'You already follow this source.',
   not_opml: 'That file isn’t an OPML subscription list.',
   offline: 'You’re offline. Try again when you’re connected.',
+  update: 'The new version couldn’t be downloaded.',
   signed_out: 'Sign in to do this.',
 }
 

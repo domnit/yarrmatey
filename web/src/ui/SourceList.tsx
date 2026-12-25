@@ -12,6 +12,7 @@ import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
+import { update } from './update.ts'
 import { useWide } from './wide.ts'
 
 const DAY = 86400
@@ -119,22 +120,16 @@ export function refreshAll() {
 const MONTH = 30 * DAY * 1000
 
 function Notices() {
-  const { status: s, lastExport, feeds } = useStore()
+  const { status: s, lastExport, feeds, updating } = useStore()
   if (s.notPrivate) return <p class="notice" role="alert">The server has stopped because its address may be public. Set the Sprite’s URL back to private.</p>
   if (s.signedOut) return <p class="notice"><span>You’re signed out. Everything here still works.</span><a class="button" href="/signin">Sign in to sync</a></p>
-  if (s.reload) return <p class="notice"><span>This version is too old to sync.</span><button type="button" onClick={() => void update()}>Update</button></p>
+  if (s.reload) return <p class="notice"><span>This version is too old to sync.</span><button type="button" onClick={() => void update()}>{updating ? 'Updating…' : 'Update'}</button></p>
   if (s.diskLow) return <p class="notice" role="alert">The server is almost out of space, so new posts aren’t being saved.</p>
   if (feeds.size && lastExport && Date.now() - lastExport > MONTH) {
     const later = () => { state.lastExport = Date.now(); void engine.setLastExport(Date.now()); changed() }
     return <p class="notice"><span>It’s been a month since your last backup.</span><button type="button" onClick={later}>Not now</button><button type="button" onClick={() => void download(true)}>Download</button></p>
   }
   return null
-}
-
-async function update() {
-  const r = await navigator.serviceWorker?.getRegistration()
-  await r?.unregister()
-  location.reload()
 }
 
 /** Where the other two tabs went. */
