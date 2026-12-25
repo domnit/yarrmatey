@@ -22,7 +22,7 @@ function play(a: HTMLAnchorElement) {
   f.referrerPolicy = 'strict-origin'
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox')
   f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'
-  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&start=${start}`
+  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${start}`
   a.replaceWith(f)
   f.focus({ preventScroll: true })
 }

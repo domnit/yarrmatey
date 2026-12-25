@@ -33,7 +33,7 @@ test('a video plays where its picture was, told only which site it is on', async
   await expect(p.frameLocator('iframe').locator('body')).toHaveText('playing, reached nothing')
   expect(await room(p.locator('iframe.video'))).toEqual(before)
   expect(before[1] / before[2]).toBeCloseTo(16 / 9, 1)
-  expect(asked.filter(a => a.url.startsWith(player))).toEqual([{ url: player + '/embed/aaaaaaaaaa2?autoplay=1&playsinline=1&start=0', referer: baseURL + '/' }])
+  expect(asked.filter(a => a.url.startsWith(player))).toEqual([{ url: player + '/embed/aaaaaaaaaa2?autoplay=1&playsinline=1&rel=0&start=0', referer: baseURL + '/' }])
   expect(page.url()).toContain(baseURL!)
   await page.goBack()
   await expect(page.locator('iframe')).toHaveCount(0)
@@ -48,7 +48,7 @@ test('a video in a post that is cut short opens it, and starts where it should',
   await p.locator('a.video').evaluate((e: HTMLElement) => e.click())
   await expect(p).toHaveClass(/open/)
   await expect(p.locator('iframe.video')).toBeVisible()
-  await expect.poll(() => asked.map(a => a.url)).toContain(player + '/embed/aaaaaaaaaa1?autoplay=1&playsinline=1&start=90')
+  await expect.poll(() => asked.map(a => a.url)).toContain(player + '/embed/aaaaaaaaaa1?autoplay=1&playsinline=1&rel=0&start=90')
 })
 
 test('a video whose picture is missing still plays', async ({ page }) => {
