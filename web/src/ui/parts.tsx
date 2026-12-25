@@ -15,34 +15,43 @@ const paths = {
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 5v14M15.5 5v14',
-  byName: 'M3.5 11L7 3l3.5 8M4.7 8.3h4.6M4 14h6l-6 6.5h6.5M17 4v16M13 16l4 4 4-4',
+  byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
+  byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
 }
 
-/** Lines are cut square, like the logo's. Only the dots are round. */
+/** Lines are cut square, like the logo's. Only the dots are round.
+ *  Where they're close together they're thinner, to look as heavy as the rest. */
 export function Icon({ name, filled }: { name: keyof typeof paths; filled?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor"
-      stroke-width={name === 'more' ? 2.6 : 1.8} stroke-linecap={name === 'more' ? 'round' : 'butt'} aria-hidden="true">
+      stroke-width={name === 'more' ? 2.6 : name.startsWith('by') ? 1.5 : 1.8} stroke-linecap={name === 'more' ? 'round' : 'butt'} aria-hidden="true">
       <path d={paths[name]} />
     </svg>
   )
 }
 
-/** The app's name and its icon, drawn as in icon.svg so that it can wink. */
-export function Logo() {
+/** The app's name and its icon, drawn as in icon.svg so that it can wink. With
+ *  no way to reach the server it wears an eye mask, and doesn't smile. */
+export function Logo({ offline }: { offline: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
   return (
     <button type="button" class="plain name" onClick={() => svg.current!.classList.add('wink')}>
-      <svg ref={svg} class="logo" viewBox="0 0 512 512" aria-hidden="true" onAnimationEnd={() => svg.current!.classList.remove('wink')}>
+      <svg ref={svg} class={offline ? 'logo offline' : 'logo'} viewBox="0 0 512 512" aria-hidden="true" onAnimationEnd={() => svg.current!.classList.remove('wink')}>
         <g class="face">
           <g class="eye"><circle transform="translate(144.8 260.1) rotate(-45) scale(1.04)" cx="24" cy="-24" r="24" /></g>
           <path class="lid" d="M95 231Q144.8 243 194.6 231" stroke-width="25" />
           <g class="brow"><path transform="translate(144.8 260.1) rotate(-45) scale(1.04)" d="M116 0H82A82 82 0 0 0 0-82V-116A116 116 0 0 1 116 0Z" /></g>
           <g class="grin"><path transform="translate(256 238.1) rotate(135) scale(1.04)" d="M175 0H140A140 140 0 0 0 0-140V-175A175 175 0 0 1 175 0Z" /></g>
-          <g class="patch" transform="translate(360.8 138.1) rotate(13)">
-            <path d="M-600 0H600" stroke-width="35" />
-            <path d="M-68-7Q0-21 68-7C72 69 39 120 0 120S-72 69-68-7Z" stroke-width="48" stroke-linejoin="round" />
+          <g class="eyepatch">
+            <g class="patch" transform="translate(360.8 138.1) rotate(13)">
+              <path d="M-600 0H600" stroke-width="35" />
+              <path d="M-68-7Q0-21 68-7C72 69 39 120 0 120S-72 69-68-7Z" stroke-width="48" stroke-linejoin="round" />
+            </g>
+          </g>
+          <g class="patch mask">
+            <path d="M-100 182H612" stroke-width="35" />
+            <path d="M92 150Q256 106 420 150C432 226 398 272 350 272C304 272 290 220 256 220S208 272 162 272C114 272 80 226 92 150Z" stroke-width="24" stroke-linejoin="round" />
           </g>
         </g>
       </svg>YarrMatey
@@ -53,9 +62,9 @@ export function Logo() {
 /** The logo's smile, for having nothing left to read. */
 export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
 
-export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; pressed?: boolean; disabled?: boolean; tabIndex?: number }) {
+export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; tabIndex?: number }) {
   return (
-    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} aria-pressed={p.pressed} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
+    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} tabIndex={p.tabIndex}>
       <Icon name={p.icon} filled={p.filled} />
     </button>
   )

@@ -682,8 +682,31 @@ test('in the dark the patch is over the other eye', async ({ page }) => {
   for (const [colorScheme, eye, patch] of [['light', 0.28, 0.7], ['dark', 0.72, 0.3]] as const) {
     await page.emulateMedia({ colorScheme })
     expect(await x('.eye')).toBeCloseTo(eye, 1)
-    expect(await x('.patch path:last-child')).toBeCloseTo(patch, 1)
+    expect(await x('.eyepatch path:last-child')).toBeCloseTo(patch, 1)
   }
+})
+
+test('offline, the logo wears an eye mask and a frown, until it’s back', async ({ page, context }) => {
+  await start(page)
+  const box = (part: string) => page.locator('.logo ' + part).evaluate(e => { const b = e.getBoundingClientRect(), l = e.closest('svg')!.getBoundingClientRect(); return { x: (b.x + b.width / 2 - l.x) / l.width, y: (b.y + b.height / 2 - l.y) / l.height } })
+  /** Whether the ends of the mouth are above its middle. */
+  const smiles = () => page.locator('.logo .grin path').evaluate(e => { const m = (e as SVGPathElement).getScreenCTM()!; return new DOMPoint(175, 0).matrixTransform(m).y < new DOMPoint(124, -124).matrixTransform(m).y })
+  const refresh = () => page.getByLabel('Refresh all').tap()
+  expect((await box('.mask path:last-child')).y).toBeLessThan(0) // out of sight
+  expect(await smiles()).toBe(true)
+  await context.setOffline(true)
+  await refresh()
+  await expect(page.locator('.side .bar [role=status]')).toHaveText('Offline') // for those who can't see it
+  await expect(page.locator('.logo .eye')).not.toBeVisible()
+  await expect.poll(smiles).toBe(false)
+  await expect.poll(async () => (await box('.eyepatch path:last-child')).y).toBeLessThan(0)
+  const mask = await box('.mask path:last-child')
+  expect(mask.x).toBeCloseTo(0.5, 1)
+  expect(mask.y).toBeCloseTo(0.4, 1)
+  await context.setOffline(false)
+  await refresh()
+  await expect(page.locator('.logo .eye')).toBeVisible()
+  await expect.poll(smiles).toBe(true)
 })
 
 test('everything works offline, and changes are sent later', async ({ page, context }) => {
@@ -850,23 +873,22 @@ test('sources go by name or by time, unread ones first, and it stays that way', 
   await start(page)
   const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) })
   const names = () => other.locator('.name').allTextContents()
-  const toggle = page.getByRole('button', { name: 'Sort by name' })
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-  await toggle.tap()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  const to = (order: string) => page.getByRole('button', { name: 'Sort by ' + order })
+  await to('name').tap()
+  await expect(to('newest')).toBeVisible()
   expect(await names()).toEqual(['Hostile', 'Tables', 'Pictures']) // nothing new in the last
 
   await swipe(page, row(page, 'Hostile'), 'right')
   await swipe(page, row(page, 'Tables'), 'right')
   await page.waitForTimeout(500)
   await page.reload()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(to('newest')).toBeVisible()
   await other.getByRole('button', { name: 'More in Other' }).tap()
   await expect.poll(names).toEqual(['Hostile', 'Pictures', 'Tables'])
-  await toggle.tap()
+  await to('newest').tap()
   await expect.poll(names).toEqual(['Hostile', 'Tables', 'Pictures'])
   await page.reload()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(to('name')).toBeVisible()
 })
 
 for (const [where, use] of [
@@ -875,13 +897,9 @@ for (const [where, use] of [
   ['a computer', desk],
 ] as const) test.describe('on ' + where, () => {
   test.use(use)
-  test('the app’s name fits beside the buttons, offline too', async ({ page }) => {
+  test('the app’s name fits beside the buttons', async ({ page }) => {
     await start(page)
     const whole = () => page.locator('.side .bar h1').evaluate(h => [h, h.firstElementChild!].every(e => e.scrollWidth <= e.clientWidth))
-    expect(await whole()).toBe(true)
-    await page.request.get('/test/down')
-    await page.getByLabel('Refresh all').click()
-    await expect(page.locator('.side .state')).toHaveText('Offline')
     expect(await whole()).toBe(true)
   })
 })

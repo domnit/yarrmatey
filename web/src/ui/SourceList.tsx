@@ -223,9 +223,9 @@ export const SourceList = memo(function SourceList() {
   return (
     <>
       {choosing() ? <Chosen /> : <header class="bar" key="all">
-        <h1><Logo /></h1>
-        <span class="state" role="status">{s.status.refreshing ? <span class="unseen">Checking…</span> : s.status.offline ? 'Offline' : ''}</span>
-        <IconButton icon="byName" label="Sort by name" hotkey="a" pressed={byName()} onClick={reorder} />
+        <h1><Logo offline={s.status.offline} /></h1>
+        <span class="unseen" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
+        <IconButton icon={byName() ? 'byName' : 'byTime'} label={byName() ? 'Sort by newest' : 'Sort by name'} hotkey="a" onClick={reorder} />
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
         <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
