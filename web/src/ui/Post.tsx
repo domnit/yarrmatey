@@ -152,10 +152,10 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
         {(short || open) && (
           <div class="body">
             {item.attachUrl && !comes && <Attachment item={item} />}
-            {aloud && <Follow item={item} text={clip} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
               {html ? <Html html={html} item={item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>
+            {aloud && <Follow item={item} text={clip} />} {/* after the text, which has to be there first */}
           </div>
         )}
         {(longer || open) && !alone && !onOpen && (

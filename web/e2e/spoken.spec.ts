@@ -141,6 +141,59 @@ test('the page goes along with whoever is following, and with nobody else', asyn
   expect(await top()).toBe(3000)
 })
 
+test('the bar leads back to the sentence that’s being said', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 420 })
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await essay(page, 1).getByRole('button', { name: 'Pause' }).tap()
+  await to(page, 10.5)
+  const list = page.locator('.pane:not([inert]) .scroll')
+  const back = async (words: string) => {
+    await bar(page).getByText('Essays post 1').tap()
+    // Near the top, with a little of what came before it.
+    await expect.poll(async () => { const b = (await list.boundingBox())!; return Math.round(((await spot(page, words))[1] - b.y) / b.height * 10) }).toBe(2)
+    await page.waitForTimeout(300)
+    await expect.poll(() => said(page)).toBe(words)
+  }
+  // From further on in it, and from another post.
+  await list.evaluate(e => e.scrollTo(0, 3000))
+  await back('Paragraph 2.')
+  await list.evaluate(e => e.scrollTo(0, e.scrollHeight))
+  await back('Paragraph 2.')
+
+  // Folded, it opens.
+  await essay(page, 1).getByRole('button', { name: 'Show less' }).evaluate((e: HTMLElement) => e.click())
+  await expect(essay(page, 1).locator('.html')).toHaveCount(0)
+  await back('Paragraph 2.')
+
+  // Closed, its source opens there.
+  await goBack(page)
+  await back('Paragraph 2.')
+  await expect(title(page)).toHaveText('Essays')
+
+  // And so does a saved one, wherever that was left.
+  await essay(page, 1).getByLabel(/^Options for/).evaluate((e: HTMLElement) => e.click())
+  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await goBack(page)
+  await goTo(page, 'Read later')
+  await essay(page, 1).locator('.excerpt').tap()
+  await expect(essay(page, 1).locator('.html')).toBeVisible()
+  await list.evaluate(e => e.scrollTo(0, 3000))
+  await page.waitForTimeout(400)
+  await goBack(page)
+  await back('Paragraph 2.')
+
+  // What isn't on the page is after what was said last that is.
+  await to(page, 8.5)
+  await list.evaluate(e => e.scrollTo(0, 3000))
+  await bar(page).getByText('Essays post 1').tap()
+  await expect.poll(() => list.evaluate(e => e.scrollTop)).toBeLessThan(1000)
+  expect(await list.evaluate(e => e.scrollTop)).toBeGreaterThan(50)
+})
+
 test('the bar does all there is to do with what plays, on any screen', async ({ page }) => {
   await start(page, 'spoken')
   await open(page, 'Essays')
