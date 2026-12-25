@@ -4,7 +4,7 @@ import { current } from './current.ts'
 import { catchUpOrder, groupFeeds, nextSource, sectionUnread, surface } from './order.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { afterKeeping, afterReading, before, isUnread } from './unread.ts'
-import { ago, errorText } from './format.ts'
+import { ago, errorText, posted } from './format.ts'
 import type { Feed, OpBody, Section } from './types.ts'
 
 const feed = (id: number, over: Partial<Feed> = {}): Feed => ({
@@ -134,6 +134,8 @@ test('times and errors in plain words', () => {
   expect(ago(now - 7200, now)).toBe('2h')
   expect(ago(now - 3 * 86400, now)).toBe('3d')
   expect(ago(now - 40 * 86400, now)).toMatch(/14/)
+  expect([20, 600, 7200, 3 * 86400].map(s => posted(now - s, now))).toEqual(['now', '10m ago', '2h ago', '3d ago'])
+  expect(posted(now - 40 * 86400, now)).toBe(ago(now - 40 * 86400, now)) // a date already says it
   expect(errorText('http_403')).toMatch(/refusing requests/)
   expect(errorText('http_404')).toMatch(/isn’t at this address/)
   expect(errorText('http_410')).toMatch(/ended/)

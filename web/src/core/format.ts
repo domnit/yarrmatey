@@ -9,10 +9,18 @@ export function ago(seconds: number, now = Date.now() / 1000): string {
   return then.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short' })
 }
 
+const isAge = (s: string) => /^\d+[mhd]$/.test(s)
+
+/** The same with room for a word more: "3h ago", but a date as it is. */
+export function posted(seconds: number, now = Date.now() / 1000): string {
+  const s = ago(seconds, now)
+  return isAge(s) ? s + ' ago' : s
+}
+
 /** The same in a sentence. */
 export function when(seconds: number, now = Date.now() / 1000): string {
   const s = ago(seconds, now)
-  return s === 'now' ? 'just now' : /^\d+[mhd]$/.test(s) ? s + ' ago' : 'on ' + fullDate(seconds)
+  return s === 'now' ? 'just now' : isAge(s) ? s + ' ago' : 'on ' + fullDate(seconds)
 }
 
 /** A length of time in seconds, like 1:02:03. */
