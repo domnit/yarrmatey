@@ -544,6 +544,23 @@ test.describe('catch up', () => {
     await expect(name).toHaveText(first)
   })
 
+  test('goes by time, though the list goes by name', async ({ page }) => {
+    await start(page)
+    const listed = () => page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('.name').allTextContents()
+    const id = await row(page, 'Tables').getAttribute('data-feed')
+    await page.request.get(`/test/post?feed=${id}&title=Late`)
+    await page.getByLabel('Refresh all').click()
+    await expect(row(page, 'Tables').locator('.count')).toHaveText('3')
+    await page.getByRole('button', { name: 'Sort by name' }).tap()
+    await expect.poll(listed).toEqual(['Hostile', 'Tables', 'Pictures'])
+    await goTo(page, 'Catch up')
+    for (const name of ['Daily', 'Friend', 'Tables', 'Hostile']) {
+      await expect(card(page).locator('h2')).toHaveText(name)
+      await page.getByRole('button', { name: 'Skip' }).tap()
+    }
+    await expect(page.locator('.end')).toContainText('You’re caught up')
+  })
+
   test('a section with nothing unread is browsed without changing anything', async ({ page }) => {
     await start(page)
     await swipe(page, row(page, 'Friend'), 'right')

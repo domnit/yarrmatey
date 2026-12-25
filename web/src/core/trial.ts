@@ -10,7 +10,7 @@ export const asking = (f: Feed, now = clock()) => !!f.trial && f.trial.until <= 
 /** The same, but for one that was put off until tomorrow. */
 export const due = (f: Feed | undefined, now = clock()) => !!f && asking(f, now) && (f.trial!.later ?? 0) <= now
 
-/** Those to ask about now, in the list's order. */
+/** Those to ask about now, in the layout's order. */
 export const toAsk = (layout: { ids: number[] }[], feeds: Map<number, Feed>, now = clock()): number[] => layout.flatMap(g => g.ids).filter(id => due(feeds.get(id), now))
 
 /** When the date next changes, in seconds. */

@@ -56,7 +56,7 @@ export function nextSource(layout: { ids: number[] }[], feeds: Map<number, Feed>
   return [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))].find(id => { const f = feeds.get(id); return f && isBold(f) }) ?? 0
 }
 
-/** What Catch up goes through: the sources with something new, in the list's own
+/** What Catch up goes through: the sources with something new, in the layout's
  *  order. With `section`, only that one's, or those without one if it's ''. To
  *  browse, those with nothing new as well. */
 export function catchUpOrder(layout: { section: Section | null; ids: number[] }[], feeds: Map<number, Feed>, section?: string, browse = false): number[] {

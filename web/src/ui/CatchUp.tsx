@@ -13,7 +13,7 @@ import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, Smile, takeBack
 import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
-import { act, engine, state, useStore } from './store.ts'
+import { act, byTime, engine, state, useStore } from './store.ts'
 import { TrialCard, unanswer, type Asked } from './Trial.tsx'
 
 const TRIALS = 0 // stands in a deck for the card with the trials that are over
@@ -31,11 +31,12 @@ interface Deck {
 }
 
 function deal(section?: string): Deck {
-  let ids = catchUpOrder(state.layout, state.feeds, section)
+  const layout = byTime()
+  let ids = catchUpOrder(layout, state.feeds, section)
   const browse = !ids.length && section !== undefined
-  if (browse) ids = catchUpOrder(state.layout, state.feeds, section, true)
+  if (browse) ids = catchUpOrder(layout, state.feeds, section, true)
   // Last, so that it's asked once everything else is read. A section has none.
-  const asked: Asked = section === undefined ? toAsk(state.layout, state.feeds).map(id => [id, state.feeds.get(id)!.trial!]) : []
+  const asked: Asked = section === undefined ? toAsk(layout, state.feeds).map(id => [id, state.feeds.get(id)!.trial!]) : []
   if (asked.length) ids.push(TRIALS)
   return { ids, at: 0, browse, choices: [], gone: [], asked }
 }
