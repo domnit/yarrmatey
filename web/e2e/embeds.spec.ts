@@ -51,6 +51,16 @@ test('a video in a post that is cut short opens it, and starts where it should',
   await expect.poll(() => asked.map(a => a.url)).toContain(player + '/embed/aaaaaaaaaa1?autoplay=1&playsinline=1&start=90')
 })
 
+test('a video whose picture is missing still plays', async ({ page }) => {
+  await outside(page)
+  await page.route('https://i.ytimg.com/**', r => r.abort())
+  await start(page, 'embeds')
+  await open(page, 'Embeds')
+  await expect(post(page, 2).locator('a.video')).toHaveText('A talk')
+  await post(page, 2).locator('a.video').tap()
+  await expect(post(page, 2).locator('iframe.video')).toHaveAttribute('title', 'A talk')
+})
+
 test('no other site can be framed', async ({ page }) => {
   await outside(page)
   await start(page, 'embeds')

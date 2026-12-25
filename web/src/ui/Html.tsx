@@ -2,22 +2,23 @@ import { useLayoutEffect, useRef } from 'preact/hooks'
 import { canShare, share } from './parts.tsx'
 import { pref } from './prefs.ts'
 
-/** The video a link is of, if its picture is all the link holds. That's what
+const page = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})(?:&t=(\d+)s)?$/
+
+/** Whether a link is only a video's picture. That's what
  *  internal/clean/embed.go makes of a YouTube player. */
-function videoOf(a: HTMLAnchorElement): { id: string; start: string } | undefined {
-  const [, id, start = '0'] = a.href.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})(?:&t=(\d+)s)?$/) ?? []
-  const img = a.childNodes.length === 1 && a.firstElementChild
-  return id && img instanceof HTMLImageElement && img.src.startsWith(`https://i.ytimg.com/vi/${id}/`) ? { id, start } : undefined
+function isVideo(a: HTMLAnchorElement) {
+  const id = a.href.match(page)?.[1], img = a.childNodes.length === 1 && a.firstElementChild
+  return !!id && img instanceof HTMLImageElement && img.src.startsWith(`https://i.ytimg.com/vi/${id}/`)
 }
 
 /** Puts YouTube's player where the picture was. It's the only thing here that
  *  isn't the app's own, so it's made from an id alone and kept in a box. It
  *  won't play without knowing which site it's on, and that's all it's told. */
 function play(a: HTMLAnchorElement) {
-  const { id, start } = videoOf(a)!
+  const [, id, start = '0'] = a.href.match(page)!
   const f = document.createElement('iframe')
   f.className = 'video'
-  f.title = a.querySelector('img')!.alt
+  f.title = a.querySelector('img')?.alt ?? a.textContent
   f.referrerPolicy = 'strict-origin'
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox')
   f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'
@@ -49,7 +50,7 @@ export function Html({ html, class: c }: { html: string; class?: string }) {
     for (const a of t.content.querySelectorAll('a')) {
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
-      if (videoOf(a)) a.className = 'video'
+      if (isVideo(a)) a.className = 'video'
     }
     for (const img of t.content.querySelectorAll('img')) {
       img.loading = 'lazy'

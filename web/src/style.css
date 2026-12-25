@@ -191,8 +191,8 @@ section { background: var(--bg); }
 .video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--press); }
 .html .video img { width: 100%; height: 100%; object-fit: cover; }
 a.video::before, a.video::after { content: ''; position: absolute; inset: 0; margin: auto; }
-a.video:has(img)::before { width: 64px; height: 48px; border-radius: var(--corner); background: var(--patch); }
-a.video:has(img)::after { width: 18px; height: 20px; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+a.video::before { width: 64px; height: 48px; border-radius: var(--corner); background: var(--patch); }
+a.video::after { width: 18px; height: 20px; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .html pre, .wide { overflow-x: auto; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
 .html pre { padding: 12px; background: var(--press); font-size: .875em; overflow-wrap: normal; }
 .html code { font-family: ui-monospace, monospace; font-size: .9em; }
