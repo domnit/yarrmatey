@@ -1,7 +1,7 @@
 // How things move: they follow the finger, say what letting go will do, and
 // finish the movement the finger began.
 import { expect, test } from '@playwright/test'
-import { card, drag, finger, goTo, open, place, row, seen, start, swipe } from './help.ts'
+import { card, drag, finger, goBack, goTo, open, place, row, seen, start, swipe, track } from './help.ts'
 
 const counter = (page: any) => page.locator('.layer .deckbar span').first()
 
@@ -82,21 +82,14 @@ test.describe('catch up cards', () => {
     await begin(page)
     const name = await card(page).locator('h2').textContent()
     // Look at every frame: the old card has to leave to the right.
-    const watch = () => page.evaluate(() => new Promise<number[]>(ok => {
-      const xs: number[] = [], t = performance.now()
-      const look = () => {
-        for (const c of document.querySelectorAll('.card.gone, .card.front')) xs.push(Math.round(c.getBoundingClientRect().x))
-        performance.now() - t < 500 ? requestAnimationFrame(look) : ok(xs)
-      }
-      look()
-    }))
-    const away = watch()
+    const far = async () => { const at = await track(page, '.card.gone, .card.front'); return async () => Math.max(...(await at()).map(p => p.x)) }
+    const away = await far()
     await page.getByRole('button', { name: 'Mark read' }).tap()
-    expect(Math.max(...(await away))).toBeGreaterThan(250)
+    await expect.poll(away).toBeGreaterThan(250)
     await expect(page.locator('.card.gone')).toHaveCount(0)
-    const back = watch()
+    const back = await far()
     await page.locator('.deckbar button').tap()
-    expect(Math.max(...(await back))).toBeGreaterThan(150)
+    await expect.poll(back).toBeGreaterThan(150)
     await expect(card(page).locator('h2')).toHaveText(name!)
     await expect(counter(page)).toHaveText('1 of 4')
   })
@@ -228,7 +221,7 @@ test.describe('screens', () => {
     await page.goto('/')
     await open(page, 'Friend')
     await opened(page)
-    await page.goBack() // the history still matches the screens
+    await goBack(page) // the history still matches the screens
     await expect(layers(page)).toHaveCount(0)
   })
 
@@ -356,7 +349,7 @@ test.describe('holding a post', () => {
     const g = await finger(page, 200, y)
     await expect(ring(page)).toBeVisible()
     await g.lift()
-    await page.goBack()
+    await goBack(page)
     await expect(ring(page)).toHaveCount(0)
     await expect(page.locator('.layer')).toHaveCount(1)
   })
@@ -372,12 +365,6 @@ test.describe('holding a post', () => {
 
 test.describe('rows', () => {
   const x = (l: any) => l.evaluate((e: Element) => Math.round(e.getBoundingClientRect().x))
-  /** Every place an element was drawn over the next moment. */
-  const path = (l: any, ms = 500) => l.evaluate((e: Element, ms: number) => new Promise<number[]>(ok => {
-    const ys: number[] = [], t = performance.now()
-    const look = () => { ys.push(Math.round(e.getBoundingClientRect().y)); performance.now() - t < ms ? requestAnimationFrame(look) : ok(ys) }
-    look()
-  }), ms)
 
   test('a swiped source says what will happen, and changes its mind with the finger', async ({ page }) => {
     await start(page)
@@ -437,18 +424,21 @@ test.describe('rows', () => {
     await start(page)
     await open(page, 'Friend')
     for (const n of [4, 5]) await swipe(page, page.locator('.feed article', { hasText: `Friend post ${n}` }), 'left')
-    await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await goBack(page)
     await goTo(page, 'Read later')
     const all = page.locator('.layer article')
     await expect(all).toHaveCount(2)
-    const second = await all.nth(1).elementHandle()
-    const moving = path(second!, 900)
-    await drag(page, [350, (await place(all.first())).y], [100, (await place(all.first())).y])
-    expect(new Set(await moving).size).toBeGreaterThan(4)
-    const parting = path(second!, 500)
+    const second = `.layer article[data-item="${await all.nth(1).getAttribute('data-item')}"]`
+    const places = async () => { const at = await track(page, second); return async () => new Set((await at()).map(p => p.y)).size }
+    const y = (await place(all.first())).y
+    const moving = await places()
+    await drag(page, [350, y], [100, y])
+    await expect.poll(moving).toBeGreaterThan(4)
+    await expect(all).toHaveCount(1)
+    await page.waitForTimeout(300)
+    const parting = await places()
     await page.locator('.toast button').tap()
-    expect(new Set(await parting).size).toBeGreaterThan(4)
+    await expect.poll(parting).toBeGreaterThan(4)
     await expect(all).toHaveCount(2)
   })
 

@@ -43,11 +43,15 @@ export async function goTo(page: Page, name: 'Catch up' | 'Read later') {
   await expect(title(page)).toHaveText(name)
   await page.waitForTimeout(260)
 }
-/** Goes back to the source list, from one screen. */
-export async function toList(page: Page) {
+
+/** Goes back, and waits for what closes to be gone. Until then a test can
+ *  still find it, and lose it a moment later. */
+export async function goBack(page: Page) {
+  const open = await page.locator('.layer:not(.leaving)').count()
   await page.goBack()
-  await expect(page.locator('.layer')).toHaveCount(0)
+  await expect(page.locator('.layer')).toHaveCount(open - 1)
 }
+
 export const undo = (page: Page) => page.locator('.toast button')
 
 /** The current card, not the ones behind it or flying away. */
@@ -78,6 +82,26 @@ export async function finger(page: Page, x: number, y: number) {
 
 /** Where something is drawn, transforms included. */
 export const place = (l: Locator) => l.evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height } })
+
+/** Notes every place things are drawn, from now on. What it returns gives them
+ *  so far, to poll. Movements play slowly from here, or a busy computer would
+ *  draw too few frames of one to tell. */
+export async function track(page: Page, what: string) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Animation.enable')
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.2 })
+  const all = await page.evaluateHandle(what => {
+    const all: { x: number; y: number }[] = []
+    const look = () => {
+      for (const e of document.querySelectorAll(what)) { const b = e.getBoundingClientRect(); all.push({ x: Math.round(b.x), y: Math.round(b.y) }) }
+      requestAnimationFrame(look)
+    }
+    look()
+    return all
+  }, what)
+  return () => all.jsonValue()
+}
+
 export const seen = (l: Locator) => l.evaluate(e => Number(getComputedStyle(e).opacity))
 
 /** Scrolls a feed to its end, a little at a time, as more of it loads. */

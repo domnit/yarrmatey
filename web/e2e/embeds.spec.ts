@@ -1,6 +1,6 @@
 // What other sites put in posts. A picture stands in for a video until it's tapped.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { desk, open, start } from './help.ts'
+import { desk, goBack, open, start } from './help.ts'
 
 /** Notes what's asked of other sites, and answers for them. */
 async function outside(page: Page) {
@@ -35,7 +35,7 @@ test('a video plays where its picture was, told only which site it is on', async
   expect(before[1] / before[2]).toBeCloseTo(16 / 9, 1)
   expect(asked.filter(a => a.url.startsWith(player))).toEqual([{ url: player + '/embed/aaaaaaaaaa2?autoplay=1&playsinline=1&rel=0&start=0', referer: baseURL + '/' }])
   expect(page.url()).toContain(baseURL!)
-  await page.goBack()
+  await goBack(page)
   await expect(page.locator('iframe')).toHaveCount(0)
 })
 

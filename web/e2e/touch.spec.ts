@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { drag, finger, menu, open, row, start } from './help.ts'
+import { drag, finger, goBack, menu, open, row, start } from './help.ts'
 
 /** Everything that can be pressed and doesn't take a finger anywhere in the
  *  44 px around its middle. Links in a post are as big as their words. */
@@ -29,7 +29,7 @@ for (const [name, use] of [
     await page.addInitScript(() => { navigator.share = async () => {} })
     const tablet = name === 'a tablet', found: string[] = []
     const look = async (where: string) => { found.push(...await small(page, where)) }
-    const closed = async () => { await page.goBack(); await expect(page.locator('.layer.leaving')).toHaveCount(0) }
+    const closed = () => goBack(page)
     const goTo = (to: string) => page.locator('.places button', { hasText: to }).tap()
 
     await start(page)

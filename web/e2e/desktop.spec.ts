@@ -1,6 +1,6 @@
 // A wide window: the source list stays, and everything else opens beside it.
 import { expect, test, type Page } from '@playwright/test'
-import { click, cur, desk, drag, finger, front, menu, post, row, start, title } from './help.ts'
+import { click, cur, desk, drag, finger, front, goBack, menu, post, row, start, title } from './help.ts'
 
 test.use(desk)
 
@@ -25,8 +25,7 @@ test.describe('side by side', () => {
     await expect(title(page)).toHaveText('Hostile')
     await expect(page.locator('.layer')).toHaveCount(1)
     await expect(list(page)).toBeInViewport()
-    await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await goBack(page)
     await expect(title(page)).toHaveText('Catch up')
   })
 
@@ -414,7 +413,7 @@ test.describe('on a tablet', () => {
     await expect(page.locator('.ring')).toBeVisible()
     await f.lift()
     await expect(page.locator('.ring button').first()).toBeInViewport({ ratio: 1 })
-    await page.goBack()
+    await goBack(page)
     await expect(page.locator('.ring')).toHaveCount(0)
     // The whole source goes back to the right, off Catch up.
     await drag(page, [p.x + 100, p.y + 300], [p.x + 640, p.y + 300])
@@ -428,7 +427,7 @@ test.describe('on a tablet', () => {
     await row(page, 'Friend').getByLabel('Options for Friend').tap()
     await expect(menu(page).getByText('Mark read')).toBeVisible()
     await expect(menu(page).locator('kbd')).toHaveCount(0)
-    await page.goBack()
+    await goBack(page)
     await page.getByLabel('Settings', { exact: true }).tap()
     await expect(page.getByRole('button', { name: 'Export the list' })).toBeVisible()
     await expect(keys).toHaveCount(0)

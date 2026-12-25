@@ -158,6 +158,52 @@ test.describe('keys for reading', () => {
     await press(page, 'Control+z')
     await expect(cur(page)).toHaveText(['Friend post 4'])
   })
+  test('Read later opens on what was saved last, opened again too', async ({ page }) => {
+    await start(page)
+    await read(page, 'Friend', 'Friend post 4')
+    await press(page, 's', '2')
+    await expect(title(page)).toHaveText('Read later')
+    await expect(cur(page)).toHaveText(['Friend post 4'])
+    await read(page, 'Friend', 'Friend post 4')
+    await press(page, 'j', 's', '2')
+    await expect(title(page)).toHaveText('Read later')
+    await expect(page.locator('.pane:not([inert]) article')).toHaveCount(2)
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await expect.poll(() => focus(page)).toBe('post Friend post 5')
+  })
+
+  test('Read later opens on what was saved last, even if an older list of them comes late', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as any, lists = new Set<number>(), post = Worker.prototype.postMessage
+      w.late = []
+      Worker.prototype.postMessage = function (this: Worker, m: any) { if (m.method === 'savedList') lists.add(m.n); post.call(this, m) }
+      Object.defineProperty(Worker.prototype, 'onmessage', { set(f) {
+        this.addEventListener('message', (e: MessageEvent) => { if (w.holding && lists.has(e.data.n)) w.late.push(() => f(e)); else f(e) })
+      } })
+    })
+    await start(page)
+    await read(page, 'Friend', 'Friend post 4')
+    await press(page, 's', 'j')
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await press(page, 's', '2')
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+    await press(page, 's') // gone, until Undo
+    await expect(page.locator('.pane:not([inert]) article')).toHaveCount(1)
+    await press(page, 'Escape', '1')
+    await expect(title(page)).toHaveText('Catch up')
+    await page.evaluate(() => { (window as any).holding = true })
+    await press(page, '2')
+    await expect.poll(() => page.evaluate(() => (window as any).late.length)).toBeGreaterThan(0)
+    await page.evaluate(() => {
+      const w = window as any, key = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true, cancelable: true }))
+      w.holding = false
+      key('z')
+      for (const f of w.late) f()
+    })
+    await expect(title(page)).toHaveText('Read later')
+    await expect(page.locator('.pane:not([inert]) article')).toHaveCount(2)
+    await expect(cur(page)).toHaveText(['Friend post 5'])
+  })
 })
 
 test.describe('keys for Catch up', () => {
@@ -379,7 +425,11 @@ test.describe('keys in the source list', () => {
     // On a section, the section's.
     await press(page, 'Home', 'ArrowDown', 'ArrowDown', 'm')
     await expect(m).toHaveAttribute('aria-label', 'News')
-    await press(page, 'Escape', '1', 'm')
+    await press(page, 'Escape')
+    await expect(m).toHaveCount(0)
+    await press(page, '1')
+    await at(page).toMatch(/^card /)
+    await press(page, 'm')
     await expect(m).toHaveAttribute('aria-label', await front(page))
   })
 
