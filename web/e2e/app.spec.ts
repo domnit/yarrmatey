@@ -290,12 +290,12 @@ test.describe('reading', () => {
     await expect(undo(page)).toBeVisible()
   })
 
-  test('a link in a post is the colour of the words around it, and underlined', async ({ page }) => {
+  test('a link in a post is blue and underlined', async ({ page }) => {
     await start(page)
     await open(page, 'Pictures')
     const link = page.locator('.html a', { hasText: 'this' }).last()
     await expect(link).toHaveCSS('text-decoration-line', 'underline')
-    expect(await link.evaluate((e: Element) => getComputedStyle(e).color === getComputedStyle(e.parentElement!).color)).toBe(true)
+    await expect(link).toHaveCSS('color', 'rgb(11, 92, 173)')
   })
 
   test('holding an image or a link is left to the browser', async ({ page }) => {

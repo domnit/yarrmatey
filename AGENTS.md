@@ -69,8 +69,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - **Orange is what's new, and what you're about to do**: unread counts, the New
   line, a swipe that will take, the one button to press next. The focus has it
   too. Where you are is ink.
-- **A post keeps to its own ink.** Links in it are the colour of the words around
-  them, with a thin underline, so they turn grey with the rest.
+- **Links are blue**, `--link`, and never orange.
 - **On orange, words are ink**, like the patch on the logo. Orange words on
   white are `--rust`. Greys are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
