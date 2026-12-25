@@ -499,6 +499,12 @@ export class Engine {
     return r
   }
 
+  /** Asks for the newest version to be put on the server, or how that's going. */
+  async deploy(start: boolean): Promise<string> {
+    const r = await this.ask<{ state: string; error?: undefined }>('/api/update', { method: start ? 'POST' : 'GET' })
+    return r.error ?? r.state
+  }
+
   async exportFile(backup: boolean): Promise<Blob | { error: string }> {
     const res = await call(this.opts.fetch, '/api/opml' + (backup ? '?backup=1' : ''))
     if (typeof res === 'string') return { error: res }
