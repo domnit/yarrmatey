@@ -21,6 +21,10 @@ const maxQuote = 10 << 10 // of one embedded post's text
 var (
 	videoID = regexp.MustCompile(`^[A-Za-z0-9_-]{11}$`)
 	seconds = regexp.MustCompile(`^[0-9]{1,6}$`)
+
+	vimeoPlayer = regexp.MustCompile(`^/video/([0-9]{1,12})/?$`)
+	vimeoHash   = regexp.MustCompile(`^[0-9a-f]{6,20}$`) // what an unlisted video needs
+	vimeoPage   = regexp.MustCompile(`^https://vimeo\.com/[0-9]{1,12}(/[0-9a-f]{6,20})?$`)
 )
 
 // watch returns the page and the picture of the one video a YouTube player
@@ -46,9 +50,60 @@ func watch(addr string) (page, picture string) {
 	return page, "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
 }
 
-// video returns a picture linked to its page, which web/src/ui/Html.tsx
-// recognizes and can play in place.
+// vimeo returns the page of the video a Vimeo player address shows, or nothing.
+func vimeo(addr string) string {
+	u, err := url.Parse(addr)
+	if err != nil || strings.ToLower(u.Host) != "player.vimeo.com" {
+		return ""
+	}
+	m := vimeoPlayer.FindStringSubmatch(u.Path)
+	if m == nil {
+		return ""
+	}
+	page := "https://vimeo.com/" + m[1]
+	if h := u.Query().Get("h"); vimeoHash.MatchString(h) {
+		page += "/" + h
+	}
+	return page
+}
+
+// track returns the page of what a SoundCloud player address plays, or the
+// address itself if it doesn't say.
+func track(addr string) string {
+	u, err := url.Parse(addr)
+	if err != nil || strings.ToLower(u.Host) != "w.soundcloud.com" || strings.TrimSuffix(u.Path, "/") != "/player" {
+		return addr
+	}
+	t, err := url.Parse(u.Query().Get("url"))
+	if err != nil || t.Scheme != "https" && t.Scheme != "http" || len(t.Path) < 2 {
+		return addr
+	}
+	if h := strings.ToLower(t.Host); h != "soundcloud.com" && h != "www.soundcloud.com" && h != "m.soundcloud.com" {
+		return addr
+	}
+	return "https://soundcloud.com" + t.EscapedPath()
+}
+
+// only returns the text that's all a link says, or nothing.
+func only(a *html.Node) string {
+	if t := a.FirstChild; t != nil && t == a.LastChild && t.Type == html.TextNode {
+		return t.Data
+	}
+	return ""
+}
+
+// video returns a link to its page that web/src/ui/video.ts recognizes and can
+// play in place. YouTube's is around a picture. Vimeo gives no picture's
+// address, so its link is marked instead.
 func (w *walker) video(addr, title string) *html.Node {
+	if page := vimeo(addr); page != "" {
+		if title = Text(title, MaxText); title == "" {
+			title = "Vimeo video"
+		}
+		a := link(page, text(title))
+		a.Attr = append(a.Attr, markVimeo)
+		return a
+	}
 	page, picture := watch(addr)
 	if page == "" {
 		return nil
@@ -73,6 +128,8 @@ func frameName(addr, title string) string {
 	}
 	return addr
 }
+
+var markVimeo = html.Attribute{Key: "data-video", Val: "vimeo"}
 
 type tweet struct {
 	URL      string `json:"url"`

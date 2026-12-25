@@ -172,6 +172,7 @@ func seed(dir, profile string) *world {
 		it := item("Embeds", 4, "Embeds post 4", "<p>Listen.</p>")
 		it.AttachURL, it.AttachType = "https://example.com/4.wav", "audio/wav"
 		must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{it}}))
+		must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{item("Embeds", 5, "Embeds post 5", `<p>Watch.</p><p><iframe src="https://player.vimeo.com/video/123456789?h=0a1b2c3d4e" title="A film"></iframe></p><p>The end.</p>`)}}))
 	case "talks":
 		id := w.add("Talks", "", 1, 1, nil)
 		for n := 2; n <= 3; n++ {

@@ -22,7 +22,7 @@ import (
 const (
 	// Version is stored with every cleaned item. Raise it whenever the output
 	// changes, and older items are cleaned again.
-	Version    = 4
+	Version    = 5
 	MaxHTML    = 512 << 10
 	MaxText    = 1 << 10
 	MaxURL     = 4 << 10
@@ -49,6 +49,7 @@ var policy = func() *bluemonday.Policy {
 	p.AllowElements("aside")
 	p.AllowAttrs("data-note").Matching(noteNumber).OnElements("sup", "aside")
 	p.AllowAttrs("href").OnElements("a")
+	p.AllowAttrs("data-video").Matching(regexp.MustCompile(`^vimeo$`)).OnElements("a")
 	p.AllowAttrs("src", "alt").OnElements("img")
 	p.AllowAttrs("width", "height").Matching(regexp.MustCompile(`^[0-9]{1,5}$`)).OnElements("img")
 	p.AllowURLSchemes("http", "https", "mailto")
@@ -294,6 +295,7 @@ func (w *walker) node(p, n *html.Node) {
 				p.RemoveChild(n)
 				return
 			}
+			addr = track(addr)
 			show = text(frameName(addr, attr(n, "title")))
 			if !inLink {
 				show = link(addr, show)
@@ -327,14 +329,23 @@ func (w *walker) node(p, n *html.Node) {
 			return
 		}
 		// A player this only linked to, before it knew what to do with one.
-		if t := n.FirstChild; t != nil && t == n.LastChild && t.Type == html.TextNode && t.Data == href {
-			if v := w.video(href, ""); v != nil {
+		says, marked := only(n), attr(n, "data-video") == markVimeo.Val
+		alone := p.DataAtom == atom.P && n.PrevSibling == nil && n.NextSibling == nil
+		if says == href || says != "" && alone && vimeo(href) != "" {
+			title := says
+			if says == href || says == frameName(href, "") {
+				title = ""
+			}
+			if v := w.video(href, title); v != nil {
 				p.InsertBefore(v, n)
 				p.RemoveChild(n)
 				return
 			}
 		}
-		n.Attr = []html.Attribute{{Key: "href", Val: href}}
+		n.Attr = []html.Attribute{{Key: "href", Val: track(href)}}
+		if marked && says != "" && vimeoPage.MatchString(href) {
+			n.Attr = append(n.Attr, markVimeo)
+		}
 	case allowed[n.DataAtom]:
 		n.Attr = nil
 	case block[n.DataAtom] && !hasBlock(n) && p.Data != "p":

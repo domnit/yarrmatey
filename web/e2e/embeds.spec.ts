@@ -16,6 +16,19 @@ const talks = `<script>
   })
   setInterval(() => { if (state === 1) { at += .1; say() } }, 100)</script>`
 
+/** The same for Vimeo's, which speaks another way. */
+const vimeo = `<script>
+  let on = true, at = 10
+  const told = new Set, say = m => parent.postMessage(m, '*'), event = name => told.has(name) && say({ event: name, data: { seconds: at, duration: 100, percent: at / 100 } })
+  window.tell = name => { on = name === 'play'; event(name) }
+  addEventListener('message', ({ data: m }) => {
+    if (m.method === 'addEventListener') told.add(m.value)
+    if (m.method === 'getPaused') say({ method: 'getPaused', value: !on })
+    if (m.method === 'getDuration') say({ method: 'getDuration', value: 100 })
+    if (m.method === 'play' || m.method === 'pause') window.tell(m.method)
+  })
+  setInterval(() => { if (on) { at += .1; event('timeupdate') } }, 100)</script>`
+
 /** Notes what's asked of other sites, and answers for them. A player that
  *  isn't `talking` never says how it's going. */
 async function outside(page: Page, talking = false) {
@@ -26,7 +39,7 @@ async function outside(page: Page, talking = false) {
     return r.fulfill({ contentType: 'text/html', body: `<body style="background:#246"><script>
       let reached = 'nothing'; try { reached = parent.document.title } catch {}
       try { top.location = 'https://example.com/taken' } catch {}
-      document.title = reached; document.body.textContent = 'playing, reached ' + reached</script>${talking ? talks : ''}` })
+      document.title = reached; document.body.textContent = 'playing, reached ' + reached</script>${!talking ? '' : r.request().url().includes('vimeo') ? vimeo : talks}` })
   })
   return asked
 }
@@ -220,6 +233,38 @@ test('the bar of a video goes at its end, or when it’s pushed away', async ({ 
   await drag(page, [100, b.y + 28], [360, b.y + 30])
   await expect(page.locator('.playing')).toHaveCount(0)
   await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('a Vimeo video plays, goes on in the bar, and comes back', async ({ page, baseURL }) => {
+  const asked = await outside(page, true), there = () => asked.filter(a => a.url.startsWith('https://player.vimeo.com'))
+  await start(page, 'embeds')
+  await open(page, 'Embeds')
+  const link = post(page, 5).locator('a.video')
+  await expect(link).toHaveText('A film')
+  await expect(link).toHaveAttribute('href', 'https://vimeo.com/123456789/0a1b2c3d4e')
+  await link.scrollIntoViewIfNeeded()
+  const b = (await link.boundingBox())!
+  expect(b.width / b.height).toBeCloseTo(16 / 9, 1)
+  expect(there()).toEqual([]) // nothing yet
+  await link.tap()
+  await expect(post(page, 5).frameLocator('iframe').locator('body')).toContainText('playing, reached nothing')
+  await page.waitForTimeout(400)
+  expect(there()).toEqual([{ url: 'https://player.vimeo.com/video/123456789?h=0a1b2c3d4e&autoplay=1&playsinline=1&dnt=1', referer: baseURL + '/' }])
+  await goBack(page)
+  await expect(bar(page)).toContainText('Embeds post 5')
+  await bar(page).getByRole('button', { name: 'Pause' }).tap()
+  await page.waitForTimeout(300) // and what it says of that agrees
+  await bar(page).getByRole('button', { name: 'Play' }).tap()
+  await expect(bar(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await bar(page).locator('.what').tap()
+  await expect(post(page, 5).locator('iframe.video')).toBeVisible()
+  await expect(bar(page)).toHaveCount(0)
+  await goBack(page)
+  await expect(bar(page)).toHaveCount(1)
+  await page.frames().find(f => f.url().includes('vimeo'))!.evaluate(() => (window as any).tell('ended'))
+  await expect(page.locator('.playing')).toHaveCount(0)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  expect(there()).toHaveLength(1)
 })
 
 test('only one thing plays', async ({ page }) => {

@@ -20,9 +20,9 @@ its owner).
   enters the page in one component, `web/src/ui/Html.tsx`. Everything else is
   shown as text.
 - No other site's code runs in the page. Embeds are remade as plain quotes, links
-  and pictures in `internal/clean/embed.go`. The one frame is YouTube's player,
-  which `web/src/ui/video.ts` makes from a video's id once its picture is tapped.
-  Of what it says, only how it's going is used.
+  and pictures in `internal/clean/embed.go`. The only frames are YouTube's and
+  Vimeo's players, which `web/src/ui/video.ts` makes from a video's id once it's
+  tapped. Of what they say, only how it's going is used.
 - Feed addresses are secrets. Store and log fixed error codes and source ids,
   never addresses, network errors or response bodies.
 - Only `internal/platform` talks to Sprites.

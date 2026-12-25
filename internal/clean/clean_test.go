@@ -76,6 +76,62 @@ func TestVideos(t *testing.T) {
 	}
 }
 
+// Vimeo's players say nothing of a picture, so their links are marked for
+// web/src/ui/video.ts, which must match.
+func TestVimeo(t *testing.T) {
+	vimeo := func(path, title string) string {
+		return `<a href="https://vimeo.com/` + path + `" data-video="vimeo">` + title + `</a>`
+	}
+	for in, want := range map[string]string{
+		`<p><iframe src="https://player.vimeo.com/video/1255372346" title="A film" allowfullscreen></iframe></p>`: "<p>" + vimeo("1255372346", "A film") + "</p>",
+		`<iframe src="//player.vimeo.com/video/123?h=0a1b2c3d4e&amp;autoplay=1&amp;x=2"></iframe>`:                "<p>" + vimeo("123/0a1b2c3d4e", "Vimeo video") + "</p>",
+		`<iframe src="https://player.vimeo.com/video/123?h=%22onload"></iframe>`:                                  "<p>" + vimeo("123", "Vimeo video") + "</p>",
+		// As it was cleaned before.
+		`<p><a href="https://player.vimeo.com/video/123">A film</a></p>`:           "<p>" + vimeo("123", "A film") + "</p>",
+		`<p><a href="https://player.vimeo.com/video/123">player.vimeo.com</a></p>`: "<p>" + vimeo("123", "Vimeo video") + "</p>",
+		// Not a player, or not theirs. A feed can't mark a link itself.
+		`<p>See <a href="https://player.vimeo.com/video/123">this</a>.</p>`:                         `<p>See <a href="https://player.vimeo.com/video/123">this</a>.</p>`,
+		`<p><a href="https://vimeo.com/123">A film</a></p>`:                                         `<p><a href="https://vimeo.com/123">A film</a></p>`,
+		`<a href="https://evil.example/123" data-video="vimeo">x</a>`:                               `<a href="https://evil.example/123">x</a>`,
+		`<a href="https://vimeo.com/123" data-video="vimeo" onclick="x()"><b>x</b> y</a>`:           `<a href="https://vimeo.com/123"><b>x</b> y</a>`,
+		`<iframe src="https://player.vimeo.com/video/12a"></iframe>`:                                `<p><a href="https://player.vimeo.com/video/12a">player.vimeo.com</a></p>`,
+		`<iframe src="https://player.vimeo.com.example/video/123"></iframe>`:                        `<p><a href="https://player.vimeo.com.example/video/123">player.vimeo.com.example</a></p>`,
+		`<a href="https://a.example/"><iframe src="https://player.vimeo.com/video/1"></iframe></a>`: `<a href="https://a.example/">player.vimeo.com</a>`,
+	} {
+		r := HTML(in, "https://blog.example/")
+		if r.HTML != want {
+			t.Errorf("%s:\n got %s\nwant %s", in, r.HTML, want)
+		}
+		if again := HTML(r.HTML, "").HTML; again != r.HTML {
+			t.Errorf("not stable: %s", again)
+		}
+	}
+	if r := HTML(`<iframe src="https://player.vimeo.com/video/123"></iframe>`, ""); r.Removed != nil {
+		t.Errorf("%+v", r)
+	}
+}
+
+// SoundCloud's player is only linked to, by the page of what it plays.
+func TestSoundCloud(t *testing.T) {
+	const player, page = "https://w.soundcloud.com/player/?url=", "https://soundcloud.com/ralph/daft-punk-mix"
+	for in, want := range map[string]string{
+		`<iframe src="` + player + `https%3A%2F%2Fsoundcloud.com%2Fralph%2Fdaft-punk-mix%3Fsi%3D1&#038;auto_play=false" title="SoundCloud"></iframe>`: `<p><a href="` + page + `">SoundCloud</a></p>`,
+		`<iframe src="` + player + `https%3A//soundcloud.com/ralph/daft-punk-mix"></iframe>`:                                                          `<p><a href="` + page + `">soundcloud.com</a></p>`,
+		`<p><a href="` + player + `https%3A%2F%2Fsoundcloud.com%2Fralph%2Fdaft-punk-mix">SoundCloud</a></p>`:                                          `<p><a href="` + page + `">SoundCloud</a></p>`,
+		`<p><a href="` + player + `https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1">SoundCloud</a></p>`:                                                 `<p><a href="` + player + `https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1">SoundCloud</a></p>`,
+		`<p><a href="` + player + `https%3A%2F%2Fevil.example%2Fx">SoundCloud</a></p>`:                                                                `<p><a href="` + player + `https%3A%2F%2Fevil.example%2Fx">SoundCloud</a></p>`,
+		`<p><a href="` + player + `javascript%3Aalert(1)">SoundCloud</a></p>`:                                                                         `<p><a href="` + player + `javascript%3Aalert(1)">SoundCloud</a></p>`,
+	} {
+		r := HTML(in, "https://blog.example/")
+		if r.HTML != want {
+			t.Errorf("%s:\n got %s\nwant %s", in, r.HTML, want)
+		}
+		if again := HTML(r.HTML, "").HTML; again != r.HTML {
+			t.Errorf("not stable: %s", again)
+		}
+	}
+}
+
 // Substack sends a tweet or another post as an empty box, with what's in it
 // kept beside it as data.
 func TestSubstackCards(t *testing.T) {
