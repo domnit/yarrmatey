@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
 import { current } from './current.ts'
-import { groupFeeds, nextSource, sectionUnread, surface } from './order.ts'
-import { catchUpOrder, record, score } from './catchup.ts'
+import { catchUpOrder, groupFeeds, nextSource, sectionUnread, surface } from './order.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { afterKeeping, afterReading, before, isUnread } from './unread.ts'
 import { ago, errorText } from './format.ts'
 import type { Feed, OpBody, Section } from './types.ts'
 
 const feed = (id: number, over: Partial<Feed> = {}): Feed => ({
-  id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: id, oldestId: 1, catchUp: '', ...over,
+  id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: id, oldestId: 1, ...over,
 })
 const section = (id: string, position: number, over: Partial<Section> = {}): Section => ({ id, name: id, position, collapsed: false, ...over })
 
@@ -51,19 +50,17 @@ describe('source list order', () => {
 })
 
 describe('catch up order', () => {
-  test('new sources first, then by share opened, ties to the newest', () => {
-    const fs = [
-      feed(1, { unread: 1, catchUp: '00000' }), feed(2, { unread: 1, catchUp: '11111' }), feed(3, { unread: 1, catchUp: '1' }),
-      feed(4, { unread: 1, catchUp: '10101' }), feed(5, { unread: 1, catchUp: '11011' }), feed(6, { unread: 0 }), feed(7, { unread: 3, muted: true }), feed(8, { unread: 1, catchUp: '1111111111' }),
-    ]
-    expect(catchUpOrder(fs).map(f => f.id)).toEqual([3, 8, 2, 5, 4, 1])
+  const at = (id: number, unread: number, over: Partial<Feed> = {}) => feed(id, { unread, ...over })
+  const all = [at(1, 1, { section: 'b' }), at(2, 1, { section: 'a' }), at(3, 0, { section: 'a' }), at(4, 2, { section: 'a' }), at(5, 3, { muted: true }), at(6, 1)]
+  const feeds = new Map(all.map(f => [f.id, f])), layout = groupFeeds(all, [section('a', 1), section('b', 2)]).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id) }))
+
+  test('is the list’s, with only what is new', () => {
+    expect(catchUpOrder(layout, feeds)).toEqual([4, 2, 1, 6])
   })
-  test('scores use the last twenty', () => {
-    let s = ''
-    for (let i = 0; i < 25; i++) s = record(s, i >= 20)
-    expect(s).toHaveLength(20)
-    expect(score(s)).toBe(0.25)
-    expect(score('1111')).toBeNull()
+  test('keeps to one section, or to the sources without one', () => {
+    expect(catchUpOrder(layout, feeds, 'a')).toEqual([4, 2])
+    expect(catchUpOrder(layout, feeds, '')).toEqual([6])
+    expect(catchUpOrder(layout, feeds, 'a', true)).toEqual([4, 2, 3])
   })
 })
 

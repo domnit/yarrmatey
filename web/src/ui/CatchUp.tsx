@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { catchUpOrder } from '../core/catchup.ts'
+import { catchUpOrder } from '../core/order.ts'
 import { ago } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { nameOf, type Feed, type Item } from '../core/types.ts'
@@ -23,18 +23,11 @@ interface Deck {
   gone: number[] // places in ids whose cards are still leaving the display
 }
 
-const inSection = (section: string | undefined) => (f: Feed) => {
-  if (section === undefined) return true
-  const own = state.sections.some(s => s.id === f.section) ? f.section! : ''
-  return own === section
-}
-
 function deal(section?: string): Deck {
-  const feeds = [...state.feeds.values()].filter(inSection(section))
-  let deck = catchUpOrder(feeds)
-  const browse = !deck.length && section !== undefined
-  if (browse) deck = catchUpOrder(feeds, true)
-  return { ids: deck.map(f => f.id), at: 0, browse, choices: [], gone: [] }
+  let ids = catchUpOrder(state.layout, state.feeds, section)
+  const browse = !ids.length && section !== undefined
+  if (browse) ids = catchUpOrder(state.layout, state.feeds, section, true)
+  return { ids, at: 0, browse, choices: [], gone: [] }
 }
 
 /** Deals again before anything is decided. The card being looked at stays. */

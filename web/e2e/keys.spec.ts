@@ -486,12 +486,12 @@ test.describe('keys in the source list', () => {
   test('the row of what is open always shows', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 330 })
     await start(page)
-    await press(page, 'J', 'J') // from the one on the card
-    await expect(title(page)).toHaveText('Daily')
-    await expect(row(page, 'Daily')).toBeInViewport({ ratio: 1 })
-    await press(page, 'K')
+    await press(page, 'K') // from the one on the card, the first, round to the last
     await expect(title(page)).toHaveText('Tables')
     await expect(row(page, 'Tables')).toBeInViewport({ ratio: 1 })
+    await press(page, 'J')
+    await expect(title(page)).toHaveText('Daily')
+    await expect(row(page, 'Daily')).toBeInViewport({ ratio: 1 })
   })
 
   test('a small window has the list’s keys as well', async ({ page }) => {

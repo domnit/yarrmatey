@@ -18,7 +18,7 @@ export class FakeServer {
   afterPage: (() => Promise<void>) | undefined // runs once a page has been made but not delivered
 
   addFeed(id: number, over: Partial<Feed> = {}) {
-    this.feeds.set(id, { id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: 0, oldestId: 0, catchUp: '', ...over, rev: ++this.rev })
+    this.feeds.set(id, { id, title: 'F' + id, marker: 0, markerAt: 0, prevMarker: 0, unread: 0, latestId: 0, oldestId: 0, ...over, rev: ++this.rev })
   }
   addItems(feed: number, from: number, to: number, over: Partial<Item> = {}) {
     for (let id = from; id <= to; id++) {

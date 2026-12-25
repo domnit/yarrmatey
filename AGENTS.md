@@ -40,6 +40,8 @@ What the owner has asked for. Hold new work to it.
   grey, and any one can be put back. Catch up can mark a whole source read.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
 - **Oldest first**, in sources and in Catch up.
+- **One order for sources**, the list's: by section, unread ones first, then by the
+  time the row shows. Catch up goes through them in it.
 - **Dense lists.** One line a source, unread ones showing, the rest folded.
 - **Leave the browser what it does well**, such as its menu on a held picture.
 - **Everything starts from the list.** On a phone, Catch up and Read later are

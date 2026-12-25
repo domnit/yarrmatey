@@ -20,7 +20,6 @@ export interface Feed {
   error?: string
   errorSince?: number
   missedAt?: number
-  catchUp: string // last 20 Catch up appearances, 1 for opened
   deletedAt?: number
   erased?: boolean
   latest?: { title: string; published: number } // kept by the phone

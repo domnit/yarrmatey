@@ -247,15 +247,6 @@ describe('changes made on the phone', () => {
     expect(s.feeds[0].section).toBe('')
   })
 
-  test('catch up scores update offline, and undo reverses them', async () => {
-    const e = await make()
-    await e.sync()
-    const id = await e.act({ type: 'event', feed: 1, action: 'opened', screen: 'catchup' })
-    expect((await feedOf(e, 1)).catchUp).toBe('1')
-    await e.act({ type: 'event_undo', feed: 1, event: id })
-    expect((await feedOf(e, 1)).catchUp).toBe('')
-  })
-
   test('unsubscribing queues, and can be undone', async () => {
     const e = await make()
     await e.sync()

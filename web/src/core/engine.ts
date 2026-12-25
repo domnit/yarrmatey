@@ -1,6 +1,5 @@
 // The phone's copy of the data. Runs in a worker. Everything on screen comes
 // from here, and nothing here makes the screen wait for the network.
-import { record } from './catchup.ts'
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
@@ -186,9 +185,8 @@ export class Engine {
         return { sections: await sections(), feeds }
       }
       case 'event':
-        return op.screen === 'catchup' ? edit(op.feed, f => { f.catchUp = record(f.catchUp, op.action === 'opened') }) : {}
       case 'event_undo':
-        return edit(op.feed, f => { f.catchUp = f.catchUp.slice(0, -1) })
+        return {} // only the server keeps these
     }
   }
 

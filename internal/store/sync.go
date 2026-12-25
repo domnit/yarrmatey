@@ -37,7 +37,7 @@ type FeedRow struct {
 	Error      string  `json:"error,omitempty"`
 	ErrorSince int64   `json:"errorSince,omitempty"`
 	MissedAt   int64   `json:"missedAt,omitempty"`
-	CatchUp    string  `json:"catchUp"` // last 20 appearances, 1 for opened
+	CatchUp    string  `json:"catchUp"` // last 20 appearances, 1 for opened; only older apps use it
 	DeletedAt  int64   `json:"deletedAt,omitempty"`
 	Erased     bool    `json:"erased,omitempty"`
 }

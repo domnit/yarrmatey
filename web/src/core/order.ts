@@ -51,3 +51,13 @@ export function nextSource(layout: { ids: number[] }[], feeds: Map<number, Feed>
   const at = ids.indexOf(from)
   return [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))].find(id => { const f = feeds.get(id); return f && isBold(f) }) ?? 0
 }
+
+/** What Catch up goes through: the sources with something new, in the list's own
+ *  order. With `section`, only that one's, or those without one if it's ''. To
+ *  browse, those with nothing new as well. */
+export function catchUpOrder(layout: { section: Section | null; ids: number[] }[], feeds: Map<number, Feed>, section?: string, browse = false): number[] {
+  return layout.filter(g => section === undefined || (g.section?.id ?? '') === section).flatMap(g => g.ids).filter(id => {
+    const f = feeds.get(id)
+    return f && !f.deletedAt && !f.erased && !f.muted && (browse ? f.latestId > 0 : f.unread > 0)
+  })
+}
