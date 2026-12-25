@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, drag, finger, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
+import { card, drag, finger, goBack, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 /** Notes what the app asks the browser to open, instead of opening it. */
@@ -27,7 +27,7 @@ test.describe('reading', () => {
     await expect(post(25)).toHaveClass(/unread/)
     await expect.poll(() => ink(23)).not.toBe(before)
     await expect(line).toBeAttached() // it stays where it was
-    await page.goBack()
+    await goBack(page)
     await expect(count).toHaveText('56')
     await expect(undo(page)).toHaveCount(0) // nothing to keep, since nothing else was read
     await swipe(page, row(page, 'Daily'), 'left')
@@ -39,7 +39,7 @@ test.describe('reading', () => {
     await open(page, 'Daily')
     await expect(page.locator('.newline')).toBeVisible()
     await page.waitForTimeout(400)
-    await page.goBack()
+    await goBack(page)
     await page.waitForTimeout(400)
     await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
   })
@@ -49,7 +49,7 @@ test.describe('reading', () => {
     await open(page, 'Friend')
     await expect(page.locator('.feed article.unread')).toHaveCount(3)
     await expect(page.locator('.feed article.unread')).toHaveCount(0) // after a moment, and it shows
-    await page.goBack()
+    await goBack(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
@@ -78,7 +78,7 @@ test.describe('reading', () => {
     })
     await expect(page.locator('article[data-item]').last().locator('h3')).toHaveText('Daily post 80')
     await expect(page.locator('article[data-item]')).toHaveCount(80)
-    await page.goBack()
+    await goBack(page)
     await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
     await expect(undo(page)).toHaveCount(0)
   })
@@ -98,7 +98,7 @@ test.describe('reading', () => {
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
     await toEnd(page)
     await expect(post).toHaveClass(/unread/) // scrolling past again doesn't undo what was asked
-    await page.goBack()
+    await goBack(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
     await page.reload()
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
@@ -127,7 +127,7 @@ test.describe('reading', () => {
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
     await expect(page.locator('.feed article.unread')).toHaveCount(0)
-    await page.goBack()
+    await goBack(page)
     await page.waitForTimeout(300)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
@@ -149,7 +149,7 @@ test.describe('reading', () => {
     await expect(post.locator('.meta')).toContainText('Paid')
     await swipe(page, post, 'left')
     await expect(post).toContainText('Saved')
-    await page.goBack()
+    await goBack(page)
     await tab(page, 'Read later')
     await expect(page.locator('.tab:not(.off) article .meta')).toContainText('Paid')
   })
@@ -161,7 +161,7 @@ test.describe('reading', () => {
     await open(page, 'Friend')
     await page.locator('.layer').getByLabel('Source options').tap()
     await page.locator('.sheet').getByText('Refresh').tap()
-    await page.goBack()
+    await goBack(page)
     await tab(page, 'Catch up')
     while (await card(page).locator('h2').textContent() !== 'Friend') {
       await page.getByRole('button', { name: 'Skip' }).tap()
@@ -219,7 +219,7 @@ test.describe('reading', () => {
     await start(page)
     await open(page, 'Weekly')
     for (const n of [4, 5]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left')
-    await page.goBack()
+    await goBack(page)
     const layer = page.locator('.layer')
     await expect(layer).toHaveCount(0)
     await tab(page, 'Read later')
@@ -233,8 +233,7 @@ test.describe('reading', () => {
     await expect(list.getByRole('button', { name: 'Show more' })).toHaveCount(0) // nothing opens in the list
     await saved.getByRole('button', { name: /^This is the text/ }).press('Enter') // without a finger too
     await expect(page.locator('.layer .html')).toBeVisible()
-    await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await goBack(page)
     await saved.locator('.excerpt').tap()
     const post = layer.locator('article')
     await expect(post.locator('.html')).toContainText('A second paragraph.')
@@ -280,7 +279,7 @@ test.describe('reading', () => {
     await start(page)
     await open(page, 'Weekly')
     await swipe(page, page.locator('article', { hasText: 'Weekly post 5' }), 'left')
-    await page.goBack()
+    await goBack(page)
     await tab(page, 'Read later')
     await page.locator('.tab:not(.off) article .excerpt').tap()
     await page.locator('.layer article').getByLabel(/Options/).tap()
@@ -331,7 +330,7 @@ test.describe('reading', () => {
     await open(page, 'Friend')
     await title.tap()
     expect(await opened(page)).toEqual(['https://example.com/5'])
-    await page.goBack()
+    await goBack(page)
     await page.getByLabel('Settings', { exact: true }).tap()
     const choice = page.getByLabel('Open links in')
     await expect(choice.locator('option')).toHaveText(['Browser', 'Share menu'])
@@ -366,10 +365,10 @@ test.describe('reading', () => {
     await open(page, 'Pictures')
     expect(await left()).toBe(true)
     expect(await shared()).toEqual([])
-    await page.goBack()
+    await goBack(page)
     await page.getByLabel('Settings', { exact: true }).tap()
     await page.getByLabel('Open links in').selectOption({ label: 'Share menu' })
-    await page.goBack()
+    await goBack(page)
     await open(page, 'Pictures')
     expect(await left()).toBe(false)
     const link = page.locator('.feed article .html a').first()
@@ -419,7 +418,7 @@ test.describe('the message at the bottom', () => {
       await swipe(page, post, 'left')
       await expect(post).toContainText('Saved')
     }
-    await page.goBack()
+    await goBack(page)
     await tab(page, 'Read later')
     await clear(page, '.tab:not(.off) .scroll', 'article')
     await tab(page, 'Catch up')
@@ -495,8 +494,7 @@ test.describe('gestures', () => {
       await open(page, name)
       await expect(page.locator('article').first()).toBeAttached()
       expect(await feedBox(page).evaluate((e: Element) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
-      await page.goBack()
-      await expect(page.locator('.layer')).toHaveCount(0)
+      await goBack(page)
     }
   })
 })
@@ -548,8 +546,7 @@ test.describe('catch up', () => {
     expect((await post.boundingBox())!.y - top).toBeLessThan(20)
     expect((await post.boundingBox())!.y - top).toBeGreaterThanOrEqual(0)
     await expect(page.locator('.feed article.open')).toHaveCount(1)
-    await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await goBack(page)
     // One post was read. The card waits for a decision about the other.
     await expect(card(page).locator('h2')).toHaveText('Tables')
     await expect(card(page)).toContainText('1 unread')
@@ -583,7 +580,7 @@ test.describe('catch up', () => {
     await card(page).last().locator('.title').tap()
     await expect(page.locator('.feed article').first()).toBeVisible()
     await expect(page.locator('.feed article.unread')).toHaveCount(0)
-    await page.goBack()
+    await goBack(page)
     await expect(page.locator('.layer .end')).toBeVisible()
     await page.locator('.layer .deckbar button').tap()
     await expect(page.locator('.layer .card.front')).toContainText('3 unread')
@@ -648,7 +645,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await open(page, 'Friend')
   await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
   await expect(page.locator('.feed article.unread')).toHaveCount(0)
-  await page.goBack()
+  await goBack(page)
   await swipe(page, row(page, 'Weekly'), 'right')
   await swipe(page, row(page, 'Daily'), 'right')
   await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)

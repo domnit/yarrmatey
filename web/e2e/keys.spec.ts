@@ -420,7 +420,11 @@ test.describe('keys in the source list', () => {
     // On a section, the section's.
     await press(page, 'Home', 'ArrowDown', 'ArrowDown', 'm')
     await expect(m).toHaveAttribute('aria-label', 'News')
-    await press(page, 'Escape', '1', 'm')
+    await press(page, 'Escape')
+    await expect(m).toHaveCount(0)
+    await press(page, '1')
+    await at(page).toMatch(/^card /)
+    await press(page, 'm')
     await expect(m).toHaveAttribute('aria-label', await front(page))
   })
 

@@ -1,7 +1,7 @@
 // The spec's limits, on a full-size copy: 300 sources and 10,000 posts.
 // A computer is faster than a phone, so these catch regressions only.
 import { expect, test } from '@playwright/test'
-import { desk, open, start } from './help.ts'
+import { desk, goBack, open, start } from './help.ts'
 
 test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
   test.setTimeout(90000)
@@ -33,7 +33,7 @@ test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
   console.log(`feed ${feed.toFixed(0)} ms, post ${post.toFixed(0)} ms`)
   expect(feed).toBeLessThan(100)
   expect(post).toBeLessThan(100)
-  await page.goBack()
+  await goBack(page)
 
   await page.reload()
   const list = await page.evaluate(async () => {
@@ -55,8 +55,7 @@ test('memory stays level after opening many feeds', async ({ page }) => {
   const visit = async () => {
     await open(page, 'Friend')
     await expect(page.locator('.feed article').first()).toBeVisible()
-    await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await goBack(page)
   }
   for (let i = 0; i < 3; i++) await visit()
   const before = await nodes()
