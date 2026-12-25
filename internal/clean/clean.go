@@ -22,7 +22,7 @@ import (
 const (
 	// Version is stored with every cleaned item. Raise it whenever the output
 	// changes, and older items are cleaned again.
-	Version    = 2
+	Version    = 3
 	MaxHTML    = 512 << 10
 	MaxText    = 1 << 10
 	MaxURL     = 4 << 10
@@ -275,25 +275,28 @@ func (w *walker) node(p, n *html.Node) {
 				}
 			}
 		}
-		w.count(kind, addr)
-		addr = w.resolve(addr)
-		if addr == "" || strings.HasPrefix(addr, "mailto:") {
-			p.RemoveChild(n)
-			return
+		raw := addr
+		addr = w.web(addr)
+		var show *html.Node
+		inLink := within(p, atom.A)
+		if kind == "frame" && !inLink {
+			show = w.video(addr, attr(n, "title"))
 		}
-		a := &html.Node{Type: html.ElementNode, Data: "a", DataAtom: atom.A, Attr: []html.Attribute{{Key: "href", Val: addr}}}
-		a.AppendChild(&html.Node{Type: html.TextNode, Data: addr})
-		link := &html.Node{Type: html.ElementNode, Data: "p", DataAtom: atom.P}
-		if p.Data == "p" || p.Data == "a" {
-			link = a
-			if p.Data == "a" {
-				link = a.FirstChild
-				a.RemoveChild(link)
+		if show == nil {
+			w.count(kind, raw)
+			if addr == "" {
+				p.RemoveChild(n)
+				return
 			}
-		} else {
-			link.AppendChild(a)
+			show = text(frameName(addr, attr(n, "title")))
+			if !inLink {
+				show = link(addr, show)
+			}
 		}
-		p.InsertBefore(link, n)
+		if p.Data != "p" && !inLink {
+			show = el(atom.P, show)
+		}
+		p.InsertBefore(show, n)
 		p.RemoveChild(n)
 		return
 	case "img":
@@ -301,6 +304,12 @@ func (w *walker) node(p, n *html.Node) {
 		return
 	case "form":
 		w.count("form", "")
+	case "div":
+		if c := w.card(p, n); c != nil {
+			p.InsertBefore(c, n)
+			p.RemoveChild(n)
+			return
+		}
 	}
 	w.children(n)
 	switch {
@@ -309,6 +318,14 @@ func (w *walker) node(p, n *html.Node) {
 		if href == "" {
 			unwrap(p, n)
 			return
+		}
+		// A player this only linked to, before it knew what to do with one.
+		if t := n.FirstChild; t != nil && t == n.LastChild && t.Type == html.TextNode && t.Data == href {
+			if v := w.video(href, ""); v != nil {
+				p.InsertBefore(v, n)
+				p.RemoveChild(n)
+				return
+			}
 		}
 		n.Attr = []html.Attribute{{Key: "href", Val: href}}
 	case allowed[n.DataAtom]:
