@@ -30,7 +30,7 @@ for (const [name, use] of [
     const tablet = name === 'a tablet', found: string[] = []
     const look = async (where: string) => { found.push(...await small(page, where)) }
     const closed = async () => { await page.goBack(); await expect(page.locator('.layer.leaving')).toHaveCount(0) }
-    const tab = (to: string) => page.locator(tablet ? '.places button' : '.tabbar button', { hasText: to }).tap()
+    const goTo = (to: string) => page.locator('.places button', { hasText: to }).tap()
 
     await start(page)
     await look('the list')
@@ -59,19 +59,20 @@ for (const [name, use] of [
     await look('an open post')
     await closed()
 
-    await tab('Catch up')
+    await goTo('Catch up')
     await look('Catch up')
     while (await page.locator('.card.front').count()) await page.getByRole('button', { name: 'Skip' }).tap()
     await expect(page.locator('.end li').first()).toBeVisible()
     await look('the end of Catch up')
 
-    await tab('Read later')
-    await expect(page.locator('.pane:not(.off) article').first()).toBeVisible()
+    if (!tablet) await closed()
+    await goTo('Read later')
+    await expect(page.locator('.layer article').first()).toBeVisible()
     await look('Read later')
-    await page.locator('.pane:not(.off) article .excerpt').first().tap()
-    await expect(page.locator('.layer article')).toBeVisible()
+    await page.locator('.layer article .excerpt').first().tap()
+    await expect(page.locator('.layer')).toHaveCount(2)
     await look('a saved post')
-    const b = (await page.locator('.layer article h3').boundingBox())!
+    const b = (await page.locator('.layer').last().locator('article h3').boundingBox())!
     const f = await finger(page, b.x + 120, b.y + 10)
     await expect(page.locator('.ring')).toBeVisible()
     await f.lift()
@@ -79,7 +80,7 @@ for (const [name, use] of [
     await closed()
     await closed()
 
-    if (!tablet) await tab('Sources')
+    await closed()
     await page.getByLabel('Settings', { exact: true }).tap()
     await look('Settings')
     await closed()

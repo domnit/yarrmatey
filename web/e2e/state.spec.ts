@@ -1,9 +1,8 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, open, place, row, start, swipe, toEnd, undo } from './help.ts'
+import { card, goTo, open, place, row, start, swipe, toEnd, undo } from './help.ts'
 
-const tab = (page: Page, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
 const counter = (page: Page) => page.locator('.deckbar:visible span')
 const title = (page: Page) => card(page).locator('h2')
@@ -59,7 +58,7 @@ test('Undo brings a source back even after the list has folded it away', async (
 
 test('new posts elsewhere never swap the card you are looking at', async ({ page }) => {
   await start(page)
-  await tab(page, 'Catch up')
+  await goTo(page, 'Catch up')
   await expect(counter(page)).toHaveText('1 of 4')
   const first = await title(page).textContent()
   const weekly = await row(page, 'Weekly').getAttribute('data-feed')
@@ -76,10 +75,10 @@ test('a sync while reading from the first card changes nothing about the deck', 
   await page.request.get(`/test/post?feed=${daily}&title=Late+news`)
   await page.getByLabel('Refresh all').tap()
   await expect(row(page, 'Daily').locator('.count')).toHaveText('61')
-  await tab(page, 'Catch up')
+  await goTo(page, 'Catch up')
   await expect(title(page)).toHaveText('Daily') // a long one
   const first = await title(page).textContent()
-  const second = await page.locator('.tab:not(.off) .card.next h2').textContent()
+  const second = await page.locator('.layer .card.next h2').textContent()
   const read = async () => {
     await card(page).locator('.title').tap()
     await expect(page.locator('.feed article').first()).toBeVisible()
@@ -88,14 +87,14 @@ test('a sync while reading from the first card changes nothing about the deck', 
   await read()
   await away(page)
   await page.goBack()
-  await expect(page.locator('.layer')).toHaveCount(0)
+  await expect(page.locator('.layer')).toHaveCount(1)
   await expect(counter(page)).toHaveText('1 of 4') // not finished with
   expect(await title(page).textContent()).toBe(first)
   await read()
   await toEnd(page)
   await away(page)
   await page.goBack()
-  await expect(page.locator('.layer')).toHaveCount(0)
+  await expect(page.locator('.layer')).toHaveCount(1)
   await expect(counter(page)).toHaveText('2 of 4')
   expect(await title(page).textContent()).toBe(second)
   await again(page).tap()
@@ -108,7 +107,7 @@ test('an Undo for something earlier goes away once a card is decided', async ({ 
   await start(page)
   await swipe(page, row(page, 'Friend'), 'right')
   await expect(toast(page)).toContainText('Undo')
-  await tab(page, 'Catch up')
+  await goTo(page, 'Catch up')
   await swipe(page, card(page), 'left')
   await expect(counter(page)).toHaveText('2 of 3')
   await expect(toast(page)).toHaveCount(0)

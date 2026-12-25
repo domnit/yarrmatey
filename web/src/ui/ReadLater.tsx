@@ -13,7 +13,7 @@ import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, useStore } from './store.ts'
 import { useWide } from './wide.ts'
 
-const hint = <Hint right="close" />
+const hint = <Hint left="close" />
 
 const remove = (i: Item) => {
   void act({ type: 'unsave', item: i.id })
@@ -50,7 +50,7 @@ function SavedPost({ item }: { item: Saved }) {
 
 const read = (item: Item) => push(() => <SavedPost item={item as Saved} />)
 
-export const ReadLater = memo(function ReadLater({ shown: open }: { shown: boolean }) {
+export const ReadLater = memo(function ReadLater() {
   const s = useStore()
   const desk = useWide()
   const list = useRef<HTMLDivElement>(null)
@@ -72,9 +72,8 @@ export const ReadLater = memo(function ReadLater({ shown: open }: { shown: boole
   // It opens on the first that shows, once what was saved last is there too.
   const settled = useRef(false)
   useLayoutEffect(() => {
-    if (!open) settled.current = false
-    else if (!settled.current && loaded.current === s.saved) { settled.current = true; look(true) }
-  }, [open, items])
+    if (!settled.current && loaded.current === s.saved) { settled.current = true; look(true) }
+  }, [items])
   const item = shown[at]
   useKeys(list, () => ({
     ...postKeys(article(cur), item),
@@ -92,17 +91,17 @@ export const ReadLater = memo(function ReadLater({ shown: open }: { shown: boole
     return f ? choices(f.item) : null
   })
   useSwipe(list, (side, start) => {
-    const f = side === 'right' && find(start)
+    const f = side === 'left' && find(start) // right is the whole screen's
     return f ? { el: f.a.querySelector<HTMLElement>('.post')!, leaves: true, label: 'Remove', commit: () => remove(f.item) } : null
   })
   return (
-    <>
-      <header class="bar"><h1>Read later</h1></header>
+    <div class="screen">
+      <Header title="Read later" />
       <div class="scroll" ref={list} onScroll={() => look()} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu(f.item) } }}>
         {items && !shown.length && <p class="empty">Nothing saved.</p>}
         {shown.map(i => <Post key={i.id} item={i} onOpen={read} from={`${i.feedTitle} · saved ${ago(i.savedAt / 1000)}`} hint={hint} onMenu={menu}
           desk={desk} cur={on ? i.id === cur : undefined} saved={desk} onSave={remove} />)}
       </div>
-    </>
+    </div>
   )
 })

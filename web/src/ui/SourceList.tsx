@@ -8,8 +8,9 @@ import { CatchUp } from './CatchUp.tsx'
 import { feedMenu, markAllRead, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
-import { goTab, open as openBeside, push, spot, useNav } from './nav.ts'
+import { open as openBeside, openCatchUp, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
+import { ReadLater } from './ReadLater.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, changed, engine, refreshed, state, useStore } from './store.ts'
 import { update } from './update.ts'
@@ -132,11 +133,15 @@ function Notices() {
   return null
 }
 
-/** Where the other two tabs went. */
+export const catchUp = () => openCatchUp(() => <CatchUp />)
+export const readLater = () => openBeside(() => <ReadLater />, { row: 'later', instead: true })
+
+/** What there is besides sources: above them in a wide window, else below,
+ *  where a thumb is. */
 const Places = ({ row }: { row: string }) => (
   <div class="places">
-    {([['catch', 'Catch up', 'deck'], ['later', 'Read later', 'save']] as const).map(([key, name, icon], i) => (
-      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} title={tip(name, String(i + 1))} aria-current={row === key ? 'page' : undefined} onClick={() => goTab(i + 1)}><Icon name={icon} /><span class="name">{name}</span></button>
+    {([['catch', 'Catch up', 'deck', catchUp], ['later', 'Read later', 'save', readLater]] as const).map(([key, name, icon, go], i) => (
+      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} title={tip(name, String(i + 1))} aria-current={row === key ? 'page' : undefined} onClick={go}><Icon name={icon} /><span class="name">{name}</span></button>
     ))}
   </div>
 )
@@ -244,6 +249,7 @@ export const SourceList = memo(function SourceList() {
         })}
       </div>
       </div>
+      {!wide && <Places row="" />}
     </>
   )
 })

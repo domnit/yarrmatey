@@ -42,6 +42,9 @@ What the owner has asked for. Hold new work to it.
 - **Oldest first**, in sources and in Catch up.
 - **Dense lists.** One line a source, unread ones showing, the rest folded.
 - **Leave the browser what it does well**, such as its menu on a held picture.
+- **Everything starts from the list.** On a phone, Catch up and Read later are
+  side by side under it, for a thumb, and open over it as a source does. A swipe
+  right goes back, on every screen but a card.
 - **Few settings**, each a plain choice between things people would really pick.
 
 In a wide window, and with keys:

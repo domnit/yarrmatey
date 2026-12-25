@@ -3,10 +3,10 @@ import { hold, LIFT, release, settled, useDragDown, useGrip, useSwipe } from './
 import { back, type Layer as Open } from './nav.ts'
 import { wide } from './wide.ts'
 
-/** What a screen lies on: the screen before it, or the tabs. */
+/** What a screen lies on: the screen before it, or the source list. */
 function beneath(el: HTMLElement): HTMLElement | null {
   let e = el.previousElementSibling
-  while (e && !e.matches('.tabs, .layer:not(.over, .leaving)')) e = e.previousElementSibling
+  while (e && !e.matches('.home, .layer:not(.over, .leaving)')) e = e.previousElementSibling
   return e as HTMLElement | null
 }
 

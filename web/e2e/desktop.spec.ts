@@ -8,9 +8,8 @@ const list = (page: Page) => page.locator('#sources')
 const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 
 test.describe('side by side', () => {
-  test('opens with the list and Catch up, and no tabs', async ({ page }) => {
+  test('opens with the list and Catch up', async ({ page }) => {
     await start(page)
-    await expect(page.locator('.tabbar')).toBeHidden()
     await expect(title(page)).toHaveText('Catch up')
     await expect(page.locator('.card.front h2')).toBeVisible()
     expect((await box(list(page))).width).toBe(288)
@@ -41,7 +40,8 @@ test.describe('side by side', () => {
     await page.locator('.side').getByText('Read later').click()
     await expect(here).toHaveText('Read later')
     await expect(title(page)).toHaveText('Read later')
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1) // instead of the source
+    await expect(page.locator('.layer').getByLabel('Back')).toBeHidden()
     await page.locator('.side').getByText('Catch up', { exact: true }).first().click()
     await expect(title(page)).toHaveText('Catch up')
   })
@@ -98,10 +98,20 @@ test.describe('side by side', () => {
     await page.setViewportSize({ width: 700, height: 900 })
     expect((await box(page.locator('.layer'))).x).toBe(0)
     await page.locator('.layer').getByLabel('Back').click()
-    await expect(page.locator('.tabbar')).toBeVisible()
     await expect(row(page, 'Friend')).toBeVisible()
+    await page.locator('.places button', { hasText: 'Catch up' }).click()
+    const first = await front(page)
+    await page.getByRole('button', { name: 'Skip' }).click()
+    await expect(page.locator('.card.front h2')).not.toHaveText(first)
+    const second = await front(page)
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(title(page)).toHaveText('Catch up')
+    await expect(page.locator('.card.front h2')).toHaveText([second]) // one deck, not two
+    await click(page, 'Friend')
+    await expect(title(page)).toHaveText('Friend')
+    await page.goBack()
+    await expect(title(page)).toHaveText('Catch up')
+    await expect(page.locator('.card.front h2')).toHaveText([second])
   })
 })
 
@@ -210,7 +220,7 @@ test.describe('reading', () => {
     await post(page, 'Friend post 4').locator('.excerpt').click()
     await expect(title(page)).toHaveText('Friend')
     await expect(post(page, 'Friend post 4').locator('.body')).toBeVisible()
-    await page.locator('.layer:not(.leaving)').getByLabel('Back').click()
+    await page.locator('.layer:not(.leaving)').last().getByLabel('Back').click()
     await acts(page).getByLabel('Remove from Read later').click()
     await expect(page.locator('.pane:not([inert]) .empty')).toBeVisible()
   })

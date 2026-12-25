@@ -2,7 +2,7 @@
 // says what keys do in it, and they do it while that screen is open.
 import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'preact/hooks'
-import { back, goTab, nav, spot, top, type Layer } from './nav.ts'
+import { back, nav, spot, top, type Layer } from './nav.ts'
 import { state } from './store.ts'
 import { touch, useWide, wide } from './wide.ts'
 
@@ -89,8 +89,7 @@ function choose(menu: HTMLElement, key: string): Run {
 function leave(): Run {
   const l = top()
   if (l && !(wide.matches && l.row)) return () => back()
-  if (!wide.matches) return nav.tab ? () => goTab(0) : undefined
-  return document.activeElement?.closest('.side') ? undefined : () => toRow(rowOf(spot().row))
+  return !wide.matches || document.activeElement?.closest('.side') ? undefined : () => toRow(rowOf(spot().row))
 }
 
 // --- Focus ---
@@ -99,7 +98,7 @@ let last: HTMLElement | null = null // what had it last
 let place: HTMLElement | null = null // and last outside any menu
 let lastRow = { name: '', at: -1 } // where that was in the source list
 const openers = new Map<number, HTMLElement | null>() // what had it when each open screen opened
-let was: { layer?: Layer; tab: number; asked: number } = { tab: 0, asked: 0 }
+let was: { layer?: Layer; asked: number } = { asked: 0 }
 
 const give = (el: HTMLElement) => {
   if (!el.matches('a, button, input, [tabindex]')) el.tabIndex = -1
@@ -131,7 +130,7 @@ export function setStop() {
 
 /** Gives the focus to what's open, unless something there has it. */
 function home() {
-  const box = [...document.querySelectorAll<HTMLElement>('.layer:not(.leaving)')].at(-1) ?? document.querySelector<HTMLElement>('.tab.pane:not(.off)')
+  const box = [...document.querySelectorAll<HTMLElement>('.layer:not(.leaving)')].at(-1) ?? document.querySelector<HTMLElement>('.home > .pane')
   if (!box) return toRow(rowOf(''))
   if (box.contains(document.activeElement)) return
   for (const s of box.matches('.over') ? ['input', '[aria-current=true]', 'button'] : ['article.cur', '.card.front .title', '.scroll']) {
@@ -153,8 +152,8 @@ export function moved(now: typeof was) {
     openers.set(now.layer.key, place)
     return home()
   }
-  if (!wide.matches && from.layer?.row && !now.layer && !now.tab) return toRow(rowOf(from.layer.row))
-  const closed = from.layer !== now.layer && from.tab === now.tab && from.asked === now.asked
+  if (!wide.matches && from.layer?.row && !now.layer) return toRow(rowOf(from.layer.row))
+  const closed = from.layer !== now.layer && from.asked === now.asked
   if (closed && opener && !(wide.matches && from.layer!.row) && reachable(opener)) give(opener)
   else home()
 }
@@ -186,4 +185,4 @@ export function keepFocus(app: HTMLElement) {
   new MutationObserver(recover).observe(app, { childList: true, subtree: true, attributeFilter: ['inert'] })
 }
 
-export const nowOpen = () => ({ layer: top(), tab: nav.tab, asked: nav.asked })
+export const nowOpen = () => ({ layer: top(), asked: nav.asked })

@@ -1,6 +1,6 @@
-// Screens stack over the tabs, one browser history entry each, so Android's
-// back gesture closes the top one. In a wide window they stack beside the
-// source list instead, and what's opened from the list replaces the stack.
+// Screens stack over the source list, one browser history entry each, so Android's
+// back gesture closes the top one. In a wide window they stack beside the list
+// instead, over Catch up, and what's opened from the list replaces the stack.
 import { useEffect, useReducer } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
 import { reduced, SETTLE } from './gestures.ts'
@@ -22,7 +22,6 @@ export interface Layer extends Options { key: number; view: () => ComponentChild
 
 export const nav = {
   layers: [] as Layer[],
-  tab: 0,
   asked: 0, // times something was asked for by name, even if it was open already
   cards: { all: 0, section: 0 }, // the source on the front card of each deck
 }
@@ -44,7 +43,7 @@ export function useNav() {
   return nav.layers
 }
 
-const live = () => nav.layers.filter(l => !l.leaving)
+export const live = () => nav.layers.filter(l => !l.leaving)
 export const top = () => live().at(-1)
 const layer = (view: Layer['view'], opts: Options): Layer => ({ ...opts, key: ++keys, view, sheet: !!opts.sheet, leaving: false })
 
@@ -71,11 +70,12 @@ export function open(view: Layer['view'], opts: Options): void {
   notify()
 }
 
-export function goTab(tab: number): void {
-  if (waiting) return void waiting.push(() => goTab(tab))
-  if (depth()) return down(0, () => goTab(tab))
+/** Opens Catch up, which in a wide window is what lies beneath everything else. */
+export function openCatchUp(view: Layer['view']): void {
+  if (waiting) return void waiting.push(() => openCatchUp(view))
+  if (!wide.matches || live()[0]?.row === 'catch') return open(view, { row: 'catch', instead: true })
+  if (depth()) return down(0, () => openCatchUp(view))
   nav.asked++
-  nav.tab = tab
   notify()
 }
 
@@ -83,7 +83,7 @@ export function goTab(tab: number): void {
  *  being decided or read from a card, and the one a menu is about. */
 export function spot(): { row: string; card: number; held: number } {
   const first = live().find(l => !l.sheet && !l.aside)
-  const row = first?.row ?? (nav.tab === 2 ? 'later' : 'catch')
+  const row = first?.row ?? 'catch'
   return { row, card: row === 'catch' ? nav.cards.all : row[0] === 'g' ? nav.cards.section : 0, held: live().at(-1)?.held ?? 0 }
 }
 

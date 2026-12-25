@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, drag, finger, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
+import { card, drag, finger, goTo, open, row, seen, start, swipe, toEnd, toList, undo } from './help.ts'
 
-const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
 /** Notes what the app asks the browser to open, instead of opening it. */
 const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
 const opened = (page: any) => page.evaluate(() => (window as any).opened)
@@ -102,14 +101,14 @@ test.describe('reading', () => {
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
     await page.reload()
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
-    await tab(page, 'Catch up')
+    await goTo(page, 'Catch up')
     while (await card(page).locator('h2').textContent() !== 'Friend') {
       await page.getByRole('button', { name: 'Skip' }).tap()
       await page.waitForTimeout(300)
     }
     await expect(card(page).locator('.headlines li')).toHaveText([/Friend post 5/])
     await page.getByRole('button', { name: 'Mark read' }).tap()
-    await tab(page, 'Sources')
+    await toList(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
@@ -150,8 +149,8 @@ test.describe('reading', () => {
     await swipe(page, post, 'left')
     await expect(post).toContainText('Saved')
     await page.goBack()
-    await tab(page, 'Read later')
-    await expect(page.locator('.tab:not(.off) article .meta')).toContainText('Paid')
+    await goTo(page, 'Read later')
+    await expect(page.locator('.layer article .meta')).toContainText('Paid')
   })
 
   test('so does its headline in Catch up', async ({ page }) => {
@@ -162,7 +161,7 @@ test.describe('reading', () => {
     await page.locator('.layer').getByLabel('Source options').tap()
     await page.locator('.sheet').getByText('Refresh').tap()
     await page.goBack()
-    await tab(page, 'Catch up')
+    await goTo(page, 'Catch up')
     while (await card(page).locator('h2').textContent() !== 'Friend') {
       await page.getByRole('button', { name: 'Skip' }).tap()
       await page.waitForTimeout(300)
@@ -222,26 +221,26 @@ test.describe('reading', () => {
     await page.goBack()
     const layer = page.locator('.layer')
     await expect(layer).toHaveCount(0)
-    await tab(page, 'Read later')
-    const list = page.locator('.tab:not(.off) article[data-item]'), saved = list.filter({ hasText: 'Weekly post 5' })
+    await goTo(page, 'Read later')
+    const list = page.locator('.layer[data-row=later] article[data-item]'), saved = list.filter({ hasText: 'Weekly post 5' })
     await expect(list).toHaveCount(2)
     await expect(saved).toContainText('Weekly')
     await saved.locator('h3 button').tap()
     expect(await opened(page)).toEqual(['https://example.com/5'])
-    await expect(layer).toHaveCount(0)
+    await expect(layer).toHaveCount(1)
 
     await expect(list.getByRole('button', { name: 'Show more' })).toHaveCount(0) // nothing opens in the list
     await saved.getByRole('button', { name: /^This is the text/ }).press('Enter') // without a finger too
     await expect(page.locator('.layer .html')).toBeVisible()
     await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await expect(layer).toHaveCount(1)
     await saved.locator('.excerpt').tap()
-    const post = layer.locator('article')
+    const post = layer.last().locator('article')
     await expect(post.locator('.html')).toContainText('A second paragraph.')
     await expect(post.getByRole('button', { name: /Show/ })).toHaveCount(0)
     await page.waitForTimeout(300)
     await swipe(page, post, 'right')
-    await expect(layer).toHaveCount(0)
+    await expect(layer).toHaveCount(1)
     await expect(list).toHaveCount(2)
     await expect(undo(page)).toHaveCount(0)
 
@@ -258,21 +257,27 @@ test.describe('reading', () => {
     await f.to(200, 595) // or not
     await f.lift()
     await page.waitForTimeout(300)
-    await expect(layer).toHaveCount(1)
+    await expect(layer).toHaveCount(2)
     const g = await finger(page, 200, 600)
     await g.to(200, 430)
     expect(await seen(sign)).toBe(1)
-    const edge = await layer.evaluate((e: Element) => e.getBoundingClientRect().bottom)
+    const edge = await layer.last().evaluate((e: Element) => e.getBoundingClientRect().bottom)
     expect((await sign.boundingBox())!.y).toBeCloseTo(edge + 12, 0) // in the space it uncovers
     await g.lift()
-    await expect(layer).toHaveCount(0)
+    await expect(layer).toHaveCount(1)
     await expect(list).toHaveText([/Weekly post 4/])
     await undo(page).tap()
     await expect(list).toHaveCount(2)
 
     // From the list, a swipe still removes it, at once, and not the one that's
     // still sliding out of its place.
-    await swipe(page, saved, 'right')
+    await swipe(page, saved, 'left')
+    await expect(list).toHaveText([/Weekly post 4/])
+
+    // The other way goes back, as it does everywhere.
+    await swipe(page, list, 'right')
+    await expect(layer).toHaveCount(0)
+    await goTo(page, 'Read later')
     await expect(list).toHaveText([/Weekly post 4/])
   })
 
@@ -281,12 +286,12 @@ test.describe('reading', () => {
     await open(page, 'Weekly')
     await swipe(page, page.locator('article', { hasText: 'Weekly post 5' }), 'left')
     await page.goBack()
-    await tab(page, 'Read later')
-    await page.locator('.tab:not(.off) article .excerpt').tap()
-    await page.locator('.layer article').getByLabel(/Options/).tap()
+    await goTo(page, 'Read later')
+    await page.locator('.layer[data-row=later] .excerpt').tap()
+    await page.locator('.layer').last().getByLabel(/Options/).tap()
     await page.locator('.sheet').getByText('Remove from Read later').tap()
-    await expect(page.locator('.layer')).toHaveCount(0)
-    await expect(page.locator('.tab:not(.off) article')).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1)
+    await expect(page.locator('.layer article')).toHaveCount(0)
     await expect(undo(page)).toBeVisible()
   })
 
@@ -420,9 +425,10 @@ test.describe('the message at the bottom', () => {
       await expect(post).toContainText('Saved')
     }
     await page.goBack()
-    await tab(page, 'Read later')
-    await clear(page, '.tab:not(.off) .scroll', 'article')
-    await tab(page, 'Catch up')
+    await goTo(page, 'Read later')
+    await clear(page, '.layer .scroll', 'article')
+    await toList(page)
+    await goTo(page, 'Catch up')
     await clear(page, '.card.front .scroll', '.headlines li')
   })
 
@@ -504,8 +510,8 @@ test.describe('gestures', () => {
 test.describe('catch up', () => {
   test('decides each source once, and undoes', async ({ page }) => {
     await start(page)
-    await tab(page, 'Catch up')
-    const counter = page.locator('.tab:not(.off) .deckbar span')
+    await goTo(page, 'Catch up')
+    const counter = page.locator('.layer .deckbar span')
     await expect(counter).toHaveText('1 of 4')
     const first = await card(page).locator('h2').textContent()
     await swipe(page, card(page), 'right')
@@ -522,6 +528,23 @@ test.describe('catch up', () => {
     await expect(page.locator('.end li')).toHaveCount(2)
   })
 
+  test('it stays where it was left while the list is looked at', async ({ page }) => {
+    await start(page)
+    await goTo(page, 'Catch up')
+    const counter = page.locator('.layer .deckbar span'), name = card(page).locator('h2')
+    const first = (await name.textContent())!
+    await swipe(page, card(page), 'left')
+    await expect(counter).toHaveText('2 of 4')
+    const second = (await name.textContent())!
+    await toList(page)
+    await goTo(page, 'Catch up')
+    await expect(counter).toHaveText('2 of 4')
+    await expect(name).toHaveText(second)
+    await expect(page.locator('.card.gone')).toHaveCount(0)
+    await page.locator('.deckbar button').tap()
+    await expect(name).toHaveText(first)
+  })
+
   test('a section with nothing unread is browsed without changing anything', async ({ page }) => {
     await start(page)
     await swipe(page, row(page, 'Friend'), 'right')
@@ -535,7 +558,7 @@ test.describe('catch up', () => {
 
   test('tapping a headline opens the feed at that post, already open', async ({ page }) => {
     await start(page)
-    await tab(page, 'Catch up')
+    await goTo(page, 'Catch up')
     while (await card(page).locator('h2').textContent() !== 'Tables') {
       await page.getByRole('button', { name: 'Skip' }).tap()
       await page.waitForTimeout(300)
@@ -549,13 +572,13 @@ test.describe('catch up', () => {
     expect((await post.boundingBox())!.y - top).toBeGreaterThanOrEqual(0)
     await expect(page.locator('.feed article.open')).toHaveCount(1)
     await page.goBack()
-    await expect(page.locator('.layer')).toHaveCount(0)
+    await expect(page.locator('.layer')).toHaveCount(1)
     // One post was read. The card waits for a decision about the other.
     await expect(card(page).locator('h2')).toHaveText('Tables')
     await expect(card(page)).toContainText('1 unread')
     await expect(card(page).locator('.headlines li')).toHaveText([/Tables post 2/])
     await page.getByRole('button', { name: 'Mark read' }).tap()
-    await tab(page, 'Sources')
+    await toList(page)
     await expect(row(page, 'Tables').locator('.count')).toHaveCount(0)
   })
 

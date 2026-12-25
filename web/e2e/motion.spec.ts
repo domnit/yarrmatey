@@ -1,15 +1,14 @@
 // How things move: they follow the finger, say what letting go will do, and
 // finish the movement the finger began.
 import { expect, test } from '@playwright/test'
-import { card, drag, finger, open, place, row, seen, start, swipe } from './help.ts'
+import { card, drag, finger, goTo, open, place, row, seen, start, swipe } from './help.ts'
 
-const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
-const counter = (page: any) => page.locator('.tab:not(.off) .deckbar span').first()
+const counter = (page: any) => page.locator('.layer .deckbar span').first()
 
 test.describe('catch up cards', () => {
   const begin = async (page: any) => {
     await start(page)
-    await tab(page, 'Catch up')
+    await goTo(page, 'Catch up')
     await expect(card(page).locator('.headlines li').first()).toBeVisible()
     await page.waitForTimeout(300)
   }
@@ -118,7 +117,7 @@ test.describe('catch up cards', () => {
     await page.evaluate(async () => {
       Element.prototype.setPointerCapture = () => {}
       const frame = () => new Promise(requestAnimationFrame)
-      document.querySelector<HTMLElement>('.tab:not(.off) .deckbar button')!.click()
+      document.querySelector<HTMLElement>('.layer .deckbar button')!.click()
       await frame()
       await frame()
       const on = document.elementFromPoint(330, 300)! // the card behind, as yet
@@ -138,7 +137,7 @@ test.describe('catch up cards', () => {
   test('quick decisions all count, even while the last card is still leaving', async ({ page }) => {
     await begin(page)
     await page.evaluate(() => {
-      const b = () => [...document.querySelectorAll<HTMLElement>('.tab:not(.off) .choices button')]
+      const b = () => [...document.querySelectorAll<HTMLElement>('.layer .choices button')]
       b()[1].click()
       return new Promise(r => setTimeout(() => { b()[0].click(); r(0) }, 40))
     })
@@ -171,7 +170,7 @@ test.describe('catch up cards', () => {
   test('with less motion asked for, cards change at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await begin(page)
-    await page.evaluate(() => document.querySelectorAll<HTMLElement>('.tab:not(.off) .choices button')[1].click())
+    await page.evaluate(() => document.querySelectorAll<HTMLElement>('.layer .choices button')[1].click())
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
     await expect(page.locator('.card.gone')).toHaveCount(0, { timeout: 60 })
     await expect(counter(page)).toHaveText('2 of 4')
@@ -180,7 +179,7 @@ test.describe('catch up cards', () => {
 
 test.describe('screens', () => {
   const layers = (page: any) => page.locator('.layer')
-  const tabs = (page: any) => page.locator('.tabs')
+  const tabs = (page: any) => page.locator('.home')
   const opened = async (page: any, n = 1) => { await expect(layers(page)).toHaveCount(n); await page.waitForTimeout(260) }
 
   test('a screen follows the finger off to the right, uncovering what it lay on', async ({ page }) => {
@@ -440,12 +439,12 @@ test.describe('rows', () => {
     for (const n of [4, 5]) await swipe(page, page.locator('.feed article', { hasText: `Friend post ${n}` }), 'left')
     await page.goBack()
     await expect(page.locator('.layer')).toHaveCount(0)
-    await tab(page, 'Read later')
-    const all = page.locator('.tab:not(.off) article')
+    await goTo(page, 'Read later')
+    const all = page.locator('.layer article')
     await expect(all).toHaveCount(2)
     const second = await all.nth(1).elementHandle()
     const moving = path(second!, 900)
-    await drag(page, [100, (await place(all.first())).y], [350, (await place(all.first())).y])
+    await drag(page, [350, (await place(all.first())).y], [100, (await place(all.first())).y])
     expect(new Set(await moving).size).toBeGreaterThan(4)
     const parting = path(second!, 500)
     await page.locator('.toast button').tap()
@@ -504,7 +503,7 @@ test.describe('pulling', () => {
   test('pulling up past the end of a feed lifts it off what is underneath, and closes it', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    const feed = page.locator('.feed'), layer = page.locator('.layer'), under = page.locator('.tabs')
+    const feed = page.locator('.feed'), layer = page.locator('.layer'), under = page.locator('.home')
     const bottom = () => feed.evaluate((e: Element) => { e.scrollTop = e.scrollHeight })
     const y = () => layer.evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
     await bottom()

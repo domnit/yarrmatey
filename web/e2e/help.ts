@@ -37,9 +37,20 @@ export async function swipe(page: Page, on: Locator, way: 'left' | 'right') {
 
 export const row = (page: Page, name: string) => page.locator('li[data-feed]', { has: page.locator('.name', { hasText: new RegExp(`^${name}$`) }) })
 export const open = (page: Page, name: string) => row(page, name).locator('.main').tap()
+/** Opens Catch up or Read later, and waits for it to have slid in. */
+export async function goTo(page: Page, name: 'Catch up' | 'Read later') {
+  await page.locator('.places button', { hasText: name }).tap()
+  await expect(title(page)).toHaveText(name)
+  await page.waitForTimeout(260)
+}
+/** Goes back to the source list, from one screen. */
+export async function toList(page: Page) {
+  await page.goBack()
+  await expect(page.locator('.layer')).toHaveCount(0)
+}
 export const undo = (page: Page) => page.locator('.toast button')
 
-/** The tab's current card, not the ones behind it or flying away. */
+/** The current card, not the ones behind it or flying away. */
 export const card = (page: Page) => page.locator('.card.front')
 
 /** Holds a finger down so a test can look at the screen half way through. */

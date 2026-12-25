@@ -83,20 +83,30 @@ function comeBack(el: HTMLElement, side: Side) {
   if (!reduced.matches) el.animate([{ transform: from }, { transform: 'none' }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' })
 }
 
+/** A deck, and the source on its front card if that was opened and not yet decided. */
+interface Kept { deck: Deck; visited?: { at: number; event?: Promise<string> } }
+let whole: Kept | undefined // everything's, kept for coming back to
+
 /** Everything, or one section; the same screen either way. */
 export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {
   const s = useStore()
   useKeyed()
-  const [deck, setDeck] = useState<Deck>(() => deal(section))
+  const [kept] = useState<Kept>(() => {
+    if (section !== undefined) return { deck: deal(section) }
+    whole ??= { deck: deal() }
+    whole.deck = { ...whole.deck, gone: [] }
+    return whole
+  })
+  const [deck, show] = useState(kept.deck)
+  const setDeck = (to: (d: Deck) => Deck) => show(kept.deck = to(kept.deck))
   const box = useRef<HTMLDivElement>(null)
   const cards = useRef(new Map<number, HTMLElement>()).current
   const returning = useRef<{ at: number; side: Side } | null>(null)
   const reading = useRef(false) // a feed opened from here lies over it
-  const visited = useRef<{ at: number; event?: Promise<string> } | null>(null) // the front card, opened and not yet decided
   const over = deck.at >= deck.ids.length
 
   // A fresh deck on coming back to a finished one, or while none is under way.
-  useEffect(() => { if (shown && over) setDeck(deal(section)) }, [shown])
+  useEffect(() => { if (shown && over) setDeck(() => deal(section)) }, [shown])
   useEffect(() => { if (shown && !deck.choices.length && !reading.current) setDeck(d => dealAgain(d, section)) }, [shown, s.layout])
 
   const feed = s.feeds.get(deck.ids[deck.at])
@@ -111,7 +121,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     release(cards.get(behind))
     setDeck(d => ({ ...d, at: following(d, c.at), choices: [...d.choices, c], gone: leaves ? [...d.gone, c.at] : d.gone }))
   }
-  const opened = () => (visited.current?.at === deck.at ? visited.current.event : undefined)
+  const opened = () => (kept.visited?.at === deck.at ? kept.visited.event : undefined)
   const choose = (kind: Choice['kind'], to: Side, speed?: number) => {
     if (!feed) return
     const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, ...reach(feed) }
@@ -130,7 +140,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     openFeed(feed.id, 'catchup', () => {
       reading.current = false
       // With posts left, the card stays, to mark them read or skip them.
-      if (!deck.browse && state.feeds.get(feed.id)?.unread) visited.current = { at: deck.at, event: c.event }
+      if (!deck.browse && state.feeds.get(feed.id)?.unread) kept.visited = { at: deck.at, event: c.event }
       else next(c)
     }, item?.id)
   }
@@ -139,7 +149,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     if (!c) return
     if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
     showBar(null)
-    visited.current = null
+    kept.visited = undefined
     void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
     if (c.to) returning.current = { at: c.at, side: c.to }
     setDeck(d => ({ ...d, at: c.at, choices: d.choices.slice(0, -1), gone: d.gone.filter(x => x !== c.at) }))
@@ -179,7 +189,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
   return (
     <div class="screen stack">
-      {name !== undefined ? <Header title={name} /> : <header class="bar"><h1>Catch up</h1></header>}
+      <Header title={name ?? 'Catch up'} />
       <div class="deckbar">
         <span>{!over && deck.ids.length > 0 && `${deck.at + 1} of ${deck.ids.length}`}</span>
         <button type="button" class="link" title={tip('Undo', UNDO)} onClick={undo} disabled={!deck.choices.length}>Undo</button>
