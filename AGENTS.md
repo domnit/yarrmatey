@@ -105,15 +105,16 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 Deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
-1. Push to `main` and wait for CI to pass. The script refuses anything else.
+1. Push to a branch, wait for CI to pass, then push that same commit to `main`.
+   The script refuses anything else.
 2. Find the Sprite with `list_sprites`; ask if it isn't obvious which one.
 3. Make one `exec` call on it, with the commit to deploy:
 
        ["bash", "-c", "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; git clone -q https://github.com/domnit/yarrmatey $d; cd $d; git checkout -q COMMIT; scripts/deploy --here 2>&1"]
 
-It builds there, checks for known holes, saves a checkpoint, switches over, goes
-back if the new version isn't the one answering, and checks that the address is
-still private. It worked only if the last line starts with `Done:`.
+It builds there, checks for known holes, switches over, goes back if the new
+version isn't the one answering, removes the old one if it is, and checks that
+the address is still private. It worked only if the last line starts with `Done:`.
 
 - Without `--hourly`, feeds go back to being checked daily.
 - If the reply is lost, read `/opt/yarrmatey/history` and

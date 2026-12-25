@@ -27,9 +27,9 @@ you in it. From a clean commit:
     scripts/deploy my-reader --create
 
 Then open the address it prints on your phone, sign in to Fly, and choose
-"Add to Home screen". Leave out `--create` to update. Every deploy saves a
-checkpoint first, and goes back to the old version if the new one doesn't
-start.
+"Add to Home screen". Leave out `--create` to update. A deploy goes
+back to the old version if the new one doesn't start, and otherwise removes it.
+It saves no checkpoint of your data.
 
 | To | Run |
 |---|---|

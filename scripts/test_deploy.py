@@ -27,7 +27,7 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY"):
+            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY"):
                 if script == getattr(d, name):
                     self.log[-1] = " ".join((name, *rest))
             if script == d.HEALTHY and self.unhealthy:
@@ -55,9 +55,9 @@ class Deploy(unittest.TestCase):
         self.go(s)
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
-            "checkpoint create", "file push", "PREPARE", "INSTALL abc123", "SWITCH abc123", "services register",
-            "services restart", "HEALTHY 1", "automations create"])
-        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[5])
+            "file push", "PREPARE", "INSTALL abc123", "SWITCH abc123", "services register",
+            "services restart", "HEALTHY 1", "TIDY", "automations create"])
+        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[4])
         self.assertIn("--cron 17 11 * * *", steps[8])
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
@@ -75,7 +75,7 @@ class Deploy(unittest.TestCase):
         with self.assertRaisesRegex(d.Failed, "old is running again"):
             self.go(s)
         self.assertIn("SWITCH old", s.log)
-        self.assertFalse([line for line in s.log if line.startswith("automations create")])
+        self.assertFalse([line for line in s.log if line.startswith(("automations create", "TIDY"))])
 
     def test_a_public_address_fails(self):
         d.signed_out = lambda u: False
@@ -126,10 +126,11 @@ class OnTheSprite(unittest.TestCase):
         d.deploy(d.Here(), False, d.DAILY, lambda m: None)
         self.assertNotIn("fly", [c[0] for c in self.log])
         self.assertEqual(self.did(), [
-            "sprite-env checkpoint create --comment", "cp /build/reader /tmp/yarrmatey-abc123",
+            "cp /build/reader /tmp/yarrmatey-abc123",
             "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
         scripts = [c[2] for c in self.log if c[0] == "bash"]
-        self.assertEqual([x for x in scripts if "readlink" not in x or x == d.HEALTHY], [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY])
+        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY)],
+                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY])
         service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
         self.assertIn("https://r.sprites.app", service)
         self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
@@ -194,6 +195,29 @@ class Healthy(unittest.TestCase):
         old = self.answer("old")
         self.assertEqual(old.returncode, 1)
         self.assertIn("old version", old.stderr)
+
+
+class Tidy(unittest.TestCase):
+    """Runs the real script on a stand-in for the app's folder."""
+
+    def tidy(self, current):
+        with tempfile.TemporaryDirectory() as t:
+            for v in ("older", "old", "new"):
+                os.makedirs(f"{t}/releases/{v}")
+            if current:
+                os.symlink(f"{t}/releases/{current}", f"{t}/current")
+            script = d.TIDY.replace(d.APP, t).replace("sudo ", "")
+            r = subprocess.run(["bash", "-euc", script], capture_output=True, text=True)
+            return r.returncode, sorted(os.listdir(f"{t}/releases"))
+
+    def test_keeps_only_the_version_that_runs(self):
+        self.assertEqual(self.tidy("new"), (0, ["new"]))
+
+    def test_removes_nothing_when_it_cannot_tell_which_runs(self):
+        for current in (None, "gone"):
+            code, left = self.tidy(current)
+            self.assertNotEqual(code, 0)
+            self.assertEqual(left, ["new", "old", "older"])
 
 
 if __name__ == "__main__":

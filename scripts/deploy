@@ -162,6 +162,13 @@ sudo ln -sfn "{APP}/releases/$1" {APP}/next
 sudo mv -T {APP}/next {APP}/current
 """
 
+# Only once the new version runs: until then the old one is there to go back to.
+TIDY = f"""
+now=$(readlink -e {APP}/current)
+[ "$(dirname "$now")" = "$(readlink -e {APP}/releases)" ]
+sudo find {APP}/releases -mindepth 1 -maxdepth 1 ! -name "$(basename "$now")" -exec rm -rf {{}} +
+"""
+
 # Asks through the real access checks, so it also proves the app can confirm
 # that its address is private. A restart can be put off for a moment, so an
 # answer counts only once the process giving it is the current version.
@@ -231,8 +238,6 @@ def deploy(s, create, schedule, say):
     if exposure != "authenticated":
         raise Failed("this Sprite's address is not private. Run: fly sprites config update --url-auth sprite --sprite " + s.name)
 
-    s.fly("checkpoint", "create", "--comment", f"before {commit}")
-    say("Saved a checkpoint")
     upload = f"/tmp/yarrmatey-{commit}"
     s.fly("file", "push", binary, upload)
     s.sh(PREPARE)
@@ -249,6 +254,7 @@ def deploy(s, create, schedule, say):
         start(s, origin)
         raise Failed(f"{e}. {before} is running again") from None
     say("The app is running")
+    s.sh(TIDY)
 
     s.fly("automations", "create", "fetch", "--cron", schedule, "--exec", "--timeout", "30m", "--after", "sleep_if_woken", "--",
           *AS_READER, "fetch", "--mode", "daily", "--data", DATA)
