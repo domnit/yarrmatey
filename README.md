@@ -44,7 +44,8 @@ made public, the app stops serving.
 
 ## Work on it
 
-`make check` runs the checks. The rules that must never break are in
+`make check` runs the checks, and `make hooks` runs the quick ones before every
+commit. The rules that must never break are in
 [AGENTS.md](AGENTS.md).
 
 `reader` also has commands for the terminal: `import`, `export`, `removals`,

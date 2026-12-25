@@ -1,0 +1,3 @@
+#!/bin/sh
+# The quick part of `make check`. CI runs all of it.
+out=$(make quick 2>&1) || { echo "$out" | tail -40; echo "Not committed: make quick failed." >&2; exit 1; }

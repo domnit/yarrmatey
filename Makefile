@@ -2,7 +2,7 @@ OUT ?= build/reader
 COMMIT = $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)
 export CGO_ENABLED = 0
 
-.PHONY: web build release run test browser vuln secrets fmt check
+.PHONY: web build release run test browser vuln secrets fmt quick check hooks
 
 build: web
 	go build -trimpath -ldflags "-s -w -X main.commit=$(COMMIT)" -o $(OUT) ./cmd/reader
@@ -41,4 +41,10 @@ secrets:
 fmt:
 	@test -z "$$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
 
-check: fmt web test browser vuln
+# What a commit must pass: all but the browser tests and known holes.
+quick: fmt web test
+
+check: quick browser vuln
+
+hooks:
+	git config core.hooksPath scripts/hooks

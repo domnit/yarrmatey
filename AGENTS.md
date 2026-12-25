@@ -89,6 +89,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 - `make check` runs everything CI does, except the secret scan (`make secrets`). `make run` serves the app at
   http://localhost:8080.
+- Every commit runs `make quick`. Claude Code sessions turn that on; elsewhere,
+  run `make hooks` once. Never skip it.
 - Write the failing test first.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
@@ -105,8 +107,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 Deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
-1. Push to a branch, wait for CI to pass, then push that same commit to `main`.
-   The script refuses anything else.
+1. Push to `main` and wait for CI to pass. The script refuses anything else.
 2. Find the Sprite with `list_sprites`; ask if it isn't obvious which one.
 3. Make one `exec` call on it, with the commit to deploy:
 
