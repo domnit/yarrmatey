@@ -147,6 +147,30 @@ test('listen later saves a post with its audio, which goes when the post does', 
   await expect.poll(() => kept(page)).toBe(0)
 })
 
+test('saving what’s already playing keeps the audio it has', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(slider(page)).toHaveAttribute('max', '12') // all of it is here
+  await later(page, 1)
+  await expect.poll(() => kept(page)).toBe(1)
+  await page.waitForTimeout(500)
+  expect(await spoken(page)).toBe(1)
+})
+
+test('saving what’s still coming keeps it, though it’s stopped first', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await essay(page, 1).getByLabel(/^Options for/).tap()
+  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await bar(page).getByRole('button', { name: 'Stop' }).tap()
+  await expect.poll(() => kept(page)).toBe(1)
+  expect(await spoken(page)).toBe(1)
+})
+
 test('what was asked for offline comes once it can', async ({ page, context }) => {
   await start(page, 'spoken')
   await open(page, 'Essays')

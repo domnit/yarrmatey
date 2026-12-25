@@ -40,12 +40,23 @@ export function want(i: Item) {
   wanted.set(i.id, nameOf(i))
   failed.delete(i.id)
   changed()
+  if (playing?.id === i.id) hold(playing)
   next()
+}
+
+/** Sees to it that what plays is kept, if its post is in Read later: now, or
+ *  once it's all here, even if it's stopped before. */
+function hold(s: Speech) {
+  if (!state.saved.has(s.id) || kept.has(s.id)) return
+  wanted.set(s.id, s.name)
+  if (s.done) void keep(s)
 }
 
 /** The speech of a post that's about to play. It comes before any other. */
 export function speech(i: Item): Speech {
-  return playing = job?.id === i.id ? job : begin(new Speech(i.id, nameOf(i)))
+  playing = job?.id === i.id ? job : begin(new Speech(i.id, nameOf(i)))
+  hold(playing)
+  return playing
 }
 
 /** It won't play any more, so it stops coming unless it was asked for. */
@@ -76,7 +87,7 @@ function begin(s: Speech): Speech {
 /** Goes on to what was asked for and isn't here. */
 function next() {
   if (job || !state.status.speaks || cutOff()) return
-  const id = [...state.saved].find(isComing)
+  const id = [...state.saved].find(id => isComing(id) && !(playing?.id === id && playing.done))
   if (id) begin(new Speech(id, wanted.get(id)!))
 }
 
@@ -106,7 +117,7 @@ async function run(s: Speech) {
 async function keep(s: Speech) {
   if (!state.saved.has(s.id) || kept.has(s.id)) return
   const url = `/spoken/${s.name}?length=${Math.round(s.length)}`
-  try { await (await caches.open(CACHE)).put(url, new Response(s.whole())) } catch { return } // no room
+  try { await (await caches.open(CACHE)).put(url, new Response(s.whole())) } catch { failed.add(s.id); return } // no room
   kept.set(s.id, { url, length: s.length })
   wanted.delete(s.id)
   changed()
@@ -138,7 +149,7 @@ export function useKeeping() {
   }, [ready])
   useEffect(() => {
     if (!ready) return
-    if (playing?.done) void keep(playing)
+    if (playing) hold(playing)
     failed.clear()
     next()
     const t = setTimeout(() => void tidy().catch(() => {}), SECOND_THOUGHT)

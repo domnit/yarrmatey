@@ -289,7 +289,7 @@ func (w *world) Speak(ctx context.Context, post string, from int, out io.Writer)
 			return speak.ErrVoice
 		}
 		select {
-		case <-time.After(300 * time.Millisecond):
+		case <-time.After(700 * time.Millisecond):
 		case <-ctx.Done():
 			return ctx.Err()
 		}
