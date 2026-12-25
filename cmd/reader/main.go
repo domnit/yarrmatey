@@ -28,8 +28,8 @@ import (
 	"github.com/domnit/yarrmatey/internal/webapp"
 )
 
-// commit is set by the build.
-var commit = "development"
+// Set by the build. Only one for a Sprite has a source: its owner/name on GitHub.
+var commit, source = "development", ""
 
 const usage = `usage: reader <command> [flags]
 
@@ -166,7 +166,7 @@ func serve(where string, port int, origin, dir string) error {
 	}
 	srv := &http.Server{
 		Addr: p.Listen(port),
-		Handler: api.New(api.Config{Store: s, Platform: p, Origin: p.Origin(origin, port), Assets: webapp.Files(),
+		Handler: api.New(api.Config{Store: s, Platform: p, Origin: p.Origin(origin, port), Assets: webapp.Files(), Commit: commit,
 			Child: api.Command{Path: self, DataDir: dir}}),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       time.Minute,
@@ -207,7 +207,7 @@ func fetchCommand(dir, mode string, feed int64) error {
 			json.NewEncoder(os.Stdout).Encode(l)
 		}
 	}()
-	r := job.Runner{Store: s, Client: fetch.New(), DataDir: dir, Emit: func(l job.Line) { lines <- l }}
+	r := job.Runner{Store: s, Client: fetch.New(), DataDir: dir, Emit: func(l job.Line) { lines <- l }, Commit: commit, Source: source}
 	err = r.Run(context.Background(), m, feed)
 	close(lines)
 	<-done

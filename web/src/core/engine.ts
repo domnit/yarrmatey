@@ -3,7 +3,7 @@
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
-import type { Candidate, Delta, Feed, Item, Linked, Op, OpBody, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
+import type { App, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Progress, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
 
 export interface Options { fetch: Fetch; now: () => number; emit: (d: Delta) => void; dbName?: string; sendDelay?: number }
 
@@ -15,7 +15,7 @@ const SECOND_THOUGHT = 60000 // ms; internal/store has the same number
 const INLINE = 600 // posts shorter than this show in full
 const DATA = ['feeds', 'sections', 'items', 'bodies', 'saved', 'queue', 'kv'] as const
 
-interface Page { epoch: string; rev: number; next: number; more: boolean; lastRun: number; diskLow?: boolean; feeds: Feed[]; sections: Section[]; items: Item[]; saved: Saved[] }
+interface Page { epoch: string; rev: number; next: number; more: boolean; lastRun: number; diskLow?: boolean; app?: App; feeds: Feed[]; sections: Section[]; items: Item[]; saved: Saved[] }
 
 const reversed = (s: Get, feed: number, before: number, n: number) =>
   new Promise<Item[]>((ok, no) => {
@@ -32,7 +32,7 @@ const reversed = (s: Get, feed: number, before: number, n: number) =>
 
 export class Engine {
   private db!: IDBDatabase
-  private status: Status = { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, lastRun: 0, synced: false, queued: 0 }
+  private status: Status = { syncing: false, refreshing: false, signedOut: false, offline: false, notPrivate: false, reload: false, diskLow: false, lastRun: 0, app: { commit: '' }, synced: false, queued: 0 }
   private running: Promise<void> | null = null
   private again = false
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -47,15 +47,16 @@ export class Engine {
   async open() {
     this.db = await openDB(this.opts.dbName ?? 'reader')
     await tx(this.db, ['kv', 'queue'], 'readonly', async s => {
-      const [run, disk, since, queued] = await Promise.all([
-        done(s('kv').get('lastRun')), done(s('kv').get('diskLow')), done(s('kv').get('since')), done(s('queue').count()),
+      const [run, disk, app, since, queued] = await Promise.all([
+        done(s('kv').get('lastRun')), done(s('kv').get('diskLow')), done(s('kv').get('app')), done(s('kv').get('since')), done(s('queue').count()),
       ])
-      Object.assign(this.status, { lastRun: run ?? 0, diskLow: !!disk, synced: since !== undefined, queued })
+      Object.assign(this.status, { lastRun: run ?? 0, diskLow: !!disk, app: app ?? this.status.app, synced: since !== undefined, queued })
     })
   }
 
   private setStatus(change: Partial<Status>) {
     const next = { ...this.status, ...change }
+    if (JSON.stringify(next.app) === JSON.stringify(this.status.app)) next.app = this.status.app
     if ((Object.keys(next) as (keyof Status)[]).every(k => next[k] === this.status[k])) return
     this.status = next
     this.opts.emit({ status: next })
@@ -310,10 +311,11 @@ export class Engine {
       s('kv').put(page.next, 'since')
       s('kv').put(page.lastRun, 'lastRun')
       s('kv').put(!!page.diskLow, 'diskLow')
+      if (page.app) s('kv').put(page.app, 'app')
       return true
     })
     if (!fits) return false
-    this.setStatus({ lastRun: page.lastRun, diskLow: !!page.diskLow })
+    this.setStatus({ lastRun: page.lastRun, diskLow: !!page.diskLow, ...(page.app && { app: page.app }) })
     if (delta.feeds?.length || delta.sections || delta.saved || delta.reset) this.opts.emit(delta)
     return true
   }
@@ -515,9 +517,9 @@ export class Engine {
   }
 
   /** Asks for the newest version to be put on the server, or how that's going. */
-  async deploy(start: boolean): Promise<string> {
-    const r = await this.ask<{ state: string; error?: undefined }>('/api/update', { method: start ? 'POST' : 'GET' })
-    return r.error ?? r.state
+  async deploy(start: boolean): Promise<Progress> {
+    const r = await this.ask<Progress & { error?: undefined }>('/api/update', { method: start ? 'POST' : 'GET' })
+    return r.error === undefined ? r : { state: r.error }
   }
 
   async exportFile(backup: boolean): Promise<Blob | { error: string }> {

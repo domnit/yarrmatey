@@ -1,11 +1,12 @@
 OUT ?= build/reader
+SOURCE ?=
 COMMIT = $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)
 export CGO_ENABLED = 0
 
 .PHONY: web build release run test browser vuln secrets fmt quick check hooks
 
 build: web
-	go build -trimpath -ldflags "-s -w -X main.commit=$(COMMIT)" -o $(OUT) ./cmd/reader
+	go build -trimpath -ldflags "-s -w -X main.commit=$(COMMIT) -X main.source=$(SOURCE)" -o $(OUT) ./cmd/reader
 
 # What the Sprite runs: locked packages, no install scripts, no known holes.
 release: export GOOS = linux

@@ -43,6 +43,7 @@ type Config struct {
 	Origin   string // the app's own address, from configuration only
 	Child    Child
 	Assets   fs.FS
+	Commit   string // what this was built from
 }
 
 type server struct {
@@ -187,6 +188,15 @@ func (s *server) sync(w http.ResponseWriter, r *http.Request) {
 		broken(w, "sync")
 		return
 	}
+	n, err := s.Store.Newest()
+	if err != nil {
+		broken(w, "sync")
+		return
+	}
+	p.App = &store.AppRow{Commit: s.Commit}
+	if n.From == s.Commit { // what another version found out says nothing about this one
+		p.App.Checked, p.App.Passed, p.App.Changes, p.App.Titles = n.Checked, n.Passed, n.Changes, n.Titles
+	}
 	reply(w, r, 200, p)
 }
 
@@ -239,14 +249,14 @@ func (s *server) ops(w http.ResponseWriter, r *http.Request) {
 func (s *server) update(w http.ResponseWriter, r *http.Request) {
 	if err := s.Platform.Update(); err != nil {
 		log.Print("the update didn't start")
-		reply(w, r, 200, map[string]string{"state": platform.UpdateFailed})
+		reply(w, r, 200, platform.Progress{State: platform.UpdateFailed})
 		return
 	}
 	s.updating(w, r)
 }
 
 func (s *server) updating(w http.ResponseWriter, r *http.Request) {
-	reply(w, r, 200, map[string]string{"state": s.Platform.Updating()})
+	reply(w, r, 200, s.Platform.Updating())
 }
 
 func (s *server) preview(w http.ResponseWriter, r *http.Request) {

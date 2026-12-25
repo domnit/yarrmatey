@@ -173,16 +173,85 @@ class OnTheSprite(unittest.TestCase):
         with self.assertRaisesRegex(d.Failed, "main"):
             self.check([GREEN], main=False)
 
-
-    def test_an_update_stops_when_nothing_is_new(self):
-        now = {"readlink": "abc123", "rev-parse": "abc123"}
-        d.run = lambda cmd, name="", **kw: (now["readlink"] if cmd[0] == "bash" else now["rev-parse"] if cmd[0] == "git" else self.run_(cmd)) + "\n"
+    def test_an_update_keeps_how_often_feeds_are_checked(self):
         self.automations = [{"name": "update"}, {"name": "fetch", "when": {"expression": d.HOURLY}}]
-        with self.assertRaises(d.Nothing) as e:
-            d.news(d.Here())
-        self.assertEqual(e.exception.code, 10)
-        now["rev-parse"] = "def456"
-        self.assertEqual(d.news(d.Here()), d.HOURLY)  # it stays as it was set
+        self.assertEqual(d.checked(d.Here()), d.HOURLY)
+
+    def test_an_update_says_which_step_it_is_at(self):
+        d.deploy(d.Here(), False, d.DAILY, lambda m: None, lambda name: self.log.append(["step", name]))
+        order = [c[1] if c[0] == "step" else "SWITCH" for c in self.log if c[0] == "step" or d.SWITCH in c]
+        self.assertEqual(order, ["building", "installing", "restarting", "SWITCH"])
+
+
+class Newest(unittest.TestCase):
+    """Picks what to update to, in a real history: a, b, c and d on main, x beside it."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=t.name, env=env, check=True, capture_output=True, text=True).stdout.strip()
+        self.git("init", "-q", "-b", "main")
+        self.git("remote", "add", "origin", "https://github.com/o/r")
+        for name in "abcd":
+            self.git("commit", "-q", "--allow-empty", "-m", name)
+            setattr(self, name, self.git("rev-parse", "HEAD"))
+        self.git("update-ref", "refs/remotes/origin/main", self.d)
+        self.git("checkout", "-q", "-b", "side", self.a)
+        self.git("commit", "-q", "--allow-empty", "-m", "x")
+        self.x = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        for name, fake in (("ROOT", t.name), ("ask", self.ask), ("run", lambda cmd, name="", **kw: real(cmd, name, env=env, **kw))):
+            real = d.run
+            self.addCleanup(setattr, d, name, getattr(d, name))
+            setattr(d, name, fake)
+
+    def ask(self, url):
+        if "/check-runs" in url:
+            self.assertIn(self.d, url)
+            return {"check_runs": self.tip}
+        self.assertEqual(url, "https://api.github.com/repos/o/r/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=20")
+        return {"workflow_runs": [{"head_sha": c} for c in self.green]}
+
+    def pick(self, running, green, tip=GREEN):
+        self.green, self.tip = green, [tip]
+        s = Fake(before=running[:12])
+        return d.newest(s)
+
+    def test_the_newest_that_passed(self):
+        busy = {**GREEN, "status": "in_progress", "conclusion": None}
+        self.assertEqual(self.pick(self.a, [self.d, self.b]), self.d)
+        self.assertEqual(self.pick(self.a, [self.c, self.b], busy), self.c)  # not held up by the one after it
+        self.assertEqual(self.pick(self.a, [self.x, "--all", self.b], busy), self.b)  # only what's on main
+        self.assertEqual(self.pick("0" * 12, [self.b]), self.b)  # one that was never pushed runs
+        self.assertEqual(self.pick(self.c, [self.c]), self.d)  # it passed just now
+
+    def test_never_goes_back(self):
+        busy = {**GREEN, "status": "in_progress", "conclusion": None}
+        for running, tip, code in ((self.d, GREEN, 10), (self.c, busy, 11), (self.c, {**GREEN, "conclusion": "failure"}, 12)):
+            with self.assertRaises(d.Failed) as e:
+                self.pick(running, [self.c, self.b], tip)
+            self.assertEqual(e.exception.code, code)
+
+    def test_carries_on_as_the_one_it_picked(self):
+        started = []
+        self.addCleanup(setattr, d.os, "execv", os.execv)
+        d.os.execv = lambda *a: started.append(a)
+        d.go_to(self.d)
+        self.assertEqual(started, [])
+        d.go_to(self.b)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.b)
+        self.assertEqual(started[0][1][1], os.path.join(d.ROOT, "scripts/deploy"))
+
+
+class Step(unittest.TestCase):
+    def test_it_is_written_down_and_never_stops_an_update(self):
+        with tempfile.TemporaryDirectory() as t:
+            go = lambda where: subprocess.run(["bash", "-euc", d.STEP.replace(d.APP, where).replace("sudo ", ""), "deploy", "building"], capture_output=True).returncode
+            self.assertEqual(go(t), 0)
+            with open(f"{t}/step") as f:
+                self.assertEqual(f.read(), "building\n")
+            self.assertEqual(go(f"{t}/none"), 0)
 
 
 class Update(unittest.TestCase):

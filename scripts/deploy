@@ -13,8 +13,9 @@ and flyctl. Restoring a checkpoint also rewinds the database.
 
 --here needs no login: it's for something that can only run commands on the
 Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
-command. "Update the app" in Settings runs it with --update, which leaves how
-often feeds are checked alone, and says how it went with its exit code.
+command. "Update the app" in Settings runs it with --update, which goes to the
+newest commit that passed, leaves how often feeds are checked alone, writes down
+which step it's at, and says how it went with its exit code.
 """
 import argparse
 import atexit
@@ -130,7 +131,7 @@ def ask(url):
 
 def repo():
     """This copy's owner/name on GitHub, or nothing."""
-    m = re.search(r"github\.com[/:]([^/]+/[^/]+?)(\.git)?$", run(["git", "remote", "get-url", "origin"], cwd=ROOT).strip())
+    m = re.search(r"github\.com[/:]([\w.-]+/[\w.-]+?)(\.git)?$", run(["git", "remote", "get-url", "origin"], cwd=ROOT).strip())
     return m and m[1]
 
 
@@ -158,7 +159,7 @@ def build():
     folder = tempfile.mkdtemp(prefix="yarrmatey-")
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
     out = os.path.join(folder, "reader")
-    run(["make", "release", f"OUT={out}"], cwd=ROOT)
+    run(["make", "release", f"OUT={out}", f"SOURCE={repo() or ''}"], cwd=ROOT)
     with open(out, "rb") as f:
         return commit, out, hashlib.sha256(f.read()).hexdigest()
 
@@ -188,6 +189,11 @@ TIDY = f"""
 now=$(readlink -e {APP}/current)
 [ "$(dirname "$now")" = "$(readlink -e {APP}/releases)" ]
 sudo find {APP}/releases -mindepth 1 -maxdepth 1 ! -name "$(basename "$now")" -exec rm -rf {{}} +
+"""
+
+# Settings shows it; internal/platform reads it. An update goes on without it.
+STEP = f"""
+echo "$1" | sudo tee {APP}/step >/dev/null || true
 """
 
 # The job behind "Update the app". It's paused, so only a tap starts it, and it
@@ -261,8 +267,10 @@ def start(s, origin):
     s.sh(HEALTHY, app_version())
 
 
-def deploy(s, create, schedule, say):
+def deploy(s, create, schedule, say, step=lambda name: None):
+    step("building")
     commit, binary, digest = build()
+    step("installing")
     say(f"Built {commit}, sha256 {digest}")
     if create:
         run(["fly", "sprites", "create", s.name, "--skip-console"])
@@ -283,6 +291,7 @@ def deploy(s, create, schedule, say):
     s.sh(PREPARE)
     s.sh(INSTALL, commit, digest, upload)
     before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
+    step("restarting")
     s.sh(SWITCH, commit)
     try:
         start(s, origin)
@@ -311,11 +320,42 @@ def deploy(s, create, schedule, say):
     say(f"Done: {origin}")
 
 
-def news(s):
-    """Stops unless this commit isn't the one running. Says when feeds are checked."""
-    commit = run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT).strip()
-    if s.sh(f'basename "$(readlink {APP}/current || true)"').strip() == commit:
-        raise Nothing(f"{commit} is already running")
+def within(old, new):
+    """Whether one commit is another, or came before it."""
+    try:
+        run(["git", "merge-base", "--is-ancestor", old, new], cwd=ROOT, stderr=subprocess.DEVNULL)
+        return True
+    except Failed:
+        return False
+
+
+def newest(s):
+    """The newest commit on main that passed CI. Stops if it's not newer than the
+    one running. The fetcher asks the same, in internal/job/newest.go."""
+    running = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
+    name = repo()
+    if not name:
+        raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
+    runs = ask(f"https://api.github.com/repos/{name}/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=20")["workflow_runs"]
+    commits = [r["head_sha"] for r in runs if re.fullmatch("[0-9a-f]{40}", r["head_sha"])]
+    commit = next((c for c in commits if within(c, "origin/main")), None)
+    if commit and not within(commit, running):
+        return commit
+    if within("origin/main", running):
+        raise Nothing(f"{running} is already running")
+    passed()  # says what keeps the newest from being it
+    return run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip()
+
+
+def go_to(commit):
+    """Carries on as that commit's own script, if this isn't it."""
+    if run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip() != commit:
+        run(["git", "checkout", "-q", commit], cwd=ROOT)
+        os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "scripts/deploy"), *sys.argv[1:]])
+
+
+def checked(s):
+    """When feeds are checked."""
     return next((a["when"]["expression"] for a in s.json("automations", "list")["automations"] if a["name"] == "fetch"), DAILY)
 
 
@@ -353,9 +393,13 @@ def main():
     say = lambda m: print(m, flush=True)
     try:
         if a.here:
-            schedule = news(Here()) if a.update else HOURLY if a.hourly else DAILY
-            passed()
-            deploy(Here(), False, schedule, say)
+            s = Here()
+            if a.update:
+                go_to(newest(s))
+                deploy(s, False, checked(s), say, lambda name: s.sh(STEP, name))
+            else:
+                passed()
+                deploy(s, False, HOURLY if a.hourly else DAILY, say)
         elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
         else:

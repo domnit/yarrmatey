@@ -1,7 +1,7 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { catchUpOrder } from '../core/order.ts'
-import { ago } from '../core/format.ts'
+import { when } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { asking, due, toAsk, tomorrow } from '../core/trial.ts'
 import { nameOf, type Feed, type Item, type Trial } from '../core/types.ts'
@@ -218,7 +218,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       <div class="deck" ref={box}>
         {!feed && !trials && (
           <div class="scroll end">
-            <div class="empty"><Smile /><p>{s.status.lastRun ? `You’re caught up. Last checked ${ago(s.status.lastRun) === 'now' ? 'just now' : ago(s.status.lastRun) + ' ago'}.` : 'You’re caught up.'}</p></div>
+            <div class="empty"><Smile /><p>{s.status.lastRun ? `You’re caught up. Last checked ${when(s.status.lastRun)}.` : 'You’re caught up.'}</p></div>
             {skipped.length > 0 && (
               <>
                 <h2>Skipped</h2>

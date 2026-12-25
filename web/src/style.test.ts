@@ -40,9 +40,9 @@ test.each(Object.entries(themes))('words and shapes show in the %s', (_, t) => {
   for (const bg of ['bg', 'card']) expect(contrast(t, 'orange', bg), `orange on ${bg}`).toBeGreaterThanOrEqual(3)
 })
 
-test('what you’re about to do is ink, and only the logo is filled with orange', () => {
+test('what you’re about to do is ink, and only the logo and the dot on Settings are filled with orange', () => {
   const filled = (v: string) => [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[2].includes(`background: var(--${v});`))
-  expect(filled('orange').map(m => m[1].trim())).toEqual(['.logo'])
+  expect(filled('orange').map(m => m[1].trim())).toEqual(['.logo', '.due::after'])
   const ink = filled('bar')
   for (const on of ['.primary', '.hint', '.stamp', '.choices', '.ring']) expect(ink.some(m => m[1].includes(on)), on).toBe(true)
   for (const [, on, how] of ink) expect(how, on.trim()).toContain(' color: var(--on-bar)')

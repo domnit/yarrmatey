@@ -31,14 +31,24 @@ import (
 type machine struct {
 	platform.Platform
 	mu    sync.Mutex
-	state string
+	state platform.Progress
 	next  func() string // what an update does; nil when there's nothing new
 }
 
 func (m *machine) set(state string, next func() string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.state, m.next = state, next
+	m.next = next
+	m.state = platform.Progress{State: state}
+	if state != platform.UpdateNone {
+		m.state.At = time.Now().Unix()
+	}
+}
+
+func (m *machine) at(step string, ago time.Duration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.state = platform.Progress{State: platform.UpdateRunning, Step: step, At: time.Now().Add(-ago).Unix()}
 }
 
 func (m *machine) Update() error {
@@ -56,7 +66,7 @@ func (m *machine) Update() error {
 	return nil
 }
 
-func (m *machine) Updating() string {
+func (m *machine) Updating() platform.Progress {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.state
@@ -255,8 +265,8 @@ func main() {
 	var now *world
 	var app http.Handler
 	var dir string
-	serve := func(assets fs.FS) {
-		app = api.New(api.Config{Store: now.store, Platform: p, Origin: p.Origin("", *port), Assets: assets, Child: now})
+	serve := func(assets fs.FS, commit string) {
+		app = api.New(api.Config{Store: now.store, Platform: p, Origin: p.Origin("", *port), Assets: assets, Child: now, Commit: commit})
 	}
 	reset := func(profile string) {
 		mu.Lock()
@@ -268,7 +278,7 @@ func main() {
 		dir = must(os.MkdirTemp("", "yarrmatey-e2e-"))
 		now = seed(dir, profile)
 		p.set(platform.UpdateNone, nil)
-		serve(webapp.Files())
+		serve(webapp.Files(), "first")
 	}
 	reset("small")
 	http.HandleFunc("/test/reset", func(_ http.ResponseWriter, r *http.Request) { reset(r.FormValue("profile")) })
@@ -287,7 +297,7 @@ func main() {
 	http.HandleFunc("/test/ship", func(_ http.ResponseWriter, r *http.Request) { // a new version of the app
 		mu.Lock()
 		defer mu.Unlock()
-		serve(ship(r.FormValue("name"), r.FormValue("broken") != ""))
+		serve(ship(r.FormValue("name"), r.FormValue("broken") != ""), r.FormValue("name"))
 	})
 	http.HandleFunc("/test/merge", func(_ http.ResponseWriter, r *http.Request) { // a new version that isn't here yet
 		name, state := r.FormValue("name"), r.FormValue("state")
@@ -299,11 +309,23 @@ func main() {
 				time.AfterFunc(3*time.Second, func() {
 					mu.Lock()
 					defer mu.Unlock()
-					serve(ship(name, false))
+					serve(ship(name, false), name)
 				})
 			}
 			return state
 		})
+	})
+	http.HandleFunc("/test/newest", func(_ http.ResponseWriter, r *http.Request) { // what the fetcher found out
+		r.ParseForm()
+		t := time.Now()
+		check(now.store.SetNewest(store.Newest{From: "first", Checked: t.Add(-5 * time.Minute).Unix(), Passed: t.Add(-2 * time.Hour).Unix(), Changes: len(r.Form["title"]), Titles: r.Form["title"]}))
+	})
+	http.HandleFunc("/test/step", func(_ http.ResponseWriter, r *http.Request) { // an update is at a step; without one, it ended
+		if r.FormValue("name") == "" {
+			p.set(r.FormValue("state"), nil)
+			return
+		}
+		p.at(r.FormValue("name"), 3*time.Minute)
 	})
 	http.HandleFunc("/test/down", func(http.ResponseWriter, *http.Request) { // until the next reset
 		mu.Lock()

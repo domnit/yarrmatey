@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -111,8 +112,9 @@ func TestLocal(t *testing.T) {
 func TestSpriteUpdate(t *testing.T) {
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "sprite-env")
-	p := &sprite{sock: "/none", env: bin, wait: 5 * time.Second}
-	if p.Update() == nil || p.Updating() != UpdateFailed {
+	step := filepath.Join(dir, "step")
+	p := &sprite{sock: "/none", env: bin, step: step, wait: 5 * time.Second}
+	if p.Update() == nil || p.Updating() != (Progress{State: UpdateFailed}) {
 		t.Error("updated without sprite-env")
 	}
 	// As a Sprite running 2.0.20 answers.
@@ -133,8 +135,30 @@ func TestSpriteUpdate(t *testing.T) {
 		{`,"last_triggered_at":"` + at(time.Second) + `"`, UpdateRunning}, // the first ever
 	} {
 		says(0, c.fields)
-		if got := p.Updating(); got != c.want {
-			t.Errorf("%s: %s, want %s", c.fields, got, c.want)
+		if got := p.Updating(); got.State != c.want || (got.At == 0) != (c.fields == "") {
+			t.Errorf("%s: %+v, want %s", c.fields, got, c.want)
+		}
+	}
+	for _, c := range []struct {
+		step    string
+		ago     time.Duration
+		running bool
+		want    string
+	}{
+		{"building\n", 0, true, "building"},
+		{"building\n", time.Hour, true, ""}, // the update before said it
+		{"building\n", 0, false, ""},
+		{"<b>\n", 0, true, ""}, {strings.Repeat("restarting", 9), 0, true, ""},
+	} {
+		os.WriteFile(step, []byte(c.step), 0o644)
+		os.Chtimes(step, time.Time{}, time.Now().Add(-c.ago))
+		fields := ran("0")
+		if c.running {
+			fields = began(time.Minute)
+		}
+		says(0, fields)
+		if got := p.Updating(); got.Step != c.want {
+			t.Errorf("%+v: %+v", c, got)
 		}
 	}
 	os.Remove(filepath.Join(dir, "log"))

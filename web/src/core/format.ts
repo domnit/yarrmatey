@@ -9,6 +9,12 @@ export function ago(seconds: number, now = Date.now() / 1000): string {
   return then.toLocaleDateString(undefined, sameYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short' })
 }
 
+/** The same in a sentence. */
+export function when(seconds: number, now = Date.now() / 1000): string {
+  const s = ago(seconds, now)
+  return s === 'now' ? 'just now' : /^\d+[mhd]$/.test(s) ? s + ' ago' : 'on ' + fullDate(seconds)
+}
+
 /** A length of time in seconds, like 1:02:03. */
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds)), two = (n: number) => String(n).padStart(2, '0')

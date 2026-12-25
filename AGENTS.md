@@ -11,6 +11,7 @@ its owner).
   No flag, variable or build setting may loosen it. The server makes none; it
   starts `reader fetch` or `reader preview`, or, when the owner taps "Update the
   app", the Sprite's own `update` job. Nothing in the request reaches that job.
+  What's newer on GitHub is `reader fetch`'s to ask, in `internal/job/newest.go`.
 - `reader fetch` and `reader preview` give up everything but internet sockets and
   files before they read anything, in `internal/confine`. Anything on a Sprite
   can use its control socket to become root, so they must never need it.
@@ -67,6 +68,9 @@ What the owner has asked for. Hold new work to it.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
   under the list in a wide window, and leads back to it. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
+- **A newer version is a dot on Settings**, whether it's on GitHub or already
+  here. What it changes is under "Update the app", in its commits' own titles, so
+  write those for the owner. How an update is going is there too, whoever began it.
 - **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 
@@ -98,8 +102,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   way, and the one button to press next. In the dark that is near-white with dark
   words, `--bar` and `--on-bar`.
 - **Links are blue**, `--link`, and never orange.
-- **Only the logo is filled with orange.** Orange words on white are `--rust`.
-  Greys are the ink, thinned.
+- **Only the logo is filled with orange**, and the dot on Settings.
+  Orange words on white are `--rust`. Greys are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
@@ -126,8 +130,10 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-"Update the app" in Settings puts the newest `main` there once it has passed CI.
-The job is `UPDATE` in `scripts/deploy`; its last run is in
+"Update the app" in Settings puts the newest commit on `main` that passed CI there,
+and never an older one than what runs. `reader fetch` and `scripts/deploy` ask
+GitHub the same question, so change both. `scripts/deploy` writes the step it's at
+to `/opt/yarrmatey/step`. The job is `UPDATE` in `scripts/deploy`; its last run is in
 `~/yarrmatey-update.log` on the Sprite.
 
 Otherwise, deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.

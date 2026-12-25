@@ -9,8 +9,10 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -32,8 +34,16 @@ type Platform interface {
 	// Update starts putting the newest version here. It takes nothing from
 	// whoever asks: what it runs was set by the last deploy.
 	Update() error
-	// Updating says how the last update went.
-	Updating() string
+	// Updating says how the last update went, or is going.
+	Updating() Progress
+}
+
+// Progress is how an update is going. At is when it started, or when it ended,
+// or 0 if there was none.
+type Progress struct {
+	State string `json:"state"`
+	Step  string `json:"step,omitempty"`
+	At    int64  `json:"at,omitempty"`
 }
 
 // How an update went. scripts/deploy says it with an exit code.
@@ -48,6 +58,10 @@ const (
 
 var updates = map[int]string{0: UpdateDone, 10: UpdateNone, 11: UpdateChecking, 12: UpdateRefused}
 
+// steps are what scripts/deploy says it's doing. Before the first, it's
+// downloading.
+var steps = map[string]bool{"building": true, "installing": true, "restarting": true}
+
 // updateLimit is a little longer than an update may take, in scripts/deploy.
 const updateLimit = 25 * time.Minute
 
@@ -56,7 +70,7 @@ const updateLimit = 25 * time.Minute
 func New(name string) (Platform, error) {
 	switch name {
 	case "", "sprite":
-		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", wait: 5 * time.Second}, nil
+		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", step: "/opt/yarrmatey/step", wait: 5 * time.Second}, nil
 	case "local":
 		return local{}, nil
 	}
@@ -64,8 +78,8 @@ func New(name string) (Platform, error) {
 }
 
 type sprite struct {
-	sock, env string
-	wait      time.Duration
+	sock, env, step string
+	wait            time.Duration
 
 	mu    sync.Mutex
 	holds int
@@ -129,13 +143,13 @@ func (p *sprite) keepAwake(args ...string) {
 
 func (p *sprite) Update() error {
 	_, err := p.automation("run")
-	if err != nil && p.Updating() == UpdateRunning {
+	if err != nil && p.Updating().State == UpdateRunning {
 		return nil // asked twice
 	}
 	return err
 }
 
-func (p *sprite) Updating() string {
+func (p *sprite) Updating() Progress {
 	out, err := p.automation("get")
 	var got struct {
 		Data struct {
@@ -144,20 +158,40 @@ func (p *sprite) Updating() string {
 			Finished time.Time `json:"last_finished_at"`
 		} `json:"data"`
 	}
-	if err != nil || json.Unmarshal(out, &got) != nil {
-		return UpdateFailed
+	if err != nil || json.Unmarshal(out, &got) != nil || got.Data.Started.IsZero() {
+		return Progress{State: UpdateFailed}
 	}
 	d := got.Data
 	if d.Finished.Before(d.Started) {
 		if time.Since(d.Started) < updateLimit {
-			return UpdateRunning
+			return Progress{UpdateRunning, p.stepSince(d.Started), d.Started.Unix()}
 		}
-		return UpdateFailed
+		return Progress{State: UpdateFailed, At: d.Started.Unix()}
 	}
+	state := UpdateFailed
 	if d.Code != nil && updates[*d.Code] != "" {
-		return updates[*d.Code]
+		state = updates[*d.Code]
 	}
-	return UpdateFailed
+	return Progress{State: state, At: d.Finished.Unix()}
+}
+
+// stepSince is the last step the update said it's at, unless an earlier update
+// said it.
+func (p *sprite) stepSince(start time.Time) string {
+	f, err := os.Open(p.step)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	at, err := f.Stat()
+	if err != nil || at.ModTime().Before(start) {
+		return ""
+	}
+	b, _ := io.ReadAll(io.LimitReader(f, 32))
+	if s := strings.TrimSpace(string(b)); steps[s] {
+		return s
+	}
+	return ""
 }
 
 func (p *sprite) automation(verb string) ([]byte, error) {
@@ -180,4 +214,4 @@ func (local) HostOK(host string) bool {
 func (local) Origin(_ string, port int) string { return "http://localhost:" + strconv.Itoa(port) }
 func (local) KeepAwake() func()                { return func() {} }
 func (local) Update() error                    { return nil }
-func (local) Updating() string                 { return UpdateNone } // it's whatever you built
+func (local) Updating() Progress               { return Progress{State: UpdateNone} } // it's whatever you built

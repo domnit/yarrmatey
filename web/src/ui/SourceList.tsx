@@ -213,6 +213,7 @@ export const SourceList = memo(function SourceList() {
   const rows = s.layout.map(g => ({ section: g.section, feeds: g.ids.map(id => s.feeds.get(id)!).filter(Boolean), rest: g.ids.slice(g.shown).map(id => s.feeds.get(id)!).filter(Boolean) }))
   const headers = s.layout.some(g => g.section)
   const empty = !rows.some(g => g.feeds.length)
+  const due = s.fresh || !!s.status.app.changes
   useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed) + (unfolded.has(g.section?.id ?? '') ? 2 : 0)).join())
   useGlide(list, String(byName()), 'li[data-feed], .section, .rest')
   const unfold = (id: string) => { if (!unfolded.delete(id)) unfolded.add(id); changed() }
@@ -228,7 +229,7 @@ export const SourceList = memo(function SourceList() {
         <IconButton icon={byName() ? 'byName' : 'byTime'} label={byName() ? 'Sort by newest' : 'Sort by name'} hotkey="a" onClick={reorder} />
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
-        <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
+        <IconButton icon="gear" label={due ? 'Settings, update available' : 'Settings'} class={due ? 'due' : ''} onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
       </header>}
       {wide && <Places row={beside.row} />}
       <Notices />

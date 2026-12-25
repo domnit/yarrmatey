@@ -1,17 +1,18 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { ago, errorText, fullDate } from '../core/format.ts'
 import { asking, tomorrow } from '../core/trial.ts'
 import { nameOf, type Feed } from '../core/types.ts'
+import { aboutUpdate } from '../core/update.ts'
 import { AddSource } from './AddSource.tsx'
 import { keep, mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
 import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
-import { canShare, Header, moveFeed, newSection, showBar } from './parts.tsx'
+import { canShare, Header, Icon, moveFeed, newSection, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { Stats } from './Stats.tsx'
 import { act, changed, engine, state, useStore } from './store.ts'
-import { update } from './update.ts'
+import { follow, update } from './update.ts'
 
 const WEEK = 7 * 86400
 
@@ -71,12 +72,27 @@ export async function download(backup: boolean) {
   }
 }
 
+const FEW = 5
+
+/** What a newer version changes, as its commits say. */
+function Changes({ titles }: { titles: string[] }) {
+  const [all, setAll] = useState(false)
+  return (
+    <div class="changes">
+      <ul aria-label="What’s new">{(all ? titles : titles.slice(0, FEW)).map((t, i) => <li key={i}>{t}</li>)}</ul>
+      {titles.length > FEW && <button type="button" class="more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : 'Show more'}<Icon name="down" /></button>}
+    </div>
+  )
+}
+
 export function AppSettings() {
   const s = useStore()
   useKeyed()
   const [report, setReport] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [openIn, setOpenIn] = usePref('openIn')
+  useEffect(() => void follow(), [])
+  const about = aboutUpdate(s.status.app, s.update, s.fresh)
   const removed = [...s.feeds.values()].filter((f: Feed) => f.deletedAt && Date.now() / 1000 - f.deletedAt < WEEK)
   const load = async (file: File | undefined) => {
     if (!file) return
@@ -106,8 +122,9 @@ export function AppSettings() {
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
           <button type="button" onClick={() => push(() => <Stats />)}><span>Stats</span></button>
           {saysKeys() && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
-          <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}</span></button>
+          <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}{about && <small>{about}</small>}</span></button>
         </div>
+        {!s.fresh && !!s.status.app.titles?.length && <Changes titles={s.status.app.titles} />}
         {canShare && (
           <>
             <h2>Reading</h2>

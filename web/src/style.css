@@ -92,6 +92,8 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 @keyframes show { from, to { opacity: 1; } }
 .icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--quiet); }
 .icon:disabled svg { opacity: .5; }
+.due { position: relative; }
+.due::after { content: ''; position: absolute; top: calc(50% - 12px); left: calc(50% + 5px); width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
 .plain { min-height: 0; min-width: 0; font-weight: inherit; }
 
 /* Screens */
@@ -440,6 +442,10 @@ fieldset { border: 0; padding: 0; }
 .try input[type=number] { width: 5em; }
 .preview li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .note { color: var(--quiet); font-size: var(--label); }
+.changes .more { display: flex; align-items: center; gap: 4px; font-size: var(--label); }
+.changes .more svg { width: 20px; height: 20px; }
+.changes li { padding: 3px 0 3px 14px; text-indent: -14px; font-size: var(--label); overflow-wrap: anywhere; }
+.changes li::before { content: '–'; display: inline-block; width: 14px; text-indent: 0; color: var(--quiet); }
 .error { color: var(--danger); }
 .error button { border: 1px solid; border-radius: var(--corner); padding: 0 14px; margin-top: 8px; }
 .address { overflow-wrap: anywhere; font-size: var(--label); user-select: all; }

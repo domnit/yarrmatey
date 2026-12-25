@@ -71,6 +71,13 @@ export type OpBody =
 
 export type Op = Change & { id: string; at: number }
 
+/** The version on the server, and what's known of newer ones. Times are in
+ *  seconds, and 0 when it isn't known. */
+export interface App { commit: string; checked?: number; passed?: number; changes?: number; titles?: string[] }
+
+/** How an update of the server is going. `at` is when it started or ended. */
+export interface Progress { state: string; step?: string; at?: number }
+
 export interface Status {
   syncing: boolean
   refreshing: boolean
@@ -80,6 +87,7 @@ export interface Status {
   reload: boolean
   diskLow: boolean
   lastRun: number
+  app: App
   synced: boolean // has ever completed a sync
   queued: number
 }

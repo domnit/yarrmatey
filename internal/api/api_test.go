@@ -18,6 +18,7 @@ import (
 
 	"github.com/domnit/yarrmatey/internal/fetch"
 	"github.com/domnit/yarrmatey/internal/job"
+	"github.com/domnit/yarrmatey/internal/platform"
 	"github.com/domnit/yarrmatey/internal/store"
 )
 
@@ -35,7 +36,9 @@ func (p *plat) Private() bool              { return p.private }
 func (p *plat) HostOK(string) bool         { return p.host }
 func (plat) Origin(c string, _ int) string { return c }
 func (plat) KeepAwake() func()             { return func() {} }
-func (p *plat) Updating() string           { return "running" }
+func (p *plat) Updating() platform.Progress {
+	return platform.Progress{State: "running", Step: "building", At: 5}
+}
 func (p *plat) Update() error {
 	p.updates++
 	if p.broken {
@@ -81,7 +84,7 @@ func setup(t *testing.T) *env {
 	}
 	t.Cleanup(func() { s.Close() })
 	e := &env{t, s, &plat{private: true, host: true}, &child{}, nil}
-	e.h = New(Config{Store: s, Platform: e.p, Origin: origin, Child: e.c, Assets: fstest.MapFS{
+	e.h = New(Config{Store: s, Platform: e.p, Origin: origin, Child: e.c, Commit: "this", Assets: fstest.MapFS{
 		"index.html": {Data: []byte("<!doctype html>app")}, "assets/a-1.js": {Data: []byte("js")}, "sw.js": {Data: []byte("sw")}, "manifest.webmanifest": {Data: []byte("{}")},
 	}})
 	return e
@@ -381,17 +384,37 @@ func TestUpdate(t *testing.T) {
 	says := func(method, want string, updates int) {
 		t.Helper()
 		w := e.do(method, "/api/update", "")
-		if w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"state":"`+want+`"}` || e.p.updates != updates {
+		if w.Code != 200 || strings.TrimSpace(w.Body.String()) != want || e.p.updates != updates {
 			t.Errorf("%s: %d %s, %d updates", method, w.Code, w.Body, e.p.updates)
 		}
 	}
-	says("GET", "running", 0) // looking starts nothing
-	says("POST", "running", 1)
+	going := `{"state":"running","step":"building","at":5}`
+	says("GET", going, 0) // looking starts nothing
+	says("POST", going, 1)
 	e.p.broken = true
-	says("POST", "failed", 2)
+	says("POST", `{"state":"failed"}`, 2)
 	if w := e.do("POST", "/api/update", "", set("Origin", "https://evil.example")); w.Code != 403 || e.p.updates != 2 {
 		t.Error("another site can start an update")
 	}
+}
+
+func TestSyncSaysWhatIsNewer(t *testing.T) {
+	e := setup(t)
+	app := func(want string) {
+		t.Helper()
+		var p struct{ App json.RawMessage }
+		json.Unmarshal(e.do("GET", "/api/sync", "").Body.Bytes(), &p)
+		if string(p.App) != want {
+			t.Errorf("%s, want %s", p.App, want)
+		}
+	}
+	app(`{"commit":"this"}`)
+	n := store.Newest{From: "this", Checked: 9, Passed: 8, Changes: 1, Titles: []string{"It’s new"}}
+	e.s.SetNewest(n)
+	app(`{"commit":"this","checked":9,"passed":8,"changes":1,"titles":["It’s new"]}`)
+	n.From = "the one before"
+	e.s.SetNewest(n)
+	app(`{"commit":"this"}`)
 }
 
 func TestLinked(t *testing.T) {

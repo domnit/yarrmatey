@@ -133,4 +133,7 @@ ALTER TABLE saved ADD COLUMN paid INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE feeds ADD COLUMN trial_from INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE feeds ADD COLUMN trial_until INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE feeds ADD COLUMN trial_later INTEGER NOT NULL DEFAULT 0;
+`, `
+-- What is known of newer versions of the app, as JSON. See Newest.
+ALTER TABLE settings ADD COLUMN newest TEXT NOT NULL DEFAULT '{}';
 `}

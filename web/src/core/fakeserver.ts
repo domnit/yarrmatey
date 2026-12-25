@@ -85,7 +85,7 @@ export class FakeServer {
       ].filter(x => x.v.rev > since).sort((a, b) => a.v.rev - b.v.rev)
       const page = all.slice(0, this.page)
       const more = all.length > this.page
-      const out: any = { epoch: this.epoch, rev: this.rev, next: more ? page.at(-1)!.v.rev : this.rev, more, lastRun: 9, feeds: [], sections: [], items: [], saved: [] }
+      const out: any = { epoch: this.epoch, rev: this.rev, next: more ? page.at(-1)!.v.rev : this.rev, more, lastRun: 9, app: { commit: 'c1', changes: 2 }, feeds: [], sections: [], items: [], saved: [] }
       for (const { k, v } of page) out[k].push(v)
       const res = json(out)
       await this.afterPage?.()

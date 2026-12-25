@@ -42,6 +42,9 @@ type Runner struct {
 	DataDir  string
 	Emit     func(Line)
 	FreeDisk func(dir string) int64 // nil outside tests
+	// The commit this was built from, and its owner/name on GitHub. Without
+	// that, nobody asks for newer versions.
+	Commit, Source string
 }
 
 // Run fetches everything due, or one source. If another run holds the lock,
@@ -90,6 +93,11 @@ func (r *Runner) Run(ctx context.Context, mode store.DueMode, one int64) error {
 		return err
 	}
 	r.fetchAll(ctx, due)
+	if mode != store.DueOne {
+		if err := r.look(ctx); err != nil {
+			return err
+		}
+	}
 	if mode == store.DueAll {
 		if _, err := r.Store.Backup(filepath.Join(r.DataDir, "backups")); err != nil {
 			return errors.New("backup failed")

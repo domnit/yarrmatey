@@ -12,6 +12,7 @@ import { BottomBar, takeBack } from './ui/parts.tsx'
 import { Playing } from './ui/Playing.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { adopt, engine, reload, reorder, state, useStore } from './ui/store.ts'
+import { look } from './ui/update.ts'
 import { film, toggleFilm } from './ui/video.ts'
 import { useWide } from './ui/wide.ts'
 
@@ -27,6 +28,8 @@ function App() {
     r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, p: () => (film.item ? toggleFilm() : toggle()), undo: takeBack, '?': showKeys,
   }), 'anywhere')
   useEffect(() => keepFocus(document.getElementById('app')!), [])
+  const { commit } = state.status.app
+  useEffect(() => { if (commit) look().catch(() => {}) }, [commit]) // the server has another version
   const starting = useRef(true)
   useLayoutEffect(() => { if (!starting.current) moved(nowOpen()); starting.current = false }, [top?.key, nav.asked])
   return (
@@ -60,10 +63,7 @@ async function start() {
   }
   await engine.sync()
   void engine.refresh('open')
-  if ('serviceWorker' in navigator) {
-    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {})
-    void navigator.storage?.persist?.()
-  }
+  if ('serviceWorker' in navigator) void navigator.storage?.persist?.()
 }
 
 let hiddenAt = 0

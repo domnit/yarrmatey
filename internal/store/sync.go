@@ -97,6 +97,17 @@ type SyncPage struct {
 	Sections []SectionRow `json:"sections"`
 	Items    []ItemRow    `json:"items"`
 	Saved    []SavedRow   `json:"saved"`
+	App      *AppRow      `json:"app,omitempty"`
+}
+
+// AppRow is the version that answers, and what a newer one would change. The
+// server fills it in.
+type AppRow struct {
+	Commit  string   `json:"commit"`
+	Checked int64    `json:"checked,omitempty"`
+	Passed  int64    `json:"passed,omitempty"`
+	Changes int      `json:"changes,omitempty"`
+	Titles  []string `json:"titles,omitempty"`
 }
 
 type ref struct {

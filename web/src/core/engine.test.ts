@@ -34,6 +34,7 @@ describe('syncing', () => {
     const s = await e.snapshot()
     expect(s.feeds.map(f => [f.id, f.unread, f.latest?.title])).toEqual([[1, 20, 't20'], [2, 5, 't30']])
     expect(s.status).toMatchObject({ synced: true, offline: false, signedOut: false, lastRun: 9 })
+    expect(s.status.app).toEqual({ commit: 'c1', changes: 2 })
     const n = server.requests.length
     await e.sync()
     expect(server.requests.length - n).toBe(1)
