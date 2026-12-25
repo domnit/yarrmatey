@@ -13,27 +13,12 @@ you read, and everything has a key: press `?` to see them.
 
 - **Catch up**: a card for each source with something new. Swipe right to mark
   it read, left to skip it.
-- **Read in place**: long posts start short and open where they are. Posts turn
-  grey as you scroll past them. Footnotes open under their line.
-- **Read later**: saved posts stay on your device, and long ones open where you
-  left off.
+- **Read later**: saved posts stay on your device, to read offline.
 - **Listen**: any post can be read aloud, by a voice that runs on your own
-  server. The sentence being said is marked; tap another to go to it. Keep the
-  audio with a saved post to play it offline.
-- **Videos**: YouTube and Vimeo play in the post, and go on in a small player
-  when you scroll away.
-- **Add a source** from a site's address or its feed's. It also suggests sites
-  your sources link to.
+  server.
 - **Trials**: try a source for some days, then choose whether to keep it.
-- **Sections**: group sources, by newest or by name. Mute the ones that
-  shouldn't stand out.
-- **Undo** for swipes, marking read and unsubscribing.
-- **Stats**: what you open, when you read, and which sources you only skip or
-  have gone quiet.
-- **Take it with you**: import and export OPML, or download a backup with
-  everything in Read later.
-- **Private**: posts are stripped of scripts, and no other site's code runs in
-  the page but a video's player, once you tap it.
+- **Private**: no other site's code runs in the page but a
+  video's player, once you tap it.
 
 ## Try it
 
@@ -42,7 +27,8 @@ Needs Go 1.27, Node 22 and Make.
     make run
 
 Open http://localhost:8080. It listens only on your own computer and keeps its
-data in `data/`.
+data in `data/`. It can't read posts aloud unless the voice is installed, which
+deploying does.
 
 ## Put it on a Sprite
 
@@ -56,6 +42,9 @@ Then open the address it prints on your phone, sign in to Fly, and choose
 "Add to Home screen". Leave out `--create` to update. A deploy goes
 back to the old version if the new one doesn't start, and otherwise removes it.
 It saves no checkpoint of your data.
+
+The first deploy also downloads the voice that reads posts aloud, an English
+one, and later ones keep it. It goes in `/opt/yarrmatey/voice`.
 
 | To | Run |
 |---|---|
