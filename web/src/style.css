@@ -136,7 +136,8 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .post .text { flex: 1; min-width: 0; }
 .post .icon { margin: -8px 0 0; }
 .post h3 { font-size: var(--title); font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
-.post h3 button { display: block; width: 100%; padding: 8px 0; margin: -8px 0 -4px; }
+.post h3 .plain { position: relative; display: block; width: 100%; padding: 8px 0; margin: -8px 0 -4px; }
+.post h3 .plain::after { content: ''; position: absolute; inset: -2px 0 -3px; } /* a finger's reach, over the line below */
 article:not(.unread) h3 { color: var(--quiet); }
 .feed .post h3 { font-weight: 700; } /* read or not, so that reading one never moves the rest */
 .feed article:not(.unread, .open) :is(.excerpt, .clip) { color: var(--quiet); }
@@ -290,6 +291,7 @@ input[type=text], select { width: 100%; min-height: 48px; padding: 0 12px; backg
 .form h2 { margin-top: 24px; }
 .form .list { margin-inline: -16px; border-top: 1px solid var(--line); }
 .form .list > * { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 1rem; color: var(--ink); }
+.form .list > a { color: var(--accent); }
 .list small { display: block; color: var(--quiet); font-size: var(--small); }
 .list .quiet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
@@ -312,12 +314,22 @@ fieldset { border: 0; padding: 0; }
 .address { overflow-wrap: anywhere; font-size: var(--label); user-select: all; }
 .disabled { opacity: .5; }
 
-/* A wide window keeps the source list beside what's open. wide.ts has the same number. */
+/* A wide window keeps the source list beside what's open. wide.ts has the same
+   number. By touch, everything in it keeps the size it has on a phone. */
 @media (min-width: 900px) {
-  :root { --list: 288px; }
+  :root { --list: 336px; --beside: 6px; --margin: 144px; }
   .tabbar { display: none; }
   .tab { bottom: 0; }
-  .side { right: auto; width: var(--list); background: var(--side); font-size: var(--label); }
+  .side { right: auto; width: var(--list); background: var(--side); }
+  .side :is(.pullbox > .scroll, section, .row) { background: var(--side); }
+  .side .bar { border: 0; }
+  .side .bar h1 { font-size: 1rem; }
+  .side .main { width: 100%; }
+  .side .scroll { scrollbar-width: thin; padding-bottom: 16px; }
+  .places { flex: none; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .places .main { min-height: 44px; padding-block: 0; }
+  .side :is(.at, .held) .row { background: var(--press); }
+  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
   .pane { left: var(--list); overflow: clip; border-left: 1px solid var(--line); }
   .under { transform: none; }
   .layer.pane { box-shadow: none; }
@@ -327,63 +339,31 @@ fieldset { border: 0; padding: 0; }
   .layer.pane.leaving:not([data-out]), .shade.leaving:not(.over):not(:has(+ .layer[data-out])) { display: none; }
   @starting-style { .layer.pane { transform: none; } .shade:not(.over) { opacity: 1; } }
 
-  .side .bar { min-height: 52px; padding: 0 6px 0 4px; border: 0; }
-  .side .bar h1 { font-size: 1rem; }
-  .side .logo { width: 20px; height: 20px; margin-right: 10px; vertical-align: -5px; }
-  .side .icon { width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: var(--corner); }
-  .side svg { width: 20px; height: 20px; }
-  .side .pullbox > .scroll, .side section, .side .row { background: none; }
-  .side .scroll { scrollbar-width: thin; padding-bottom: 16px; }
-  .places { flex: none; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-  .side .main, .side .row, .side .section, .side .rest { min-height: 32px; height: 32px; border: 0; padding-block: 0; }
-  .side li.swipe { border: 0; contain-intrinsic-size: auto 32px; }
-  .side .main { gap: 10px; padding-inline: 16px 12px; width: 100%; }
-  .side .row, .side .section { position: relative; padding: 0; }
-  .side .site { width: 20px; height: 20px; font-size: var(--tiny); }
-  .side time { font-size: var(--tiny); }
-  .side .count { font-size: var(--small); min-width: 1.25em; }
-  .side section { padding-top: 10px; }
-  .side .section .main { padding: 0 12px 0 0; }
-  .side .section .turn { margin-left: 8px; }
-  .side .turn svg { width: 16px; height: 16px; }
-  .side .rest { padding: 0 18px; }
-  .side :is(.row, .main, .section, .rest):hover, .side .at .row { background: var(--press); }
-  .side .main:hover { background: none; }
-  .side .places .main:hover { background: var(--press); }
-  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
-
   /* What's read is one column in the middle of the pane: 42rem, or less if the margins need it. */
-  .pane { --left: max(92px, 50% - 21rem); --right: max(136px, 50% - 21rem); }
+  .pane { --left: max(92px, 50% - 21rem); --right: max(var(--margin), 50% - 21rem); }
   .pane .bar, .pane > .scroll, .pane > .screen > .scroll { scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
   .pane .bar { overflow: hidden; padding: 0; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); }
   .pane .bar h1 { grid-column: 2; grid-row: 1; padding-left: 0; }
-  .pane .bar .icon { width: 32px; height: 32px; min-height: 0; min-width: 0; border-radius: var(--corner); }
-  .pane .bar .icon:first-child { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 12px; }
-  .pane .bar h1 + .icon { grid-column: 3; margin-left: 14px; }
-  .icon:hover { background: var(--here); color: var(--ink); }
+  .pane .bar .icon:first-child { grid-column: 1; grid-row: 1; justify-self: end; margin-right: var(--beside); }
+  .pane .bar h1 + .icon { grid-column: 3; margin-left: var(--beside); }
   .pane article.swipe { border: 0; overflow: clip; padding: 0 var(--right) 0 var(--left); }
   .pane .hint { inset-inline: 0; }
   .pane .post { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
-  .pane .post h3 .plain { display: inline; width: auto; padding: 0; margin: 0; color: inherit; text-decoration: none; }
-  .pane .post h3 .plain:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .pane .post h3 { font-weight: 700; }
+  .pane .post h3 .plain { color: inherit; text-decoration: none; }
   .pane .meta time { position: absolute; right: calc(100% + 20px); top: 18px; line-height: 1.3; }
   .cur .meta time { color: var(--ink); }
   article:focus-visible .post::before { inset: 14px auto 14px -12px; }
   .pane .body, .pane .ends { padding-right: 0; }
-  .pane .ends { margin-bottom: -8px; }
-  .pane .ends button { min-height: 32px; }
-  .pane .ends button:hover { color: var(--ink); }
-  .acts { position: absolute; inset: 0 auto 0 calc(100% + 14px); }
-  .acts > div { position: sticky; top: 8px; display: flex; padding-top: 10px; }
-  .post .acts .icon { width: 32px; height: 32px; min-height: 0; min-width: 0; margin: 0; border-radius: var(--corner); opacity: 0; }
+  .acts { position: absolute; inset: 0 auto 0 calc(100% + var(--beside)); }
+  .acts > div { position: sticky; top: 0; display: flex; padding-top: 4px; }
+  .post .acts .icon { margin: 0; opacity: 0; pointer-events: none; } /* one that can't be seen can't be pressed */
   .acts svg { width: 20px; height: 20px; }
-  .post .acts :is(.on, :focus-visible), .cur .acts .icon { opacity: 1; }
+  .post .acts :is(.on, :focus-visible), .cur .acts .icon { opacity: 1; pointer-events: auto; }
   .pane .newline { height: 32px; padding: 0 var(--right) 0 var(--left); position: relative; }
   .pane .newline::before { order: 1; }
   .pane .newline span { position: absolute; right: calc(100% - var(--left) + 20px); }
   .nextup { display: flex; align-items: center; gap: 10px; width: calc(100% - var(--left) - var(--right) + 24px); margin: 14px 0 0 calc(var(--left) - 12px); padding: 0 12px; border-radius: var(--corner); }
-  .nextup:hover { background: var(--press); }
   .nextup .site { width: 20px; height: 20px; font-size: var(--tiny); }
   .pane .form { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); align-content: start; padding-inline: 0; }
   .pane .form > * { grid-column: 2; }
@@ -391,27 +371,12 @@ fieldset { border: 0; padding: 0; }
   .pane .form > :empty { margin-top: 0; }
   .toast { left: calc(var(--list) + 12px); bottom: 20px !important; transform: none !important; }
 
-  /* A row's buttons take the place of its time and count, so nothing moves. */
-  .side .tools { position: absolute; right: 6px; top: 2px; display: flex; opacity: 0; }
-  .side .tools .icon { width: 28px; height: 28px; }
-  .side .section :is(.go, .turn + .main + .icon) { opacity: 0; }
-  .side .section .go { padding-right: 34px; font-size: var(--small); color: var(--ink); }
-  .side .section .main:last-child .go { padding-right: 0; }
-  .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
-  .side :is(.row:hover, .row:has(:focus-visible), .held) .tools, .side .section:is(:hover, :has(:focus-visible)) :is(.go, .icon) { opacity: 1; }
-  .side :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
-  .side .held .row { background: var(--press); }
-
   /* Menus open where they're asked for. */
   .layer.over { display: block; }
   .shade.over { background: none; }
   .layer.over.leaving:not(:has(.ring)) { display: none; }
-  .sheet { position: absolute; left: var(--x); top: var(--y); width: 260px; padding: 6px 0; max-height: calc(100% - 16px); border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); box-shadow: var(--shadow); font-size: var(--label); transition: opacity var(--quick); }
+  .sheet { position: absolute; left: var(--x); top: var(--y); width: 260px; padding: 6px 0; max-height: calc(100% - 16px); border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); box-shadow: var(--shadow); transition: opacity var(--quick); }
   .sheet::before, .menu h2, .menu .quiet { display: none; }
-  .sheet button { min-height: 32px; padding: 0 14px; }
-  .sheet button:hover { background: var(--press); }
-  .sheet h2 { padding: 8px 14px; font-size: var(--small); }
-  .sheet input { width: calc(100% - 28px); min-height: 36px; margin: 0 14px 6px; }
   @starting-style { .sheet { transform: none; opacity: 0; } }
 
   /* Catch up */
@@ -423,12 +388,61 @@ fieldset { border: 0; padding: 0; }
   .deck .end { padding-inline: var(--left); }
   .choices { padding: 4px var(--left) 12px; }
   .choices button { min-height: 44px; }
-  .choices button:hover, .headlines button:hover { background: var(--press); }
   .headlines .excerpt { -webkit-line-clamp: 3; }
 }
-@media (min-width: 900px) and (hover: none) {
-  .side .tools { position: static; opacity: 1; padding-right: 6px; }
-  .side .section :is(.go, .icon) { opacity: 1 !important; }
-  .side .row:hover :is(time, .count) { visibility: visible; }
+@media (min-width: 900px) and (pointer: coarse) {
+  .side .tools .icon:not(:last-child) { display: none; } /* a swipe does it */
+}
+
+/* With something to point with, it all sits closer together. */
+@media (min-width: 900px) and (not (pointer: coarse)) {
+  :root { --list: 288px; --beside: 14px; --margin: 136px; }
+  .side { font-size: var(--label); }
+  .side .bar { padding: 0 6px 0 4px; }
+  .side .logo { width: 20px; height: 20px; margin-right: 10px; vertical-align: -5px; }
+  .side .icon, .pane .bar .icon, .post .acts .icon { width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: var(--corner); }
+  .side svg { width: 20px; height: 20px; }
+  .side .main, .side .row, .side .section, .side .rest { min-height: 32px; height: 32px; border: 0; padding-block: 0; }
+  .side li.swipe { border: 0; contain-intrinsic-size: auto 32px; }
+  .side .main { gap: 10px; padding-inline: 16px 12px; }
+  .side .row, .side .section { position: relative; padding: 0; }
+  .side .site { width: 20px; height: 20px; font-size: var(--tiny); }
+  .side time { font-size: var(--tiny); }
+  .side .count { font-size: var(--small); min-width: 1.25em; }
+  .side section { padding-top: 10px; }
+  .side .section .main { padding: 0 12px 0 0; }
+  .side .section .turn { margin-left: 8px; }
+  .side .turn svg { width: 16px; height: 16px; }
+  .side .rest { padding: 0 18px; }
+  .side :is(.row, .main, .section, .rest):hover { background: var(--press); }
+  .side .main:hover { background: none; }
+  .side .places .main:hover { background: var(--press); }
+  .side .here .row, .side .section.here, .side .places .here { background: var(--here); }
+
+  /* A row's buttons take the place of its time and count, so nothing moves. */
+  .side .tools { position: absolute; right: 6px; top: 2px; display: flex; opacity: 0; }
+  .side .tools .icon { width: 28px; height: 28px; }
+  .side .section :is(.go, .turn + .main + .icon) { opacity: 0; }
+  .side .section .go { padding-right: 34px; font-size: var(--small); color: var(--ink); }
+  .side .section .main:last-child .go { padding-right: 0; }
+  .side .section .turn + .main + .icon { position: absolute; right: 6px; width: 28px; height: 28px; }
+  .side :is(.row:hover, .row:has(:focus-visible), .held) .tools, .side .section:is(:hover, :has(:focus-visible)) :is(.go, .icon) { opacity: 1; }
+  .side :is(.row:hover, .row:has(:focus-visible), .held) :is(time, .count) { visibility: hidden; }
+
+  .pane .bar .icon:first-child { margin-right: 12px; }
+  .icon:hover { background: var(--here); color: var(--ink); }
+  .pane .post h3 .plain { display: inline; width: auto; padding: 0; margin: 0; }
+  .pane .post h3 .plain::after { content: none; }
+  .pane .post h3 .plain:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .pane .ends { margin-bottom: -8px; }
+  .pane .ends button { min-height: 32px; }
+  .pane .ends button:hover { color: var(--ink); }
+  .acts > div { top: 8px; padding-top: 10px; }
+  .nextup:hover, .choices button:hover, .headlines button:hover, .sheet button:hover { background: var(--press); }
+
+  .sheet { font-size: var(--label); }
+  .sheet button { min-height: 32px; padding: 0 14px; }
+  .sheet h2 { padding: 8px 14px; font-size: var(--small); }
+  .sheet input { width: calc(100% - 28px); min-height: 36px; margin: 0 14px 6px; }
 }
 @media (min-width: 900px) and (max-height: 760px) { #app:has(.pane:not([inert]) .choices) .toast { bottom: 84px !important; } }

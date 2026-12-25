@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test'
+import { drag, finger, menu, open, row, start } from './help.ts'
+
+/** Everything that can be pressed and doesn't take a finger anywhere in the
+ *  44 px around its middle. Links in a post are as big as their words. */
+const small = (page: Page, where: string) => page.evaluate(async where => {
+  await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})))
+  const out: string[] = []
+  for (const e of document.querySelectorAll<HTMLElement>('button, select, input, a:not(.html a)')) {
+    const target = e.closest('label') ?? e, b = target.getBoundingClientRect()
+    if (!b.width || e.closest('[inert]') || getComputedStyle(e).visibility === 'hidden') continue
+    const x = b.x + b.width / 2, y = b.y + b.height / 2
+    const hit = (x: number, y: number) => { const on = document.elementFromPoint(x, y); return !!on && target.contains(on) }
+    const list = e.closest('.scroll')?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight }
+    if (y - 22 < list.top || y + 22 > list.bottom || !hit(x, y)) continue // scrolled off, or under something
+    if (![[-21, 0], [21, 0], [0, -21], [0, 21]].every(([dx, dy]) => hit(x + dx, y + dy)))
+      out.push(`${where}: ${(e.getAttribute('aria-label') ?? e.textContent)!.slice(0, 30)} ${Math.round(b.width)} × ${Math.round(b.height)}`)
+  }
+  return out
+}, where)
+
+for (const [name, use] of [
+  ['a phone', {}],
+  ['a tablet', { viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true }],
+] as const) test.describe('on ' + name, () => {
+  test.use(use)
+
+  test('everything there is to press is big enough for a finger', async ({ page }) => {
+    await page.addInitScript(() => { navigator.share = async () => {} })
+    const tablet = name === 'a tablet', found: string[] = []
+    const look = async (where: string) => { found.push(...await small(page, where)) }
+    const closed = async () => { await page.goBack(); await expect(page.locator('.layer.leaving')).toHaveCount(0) }
+    const tab = (to: string) => page.locator(tablet ? '.places button' : '.tabbar button', { hasText: to }).tap()
+
+    await start(page)
+    await look('the list')
+    await row(page, 'Daily').getByLabel('Options for Daily').tap()
+    await menu(page).getByText('Mark read').tap()
+    await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
+    await page.getByLabel('Refresh all').tap()
+    await page.locator('.rest').first().tap()
+    await look('the list, unfolded')
+    await row(page, 'Friend').getByLabel('Options for Friend').tap()
+    await look('a menu')
+    await menu(page).getByText('Rename').tap()
+    await expect(menu(page).locator('input')).toBeFocused()
+    await look('a question')
+    await closed()
+
+    await open(page, 'Tables')
+    const post = page.locator('.feed article', { hasText: 'Tables post 2' })
+    await look('a source')
+    const p = (await post.locator('.post').boundingBox())!
+    await drag(page, [p.x + 330, p.y + 40], [p.x + 60, p.y + 44])
+    await expect(page.locator('.toast')).toContainText('Saved to Read later')
+    await page.waitForTimeout(400) // Chrome ignores taps right after a flick
+    await post.locator('.excerpt').tap()
+    await expect(post).toHaveClass(/open/)
+    await look('an open post')
+    await closed()
+
+    await tab('Catch up')
+    await look('Catch up')
+    while (await page.locator('.card.front').count()) await page.getByRole('button', { name: 'Skip' }).tap()
+    await expect(page.locator('.end li').first()).toBeVisible()
+    await look('the end of Catch up')
+
+    await tab('Read later')
+    await expect(page.locator('.pane:not(.off) article').first()).toBeVisible()
+    await look('Read later')
+    await page.locator('.pane:not(.off) article .excerpt').first().tap()
+    await expect(page.locator('.layer article')).toBeVisible()
+    await look('a saved post')
+    const b = (await page.locator('.layer article h3').boundingBox())!
+    const f = await finger(page, b.x + 120, b.y + 10)
+    await expect(page.locator('.ring')).toBeVisible()
+    await f.lift()
+    await look('the choices around a finger')
+    await closed()
+    await closed()
+
+    if (!tablet) await tab('Sources')
+    await page.getByLabel('Settings', { exact: true }).tap()
+    await look('Settings')
+    await closed()
+    await page.getByLabel('Add a source').tap()
+    await look('adding a source')
+    await closed()
+    await row(page, 'Friend').getByLabel('Options for Friend').tap()
+    await menu(page).getByText('Settings').tap()
+    await expect(page.locator('.layer .form')).toBeVisible()
+    await look("a source's settings")
+    expect(found).toEqual([])
+  })
+})
