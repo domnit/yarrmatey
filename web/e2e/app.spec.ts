@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { card, drag, finger, open, row, seen, start, swipe, toEnd, undo } from './help.ts'
 
 const tab = (page: any, name: string) => page.locator('.tabbar').getByText(name, { exact: true }).tap()
@@ -612,6 +612,80 @@ test('everything works offline, and changes are sent later', async ({ page, cont
     return Object.fromEntries((await r.json()).feeds.map((f: any) => [f.title, f.unread]))
   })
   await expect.poll(markers).toMatchObject({ Daily: 0, Friend: 0 })
+})
+
+test.describe('updating the app', () => {
+  const second = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-version', 'second')
+  const first = (page: Page) => expect(page.locator('html')).not.toHaveAttribute('data-version')
+  const button = (page: Page) => page.getByRole('button', { name: 'Update the app' })
+  const ship = (page: Page, how: string) => page.request.get('/test/ship?' + how)
+  const settings = (page: Page) => page.getByLabel('Settings', { exact: true }).tap()
+  async function installed(page: Page) {
+    await start(page)
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  }
+
+  test('takes a new version now, and keeps it offline', async ({ page }) => {
+    await installed(page)
+    await ship(page, 'name=second')
+    await settings(page)
+    await button(page).tap()
+    await second(page)
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+    await page.request.get('/test/down')
+    await page.reload()
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+    await second(page)
+  })
+
+  test('takes one that was waiting for the next launch', async ({ page }) => {
+    await installed(page)
+    await ship(page, 'name=second')
+    await page.reload()
+    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true)
+    await first(page)
+    await page.request.get('/test/down') // it's here already
+    await settings(page)
+    await button(page).tap()
+    await second(page)
+  })
+
+  test('says so when there is none', async ({ page }) => {
+    await installed(page)
+    await settings(page)
+    await button(page).tap()
+    await expect(page.locator('.toast')).toContainText('No new version')
+    await expect(button(page)).toBeVisible() // still in settings
+  })
+
+  test('follows another window that has moved on', async ({ page, context }) => {
+    await installed(page)
+    await settings(page)
+    const other = await context.newPage()
+    await other.goto('/')
+    await ship(page, 'name=second')
+    await settings(other)
+    await button(other).tap()
+    await second(other)
+    await button(page).tap()
+    await second(page)
+  })
+
+  // Being offline in a test doesn't stop the browser looking for a new version.
+  for (const [how, path, text] of [['out of reach', 'down', 'You’re offline'], ['broken', 'ship?name=second&broken=1', 'couldn’t be downloaded']]) {
+    test(`keeps the old version when the new one is ${how}`, async ({ page }) => {
+      await installed(page)
+      await page.request.get('/test/' + path)
+      await settings(page)
+      await button(page).tap()
+      await expect(page.locator('.toast')).toContainText(text)
+      await expect(button(page)).toBeVisible()
+      await page.request.get('/test/down')
+      await page.reload()
+      await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+      await first(page)
+    })
+  }
 })
 
 test('sources are one line each, with the read ones folded away', async ({ page }) => {

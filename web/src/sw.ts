@@ -1,5 +1,6 @@
 // Stores the app itself, never data. A new version waits until the app is
-// next launched, so nothing changes while you're reading.
+// next launched, or asked for in Settings, so nothing changes while you're
+// reading.
 import { openDB } from './core/db.ts'
 import { sendQueue } from './core/send.ts'
 
@@ -20,6 +21,8 @@ self.addEventListener('install', e => {
     }))
   })())
 })
+
+self.addEventListener('message', e => { if (e.data === 'now') void self.skipWaiting() })
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
