@@ -20,8 +20,9 @@ its owner).
   enters the page in one component, `web/src/ui/Html.tsx`. Everything else is
   shown as text.
 - No other site's code runs in the page. Embeds are remade as plain quotes, links
-  and pictures in `internal/clean/embed.go`. The one frame is YouTube's player,
-  which `Html.tsx` makes from a video's id once its picture is tapped.
+  and pictures in `internal/clean/embed.go`. The only frames are YouTube's and
+  Vimeo's players, which `web/src/ui/video.ts` makes from a video's id once it's
+  tapped. Of what they say, only how it's going is used.
 - Feed addresses are secrets. Store and log fixed error codes and source ids,
   never addresses, network errors or response bodies.
 - Only `internal/platform` talks to Sprites.
@@ -64,7 +65,8 @@ What the owner has asked for. Hold new work to it.
   tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **A long saved post opens where it was left**, unless that was its end.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
-  under the list in a wide window, and leads back to it.
+  under the list in a wide window, and leads back to it. A video that plays goes
+  there once it's out of sight, and back once it isn't, without starting over.
 - **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 

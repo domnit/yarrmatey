@@ -131,14 +131,22 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 }
 
 /* What's playing is under everything, which ends where it begins. */
-#app:has(.playing:not(.leaving)) { --player: calc(56px + var(--bottom)); }
+#app { --playing: 56px; }
+#app:has(.playing .film > *) { --playing: 73px; }
+#app:has(.playing:not(.leaving)) { --player: calc(var(--playing) + var(--bottom)); }
 #app:has(.playing:not(.leaving)) :is(.home, .layer:not(.over)) { bottom: var(--player); --bottom: 0px; }
-.playing { position: fixed; inset: auto 0 0; z-index: 4; display: flex; align-items: center; height: calc(56px + var(--bottom)); padding: 0 4px var(--bottom); background: var(--bg); border-top: 1px solid var(--line); touch-action: pan-y; transition: transform var(--ease); }
+.playing { position: fixed; inset: auto 0 0; z-index: 4; display: flex; align-items: center; height: calc(var(--playing) + var(--bottom)); padding: 0 4px var(--bottom); background: var(--bg); border-top: 1px solid var(--line); touch-action: pan-y; transition: transform var(--ease); }
 .playing.leaving { transform: translate3d(0, 100%, 0); }
 @starting-style { .playing { transform: translate3d(0, 100%, 0); } }
 .playing .far { position: absolute; inset: -1px 0 auto; height: 2px; background: var(--ink); transform-origin: 0; }
 .playing .what { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; padding-left: 4px; }
 .playing .what > * { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A video is beside its name, or in a wide window over it. A press on it is one on the name. */
+.film { position: relative; flex: none; width: 128px; height: 72px; margin-left: -4px; overflow: hidden; transform-origin: 0 0; background: var(--press); }
+.film:empty { display: none; }
+.film .video { position: absolute; inset: 0; width: 320px; height: 180px; scale: .4; transform-origin: 0 0; }
+.film:not(:empty) ~ .left { display: none; }
+.film:not(:empty) ~ .what::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 128px; height: 72px; }
 .playing small { color: var(--quiet); font-size: var(--small); }
 .left { flex: none; color: var(--quiet); font-size: var(--small); font-variant-numeric: tabular-nums; }
 .listen { display: flex; align-items: center; margin-left: -10px; }
@@ -254,8 +262,11 @@ section { background: var(--bg); }
 .html figure { margin-inline: 0; }
 .html figcaption { color: var(--quiet); font-size: .875em; }
 .html img { max-width: 100%; height: auto; vertical-align: middle; background: var(--press); }
-.video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--press); }
+.spot, .video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--press); }
+.spot > iframe { position: absolute; inset: 0; }
+.spot:has(> iframe) > a { visibility: hidden; }
 .html .video img { width: 100%; height: 100%; object-fit: cover; }
+.html a.video[data-video] { padding: 10px 14px; overflow: hidden; color: var(--quiet); font-size: var(--label); text-decoration: none; }
 a.video::before, a.video::after { content: ''; position: absolute; inset: 0; margin: auto; }
 a.video::before { width: 64px; height: 48px; border-radius: var(--corner); background: var(--patch); }
 a.video::after { width: 18px; height: 20px; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -446,7 +457,12 @@ fieldset { border: 0; padding: 0; }
   .side .scroll { scrollbar-width: thin; padding-bottom: 16px; }
   #app:has(.playing:not(.leaving)) :is(.home, .layer:not(.over)) { bottom: 0; }
   #app:has(.playing:not(.leaving)) .home > .side { bottom: var(--player); }
-  .playing { right: auto; width: var(--list); background: var(--side); border-right: 1px solid var(--line); }
+  #app:has(.playing .film > *) { --playing: calc(57px + var(--list) * 9 / 16); }
+  .playing { flex-wrap: wrap; align-content: flex-start; right: auto; width: var(--list); background: var(--side); border-right: 1px solid var(--line); }
+  .film { width: calc(var(--list) - 1px); height: calc(var(--list) * 9 / 16); margin-bottom: 6px; }
+  .film .video { width: 100%; height: 100%; scale: none; }
+  .film:not(:empty) ~ .left { display: block; }
+  .film:not(:empty) ~ .what::before { width: 100%; height: calc(var(--list) * 9 / 16); }
   .places { display: block; padding-bottom: 8px; border: 0; border-bottom: 1px solid var(--line); }
   .places .main { min-height: 44px; padding-left: 16px; justify-content: flex-start; gap: 12px; }
   .side :is(.at, .held) .row { background: var(--press); }

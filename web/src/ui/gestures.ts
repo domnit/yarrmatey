@@ -247,7 +247,7 @@ export function spots(all: Iterable<Element>): Map<Element, number> {
   return at
 }
 
-const glide = { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }
+export const glide = { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }
 
 /** Slides things to where they are now from where they were. */
 export function slideFrom(before: Map<Element, number>) {
