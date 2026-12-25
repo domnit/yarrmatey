@@ -2,10 +2,11 @@ import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Speech } from '../core/speech.ts'
 import type { Item } from '../core/types.ts'
-import { aloudFrom, seek, sound, useSound } from './audio.ts'
+import { aloudFrom, seek, seekAhead, sound, useSound } from './audio.ts'
 import { reduced, scrollTo } from './gestures.ts'
 
 const UNSAID = 'pre, figcaption, .mark, .fold, .alt, video' // internal/speak leaves these out
+const BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, blockquote, div'
 const FAR = 500 // characters that can be skipped to find a sentence
 
 // Where each open post that's being read aloud has what's being said.
@@ -15,14 +16,17 @@ for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => {
 
 const squeeze = (s: string) => s.replace(/\s+/g, '')
 
+type Span = [from: number, to: number] // in the characters of a post, without its spaces
+
 /** Finds sentences in a post on the page. Spaces don't count, since they can
  *  differ from what the server has. */
 class Text {
   readonly root: Element
   private all = ''
   private nodes: { node: globalThis.Text; from: number }[] = []
+  private spans: (Span | null)[] = []
   private ranges: (Range | null)[] = []
-  private at = 0
+  private at = 0 // the end of the last one
 
   /** Whether it's still what's on the page. */
   is = (root: Element) => this.root === root && !!this.nodes[0]?.node.isConnected
@@ -33,7 +37,7 @@ class Text {
       n instanceof Element ? (n.matches(UNSAID) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : NodeFilter.FILTER_ACCEPT)
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const s = squeeze(n.nodeValue!)
-      if (s) this.nodes.push({ node: n as globalThis.Text, from: this.all.length })
+      this.nodes.push({ node: n as globalThis.Text, from: this.all.length })
       this.all += s
     }
   }
@@ -46,19 +50,46 @@ class Text {
     return [node, at]
   }
 
+  range([from, to]: Span): Range {
+    const r = document.createRange(), [end, after] = this.place(to - 1)
+    r.setStart(...this.place(from))
+    r.setEnd(end, after + 1)
+    return r
+  }
+
   /** Where each sentence is, or null for one that isn't there. */
   find(s: Speech): (Range | null)[] {
     for (const { text } of s.starts.slice(this.ranges.length)) {
       const t = squeeze(text), i = t ? this.all.indexOf(t, this.at) : -1
-      if (i < 0 || i - this.at > FAR) { this.ranges.push(null); continue }
-      const r = document.createRange(), [end, after] = this.place(i + t.length - 1)
-      r.setStart(...this.place(i))
-      r.setEnd(end, after + 1)
-      this.ranges.push(r)
-      this.at = i + t.length
+      const span: Span | null = i < 0 || i - this.at > FAR ? null : [i, i + t.length]
+      this.spans.push(span)
+      this.ranges.push(span && this.range(span))
+      if (span) this.at = span[1]
     }
     return this.ranges
   }
+
+  /** About where the sentences around an element are that are still to come. */
+  coming(el: Element): Span[] {
+    const block = el.closest(BLOCK) ?? this.root, nodes = this.nodes.filter(n => block.contains(n.node)), out: Span[] = []
+    let at = nodes[0]?.from
+    const text = nodes.map(({ node }) => (node.previousSibling?.nodeName === 'BR' ? '\n' : '') + node.data).join('')
+    for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(text)) {
+      const to = at + squeeze(segment).length
+      if (to > at && at >= this.at) out.push([at, to])
+      at = to
+    }
+    return out
+  }
+
+  /** When what's at a place is said, once that has come. */
+  when(s: Speech, at: number): number | undefined {
+    this.find(s)
+    return s.starts[this.spans.findIndex(x => x && x[1] > at)]?.at
+  }
+
+  /** How much of what's still to come is before a place. */
+  part = (at: number) => (at - this.at) / (this.all.length - this.at)
 }
 
 /** Marks the sentence that's being said in an open post, keeps it in sight for
@@ -69,13 +100,14 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
   const found = useRef<Text | null>(null)
   const was = useRef(-1)
   const n = speech ? speech.sentence(sound.at) : -1
+  const ahead = speech ? sound.ahead : null
 
-  const ranges = () => {
+  const words = () => {
     const root = text.current?.firstElementChild
-    if (!root || !speech) return []
-    if (!found.current?.is(root)) found.current = new Text(root)
-    return found.current!.find(speech)
+    if (root && !found.current?.is(root)) found.current = new Text(root)
+    return root ? found.current : null
   }
+  const ranges = () => (speech && words()?.find(speech)) || []
 
   useLayoutEffect(() => {
     found.current = null
@@ -83,7 +115,7 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
     if (!speech) return
     const el = text.current!
     // Not every sentence is on the page. It's after the last one that is.
-    spots.set(el, () => ranges().slice(0, speech.sentence(sound.at) + 1).findLast(Boolean))
+    spots.set(el, () => (sound.ahead ? words()?.range(sound.ahead.span) : undefined) ?? ranges().slice(0, speech.sentence(sound.at) + 1).findLast(Boolean))
     if (wanted?.post === item.id) {
       const { glide } = wanted
       wanted = null
@@ -93,15 +125,15 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
   }, [speech])
 
   useLayoutEffect(() => {
-    if (!speech || n < 0) return
-    const all = ranges(), r = all[n], before = all.slice(0, n).findLast(Boolean), next = Math.abs(n - was.current) === 1
+    if (!speech || (n < 0 && !ahead)) return
+    const all = ranges(), r = ahead ? words()?.range(ahead.span) : all[n], before = all.slice(0, n).findLast(Boolean), next = Math.abs(n - was.current) === 1
     was.current = n
     if (!r || !('highlights' in CSS)) return
     const h = new Highlight(r)
     CSS.highlights.set('said', h)
-    if (next && before && sound.playing) keepInSight(before, r, text.current!)
+    if (next && before && !ahead && sound.playing) keepInSight(before, r, text.current!)
     return () => { if (CSS.highlights.get('said') === h) CSS.highlights.delete('said') }
-  }, [speech, n])
+  }, [speech, n, ahead])
 
   useEffect(() => {
     const el = text.current!
@@ -110,7 +142,11 @@ export function Follow({ item, text }: { item: Item; text: RefObject<HTMLElement
       if (e.defaultPrevented || (e.target as Element).closest('a, button, .fold') || !getSelection()?.isCollapsed) return
       const on = (r: Range | null) => !!r && [...r.getClientRects()].some(b => e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4)
       const i = ranges().findIndex(on)
-      if (i >= 0) seek(speech.starts[i].at, item)
+      if (i >= 0) return seek(speech.starts[i].at, item)
+      const w = words(), at = e.target as Element
+      if (!w || speech.done || at.closest(UNSAID)) return
+      const span = w.coming(at).find(s => on(w.range(s)))
+      if (span) seekAhead(span, () => w.when(speech, span[0]), w.part(span[0]))
     }
     el.dataset.said = ''
     el.addEventListener('click', tap)

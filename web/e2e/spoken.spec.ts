@@ -52,13 +52,51 @@ test('an open post can be read aloud, all of it from one request', async ({ page
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
   await expect.poll(() => at(page)).toBeGreaterThan(8.6)
 
-  // At its end the bar goes, and what's being read stays where it is.
+  // Put away, what's being read stays where it is.
   const was = (await text.boundingBox())!.y
-  await to(page, 11.7)
+  await bar(page).getByRole('button', { name: 'Stop' }).tap()
   await expect(bar(page)).toHaveCount(0)
   expect((await text.boundingBox())!.y).toBe(was)
   expect(await spoken(page)).toBe(1)
   expect(await kept(page)).toBe(0) // it isn't in Read later
+})
+
+test('at its end it stays, to go back in or to save, until it’s put away', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  const play = bar(page).getByRole('button', { name: 'Play' })
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await to(page, 11.7)
+  await expect(play).toBeVisible()
+  await expect.poll(() => at(page)).toBe(12)
+  await page.waitForTimeout(400)
+  await expect(bar(page)).toHaveCount(1)
+
+  // Back a little, it goes on from there.
+  await to(page, 9)
+  await play.tap()
+  await expect.poll(() => at(page)).toBeGreaterThan(9.1)
+  await to(page, 11.7)
+  await expect(play).toBeVisible()
+
+  // It can still be saved, from the audio that's here.
+  await later(page, 1)
+  await expect.poll(() => kept(page)).toBe(1)
+  expect(await spoken(page)).toBe(1)
+
+  // Played again, it starts over, whether or not it was put away first.
+  await play.tap()
+  await expect.poll(() => at(page)).toBeGreaterThan(0.1)
+  expect(await at(page)).toBeLessThan(4)
+  await to(page, 11.7)
+  await expect(play).toBeVisible()
+  await bar(page).getByRole('button', { name: 'Stop' }).tap()
+  await expect(bar(page)).toHaveCount(0)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => at(page)).toBeGreaterThan(0.1)
+  expect(await at(page)).toBeLessThan(4)
 })
 
 test('one player goes from start to end without a break, or a phone would stop it in the background', async ({ page }) => {
@@ -116,6 +154,58 @@ test('the sentence that’s being said is marked, and one that’s tapped is sai
   // It goes when what plays does.
   await bar(page).getByRole('button', { name: 'Stop' }).tap()
   await expect.poll(() => said(page)).toBe('')
+})
+
+test('one that’s tapped before the voice got there is said once it did', async ({ page }) => {
+  await start(page, 'spoken')
+  await page.request.get('/test/cut') // only the first piece comes, until it's asked for the rest
+  const go: (() => void)[] = []
+  await page.route('**/api/spoken/*', async r => { await new Promise<void>(ok => go.push(ok)); await r.continue() })
+  const spins = page.locator('.playing .spin'), list = page.locator('.pane:not([inert]) .scroll')
+  const tap = async (words: string) => {
+    const [, y] = await spot(page, words)
+    await list.evaluate((e, by) => e.scrollBy(0, by), y - 400)
+    await page.touchscreen.tap(...await spot(page, words))
+  }
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => go.length).toBe(1)
+  go.shift()!()
+  await expect.poll(() => said(page)).toBe('It begins.')
+  await tap('Paragraph 2.')
+  await expect.poll(() => said(page)).toBe('Paragraph 2.') // at once
+  await expect(spins).toHaveCount(1)
+  await expect.poll(() => go.length, { timeout: 10000 }).toBe(1)
+  await expect.poll(() => said(page)).toBe('Paragraph 2.')
+  go.shift()!()
+  await expect(spins).toHaveCount(0)
+  await expect.poll(() => at(page)).toBeGreaterThan(10)
+  expect(await at(page)).toBeLessThan(11.5)
+  await expect.poll(() => said(page)).toBe('Paragraph 2.')
+})
+
+test('what’s tapped and never said leaves it where it was', async ({ page }) => {
+  await start(page, 'spoken')
+  await page.request.get('/test/cut')
+  const go: (() => void)[] = []
+  await page.route('**/api/spoken/*', async r => { await new Promise<void>(ok => go.push(ok)); await r.continue() })
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => go.length).toBe(1)
+  go.shift()!()
+  await expect.poll(() => said(page)).toBe('It begins.')
+  await essay(page, 1).getByRole('button', { name: 'Pause' }).tap()
+  const was = await at(page), list = page.locator('.pane:not([inert]) .scroll')
+  const [, y] = await spot(page, 'Paragraph 3.')
+  await list.evaluate((e, by) => e.scrollBy(0, by), y - 400)
+  await page.touchscreen.tap(...await spot(page, 'Paragraph 3.'))
+  await expect.poll(() => said(page)).toBe('Paragraph 3.')
+  await expect.poll(() => go.length, { timeout: 10000 }).toBe(1)
+  go.shift()!()
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await expect.poll(async () => Math.abs(await at(page) - was)).toBeLessThan(0.1)
 })
 
 test('the page goes along with whoever is following, and with nobody else', async ({ page }) => {
@@ -239,8 +329,8 @@ test('a voice that falls behind is waited for, to the end', async ({ page }) => 
   await open(page, 'Essays')
   await unfold(page, 1)
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
-  await expect.poll(() => at(page), { timeout: 20000, intervals: [100] }).toBeGreaterThan(5)
-  await expect(bar(page)).toHaveCount(0)
+  await expect.poll(() => at(page), { timeout: 20000, intervals: [100] }).toBe(6)
+  await expect(bar(page).getByRole('button', { name: 'Play' })).toBeVisible()
 })
 
 test('its button spins while there’s nothing to hear yet', async ({ page }) => {

@@ -248,7 +248,9 @@ section { background: var(--bg); }
 
 /* A post's text */
 ::highlight(said) { background-color: var(--here); }
+[data-said] { -webkit-tap-highlight-color: transparent; } /* a tap is for one sentence, not all of it */
 [data-said] .html { cursor: pointer; }
+[data-said] a { -webkit-tap-highlight-color: initial; }
 .waiting { min-height: 100svh; } /* room to scroll to it before the text arrives */
 .post h3 svg { width: .95em; height: .95em; margin-left: 5px; vertical-align: -.1em; color: var(--quiet); }
 .body { flex: 0 0 100%; min-width: 0; padding: 6px 16px 0 0; font-size: var(--text); }

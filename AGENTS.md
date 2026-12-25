@@ -71,14 +71,15 @@ What the owner has asked for. Hold new work to it.
   podcasts are played. It shows how that's going, and spins until there's
   something to hear. The rest is only in the bar. All of it comes at once, so
   that the Sprite can sleep while it plays. The sentence that's being said is
-  marked, and tapping one goes to it. The page goes along only if the last one
-  was in sight.
+  marked, and tapping one goes to it, or marks it and waits if the voice isn't
+  there yet. The page goes along only if the last one was in sight.
 - **Read later is the list of downloads.** Audio stays on a device only while its
   post is there. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
   under the list in a wide window, has all its controls, and leads back to it, at the sentence
-  that's being said. A video that plays goes
+  that's being said. At its end it stays, to go back in or to save, until it's put
+  away; the next time, it starts over. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
 - **A newer version is a dot on Settings**, whether it's on GitHub or already
   here. What it changes is under "Update the app", in its commits' own titles, so

@@ -25,10 +25,13 @@ export class Speech {
     this.name = name
   }
 
-  get length(): number {
+  /** How much of it is here, in seconds. */
+  get here(): number {
     const last = this.pieces.at(-1)
-    return last ? last.at + last.length + this.left : 0
+    return last ? last.at + last.length : 0
   }
+
+  get length(): number { return this.here + this.left }
 
   /** The piece that's playing at a time, or -1 if it isn't here yet. */
   find(at: number): number {
@@ -53,7 +56,7 @@ export class Speech {
       for (; had.length >= 16; ) {
         const head = new DataView(had.buffer, had.byteOffset), from = 16 + head.getUint32(12), size = from + head.getUint32(0)
         if (had.length < size) break
-        const last = this.pieces.at(-1), at = last ? last.at + last.length : 0
+        const at = this.here
         const raw = had.slice(0, size)
         this.raw.push(raw)
         this.pieces.push({ sound: raw.subarray(from), at, length: head.getUint32(4) / 1000 })

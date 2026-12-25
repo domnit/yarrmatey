@@ -143,7 +143,7 @@ test.describe('something to listen to', () => {
     expect(await at(page)).toBeGreaterThanOrEqual(30)
   })
 
-  test('its bar can be pushed away, and goes by itself at the end', async ({ page }) => {
+  test('its bar can be pushed away, and stays at the end', async ({ page }) => {
     await begin(page)
     await open(page, 'Talks')
     const play = async () => {
@@ -159,7 +159,9 @@ test.describe('something to listen to', () => {
     await page.waitForTimeout(400)
     await play()
     await to(page, 59.5)
-    await expect(bar(page)).toHaveCount(0)
+    await expect(bar(page).getByRole('button', { name: 'Play' })).toBeVisible()
+    await page.waitForTimeout(400)
+    await expect(bar(page)).toHaveCount(1)
     await expect(talk(page, 2).locator('.meta')).toContainText('Audio')
   })
 

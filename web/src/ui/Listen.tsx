@@ -38,7 +38,7 @@ export function ListenButton({ item, tab }: { item: Item; tab?: number }) {
 export function Left({ item }: { item: Item }) {
   useSound()
   const [at, length] = heardOf(item)
-  return <span class="heard">{at && length ? `${playtime(length - at)} left` : 'Audio'}</span>
+  return <span class="heard">{at && length > at ? `${playtime(length - at)} left` : 'Audio'}</span>
 }
 
 /** Says of a post in Read later that it can be listened to anywhere. */

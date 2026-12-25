@@ -18,7 +18,14 @@ const AHEAD = 60 // seconds before a piece starts that the player gets it
 const SPEEDS = [1, 1.25, 1.5, 2]
 const heard = remembered<[at: number, length: number]>('heard')
 
-export const sound = { item: null as Item | Saved | null, playing: false, at: 0, length: 0 }
+/** A place in a post that the voice hasn't got to yet. */
+interface Ahead {
+  span: [from: number, to: number] // about where the sentence is, as Follow.tsx counts
+  find: () => number | undefined // when it's said, once that's known
+  back: number // where it was before
+}
+
+export const sound = { item: null as Item | Saved | null, playing: false, at: 0, length: 0, ahead: null as Ahead | null }
 
 const listeners = new Set<() => void>()
 export const changed = () => { for (const f of [...listeners]) f() }
@@ -64,7 +71,8 @@ export const coming = () => sound.playing && ((!!said && said.find(sound.at) < 0
 function keep() {
   if (!sound.item || !sound.length) return
   kept = sound.at
-  heard.set(sound.item.id, [sound.at, sound.length])
+  if (el!.ended) heard.delete(sound.item.id) // the next time, it starts over
+  else heard.set(sound.item.id, [sound.at, sound.length])
 }
 
 function player(): HTMLAudioElement {
@@ -92,9 +100,8 @@ function player(): HTMLAudioElement {
   on('pause', () => { if (!a.ended) { sound.playing = false; keep() } })
   on('ended', () => {
     if (said && !said.done) return fail() // the rest can't come
-    const { id } = sound.item!
-    clear()
-    heard.delete(id)
+    Object.assign(sound, { playing: false, at: sound.length || a.currentTime })
+    keep()
   })
   on('error', fail)
   addEventListener('pagehide', keep)
@@ -177,6 +184,7 @@ export function toggle(i: Item | Saved | null = sound.item) {
       open()
       s.more = () => {
         sound.length = s.length
+        arrive(s)
         feed()
         tell()
         changed()
@@ -193,6 +201,7 @@ export function toggle(i: Item | Saved | null = sound.item) {
     }
   }
   if (!sound.playing) {
+    if (a.ended) seek(0)
     close() // only one thing plays
     sound.playing = true // at once, whatever the network does
     void a.play().catch(() => {}) // what's wrong is said by 'error'
@@ -217,16 +226,39 @@ export function skip(way: -1 | 1) {
 export function seek(to: number, i: Item | null = sound.item) {
   if (!i) return
   if (sound.item?.id === i.id) {
-    sound.at = Math.max(0, Math.min(to, sound.length || to))
-    if (el!.readyState) el!.currentTime = sound.at
+    sound.ahead = null
+    move(to)
     feed()
   } else heard.set(i.id, [to, heard.get(i.id)?.[1] ?? 0])
   changed()
 }
 
+function move(to: number) {
+  sound.at = Math.max(0, Math.min(to, sound.length || to))
+  if (el!.readyState) el!.currentTime = sound.at
+}
+
+/** Goes to a place that the voice hasn't got to yet, once it has. `part` is
+ *  about how much of what's still to come is before it. */
+export function seekAhead(span: Ahead['span'], find: Ahead['find'], part: number) {
+  if (!said) return
+  sound.ahead = { span, find, back: sound.ahead?.back ?? sound.at }
+  move(said.here + SLACK + said.left * part)
+  changed()
+}
+
+/** Goes there if it can now. Until then, it's never at what is here already. */
+function arrive(s: Speech) {
+  if (!sound.ahead) return
+  const to = sound.ahead.find() ?? (s.done ? sound.ahead.back : undefined)
+  if (to === undefined) return move(Math.max(sound.at, s.here + SLACK))
+  sound.ahead = null
+  move(to)
+}
+
 function clear() {
   clearTimeout(hitch)
-  Object.assign(sound, { item: null, playing: false, at: 0, length: 0 })
+  Object.assign(sound, { item: null, playing: false, at: 0, length: 0, ahead: null })
   el!.pause()
   el!.removeAttribute('src')
   el!.load()
