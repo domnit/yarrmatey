@@ -73,13 +73,14 @@ In a wide window, and with keys:
 All of it comes from the logo, `web/icon.svg`, and is named at the top of
 `web/src/style.css`. `web/src/style.test.ts` checks it, contrast included.
 
-- **Orange is what's new, and what you're about to do**: unread counts, the New
-  line, a swipe that will take, the one button to press next. The focus has it
-  too. Where you are is ink.
+- **Orange is what's new**: unread counts, the New line. The focus and Undo have
+  it too. Where you are is ink.
+- **What you're about to do is filled with ink**: a swipe that will take, either
+  way, and the one button to press next. In the dark that is near-white with dark
+  words, `--bar` and `--on-bar`.
 - **Links are blue**, `--link`, and never orange.
-- **On an orange button, words are white**, like the face on the logo. On other
-  orange they are ink, like its patch. Orange words on white are `--rust`. Greys
-  are the ink, thinned.
+- **Only the logo is filled with orange.** Orange words on white are `--rust`.
+  Greys are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
 - **Lines are cut square**, in icons too.
