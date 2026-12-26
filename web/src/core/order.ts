@@ -28,7 +28,6 @@ export function groupFeeds(feeds: Feed[], sections: Section[], byName = false): 
   for (const g of all) {
     g.feeds.sort((a, b) => byRow(a, b, byName))
     g.shown = g.feeds.filter(inSight).length
-    if (g.feeds.length - g.shown === 1) g.shown++ // a row takes no more room than "More"
   }
   return all
 }

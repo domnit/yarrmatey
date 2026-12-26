@@ -52,6 +52,14 @@ export async function goBack(page: Page) {
   await expect(page.locator('.layer')).toHaveCount(open - 1)
 }
 
+/** Shows the sources with nothing new as well. */
+export async function unfold(page: Page) {
+  await expect(page.locator('li[data-feed]').first()).toBeVisible()
+  await page.locator('#sources .rest[aria-expanded=false]').evaluateAll((all: HTMLElement[]) => all.forEach(e => e.click()))
+  await expect(page.locator('#sources .rest[aria-expanded=false]')).toHaveCount(0)
+  await page.waitForTimeout(260)
+}
+
 export const undo = (page: Page) => page.locator('.toast button')
 
 /** The current card, not the ones behind it or flying away. */

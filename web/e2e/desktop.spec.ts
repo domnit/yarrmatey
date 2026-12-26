@@ -54,6 +54,22 @@ test.describe('side by side', () => {
     await expect(page.locator('li.at .name')).toHaveText([await front(page)])
   })
 
+  test('at the end of Catch up, what it read is folded away in the list', async ({ page }) => {
+    await start(page)
+    const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('li[data-feed]')
+    const before = await other.count()
+    for (let n = 1; n <= 4; n++) {
+      await expect(page.locator('.deckbar span')).toHaveText(`${n} of 4`)
+      expect(await other.count()).toBe(before) // the list stays as it is meanwhile
+      await page.getByRole('button', { name: 'Mark read' }).click()
+    }
+    await expect(page.locator('.end')).toContainText('You’re caught up')
+    await expect(other).toHaveCount(0)
+    await page.locator('.deckbar button').click()
+    await expect(other).toHaveCount(1)
+    await expect(other.locator('.count')).toHaveCount(1)
+  })
+
   test('opened from a card, a source goes back to it', async ({ page }) => {
     await start(page)
     const first = await front(page)

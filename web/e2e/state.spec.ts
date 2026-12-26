@@ -1,7 +1,7 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, goBack, goTo, open, place, row, start, swipe, toEnd, finish, undo } from './help.ts'
+import { card, finish, goBack, goTo, open, place, row, start, swipe, toEnd, undo, unfold } from './help.ts'
 
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
 const counter = (page: Page) => page.locator('.deckbar:visible span')
@@ -58,6 +58,7 @@ test('Undo brings a source back even after the list has folded it away', async (
 
 test('new posts elsewhere never swap the card you are looking at', async ({ page }) => {
   await start(page)
+  await unfold(page)
   await goTo(page, 'Catch up')
   await expect(counter(page)).toHaveText('1 of 4')
   const first = await title(page).textContent()

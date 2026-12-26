@@ -1,6 +1,6 @@
 // Everything has a key.
 import { expect, test, type Page } from '@playwright/test'
-import { click, cur, desk, focus, front, post, row, start, title } from './help.ts'
+import { click, cur, desk, focus, front, post, row, start, title, unfold } from './help.ts'
 
 test.use(desk)
 
@@ -325,6 +325,7 @@ test.describe('keys in the source list', () => {
 
   test('Esc goes to the row of what is open, and arrows go through every row', async ({ page }) => {
     await start(page)
+    await unfold(page)
     await read(page, 'Friend', 'Friend post 4')
     await press(page, 'Escape')
     await at(page).toBe('row Friend')
