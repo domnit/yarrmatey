@@ -206,6 +206,7 @@ test.describe('reading', () => {
     await expect(page.locator('.nextup')).toHaveText(/Hostile\s*2/)
     await page.locator('.nextup').click()
     await expect(title(page)).toHaveText('Hostile')
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0) // going on from the end reads what shows there
     await expect(page.locator('.layer')).toHaveCount(1)
   })
 

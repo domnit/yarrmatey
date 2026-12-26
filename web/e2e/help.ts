@@ -113,6 +113,15 @@ export const toEnd = (page: Page) => page.locator('.scroll.feed').evaluate(async
   }
 })
 
+/** Reads a feed to its end and pulls on past it, which closes it. */
+export async function finish(page: Page) {
+  const open = await page.locator('.layer:not(.leaving)').count()
+  await toEnd(page)
+  await page.waitForTimeout(300)
+  await drag(page, [200, 600], [200, 380])
+  await expect(page.locator('.layer')).toHaveCount(open - 1)
+}
+
 /** A minute of silence. */
 export function wav() {
   const n = 60 * 8000, b = Buffer.alloc(44 + n, 128)

@@ -43,8 +43,13 @@ What the owner has asked for. Hold new work to it.
 - **Read in place.** Long posts start shorter than the display and open where
   they are in their source. The title goes to the original. Only a saved post
   opens as its own screen: back keeps it, lifting it away at its end removes it.
-- **Read means scrolled past.** Opening a source reads nothing, read posts turn
-  grey, and any one can be put back. Catch up can mark a whole source read.
+- **Read means scrolled past.** Opening a source reads nothing, however long it's
+  open. A post turns grey once none of it shows, never while it's being read,
+  opened in place or not. Opening the original reads it. There's
+  room under the last one for it to reach the top, so those before it can be read
+  and it can stay unread. Going on past the end closes the source and reads what
+  shows; going back doesn't. Any one can be put back. Catch up can mark a whole
+  source read.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
 - **How long a post takes** is under its title, on one line with when it was
   posted and who wrote it: 3h ago, 1 min read, author.

@@ -21,6 +21,7 @@ test('a footnote opens under its own line, which stays where it is', async ({ pa
   })
   expect(pitch.length).toBeGreaterThan(1)
   expect(Math.max(...pitch) - Math.min(...pitch)).toBeLessThanOrEqual(1) // a number doesn't push lines apart
+  await one.scrollIntoViewIfNeeded()
   const was = await line(), tall = (await p.boundingBox())!.height
   await one.tap()
   await expect(one).toHaveAttribute('aria-expanded', 'true')
