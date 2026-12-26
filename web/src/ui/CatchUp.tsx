@@ -13,8 +13,9 @@ import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, Smile, takeBack
 import { setCard } from './nav.ts'
 import { ours } from './Post.tsx'
 import { byFinger, useHold } from './Ring.tsx'
-import { act, byTime, engine, state, useStore } from './store.ts'
+import { act, adopt, byTime, engine, state, useStore } from './store.ts'
 import { TrialCard, unanswer, type Asked } from './Trial.tsx'
+import { wide } from './wide.ts'
 
 const TRIALS = 0 // stands in a deck for the card with the trials that are over
 
@@ -114,7 +115,10 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   const over = deck.at >= deck.ids.length
 
   // A fresh deck on coming back to a finished one, or while none is under way.
-  useEffect(() => { if (shown && over) setDeck(() => deal(section)) }, [shown])
+  useEffect(() => { if (shown && over) { if (deck.choices.length) adopt(); setDeck(() => deal(section)) } }, [shown])
+  // What's read is folded away in the list: beside it at the end, and under it
+  // as it goes, once this covers it.
+  useEffect(() => { if (wide.matches ? over && deck.choices.length : true) setTimeout(adopt, SETTLE) }, [over, deck.choices.length])
   useEffect(() => { if (shown && !deck.choices.length && !reading.current) setDeck(d => dealAgain(d, section)) }, [shown, s.layout])
 
   const feed = s.feeds.get(deck.ids[deck.at])
@@ -223,7 +227,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
               <>
                 <h2>Skipped</h2>
                 <ul>{skipped.map(f => (
-                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id)}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span>{f.unread > 0 && <span class="count">{f.unread}</span>}</button></li>
+                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id, 'list', () => { if (!wide.matches) adopt() })}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span>{f.unread > 0 && <span class="count">{f.unread}</span>}</button></li>
                 ))}</ul>
               </>
             )}

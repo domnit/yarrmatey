@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { goBack, open, start, title } from './help.ts'
+import { goBack, open, start, title, unfold } from './help.ts'
 
 test('stats open from Settings, lead to sources, and are there offline', async ({ page, context }) => {
   await start(page)
+  await unfold(page)
   for (const name of ['Weekly', 'Friend', 'Friend']) { await open(page, name); await page.waitForTimeout(260); await goBack(page) }
   await page.waitForTimeout(1700) // it's sent a moment later
   const stats = async () => {

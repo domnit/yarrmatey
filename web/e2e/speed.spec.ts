@@ -6,7 +6,7 @@ import { desk, goBack, open, start } from './help.ts'
 test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
   test.setTimeout(90000)
   await start(page, 'large')
-  await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(300)
+  await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(298) // two have nothing new, so they're folded away
   await page.waitForTimeout(1500)
 
   const shift = await page.evaluate(async () => {
@@ -69,7 +69,7 @@ test.describe('in a wide window', () => {
   test('keys stay quick with 300 sources and 10,000 posts', async ({ page }) => {
     test.setTimeout(90000)
     await start(page, 'large')
-    await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(300)
+    await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(298) // two have nothing new, so they're folded away
     await page.waitForTimeout(1500)
     /** From the key to the picture after it, the slowest of a few but the worst. */
     const time = async (key: string, shiftKey = false) => {
