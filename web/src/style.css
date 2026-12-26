@@ -227,8 +227,10 @@ article:not(.unread) h3 { color: var(--quiet); }
 .excerpt { color: var(--quiet); font-size: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .thumb { flex: none; width: 72px; height: 72px; background: var(--press); border-radius: var(--corner); overflow: hidden; }
 .thumb img { width: 72px; height: 72px; object-fit: cover; display: block; }
-/* A screen's height from the last post's top on, measured against .scroll. */
-.room::after { content: ''; position: absolute; width: 1px; height: calc(100% - 8px); visibility: hidden; }
+/* Room to scroll on once the last post is at the top, and until half the screen
+   is empty if it's a long one. Measured against .scroll. */
+.room::after { content: ''; position: absolute; width: 1px; height: calc(100% + 112px); visibility: hidden; }
+.room.half::after { height: 50%; }
 .newline { display: flex; align-items: center; gap: 10px; padding: 6px 16px; color: var(--accent); font-size: var(--small); font-weight: 700; }
 .newline::before { content: ''; flex: 1; border-top: 2px solid var(--orange); }
 .pull { display: block; width: 100%; padding: 14px; text-align: center; color: var(--quiet); font-size: var(--label); }

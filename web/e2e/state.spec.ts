@@ -1,7 +1,7 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, goBack, goTo, open, place, row, start, swipe, toEnd, finish, undo } from './help.ts'
+import { card, goBack, goTo, open, place, row, start, swipe, toEnd, undo } from './help.ts'
 
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
 const counter = (page: Page) => page.locator('.deckbar:visible span')
@@ -93,7 +93,8 @@ test('a sync while reading from the first card changes nothing about the deck', 
   await read()
   await toEnd(page)
   await away(page)
-  await finish(page)
+  await goBack(page)
+  await expect(page.locator('.layer')).toHaveCount(1)
   await expect(counter(page)).toHaveText('2 of 4')
   expect(await title(page).textContent()).toBe(second)
   await again(page).tap()

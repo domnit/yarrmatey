@@ -35,7 +35,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const [fresh, setFresh] = useState(0)
   const from = useRef(feed?.marker ?? 0).current // everything after this is new
   const asked = useRef(feed && asking(feed) ? feed.trial : undefined).current // it stays once answered, for Undo
-  const room = useRef(!!at || !!feed?.unread) // the last post can reach the top, so that it can be all that's left unread
+  const room = useRef(!!at || !!feed?.unread) // there's room to scroll on past the last post
   const limit = useRef(feed?.latestId ?? 0) // items past this wait behind the "new" button
   const busy = useRef({ older: false, newer: false })
   const hold = useRef<{ height: number; top: number } | null>(null)
@@ -48,7 +48,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     asked: new Set<number>(), // put back by hand, so scrolling leaves them alone
     unsent: [] as number[],
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
-    over: false, // it was left by its end
+    over: false, // it was left for the next source, from its end
   }).current
 
   const send = () => {
@@ -65,20 +65,21 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     reach.timer = setTimeout(() => { reach.timer = undefined; send() }, 250)
   }
 
-  /** Reads what has been scrolled past: nothing of it still shows. `over` is
-   *  leaving by the end, which reads what's on the screen there too. */
+  /** Reads what has been scrolled past: nothing of it still shows. Scrolling on
+   *  through the room at the end, or to the next source from there (`over`),
+   *  reads the last one too, though some of it may show. */
   const look = (over = false) => {
     const el = box.current
     if (!el || !opened.current) return
     if (reach.still !== -1 && Math.abs(el.scrollTop - reach.still) > 1) reach.still = -1
-    const { top, bottom } = el.getBoundingClientRect()
+    const { top, bottom } = el.getBoundingClientRect(), end = over || (reach.still === -1 && ended())
     const past: number[] = []
     for (const a of el.querySelectorAll<HTMLElement>('article')) {
       const n = Number(a.dataset.item), b = a.getBoundingClientRect()
       if (b.top >= bottom) break
       if (b.bottom > top + UNDER) {
         reach.first = Math.min(reach.first, n)
-        if (over) past.push(n)
+        if (end) past.push(n)
       } else if (n >= reach.first && reach.still === -1) past.push(n)
     }
     read(past)
@@ -164,7 +165,6 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     if (add.length) setItems(now => [...now!, ...add.filter(i => i.id > (now!.at(-1)?.id ?? 0))])
   }
   const showFresh = async () => {
-    if (ended()) look(true) // from the end, it's going on
     const ids = await engine.idsAfter(id, limit.current)
     if (!ids.length || !items) return
     jump.current = ids[0]
@@ -193,10 +193,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     })
   }
 
-  useLift(box, d => lift(box.current!, d), () => {
-    reach.over = true
-    backUp(box.current!)
-  }, ended)
+  useLift(box, d => lift(box.current!, d), () => backUp(box.current!), ended)
   const find = (el: HTMLElement) => items?.find(i => i.id === Number(el.dataset.item))
   useSwipe(screen, (side, start) => {
     if (side === 'right') return null // the whole screen's
@@ -275,6 +272,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
               desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
+        {room.current && !!items?.length && !newer && <div class="room half" />}
         {asked && items && !newer && <Ask feed={feed} was={asked} inside />}
         {next && <button type="button" class="nextup" onClick={() => { reach.over = true; nextFeed(1) }}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
       </div>

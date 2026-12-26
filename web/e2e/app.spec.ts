@@ -54,7 +54,7 @@ test.describe('reading', () => {
     await feedBox(page).evaluate((e: Element) => { const a = e.querySelector<HTMLElement>('.newline + article')!; e.scrollTop = a.offsetTop + a.offsetHeight - 30 })
     await page.waitForTimeout(300)
     await expect(unread).toHaveCount(3)
-    await toEnd(page) // where the last one is at the top, and still there to read
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].at(-1)!.offsetTop - 8 }) // the last one is at the top, still there to read
     await expect(unread).toHaveCount(1)
     await expect(posts.last()).toHaveClass(/unread/)
     const gap = await feedBox(page).evaluate((e: Element) => [...e.querySelectorAll('article')].at(-1)!.getBoundingClientRect().top - e.getBoundingClientRect().top)
@@ -62,11 +62,30 @@ test.describe('reading', () => {
     await page.waitForTimeout(1300)
     await goBack(page) // which leaves it for later
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
-    await open(page, 'Friend') // now it's the only one, so it opens at the end
+    await open(page, 'Friend')
     await expect(unread).toHaveCount(1)
-    expect(await feedBox(page).evaluate((e: Element) => e.scrollHeight - e.clientHeight - e.scrollTop)).toBeLessThan(2)
-    await finish(page)
+    await toEnd(page) // some empty space reads it, before it's all gone
+    await expect(unread).toHaveCount(0)
+    await expect(page.locator('.feed article').last()).toBeInViewport()
+    await goBack(page) // so there's no need to pull
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+  })
+
+  test('a long last post is read once half the screen is empty under it', async ({ page }) => {
+    await start(page)
+    await open(page, 'Tables')
+    const last = page.locator('.feed article').last()
+    await last.locator('.excerpt').tap()
+    await expect(last.locator('.html')).toContainText('More words.')
+    await page.waitForTimeout(300)
+    // Its last line has just come up.
+    await feedBox(page).evaluate((e: Element) => { const a = [...e.querySelectorAll<HTMLElement>('article')].at(-1)!; e.scrollTop = a.offsetTop + a.offsetHeight - e.clientHeight + 20 })
+    await page.waitForTimeout(300)
+    await expect(last).toHaveClass(/unread/)
+    await toEnd(page)
+    await expect(last).not.toHaveClass(/unread/)
+    const left = await feedBox(page).evaluate((e: Element) => ([...e.querySelectorAll('article')].at(-1)!.getBoundingClientRect().bottom - e.getBoundingClientRect().top) / e.clientHeight)
+    expect(left).toBeLessThan(0.55)
   })
 
   test('a feed with nothing new opens on its last posts, with no room under them', async ({ page }) => {
@@ -118,9 +137,6 @@ test.describe('reading', () => {
     await page.locator('.sheet').getByText('Mark read').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)
     await toEnd(page)
-    await expect(page.locator('.feed article.unread')).toHaveCount(1) // the last one
-    await page.locator('.feed article').last().getByLabel(/Options/).tap()
-    await page.locator('.sheet').getByText('Mark read').tap()
     await expect(page.locator('.feed article.unread')).toHaveCount(0)
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
     await post.getByLabel(/Options/).tap()

@@ -541,5 +541,5 @@ test('nothing on the screen explains how to use it', async ({ page }) => {
   await expect(page.locator('.feed article').first()).toBeVisible()
   await expect(page.locator('body')).not.toContainText(said)
   // The last post is the last thing there.
-  expect(await page.locator('.feed > :last-child').evaluate((e: Element) => e.tagName)).toBe('ARTICLE')
+  expect(await page.locator('.feed > :not(.room)').last().evaluate((e: Element) => e.tagName)).toBe('ARTICLE')
 })
