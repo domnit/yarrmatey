@@ -63,7 +63,9 @@ What the owner has asked for. Hold new work to it.
   posts, under the source's last one and on Catch up's last card, which has them
   all. There, right puts it off until tomorrow, left skips it as on any card, and
   no swipe answers. The row says "Keep?" until then, among the unread ones.
-- **Dense lists.** One line a source, unread ones showing, the rest folded.
+- **Dense lists.** One line a source, unread ones showing, the rest folded, even
+  if it's only one. What Catch up reads is folded by the time the list is back,
+  or at its end if the list is beside it.
 - **Leave the browser what it does well**, such as its menu on a held picture.
 - **Everything starts from the list.** On a phone, Catch up and Read later are
   side by side under it, for a thumb, and open over it as a source does. A swipe

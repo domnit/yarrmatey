@@ -1,7 +1,7 @@
 // How things move: they follow the finger, say what letting go will do, and
 // finish the movement the finger began.
 import { expect, test } from '@playwright/test'
-import { card, drag, finger, goBack, goTo, open, place, row, seen, start, swipe, track } from './help.ts'
+import { card, drag, finger, goBack, goTo, open, place, row, seen, start, swipe, track, unfold } from './help.ts'
 
 const counter = (page: any) => page.locator('.layer .deckbar span').first()
 
@@ -219,6 +219,7 @@ test.describe('screens', () => {
     await expect(layers(page)).toHaveCount(1)
     await away(26) // by its title bar
     await page.goto('/')
+    await unfold(page)
     await open(page, 'Friend')
     await opened(page)
     await goBack(page) // the history still matches the screens
@@ -390,6 +391,7 @@ test.describe('rows', () => {
 
   test('a swipe with nothing to do gives a little, says so and does nothing', async ({ page }) => {
     await start(page)
+    await unfold(page)
     const w = row(page, 'Weekly'), y = (await place(w)).y
     const g = await finger(page, 100, y)
     await g.to(360, y)
@@ -461,6 +463,7 @@ test.describe('rows', () => {
 test.describe('pulling', () => {
   test('the list comes down with the finger and says when letting go refreshes', async ({ page }) => {
     await start(page)
+    await unfold(page)
     const list = page.locator('#sources'), sign = page.locator('.pullsign')
     const top = (await place(list)).y
     const f = await finger(page, 200, 300)

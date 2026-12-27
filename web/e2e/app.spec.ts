@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { desk, card, drag, finger, finish, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo } from './help.ts'
+import { card, desk, drag, finger, finish, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
 
 /** Notes what the app asks the browser to open, instead of opening it. */
 const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
@@ -266,6 +266,7 @@ test.describe('reading', () => {
   test('a saved post opens; swiping right goes back, and pulling up past its end removes it', async ({ page }) => {
     await opens(page)
     await start(page)
+    await unfold(page)
     await open(page, 'Weekly')
     for (const n of [4, 5]) await swipe(page, page.locator('article', { hasText: `Weekly post ${n}` }), 'left')
     await goBack(page)
@@ -333,6 +334,7 @@ test.describe('reading', () => {
 
   test('removing a saved post from its own menu closes it', async ({ page }) => {
     await start(page)
+    await unfold(page)
     await open(page, 'Weekly')
     await swipe(page, page.locator('article', { hasText: 'Weekly post 5' }), 'left')
     await goBack(page)
@@ -347,6 +349,7 @@ test.describe('reading', () => {
 
   test('a link in a post is blue and underlined', async ({ page }) => {
     await start(page)
+    await unfold(page)
     await open(page, 'Pictures')
     const link = page.locator('.html a', { hasText: 'this' }).last()
     await expect(link).toHaveCSS('text-decoration-line', 'underline')
@@ -356,6 +359,7 @@ test.describe('reading', () => {
   test('holding an image or a link is left to the browser', async ({ page }) => {
     await page.route('https://example.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="2000"/>' }))
     await start(page)
+    await unfold(page)
     await open(page, 'Pictures')
     const post = page.locator('.feed article').first()
     await expect(post.locator('.html img')).toHaveAttribute('alt', 'A cat asleep on a keyboard')
@@ -418,6 +422,7 @@ test.describe('reading', () => {
       return left
     }, how)
     await start(page)
+    await unfold(page)
     await open(page, 'Pictures')
     expect(await left()).toBe(true)
     expect(await shared()).toEqual([])
@@ -449,6 +454,7 @@ test.describe('the message at the bottom', () => {
 
   test('never covers the last post, which can be swiped right after the one before', async ({ page }) => {
     await start(page)
+    await unfold(page)
     await open(page, 'Weekly')
     const post = (n: number) => page.locator('.feed article', { hasText: `Weekly post ${n}` })
     await expect(post(5)).toBeVisible()
@@ -464,6 +470,7 @@ test.describe('the message at the bottom', () => {
   test('nor the last source, saved post or headline', async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 420 })
     await start(page)
+    await unfold(page)
     await swipe(page, row(page, 'Daily'), 'right')
     await clear(page, '#sources', 'li')
     await open(page, 'Weekly')
@@ -484,6 +491,7 @@ test.describe('the message at the bottom', () => {
 
   test('leaves the button for new posts alone', async ({ page }) => {
     await start(page)
+    await unfold(page)
     await open(page, 'Weekly')
     const id = await page.locator('li[data-feed]', { hasText: 'Weekly' }).getAttribute('data-feed')
     await page.request.get(`/test/post?feed=${id}&title=Late+news`)
@@ -577,6 +585,29 @@ test.describe('catch up', () => {
     await expect(page.locator('.end li')).toHaveCount(2)
   })
 
+  test('what it read is folded away in the list, even before its end', async ({ page }) => {
+    await start(page)
+    await goTo(page, 'Catch up')
+    const first = (await card(page).locator('h2').textContent())!
+    for (let n = 2; n <= 4; n++) {
+      await page.getByRole('button', { name: 'Mark read' }).tap()
+      await expect(page.locator('.layer .deckbar span')).toHaveText(`${n} of 4`)
+    }
+    const last = (await card(page).locator('h2').textContent())!
+    await goBack(page) // before its end
+    await expect(row(page, last).locator('.count')).toHaveCount(1)
+    await expect(row(page, first)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'More in Other' })).toBeVisible()
+    await goTo(page, 'Catch up')
+    await page.getByRole('button', { name: 'Skip' }).tap()
+    await page.locator('.end li button', { hasText: last }).tap() // skipped, then read from there after all
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await finish(page)
+    await goBack(page)
+    await expect(row(page, last)).toHaveCount(0)
+    await expect(page.locator('#sources li[data-feed]')).toHaveCount(0)
+  })
+
   test('it stays where it was left while the list is looked at', async ({ page }) => {
     await start(page)
     await goTo(page, 'Catch up')
@@ -596,6 +627,7 @@ test.describe('catch up', () => {
 
   test('goes by time, though the list goes by name', async ({ page }) => {
     await start(page)
+    await unfold(page)
     const listed = () => page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('.name').allTextContents()
     const id = await row(page, 'Tables').getAttribute('data-feed')
     await page.request.get(`/test/post?feed=${id}&title=Late`)
@@ -791,6 +823,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
   await open(page, 'Friend')
   await expect(page.locator('article', { hasText: 'Friend post 6' }).locator('.html')).toContainText('A second paragraph.')
   await finish(page)
+  await unfold(page)
   await swipe(page, row(page, 'Weekly'), 'right')
   await swipe(page, row(page, 'Daily'), 'right')
   await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
@@ -999,7 +1032,7 @@ test('sources are one line each, with the read ones folded away', async ({ page 
   const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) })
   await swipe(page, row(page, 'Hostile'), 'right')
   await swipe(page, row(page, 'Tables'), 'right')
-  await expect(other.locator('li[data-feed]')).toHaveCount(3) // nothing goes while you're looking
+  await expect(other.locator('li[data-feed]')).toHaveCount(2) // nothing goes while you're looking
   await page.waitForTimeout(500)
   await page.reload()
   const more = other.getByRole('button', { name: 'More in Other' })
@@ -1017,6 +1050,7 @@ test('sources are one line each, with the read ones folded away', async ({ page 
 
 test('sources go by name or by time, unread ones first, and it stays that way', async ({ page }) => {
   await start(page)
+  await unfold(page)
   const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) })
   const names = () => other.locator('.name').allTextContents()
   const to = (order: string) => page.getByRole('button', { name: 'Sort by ' + order })
