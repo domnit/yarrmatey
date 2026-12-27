@@ -43,49 +43,90 @@ test.describe('reading', () => {
     await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
   })
 
-  test('short posts that all show stay unread, and each is read as it leaves the top', async ({ page }) => {
+  /** Scrolls a feed until there's this much left. */
+  const left = (page: Page, px: number) => feedBox(page).evaluate((e: Element, px: number) => { e.scrollTop = e.scrollHeight - e.clientHeight - px }, px)
+
+  test('short posts that all show stay unread, and are read in order through the space and the pull', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
     const unread = page.locator('.feed article.unread'), posts = page.locator('.newline ~ article')
     await expect(unread).toHaveCount(3)
     await page.waitForTimeout(1300)
     await expect(unread).toHaveCount(3) // however long they're looked at
-    // Almost gone isn't gone: its last line still shows.
-    await feedBox(page).evaluate((e: Element) => { const a = e.querySelector<HTMLElement>('.newline + article')!; e.scrollTop = a.offsetTop + a.offsetHeight - 30 })
+    await left(page, 140) // of 256, and then a pull of 120
     await page.waitForTimeout(300)
     await expect(unread).toHaveCount(3)
-    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].at(-1)!.offsetTop - 8 }) // the last one is at the top, still there to read
+    await left(page, 120)
+    await expect(unread).toHaveCount(2)
+    await expect(posts.first()).not.toHaveClass(/unread/)
+    await left(page, 0)
     await expect(unread).toHaveCount(1)
     await expect(posts.last()).toHaveClass(/unread/)
-    const gap = await feedBox(page).evaluate((e: Element) => [...e.querySelectorAll('article')].at(-1)!.getBoundingClientRect().top - e.getBoundingClientRect().top)
-    expect(Math.abs(gap - 8)).toBeLessThan(2)
-    await page.waitForTimeout(1300)
+    await expect(posts.last()).toBeInViewport()
+    await page.waitForTimeout(300)
     await goBack(page) // which leaves it for later
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
+
     await open(page, 'Friend')
     await expect(unread).toHaveCount(1)
-    await toEnd(page) // some empty space reads it, before it's all gone
+    await page.waitForTimeout(300)
+    await left(page, 0)
+    await page.waitForTimeout(300)
+    await expect(unread).toHaveCount(1)
+    const f = await finger(page, 200, 600)
+    await f.to(200, 500)
+    await expect(unread).toHaveCount(1)
+    await f.to(200, 460) // letting go would close it
     await expect(unread).toHaveCount(0)
-    await expect(page.locator('.feed article').last()).toBeInViewport()
-    await goBack(page) // so there's no need to pull
+    await f.to(200, 520) // or not
+    await expect(unread).toHaveCount(1)
+    await f.lift()
+    await page.waitForTimeout(300)
+    await expect(unread).toHaveCount(1)
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
+    const g = await finger(page, 200, 600)
+    await g.to(200, 450)
+    await g.lift()
+    await expect(page.locator('.layer')).toHaveCount(0)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
 
-  test('a long last post is read once half the screen is empty under it', async ({ page }) => {
+  test('one touch scrolls to the end, pulls, comes back and pulls again', async ({ page }) => {
+    await start(page)
+    await open(page, 'Friend')
+    await page.waitForTimeout(400)
+    await left(page, 200)
+    const up = () => page.locator('.layer').evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
+    const f = await finger(page, 200, 750)
+    await f.to(200, 600)
+    expect(await up()).toBe(0)
+    await f.to(200, 450)
+    const far = await up()
+    expect(far).toBeLessThan(-30)
+    await f.to(200, 490)
+    const back = await up()
+    expect(back).toBeGreaterThan(far + 15) // no jump, and the feed stays where it is
+    expect(back).toBeLessThan(-5)
+    expect(await feedBox(page).evaluate((e: Element) => e.scrollHeight - e.clientHeight - e.scrollTop)).toBeLessThan(12)
+    await f.to(200, 640)
+    expect(await up()).toBe(0)
+    await f.to(200, 300)
+    await f.lift()
+    await expect(page.locator('.layer')).toHaveCount(0)
+  })
+
+  test('a long last post is read at its end', async ({ page }) => {
     await start(page)
     await open(page, 'Tables')
     const last = page.locator('.feed article').last()
     await last.locator('.excerpt').tap()
     await expect(last.locator('.html')).toContainText('More words.')
     await page.waitForTimeout(300)
-    // Its last line has just come up.
-    await feedBox(page).evaluate((e: Element) => { const a = [...e.querySelectorAll<HTMLElement>('article')].at(-1)!; e.scrollTop = a.offsetTop + a.offsetHeight - e.clientHeight + 20 })
+    await left(page, 256 - 20) // its last line has just come up
     await page.waitForTimeout(300)
     await expect(last).toHaveClass(/unread/)
-    await toEnd(page)
+    await left(page, 256 - 60)
     await expect(last).not.toHaveClass(/unread/)
-    const left = await feedBox(page).evaluate((e: Element) => ([...e.querySelectorAll('article')].at(-1)!.getBoundingClientRect().bottom - e.getBoundingClientRect().top) / e.clientHeight)
-    expect(left).toBeLessThan(0.55)
   })
 
   test('a feed with nothing new opens on its last posts, with no room under them', async ({ page }) => {
@@ -133,11 +174,17 @@ test.describe('reading', () => {
     await open(page, 'Friend')
     const post = page.locator('.feed article', { hasText: 'Friend post 5' })
     await expect(post).toHaveClass(/unread/)
+    await page.waitForTimeout(300)
     await post.getByLabel(/Options/).tap()
     await page.locator('.sheet').getByText('Mark read').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)
     await toEnd(page)
+    await expect(page.locator('.feed article.unread')).toHaveCount(1) // the last one waits for a pull
+    await finish(page)
+    await open(page, 'Friend')
+    await expect(page.locator('.feed article').last()).toBeVisible()
     await expect(page.locator('.feed article.unread')).toHaveCount(0)
+    await page.waitForTimeout(300)
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
     await post.getByLabel(/Options/).tap()
     await expect(page.getByText('from here')).toHaveCount(0)
@@ -176,7 +223,7 @@ test.describe('reading', () => {
     await expect(page.locator('article', { hasText: 'Late news' })).toHaveCount(0)
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
-    await expect(page.locator('.feed article.unread h3')).toHaveText(['Late news']) // the one before it was gone on from
+    await expect(page.locator('.feed article.unread h3')).toHaveText(['Friend post 6', 'Late news']) // both still show
     await finish(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
@@ -196,7 +243,7 @@ test.describe('reading', () => {
     await post.getByText('Show more').tap()
     await expect(post).toHaveClass(/open/)
     await expect(post.locator('.meta')).toContainText('Paid')
-    await swipe(page, post, 'left')
+    await swipe(page, post.locator('.meta'), 'left')
     await expect(post).toContainText('Saved')
     await goBack(page)
     await goTo(page, 'Read later')

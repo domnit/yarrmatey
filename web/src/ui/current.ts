@@ -8,6 +8,12 @@ import { useKeyed, type Keys } from './keys.ts'
 import { copy, later } from './parts.tsx'
 import { offerable, speakable } from './spoken.ts'
 
+/** How much space there is under the last post, to scroll on through. */
+export function spaceUnder(list: HTMLElement) {
+  const room = list.querySelector<HTMLElement>('.room')
+  return room ? list.scrollHeight - room.offsetTop : 0
+}
+
 /** Keeps track of the current post in a list. The pointer moves it, and so do
  *  focus and `go`; scrolling only once it's out of sight. */
 export function useCurrent(box: RefObject<HTMLElement | null>) {
@@ -32,9 +38,10 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
   const go = (id: number) => {
     going.current = wanted.current = true
     set(id)
-    const a = find(id)!
+    const a = find(id)!, list = box.current!, from = list.scrollTop
     a.focus({ preventScroll: true })
-    scrollTo(box.current!, a, () => { going.current = false })
+    // Going to a post isn't scrolling on from it, so the space at the end stays out of sight.
+    scrollTo(list, () => Math.min(a.offsetTop - 8, Math.max(from, list.scrollHeight - list.clientHeight - spaceUnder(list))), () => { going.current = false })
   }
   // Focus goes with it, so Tab goes on from there.
   useLayoutEffect(() => {

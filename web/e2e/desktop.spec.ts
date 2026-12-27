@@ -215,6 +215,18 @@ test.describe('reading', () => {
     await expect(link).toHaveAttribute('rel', /noopener/)
   })
 
+  test('without a finger to pull with, scrolling to the end reads the last posts', async ({ page }) => {
+    await start(page)
+    await click(page, 'Friend')
+    const unread = page.locator('.feed article.unread')
+    await expect(unread).toHaveCount(3)
+    await page.waitForTimeout(300)
+    await feed(page).evaluate(e => { e.scrollTop = e.scrollHeight - e.clientHeight - 100 })
+    await expect(unread).toHaveCount(2)
+    await feed(page).evaluate(e => { e.scrollTop = e.scrollHeight })
+    await expect(unread).toHaveCount(0)
+  })
+
   test('after the last post comes the next source with something new', async ({ page }) => {
     await start(page)
     await read(page, 'Daily')

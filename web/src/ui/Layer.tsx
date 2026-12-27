@@ -10,6 +10,8 @@ function beneath(el: HTMLElement): HTMLElement | null {
   return e as HTMLElement | null
 }
 
+const FOLLOW = 0.7 // of the finger's way, so that lifting it feels like more than scrolling
+
 /** Lifts the screen this is in off what's beneath, which lies still. If letting
  *  go does more than close it, a sign below its edge fades in to say so. */
 export function lift(el: HTMLElement, d: number) {
@@ -19,8 +21,8 @@ export function lift(el: HTMLElement, d: number) {
     release(layer, shade, sign)
     return settled(() => { if (!layer.style.transform) release(under) }) // once it's covered again
   }
-  hold(layer, `translate3d(0,${-d}px,0)`)
-  hold(shade, '', 1 - Math.min(1, d / innerHeight))
+  hold(layer, `translate3d(0,${-d * FOLLOW}px,0)`)
+  hold(shade, '', 1 - Math.min(1, (d * FOLLOW) / innerHeight))
   hold(under, 'none')
   hold(sign, '', Math.min(1, d / LIFT))
 }

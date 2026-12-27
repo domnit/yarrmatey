@@ -123,7 +123,8 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   // What's read is folded away in the list: beside it at the end, and under it
   // as it goes, once this covers it.
   useEffect(() => { if (wide.matches ? over && deck.choices.length : true) setTimeout(adopt, SETTLE) }, [over, deck.choices.length])
-  useEffect(() => { if (shown && !deck.choices.length && !reading.current) setDeck(d => dealAgain(d, section)) }, [shown, s.layout])
+  // As it is by now: closing what it opened may just have decided a card.
+  useEffect(() => { if (shown && !kept.deck.choices.length && !reading.current) setDeck(d => dealAgain(d, section)) }, [shown, s.layout])
 
   const feed = s.feeds.get(deck.ids[deck.at])
   const trials = deck.ids[deck.at] === TRIALS

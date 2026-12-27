@@ -503,11 +503,11 @@ test.describe('pulling', () => {
     await page.waitForTimeout(300)
     const f = await finger(page, 200, 600)
     await f.to(200, 540)
-    expect(Math.abs((await y()) + 50)).toBeLessThan(3) // along with the finger, once past the slop
+    expect(Math.abs((await y()) + 35)).toBeLessThan(3) // along with the finger, once past the slop, but heavier
     expect((await place(under)).x).toBeCloseTo((await place(layer)).x, 0) // it lies right there, not off to a side
     expect(await seen(page.locator('.shade'))).toBeLessThan(0.98)
     await f.to(200, 400)
-    expect(Math.abs((await y()) + 190)).toBeLessThan(3)
+    expect(Math.abs((await y()) + 133)).toBeLessThan(3)
     await f.to(200, 580) // or not
     await f.lift()
     await page.waitForTimeout(300)

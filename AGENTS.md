@@ -44,10 +44,12 @@ What the owner has asked for. Hold new work to it.
   they are in their source. The title goes to the original. Only a saved post
   opens as its own screen: back keeps it, lifting it away at its end removes it.
 - **Read means scrolled past.** Opening a source reads nothing, however long it's
-  open. A post turns grey once none of it shows, never while it's being read,
-  opened in place or not. Opening the original reads it. There's
-  room under the last one: it can wait at the top, still unread, and scrolling on
-  to the end of that room reads it, before any pull. Going back only closes the
+  open. A post turns grey once it was gone through: a fifth of it is off the top
+  and its end is up from the bottom, so a long one does at its end. Opening the
+  original reads it. Those that still show at the end take turns, in order, over
+  one push up through the space there and the pull that closes it, or the space
+  alone without a finger. A pull that's taken back puts back what it turned grey.
+  The space is just enough to stop a fling. Going back only closes the
   source. Any one can be put back. Catch up can mark a whole source read.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
 - **How long a post takes** is under its title, on one line with when it was

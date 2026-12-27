@@ -453,7 +453,7 @@ function usePast(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', enough:
   latest.current = { paint, go, can }
   useEffect(() => {
     const el = ref.current!, host = el.parentElement!
-    let from: number | null = null, pulled = false, ready = false
+    let from: number | null = null, slop = SLOP, pulled = false, ready = false
     const there = () => (way === 'down' ? atTop(el) : atEnd(el)) && latest.current.can()
     const mark = (v: boolean) => {
       if (v === ready) return
@@ -466,13 +466,16 @@ function usePast(ref: RefObject<HTMLElement | null>, way: 'down' | 'up', enough:
       pulled = d > 0
       mark(d > enough)
     }
-    const start = (e: TouchEvent) => { from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
+    const start = (e: TouchEvent) => { slop = SLOP; from = e.touches.length === 1 && there() ? e.touches[0].clientY : null }
     const move = (e: TouchEvent) => {
       if (holding.id !== -1) return
       const y = e.touches[0].clientY
+      // The browser still scrolls for the touch that brought it to the end, so
+      // easing back would move what's in it too. It's held there until it's down.
+      if (way === 'up' && pulled && from !== null && from - y > slop && !atEnd(el)) el.scrollTop = el.scrollHeight
       if (!there() || host.querySelector(':scope [data-swipe]')) { from = null; return to(0) }
-      from ??= y
-      const d = (way === 'down' ? y - from : from - y) - SLOP
+      if (from === null) { from = y; if (way === 'up') slop = 0 } // already moving
+      const d = (way === 'down' ? y - from : from - y) - slop
       if (d > 0 && way === 'up' && e.cancelable) e.preventDefault() // or coming back down would scroll as well
       to(d)
     }
