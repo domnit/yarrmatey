@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { catchUpOrder } from '../core/order.ts'
+import { catchUpOrder, shuffle } from '../core/order.ts'
 import { when } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { asking, due, toAsk, tomorrow } from '../core/trial.ts'
@@ -24,6 +24,7 @@ interface Reply { id: typeof TRIALS; at: number; kind: 'answered' | 'later' | 's
 interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
 interface Deck {
   ids: number[]
+  lots: Map<number, number> // what put them in this order
   at: number
   browse: boolean
   choices: (Choice | Reply)[]
@@ -31,20 +32,23 @@ interface Deck {
   gone: number[] // places in ids whose cards are still leaving the display
 }
 
-function deal(section?: string): Deck {
+/** Shuffled, unless `lots` has the order of a deck that's dealt again. */
+function deal(section?: string, lots: Deck['lots'] = new Map()): Deck {
   const layout = byTime()
   let ids = catchUpOrder(layout, state.feeds, section)
   const browse = !ids.length && section !== undefined
   if (browse) ids = catchUpOrder(layout, state.feeds, section, true)
+  ids = shuffle(ids, lots)
   // Last, so that it's asked once everything else is read. A section has none.
   const asked: Asked = section === undefined ? toAsk(layout, state.feeds).map(id => [id, state.feeds.get(id)!.trial!]) : []
   if (asked.length) ids.push(TRIALS)
-  return { ids, at: 0, browse, choices: [], gone: [], asked }
+  return { ids, lots, at: 0, browse, choices: [], gone: [], asked }
 }
 
-/** Deals again before anything is decided. The card being looked at stays. */
+/** Deals again before anything is decided. The card being looked at stays, and
+ *  so does the order of the rest. */
 function dealAgain(d: Deck, section?: string): Deck {
-  const deck = deal(section), front = d.ids[d.at], f = state.feeds.get(front)
+  const deck = deal(section, d.lots), front = d.ids[d.at], f = state.feeds.get(front)
   if (front === TRIALS && stillAsking(d)) return { ...deck, ids: [front, ...deck.ids.filter(id => id !== front)], asked: d.asked }
   if (!f || f.deletedAt || deck.browse !== d.browse || !(d.browse || f.unread)) return deck
   return { ...deck, ids: [front, ...deck.ids.filter(id => id !== front)] }

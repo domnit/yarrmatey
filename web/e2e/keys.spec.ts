@@ -1,6 +1,6 @@
 // Everything has a key.
 import { expect, test, type Page } from '@playwright/test'
-import { click, cur, desk, focus, front, post, row, start, title, unfold } from './help.ts'
+import { click, cur, desk, focus, front, post, row, start, title, unfold, unshuffled } from './help.ts'
 
 test.use(desk)
 
@@ -500,6 +500,7 @@ test.describe('keys in the source list', () => {
 
   test('the row of what is open always shows', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 330 })
+    await unshuffled(page)
     await start(page)
     await press(page, 'K') // from the one on the card, the first, round to the last
     await expect(title(page)).toHaveText('Tables')

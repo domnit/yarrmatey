@@ -54,10 +54,11 @@ What the owner has asked for. Hold new work to it.
   posted and who wrote it: 3h ago, 1 min read, author.
 - **What sources link to** is only on Add a source, under everything.
 - **Never move what's being read**, whatever arrives, loads or turns grey.
-- **Oldest first**, in sources and in Catch up.
+- **Oldest first**, for the posts of a source and on its card in Catch up.
 - **One order for sources**, the list's: by section, unread ones first, then by the
-  time the row shows. Catch up goes through them in it. The button over the list
-  puts the list by name, to find one in; Catch up still goes by time.
+  time the row shows. The button over the list puts it by name, to find one in.
+- **Catch up is shuffled**, across sections too, and anew each time it starts over.
+  One that's under way keeps its order, whatever arrives.
 - **A trial's end asks, and does nothing else.** The source stays until it's
   answered: Keep or Unsubscribe, the only words for it. It's asked after the
   posts, under the source's last one and on Catch up's last card, which has them

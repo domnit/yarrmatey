@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
 import { current } from './current.ts'
-import { catchUpOrder, groupFeeds, nextSource, sectionUnread, surface } from './order.ts'
+import { catchUpOrder, groupFeeds, nextSource, sectionUnread, shuffle, surface } from './order.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { afterKeeping, afterReading, before, isUnread } from './unread.ts'
 import { ago, errorText, posted } from './format.ts'
@@ -55,18 +55,28 @@ describe('source list order', () => {
   })
 })
 
-describe('catch up order', () => {
+describe('what Catch up goes through', () => {
   const at = (id: number, unread: number, over: Partial<Feed> = {}) => feed(id, { unread, ...over })
   const all = [at(1, 1, { section: 'b' }), at(2, 1, { section: 'a' }), at(3, 0, { section: 'a' }), at(4, 2, { section: 'a' }), at(5, 3, { muted: true }), at(6, 1)]
   const feeds = new Map(all.map(f => [f.id, f])), layout = groupFeeds(all, [section('a', 1), section('b', 2)]).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id) }))
 
-  test('is the list’s, with only what is new', () => {
+  test('is only what is new', () => {
     expect(catchUpOrder(layout, feeds)).toEqual([4, 2, 1, 6])
   })
   test('keeps to one section, or to the sources without one', () => {
     expect(catchUpOrder(layout, feeds, 'a')).toEqual([4, 2])
     expect(catchUpOrder(layout, feeds, '')).toEqual([6])
     expect(catchUpOrder(layout, feeds, 'a', true)).toEqual([4, 2, 3])
+  })
+  test('is shuffled, and any order can come up', () => {
+    const seen = new Set(Array.from({ length: 500 }, () => shuffle([1, 2, 3], new Map()).join()))
+    expect([...seen].sort()).toEqual(['1,2,3', '1,3,2', '2,1,3', '2,3,1', '3,1,2', '3,2,1'])
+  })
+  test('keeps its order when shuffled again, whatever comes or goes', () => {
+    const lots = new Map<number, number>(), ids = Array.from({ length: 20 }, (_, i) => i + 1)
+    const was = shuffle(ids, lots)
+    expect(shuffle([...ids].reverse(), lots)).toEqual(was)
+    expect(shuffle([...ids.slice(5), 21, 22], lots).filter(id => id <= 20)).toEqual(was.filter(id => id > 5))
   })
 })
 

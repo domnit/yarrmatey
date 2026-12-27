@@ -11,7 +11,7 @@ you read, and everything has a key: press `?` to see them.
 
 ## What it does
 
-- **Catch up**: a card for each source with something new. Swipe right to mark
+- **Catch up**: a card for each source with something new, shuffled. Swipe right to mark
   it read, left to skip it.
 - **Read later**: saved posts stay on your device, to read offline.
 - **Listen**: any post can be read aloud, by a voice that runs on your own

@@ -625,22 +625,27 @@ test.describe('catch up', () => {
     await expect(name).toHaveText(first)
   })
 
-  test('goes by time, though the list goes by name', async ({ page }) => {
+  test('is shuffled anew each time, and keeps its order meanwhile', async ({ page }) => {
+    await page.addInitScript(() => { let n = 0; Math.random = () => 1 / ++n }) // each comes before the last
     await start(page)
-    await unfold(page)
-    const listed = () => page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('.name').allTextContents()
-    const id = await row(page, 'Tables').getAttribute('data-feed')
-    await page.request.get(`/test/post?feed=${id}&title=Late`)
-    await page.getByLabel('Refresh all').click()
-    await expect(row(page, 'Tables').locator('.count')).toHaveText('3')
-    await page.getByRole('button', { name: 'Sort by name' }).tap()
-    await expect.poll(listed).toEqual(['Hostile', 'Tables', 'Pictures'])
-    await goTo(page, 'Catch up')
-    for (const name of ['Daily', 'Friend', 'Tables', 'Hostile']) {
-      await expect(card(page).locator('h2')).toHaveText(name)
-      await page.getByRole('button', { name: 'Skip' }).tap()
+    const listed = await page.locator('#sources li[data-feed] .name').allTextContents()
+    expect(listed).toHaveLength(4)
+    const through = async () => {
+      const names: string[] = []
+      for (let n = 1; n <= 4; n++) {
+        await expect(page.locator('.layer .deckbar span')).toHaveText(`${n} of 4`)
+        names.push((await card(page).locator('h2').textContent())!)
+        await page.getByRole('button', { name: 'Skip' }).tap()
+      }
+      await expect(page.locator('.end')).toContainText('You’re caught up')
+      return names
     }
-    await expect(page.locator('.end')).toContainText('You’re caught up')
+    await goTo(page, 'Catch up')
+    expect(await through()).toEqual([...listed].reverse())
+    await goBack(page)
+    await page.evaluate(() => { Math.random = () => 0.5 })
+    await goTo(page, 'Catch up')
+    expect(await through()).toEqual(listed)
   })
 
   test('a section with nothing unread is browsed without changing anything', async ({ page }) => {

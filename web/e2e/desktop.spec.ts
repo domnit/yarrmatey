@@ -1,6 +1,6 @@
 // A wide window: the source list stays, and everything else opens beside it.
 import { expect, test, type Page } from '@playwright/test'
-import { click, cur, desk, drag, finger, front, goBack, menu, post, row, start, title } from './help.ts'
+import { click, cur, desk, drag, finger, front, goBack, menu, post, row, start, title, unshuffled } from './help.ts'
 
 test.use(desk)
 
@@ -55,6 +55,7 @@ test.describe('side by side', () => {
   })
 
   test('at the end of Catch up, what it read is folded away in the list', async ({ page }) => {
+    await unshuffled(page) // the last is one of the others
     await start(page)
     const other = page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('li[data-feed]')
     const before = await other.count()

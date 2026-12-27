@@ -80,8 +80,8 @@ export function reorder() {
 
 const sorted = (byName: boolean) => groupFeeds([...state.feeds.values()], state.sections, byName).map(g => ({ section: g.section, ids: g.feeds.map(f => f.id), shown: g.shown }))
 
-/** The list, newest first even while it goes by name. A name is for finding a
- *  source, and says nothing about which to read first. */
+/** The list, newest first even while it goes by name. Catch up asks
+ *  about trials in this order. */
 export const byTime = () => (byName() ? sorted(false) : state.layout)
 
 /** Sorts the list afresh. Called only when rows may move. */

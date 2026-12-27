@@ -1,7 +1,7 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, goBack, goTo, open, place, row, start, swipe, toEnd, undo, unfold } from './help.ts'
+import { card, goBack, goTo, open, place, row, start, swipe, toEnd, undo, unfold, unshuffled } from './help.ts'
 
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
 const counter = (page: Page) => page.locator('.deckbar:visible span')
@@ -71,6 +71,7 @@ test('new posts elsewhere never swap the card you are looking at', async ({ page
 })
 
 test('a sync while reading from the first card changes nothing about the deck', async ({ page }) => {
+  await unshuffled(page)
   await start(page)
   const daily = await row(page, 'Daily').getAttribute('data-feed')
   await page.request.get(`/test/post?feed=${daily}&title=Late+news`)

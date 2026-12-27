@@ -55,12 +55,19 @@ export function nextSource(layout: { ids: number[] }[], feeds: Map<number, Feed>
   return [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))].find(id => { const f = feeds.get(id); return f && isBold(f) }) ?? 0
 }
 
-/** What Catch up goes through: the sources with something new, in the layout's
- *  order. With `section`, only that one's, or those without one if it's ''. To
+/** What Catch up goes through, before it's shuffled: the sources with something
+ *  new. With `section`, only that one's, or those without one if it's ''. To
  *  browse, those with nothing new as well. */
 export function catchUpOrder(layout: { section: Section | null; ids: number[] }[], feeds: Map<number, Feed>, section?: string, browse = false): number[] {
   return layout.filter(g => section === undefined || (g.section?.id ?? '') === section).flatMap(g => g.ids).filter(id => {
     const f = feeds.get(id)
     return f && !f.deletedAt && !f.erased && !f.muted && (browse ? f.latestId > 0 : f.unread > 0)
   })
+}
+
+/** In random order. Each source draws a lot once, and keeps it in `lots`, so
+ *  that shuffling again moves none of them. */
+export function shuffle(ids: number[], lots: Map<number, number>): number[] {
+  for (const id of ids) if (!lots.has(id)) lots.set(id, Math.random())
+  return [...ids].sort((a, b) => lots.get(a)! - lots.get(b)!)
 }

@@ -37,6 +37,10 @@ export async function swipe(page: Page, on: Locator, way: 'left' | 'right') {
 
 export const row = (page: Page, name: string) => page.locator('li[data-feed]', { has: page.locator('.name', { hasText: new RegExp(`^${name}$`) }) })
 export const open = (page: Page, name: string) => row(page, name).locator('.main').tap()
+/** Catch up goes in the list's order, for what needs a certain card first. Call
+ *  it before `start`. */
+export const unshuffled = (page: Page) => page.addInitScript(() => { Math.random = () => 0.5 })
+
 /** Opens Catch up or Read later, and waits for it to have slid in. */
 export async function goTo(page: Page, name: 'Catch up' | 'Read later') {
   await page.locator('.places button', { hasText: name }).tap()
