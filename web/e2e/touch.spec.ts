@@ -142,7 +142,7 @@ for (const [name, use] of [
 
     await start(page, 'talks')
     await open(page, 'Talks')
-    await page.getByRole('button', { name: 'Play' }).first().tap()
+    await page.getByRole('button', { name: 'Play', exact: true }).first().tap()
     await expect(page.locator('.playing')).toBeVisible()
     await look('something playing')
 
