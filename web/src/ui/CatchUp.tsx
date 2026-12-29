@@ -216,7 +216,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     Enter: () => open(), m: !!feed && (() => feedMenu(feed.id, 'card')), undo: () => { if (!takeBack()) undo() },
   }))
 
-  const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f)
+  const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f?.unread) // some may have been read since
   return (
     <div class="screen stack">
       <Header title={name ?? 'Catch up'} />
@@ -232,7 +232,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
               <>
                 <h2>Skipped</h2>
                 <ul>{skipped.map(f => (
-                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id, 'list', () => { if (!wide.matches) adopt() })}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span>{f.unread > 0 && <span class="count">{f.unread}</span>}</button></li>
+                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id, 'list', () => { if (!wide.matches) adopt() })}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span><span class="count">{f.unread}</span></button></li>
                 ))}</ul>
               </>
             )}

@@ -655,6 +655,27 @@ test.describe('catch up', () => {
     await expect(page.locator('#sources li[data-feed]')).toHaveCount(0)
   })
 
+  test('what was skipped is listed at its end only while it has unread posts', async ({ page }) => {
+    await start(page)
+    await goTo(page, 'Catch up')
+    for (let n = 2; n <= 4; n++) {
+      await page.getByRole('button', { name: 'Skip' }).tap()
+      await expect(page.locator('.layer .deckbar span')).toHaveText(`${n} of 4`)
+    }
+    await page.getByRole('button', { name: 'Skip' }).tap()
+    const left = page.locator('.end li .name')
+    await expect(left).toHaveCount(4)
+    const [first, ...others] = await left.allTextContents()
+    await page.locator('.end li button', { hasText: first }).tap()
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await goBack(page) // nothing read, so it's still there
+    await expect(left).toHaveText([first, ...others])
+    await page.locator('.end li button', { hasText: first }).tap()
+    await expect(page.locator('.feed article').first()).toBeVisible()
+    await finish(page)
+    await expect(left).toHaveText(others)
+  })
+
   test('it stays where it was left while the list is looked at', async ({ page }) => {
     await start(page)
     await goTo(page, 'Catch up')
