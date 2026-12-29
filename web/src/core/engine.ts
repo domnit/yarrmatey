@@ -422,6 +422,7 @@ export class Engine {
     return tx(this.db, ['feeds', 'items'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
       if (!f) return { items: [], hasOlder: false, hasNewer: false }
+      if (at && !(await done(s('items').getKey(at)))) at = undefined // it's from before the copy begins
       const from = at ? at - 1 : f.latestId > f.marker ? f.marker : before(f)
       const after = (await done(s('items').index('feed').getAll(range(feed, from), AFTER + 1))) as Item[]
       const earlier = await reversed(s, feed, from + 1, after.length ? BEFORE : BEFORE + AFTER)

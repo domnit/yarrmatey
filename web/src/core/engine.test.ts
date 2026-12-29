@@ -358,6 +358,7 @@ describe('reading post by post', () => {
     const middle = async (at?: number) => (await e.window(2, at)).items.map(i => i.id)
     expect(await middle()).toContain(26)
     expect(await middle(80)).toEqual(expect.arrayContaining([75, 80, 90]))
+    expect(await middle(999)).toEqual(await middle()) // it isn't in the copy
     await e.act({ type: 'marker', feed: 2, marker: 90, prev: 25, kept: [30, 60] })
     const w = await middle()
     expect(w).toEqual(expect.arrayContaining([29, 30, 60]))

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact
 import { nameOf, type Feed, type Item } from '../core/types.ts'
 import { offerable, want } from './spoken.ts'
 import { settled, useSwipe } from './gestures.ts'
+import { pref } from './prefs.ts'
 import { act, state, useStore } from './store.ts'
 import { tip } from './keys.ts'
 import { back, push } from './nav.ts'
@@ -71,11 +72,11 @@ export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?
   )
 }
 
-export function Header({ title, onTitle, children }: { title: string; onTitle?: () => void; children?: ComponentChildren }) {
+export function Header({ title, onTitle, tip: says, children }: { title: string; onTitle?: () => void; tip?: string; children?: ComponentChildren }) {
   return (
     <header class="bar">
       <IconButton icon="back" label="Back" hotkey="Esc" onClick={() => back()} />
-      <h1>{onTitle ? <button type="button" class="plain" onClick={onTitle}>{title}</button> : title}</h1>
+      <h1>{onTitle ? <button type="button" class="plain" title={says} onClick={onTitle}>{title}</button> : title}</h1>
       {children}
     </header>
   )
@@ -290,6 +291,15 @@ export async function share(item: Pick<Item, 'title' | 'link'>) {
 export const openOriginal = (link: string) => void window.open(link, '_blank', 'noopener,noreferrer')
 
 export const canShare = !!navigator.share
+
+/** What clicking a link does, if links are to be shared. Otherwise, or if a new
+ *  tab was asked for, it's left to the browser. */
+export function shareInstead(e: MouseEvent, title: string | undefined, link: string) {
+  if (!/^https?:/.test(link) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  if (pref('openIn') !== 'share' || !canShare) return
+  e.preventDefault()
+  void share({ title, link })
+}
 
 /** What can be done with a post, for the menu and for the ring. */
 export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, has = state.saved.has(item.id)) => ({

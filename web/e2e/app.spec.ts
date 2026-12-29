@@ -310,6 +310,36 @@ test.describe('reading', () => {
     expect(await opened(page)).toEqual(['https://example.com/3', 'https://example.com/3'])
   })
 
+  test('the name over a saved post opens its source at that post, and back is the saved one', async ({ page }) => {
+    await start(page)
+    await open(page, 'Tables')
+    await swipe(page, long(page).locator('.meta'), 'left')
+    await goBack(page)
+    await goTo(page, 'Read later')
+    await page.locator('.layer article .excerpt').tap()
+    const layer = page.locator('.layer'), name = layer.last().locator('.bar h1 button')
+    await expect(layer).toHaveCount(2)
+    await page.waitForTimeout(300)
+    await name.tap()
+    await expect(layer).toHaveCount(3)
+    await expect(title(page)).toHaveText('Tables')
+    await expect(long(page)).toHaveClass(/open/)
+    await expect(long(page).locator('h3')).toBeInViewport()
+    await goBack(page)
+    await expect(layer.last().locator('article .html')).toContainText('More words.')
+
+    // Unsubscribed, there's nothing to open.
+    await goBack(page)
+    await goBack(page)
+    await row(page, 'Tables').getByLabel('Options for Tables').tap()
+    await page.locator('.sheet').getByText('Unsubscribe').tap()
+    await goTo(page, 'Read later')
+    await page.locator('.layer article .excerpt').tap()
+    await expect(layer).toHaveCount(2)
+    await expect(title(page)).toHaveText('Tables')
+    await expect(name).toHaveCount(0)
+  })
+
   test('a saved post opens; swiping right goes back, and pulling up past its end removes it', async ({ page }) => {
     await opens(page)
     await start(page)
@@ -485,6 +515,12 @@ test.describe('reading', () => {
     await link.evaluate((e: Element) => e.setAttribute('href', 'mailto:me@example.com'))
     expect(await left()).toBe(true)
     expect(await shared()).toHaveLength(1)
+
+    // So does the link to a source's site.
+    await page.locator('.layer .bar h1 button').tap()
+    const site = page.getByText('Visit site')
+    await site.tap()
+    expect((await shared()).slice(1)).toEqual([{ title: 'Pictures', url: await site.getAttribute('href') }])
   })
 })
 

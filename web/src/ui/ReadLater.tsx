@@ -3,15 +3,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { posted } from '../core/format.ts'
 import { type Item, type Saved } from '../core/types.ts'
 import { postKeys, useCurrent } from './current.ts'
+import { openFeed } from './feedactions.tsx'
 import { atEnd, useGlide, useLift, useSwipe } from './gestures.ts'
-import { useKeyed, useKeys } from './keys.ts'
+import { tip, useKeyed, useKeys } from './keys.ts'
 import { backUp, lift } from './Layer.tsx'
 import { back, push } from './nav.ts'
 import { Header, Hint, Icon, itemChoices, openMenu, undo } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { usePlace } from './place.ts'
 import { byFinger, useHold } from './Ring.tsx'
-import { act, engine, useStore } from './store.ts'
+import { act, engine, state, useStore } from './store.ts'
 import { useWide } from './wide.ts'
 
 const hint = <Hint left="close" />
@@ -19,6 +20,12 @@ const hint = <Hint left="close" />
 const remove = (i: Item) => {
   void act({ type: 'unsave', item: i.id })
   undo('Removed from Read later', () => void act({ type: 'save', item: i.id }))
+}
+
+/** Opens the source of a saved post there, over it, unless it was unsubscribed from. */
+const toSource = (i: Item) => {
+  const f = state.feeds.get(i.feed)
+  return !!f && !f.deletedAt && !f.erased && (() => openFeed(i.feed, 'catchup', undefined, i.id))
 }
 
 /** What can be done with a saved post. `gone` runs if it's taken away. */
@@ -30,18 +37,19 @@ const choices = (i: Item, gone = () => remove(i)) => {
 /** One saved post. Going back keeps it; lifting it away at its end is being
  *  done with it. */
 function SavedPost({ item }: { item: Saved }) {
+  useStore()
   const desk = useWide(), on = useKeyed()
   const box = useRef<HTMLDivElement>(null)
   const mine = () => choices(item, () => back(() => remove(item)))
   usePlace(box, item.id)
   const menu = useRef(() => { const c = mine(); openMenu(c.title, c.items) }).current
   const done = useRef(() => back(() => remove(item))).current
-  useKeys(box, () => ({ ...postKeys(box.current, item), s: done }))
+  useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item) }))
   useHold(box, start => (start.closest('article') && !browsersOwn(start) ? mine() : null))
   useLift(box, d => lift(box.current!, d), () => { backUp(box.current!); remove(item) }, () => atEnd(box.current!))
   return (
     <div class="screen">
-      <Header title={item.feedTitle} />
+      <Header title={item.feedTitle} onTitle={toSource(item) || undefined} tip={tip('Go to its source', 'g')} />
       <div class="scroll steady" ref={box} onContextMenu={e => { if ((e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu() } }}>
         <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={desk} onSave={done} />
       </div>
@@ -81,7 +89,7 @@ export const ReadLater = memo(function ReadLater() {
   useKeys(list, () => ({
     ...postKeys(article(cur), item),
     j: () => { if (shown[at + 1]) go(shown[at + 1].id) }, k: () => { if (shown[at - 1]) go(shown[at - 1].id) },
-    Enter: !!item && (() => read(item)), s: !!item && (() => remove(item)),
+    Enter: !!item && (() => read(item)), s: !!item && (() => remove(item)), g: !!item && toSource(item),
   }))
   const menu = (i: Item) => { const c = choices(i); openMenu(c.title, c.items) }
   const find = (el: HTMLElement) => {

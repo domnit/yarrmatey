@@ -8,7 +8,7 @@ import { keep, mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
 import { saysKeys, useKeyed } from './keys.ts'
 import { back, push } from './nav.ts'
-import { canShare, Header, Icon, moveFeed, newSection, showBar } from './parts.tsx'
+import { canShare, Header, Icon, moveFeed, newSection, shareInstead, showBar } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { Stats } from './Stats.tsx'
 import { act, changed, engine, state, useStore } from './store.ts'
@@ -46,7 +46,7 @@ export function SourceSettings({ id }: { id: number }) {
           <label><span>Mute<small>Never goes bold or moves up</small></span><input type="checkbox" checked={!!f.muted} onChange={() => mute(f)} /></label>
           <label><span>Private<small>Never sent to a model, if one is ever added</small></span><input type="checkbox" checked={!!f.private} onChange={() => void act({ type: 'private', feed: id, on: !f.private })} /></label>
           <button type="button" onClick={() => void engine.refresh('manual', id)} disabled={s.status.refreshing}><span>{s.status.refreshing ? 'Checking…' : 'Refresh now'}</span></button>
-          {f.site && <a href={f.site} target="_blank" rel="noopener noreferrer">Visit site</a>}
+          {f.site && <a href={f.site} target="_blank" rel="noopener noreferrer" onClick={e => shareInstead(e, nameOf(f), f.site!)}>Visit site</a>}
         </div>
         <h2>Feed address</h2>
         <p class="address">{f.url}</p>

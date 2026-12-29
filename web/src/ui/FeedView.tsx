@@ -145,7 +145,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       if (line) putAt(line)
       else put(el.scrollHeight)
       opened.current = true
-      setCur(at ?? items.find(i => i.id > from || isUnread(feed!, i.id))?.id ?? items.at(-1)?.id ?? 0)
+      setCur(items.find(i => i.id === at)?.id ?? items.find(i => i.id > from || isUnread(feed!, i.id))?.id ?? items.at(-1)?.id ?? 0)
       if (older && el.scrollTop < 400) loadOlder()
       look()
     } else if (hold.current) {

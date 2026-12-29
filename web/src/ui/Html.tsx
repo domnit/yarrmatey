@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Item, Saved } from '../core/types.ts'
 import { SETTLE, reduced } from './gestures.ts'
-import { canShare, share } from './parts.tsx'
-import { pref } from './prefs.ts'
+import { shareInstead } from './parts.tsx'
 import { isVideo, place, watch } from './video.ts'
 
 const notes = new WeakMap<Element, HTMLElement>()
@@ -66,10 +65,7 @@ function tapped(e: MouseEvent) {
     e.preventDefault()
     return watch(a.parentElement!)
   }
-  if (!a || !/^https?:/.test(a.href) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-  if (pref('openIn') !== 'share' || !canShare) return
-  e.preventDefault()
-  void share({ title: a.textContent.trim() || undefined, link: a.href })
+  if (a) shareInstead(e, a.textContent.trim() || undefined, a.href)
 }
 
 /** The only place feed HTML enters the page. The server has cleaned it. */
