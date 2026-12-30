@@ -1,0 +1,26 @@
+# Deletes the branches whose every commit is in main. It must never fail:
+# scripts/deploy refuses a commit if any of its checks did.
+name: tidy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete branches that are in main
+        continue-on-error: true
+        run: |
+          git for-each-ref --merged HEAD \
+            --format='%(refname:lstrip=3) %(objectname)' refs/remotes/origin/claude/ |
+          while read -r branch sha; do
+            git push --force-with-lease="refs/heads/$branch:$sha" \
+              origin ":refs/heads/$branch" || true
+          done
