@@ -107,9 +107,16 @@ const tell = async (page: Page, state: number) => {
   await page.frames().find(f => f.url().startsWith(player))!.evaluate(s => (window as any).tell(s), state)
   await page.waitForTimeout(100)
 }
+/** Taps what may have to be scrolled to while a video plays. Until the scroll is
+ *  drawn, which takes a frame, the browser gives a touch to the video that was there. */
+const tap = async (l: Locator) => {
+  await l.scrollIntoViewIfNeeded()
+  await l.evaluate(async () => { for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame) })
+  await l.tap()
+}
 /** Plays the video of a post, and waits for it to say so. */
 async function watch(page: Page, n = 2) {
-  await post(page, n).locator('a.video').tap()
+  await tap(post(page, n).locator('a.video'))
   await expect(post(page, n).frameLocator('iframe').locator('body')).toContainText('playing')
   await page.waitForTimeout(300)
 }
@@ -290,7 +297,7 @@ const fill = async (page: Page) => {
 test('only one thing plays', async ({ page }) => {
   await listen(page)
   await watch(page)
-  await play(page, 4).tap()
+  await tap(play(page, 4))
   await menu(page).getByText('Play now').tap()
   await expect(bar(page)).toContainText('Embeds post 4')
   await expect(page.locator('iframe')).toHaveCount(0)
@@ -357,12 +364,12 @@ test('what was paused before a video still is after it, and so is what a paused 
 test('what’s queued behind a video plays after it, and can be moved and removed', async ({ page }) => {
   await listen(page)
   await watch(page)
-  await play(page, 4).tap()
+  await tap(play(page, 4))
   await menu(page).getByText('Add to queue').tap()
   await expect(bar(page)).toContainText('Embeds post 4')
   await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
   await expect(post(page, 2).locator('iframe')).toBeVisible()
-  await play(page, 6).tap()
+  await tap(play(page, 6))
   await menu(page).getByText('Add to queue').tap()
   await goBack(page)
   await count(page, 2)
@@ -388,7 +395,7 @@ test('what’s queued behind a video plays after it, and can be moved and remove
 test('Undo takes back the first thing that was queued behind a video', async ({ page }) => {
   await listen(page)
   await watch(page)
-  await play(page, 4).tap()
+  await tap(play(page, 4))
   await menu(page).getByText('Add to queue').tap()
   await expect(bar(page)).toHaveCount(1)
   await page.locator('.toast button').tap()
@@ -401,7 +408,7 @@ test('Undo takes back the first thing that was queued behind a video', async ({ 
 test('a video goes on from where it was left, unless that was its end', async ({ page }) => {
   const asked = await listen(page), starts = () => asked.filter(a => a.url.startsWith(player)).map(a => new URL(a.url).searchParams.get('start'))
   await watch(page)
-  await play(page, 4).tap()
+  await tap(play(page, 4))
   await menu(page).getByText('Play now').tap()
   await expect(page.locator('iframe')).toHaveCount(0)
   await watch(page)
@@ -409,7 +416,7 @@ test('a video goes on from where it was left, unless that was its end', async ({
   await expect(page.locator('iframe')).toHaveCount(0)
   await watch(page)
   expect(starts()).toEqual(['0', '10', '0'])
-  await post(page, 5).locator('a.video').tap()
+  await tap(post(page, 5).locator('a.video'))
   await expect(post(page, 5).frameLocator('iframe').locator('body')).toContainText('playing')
   await page.waitForTimeout(400)
   await bar(page).getByRole('button', { name: 'Play', exact: true }).tap()
