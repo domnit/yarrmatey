@@ -48,6 +48,11 @@ test('what you’re about to do is ink, and only the logo and the dot on Setting
   for (const [, on, how] of ink) expect(how, on.trim()).toContain(' color: var(--on-bar)')
 })
 
+test('links are blue', () => {
+  expect(rules).toMatch(/^a \{ color: var\(--link\); \}$/m)
+  for (const t of Object.values(themes)) { const [r, g, b] = rgb(t, 'var(--link)'); expect(b).toBeGreaterThan(Math.max(r, g)) }
+})
+
 test('everything uses the same few colours, corners and sizes', () => {
   expect(rules.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/g)).toBeNull()
   for (const [, v] of rules.matchAll(/border-radius: ([^;}]+)/g)) expect(v).toMatch(/^(50%|var\(--(tile|corner|sheet)\)( var\(--sheet\) 0 0)?)$/)

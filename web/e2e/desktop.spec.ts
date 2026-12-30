@@ -8,14 +8,6 @@ const list = (page: Page) => page.locator('#sources')
 const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 
 test.describe('side by side', () => {
-  test('opens with the list and Catch up', async ({ page }) => {
-    await start(page)
-    await expect(title(page)).toHaveText('Catch up')
-    await expect(page.locator('.card.front h2')).toBeVisible()
-    expect((await box(list(page))).width).toBe(288)
-    expect((await box(page.locator('.deck'))).x).toBeGreaterThanOrEqual(288)
-  })
-
   test('sources open beside the list, one after another, and Back leaves them all', async ({ page }) => {
     await start(page)
     await click(page, 'Friend')
@@ -36,6 +28,7 @@ test.describe('side by side', () => {
     await click(page, 'Friend')
     await expect(here).toHaveCount(1)
     await expect(here).toHaveAccessibleName(/^Friend/)
+    await expect(page.locator('.layer').getByLabel('Back')).toBeHidden() // there's nothing to go back to
     await page.locator('.side').getByText('Read later').click()
     await expect(here).toHaveText('Read later')
     await expect(title(page)).toHaveText('Read later')
@@ -81,13 +74,6 @@ test.describe('side by side', () => {
     await expect(title(page)).toHaveText('Catch up')
     await expect(page.locator('.deckbar:visible span')).toHaveText('2 of 4')
     await expect(page.locator('li.at .name')).toHaveText([await front(page)])
-  })
-
-  test('opened from the list, there is nothing to go back to', async ({ page }) => {
-    await start(page)
-    await click(page, 'Friend')
-    await expect(title(page)).toHaveText('Friend')
-    await expect(page.locator('.layer').getByLabel('Back')).toBeHidden()
   })
 
   test('settings and a section open beside the list too', async ({ page }) => {

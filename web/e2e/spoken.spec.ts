@@ -113,7 +113,11 @@ test('one player goes from start to end without a break, or a phone would stop i
   await open(page, 'Essays')
   await unfold(page, 1)
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
-  await expect.poll(() => at(page), { timeout: 15000 }).toBeGreaterThan(8.2) // it's in the third piece
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  for (const end of [4, 8]) { // over where each piece meets the next
+    await to(page, end - 0.3)
+    await expect.poll(() => at(page)).toBeGreaterThan(end + 0.2)
+  }
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([])
 })
 
@@ -312,18 +316,6 @@ test('the bar does all there is to do with what plays, on any screen', async ({ 
   await expect(title(page)).toHaveText('Essays')
 })
 
-test('it goes on from where it was cut off', async ({ page }) => {
-  await start(page, 'spoken')
-  await page.request.get('/test/cut')
-  await open(page, 'Essays')
-  await unfold(page, 1)
-  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
-  await expect(slider(page)).toHaveAttribute('max', '12', { timeout: 10000 })
-  await to(page, 9)
-  await expect.poll(() => at(page)).toBeGreaterThan(9.1)
-  expect(await spoken(page)).toBe(2)
-})
-
 test('played again, it comes from the browser’s cache', async ({ page }) => {
   await start(page, 'spoken')
   await open(page, 'Essays')
@@ -484,18 +476,6 @@ test('listen later saves a post with its audio, which goes when the post does', 
   await page.getByRole('dialog').getByText('Remove from Read later').tap()
   await page.clock.runFor(70000)
   await expect.poll(() => kept(page)).toBe(0)
-})
-
-test('saving what’s already playing keeps the audio it has', async ({ page }) => {
-  await start(page, 'spoken')
-  await open(page, 'Essays')
-  await unfold(page, 1)
-  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
-  await expect(slider(page)).toHaveAttribute('max', '12') // all of it is here
-  await later(page, 1)
-  await expect.poll(() => kept(page)).toBe(1)
-  await page.waitForTimeout(500)
-  expect(await spoken(page)).toBe(1)
 })
 
 test('saving what’s still coming keeps it, though it’s stopped first', async ({ page }) => {

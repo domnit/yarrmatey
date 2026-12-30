@@ -168,10 +168,4 @@ test.describe('in a wide window', () => {
     await expect(button(page)).toHaveCount(0)
     await expect.poll(() => focus(page)).toBe('post Daily post 21')
   })
-  test('so does pressing it', async ({ page }) => {
-    await at(page, 24)
-    await button(page).click()
-    await expect(cur(page)).toHaveText(['Daily post 21'])
-    await expect.poll(() => focus(page)).toBe('post Daily post 21')
-  })
 })

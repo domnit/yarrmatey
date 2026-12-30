@@ -9,7 +9,7 @@ const keepIt = (page: Page, name: string) => row(page, name).locator('.keep')
 /** Goes through the sources with something new, to the card after them. */
 async function toCard(page: Page) {
   await goTo(page, 'Catch up')
-  while (!await card(page).locator('.ask').count()) { await swipe(page, card(page), 'left'); await page.waitForTimeout(50) }
+  while (!await card(page).locator('.ask').count()) { await page.getByRole('button', { name: 'Skip' }).tap(); await page.waitForTimeout(250) }
 }
 
 test('a source can be tried for some days', async ({ page }) => {
@@ -121,7 +121,7 @@ test('right puts the card off until tomorrow, left skips it for now, and neither
   await goBack(page)
   await page.clock.fastForward(24 * 3600 * 1000)
   await goTo(page, 'Catch up')
-  for (let n = 0; n < 3; n++) { await swipe(page, card(page), 'left'); await page.waitForTimeout(50) }
+  for (let n = 0; n < 3; n++) { await page.getByRole('button', { name: 'Skip' }).tap(); await page.waitForTimeout(250) }
   await goBack(page)
   await toCard(page)
   await expect(names(page)).toHaveCount(3)

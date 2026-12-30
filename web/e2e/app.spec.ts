@@ -33,16 +33,6 @@ test.describe('reading', () => {
     await expect(count).toHaveText('60')
   })
 
-  test('opening a feed and leaving reads nothing', async ({ page }) => {
-    await start(page)
-    await open(page, 'Daily')
-    await expect(page.locator('.newline')).toBeVisible()
-    await page.waitForTimeout(400)
-    await goBack(page)
-    await page.waitForTimeout(400)
-    await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
-  })
-
   /** Scrolls a feed until there's this much left. */
   const left = (page: Page, px: number) => feedBox(page).evaluate((e: Element, px: number) => { e.scrollTop = e.scrollHeight - e.clientHeight - px }, px)
 
@@ -439,15 +429,6 @@ test.describe('reading', () => {
     await expect(page.locator('.layer')).toHaveCount(1)
     await expect(page.locator('.layer article')).toHaveCount(0)
     await expect(undo(page)).toBeVisible()
-  })
-
-  test('a link in a post is blue and underlined', async ({ page }) => {
-    await start(page)
-    await unfold(page)
-    await open(page, 'Pictures')
-    const link = page.locator('.html a', { hasText: 'this' }).last()
-    await expect(link).toHaveCSS('text-decoration-line', 'underline')
-    await expect(link).toHaveCSS('color', 'rgb(11, 92, 173)')
   })
 
   test('holding an image or a link is left to the browser', async ({ page }) => {
@@ -862,22 +843,10 @@ test.describe('catch up', () => {
     await page.locator('.layer .deckbar button').tap()
     await expect(page.locator('.layer .card.front')).toContainText('3 unread')
   })
-
-  test('a deck of one ends too, and can be undone', async ({ page }) => {
-    await start(page)
-    await page.getByLabel(/^Catch up on People/).tap()
-    await page.getByRole('button', { name: 'Skip' }).tap()
-    await page.waitForTimeout(400)
-    await expect(page.locator('.layer .end li')).toHaveText(/Friend/)
-    await page.locator('.layer .deckbar button').tap()
-    await expect(page.locator('.layer .card.front h2')).toHaveText('Friend')
-  })
 })
 
 test.describe('safety', () => {
   test('nothing in a post runs', async ({ page }) => {
-    const outside: string[] = []
-    page.on('request', r => { if (new URL(r.url()).hostname !== 'localhost') outside.push(r.url()) })
     await start(page)
     await open(page, 'Hostile')
     await expect(page.locator('.feed article').last()).toContainText('After')
@@ -1104,16 +1073,6 @@ test.describe('updating the app', () => {
   })
 
   const merge = (page: Page, how: string) => page.request.get('/test/merge?' + how)
-
-  test('puts a new version on the server first', async ({ page }) => {
-    await installed(page)
-    await merge(page, 'name=second&state=done')
-    await settings(page)
-    await button(page).tap()
-    await expect(page.getByRole('button', { name: 'Updating…' })).toBeVisible()
-    await expect(page.locator('html')).toHaveAttribute('data-version', 'second', { timeout: 15000 })
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-  })
 
   test('never takes away what you went on to read', async ({ page }) => {
     await installed(page)

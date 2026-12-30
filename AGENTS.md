@@ -169,6 +169,20 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - Every commit runs `make quick`. Claude Code sessions turn that on; elsewhere,
   run `make hooks` once. Never skip it.
 - Write the failing test first.
+- A test earns its place by failing for a likely mistake that no other test
+  catches. If you can't name the mistake, don't write it. Before adding one, look for
+  one that already gets there, and extend that. When a change makes one redundant,
+  remove it, and say which other covers it.
+- Test in the cheapest place that can catch it: rules and sums in a unit test,
+  `web/e2e` only for what needs a real browser, such as touch, layout, focus, playing,
+  storage and being offline. A browser test takes seconds, a unit test
+  milliseconds, so put its cases in a table there.
+- A test's name claims only what it checks. Check what the owner would notice, not
+  how it's done, and nothing that has to change with every change of taste.
+- Browser tests run four at once, each worker with its own server, which `start`
+  resets. So a test never counts on another. It waits for what it's waiting for, and
+  for a fixed time only to see that nothing happens or that a motion is over. It goes
+  to a place in the audio instead of listening up to it.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
 - A window is wide from 900 px: `web/src/ui/wide.ts` and `style.css` must match.

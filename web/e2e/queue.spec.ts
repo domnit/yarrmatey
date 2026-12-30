@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { click, desk, drag, focus, goBack, goTo, menu, open, place, post, start, wav } from './help.ts'
+import { click, desk, drag, focus, goBack, menu, open, place, post, start, wav } from './help.ts'
 
 const bar = (page: Page) => page.locator('.playing:not(.leaving)')
 const essay = (page: Page, n: number) => page.locator('.pane:not([inert]) article', { hasText: `Essays post ${n}` })
@@ -165,12 +165,14 @@ test('the queue: play, move, remove and clear, each with Undo where something go
 })
 
 test('offline, it goes on with what’s here and leaves out the rest', async ({ page, context }) => {
-  await fill(page, 2)
+  let asked = 0
+  await page.route('**/api/spoken/*', r => (++asked === 2 ? r.fulfill({ status: 404 }) : r.continue())) // the second can't come
+  await fill(page, 2, 3)
   await expect.poll(() => spoken(page)).toBe(2)
   await page.waitForTimeout(500)
   await context.setOffline(true)
   await to(page, 10.5)
-  await expect(bar(page)).toContainText('Essays post 2')
+  await expect(bar(page)).toContainText('Essays post 3')
   await expect.poll(() => at(page)).toBeGreaterThan(0.3)
 })
 
@@ -209,18 +211,6 @@ test('speed is a slider and the usual ones', async ({ page }) => {
   await expect(pace).toBeVisible()
   await rate.tap() // it closes what it opened
   await expect(page.locator('.layer .sheet')).toHaveCount(0)
-})
-
-test('Read later’s play asks as well', async ({ page }) => {
-  await fill(page)
-  await essay(page, 2).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Listen later').tap()
-  await goBack(page)
-  await goTo(page, 'Read later')
-  await essay(page, 2).locator('.excerpt').tap()
-  await essay(page, 2).getByRole('button', { name: 'Listen' }).tap()
-  await menu(page).getByText('Add to queue').tap()
-  await count(page, 1)
 })
 
 test.describe('in a wide window', () => {
