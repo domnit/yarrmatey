@@ -9,8 +9,8 @@ import { isUnread } from '../core/unread.ts'
 import { postKeys, spaceUnder, useCurrent } from './current.ts'
 import { feedMenu, nextFeed, settings } from './feedactions.tsx'
 import { atEnd, LIFT, useLift, useSwipe } from './gestures.ts'
-import { useKeys } from './keys.ts'
-import { Header, Hint, IconButton, itemChoices, itemMenu, save, SiteIcon, takeBack, type MenuItem } from './parts.tsx'
+import { tip, useKeys } from './keys.ts'
+import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { byFinger, useHold } from './Ring.tsx'
@@ -19,6 +19,9 @@ import { Ask, unanswer } from './Trial.tsx'
 import { useWide } from './wide.ts'
 
 const hint = <Hint left="save" />
+const TURN = 12 // px it's scrolled one way before that means anything
+/** Whether the last post's end is in sight. */
+const nearEnd = (list: HTMLElement) => atEnd(list) || list.scrollHeight - list.clientHeight - list.scrollTop < spaceUnder(list)
 
 export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave: (f: () => void) => void }) {
   const s = useStore()
@@ -29,24 +32,31 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const onward = useRef(false) // j was pressed at the end of what's loaded
   const screen = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Item[] | null>(null)
+  const loaded = useRef(items)
+  loaded.current = items
   const [older, setOlder] = useState(false)
   const [newer, setNewer] = useState(false)
   const [fresh, setFresh] = useState(0)
-  const [pulled, setPulled] = useState<number[]>([]) // grey while it's pulled this far, and read once it's let go
-  const from = useRef(feed?.marker ?? 0).current // everything after this is new
+  const [pulled, setPulled] = useState(0) // up to here it's grey while it's pulled this far, and read once it's let go
+  const [line, setLine] = useState(feed?.marker ?? 0) // everything after this is new
+  const from = useRef(line) // where what's read during this visit begins
+  const [skipped, setSkipped] = useState<number[]>([]) // new posts it was opened past, or taken past
+  const [aside, setAside] = useState(false) // the way back to them is out of the way
   const asked = useRef(feed && asking(feed) ? feed.trial : undefined).current // it stays once answered, for Undo
   const room = useRef(!!at || !!feed?.unread) // there's space to scroll on past the last post
   const limit = useRef(feed?.latestId ?? 0) // items past this wait behind the "new" button
-  const busy = useRef({ older: false, newer: false })
+  const busy = useRef({ older: null as Promise<void> | null, newer: false })
   const hold = useRef<{ height: number; top: number } | null>(null)
+  const still = useRef<{ post: number; y: number } | null>(null) // what stays where it is while the line moves
   const opened = useRef(false)
   const jump = useRef(0)
   const reach = useRef({
     first: Infinity, // the earliest post that has been on the screen; those before it weren't passed
     still: -1, // where the list was put; until it's anywhere else, nothing was scrolled
-    done: new Set<number>(), // read during this visit
-    asked: new Set<number>(), // put back by hand, so scrolling leaves them alone
-    unsent: [] as number[],
+    unsent: 0, // it's read up to here
+    later: null as { past: number; to: number } | null, // what was read after the skipped ones, for when they're read too
+    again: new Set<number>(), // gone through before they were put back, so they have to be again
+    way: 0, // where the list was when it last turned
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
     over: false, // it was left for the next source, from its end
     room: Infinity, // how far it could be scrolled when it was put where it is
@@ -56,20 +66,83 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   }).current
 
   const send = () => {
-    if (reach.unsent.length) void act({ type: 'read', feed: id, items: reach.unsent.splice(0), from })
+    const item = reach.unsent, f = state.feeds.get(id)
+    reach.unsent = 0
+    if (item && f) void act({ type: 'read', feed: id, item, from: from.current }, f.unread - between(f.marker, item))
   }
-  const read = (ids: number[]) => {
-    const f = state.feeds.get(id)
-    const add = f ? ids.filter(i => isUnread(f, i) && !reach.done.has(i) && !reach.asked.has(i)) : []
-    if (!add.length) return
-    for (const i of add) reach.done.add(i)
-    reach.unsent.push(...add)
+  /** How many posts there are after one, up to another. */
+  const between = (after: number, to: number) => new Set([...skipped, ...(items ?? []).map(i => i.id)].filter(i => i > after && i <= to)).size
+  /** Reads everything up to a post. */
+  const read = (item: number) => {
+    if (reach.later && item >= reach.later.past) {
+      item = Math.max(item, reach.later.to)
+      reach.later = null
+    }
+    if (!waits(item)) return
+    reach.unsent = item
     if (reach.timer) return // a few at a time while it's moving
     send()
     reach.timer = setTimeout(() => { reach.timer = undefined; send() }, 250)
   }
+  const waits = (i: number) => { const f = state.feeds.get(id); return !!f && isUnread(f, i) && i > reach.unsent }
 
-  const waits = (i: number) => { const f = state.feeds.get(id); return !!f && isUnread(f, i) && !reach.done.has(i) && !reach.asked.has(i) }
+  /** Unread from a post on. Nothing moves, but the line. */
+  const putBack = (item: number) => {
+    send() // what was read before this goes first
+    const f = state.feeds.get(id), el = box.current!
+    if (f) void act({ type: 'unread', feed: id, item }, f.unread + between(item - 1, f.marker))
+    from.current = Math.min(from.current, item - 1)
+    reach.later = null
+    reach.run = null
+    reach.room = el.scrollHeight - el.clientHeight - el.scrollTop
+    reach.again = new Set(gone())
+    moveLine(item - 1)
+  }
+  const moveLine = (to: number) => {
+    const top = box.current!.getBoundingClientRect().top, a = [...box.current!.querySelectorAll<HTMLElement>('article')].find(a => a.getBoundingClientRect().bottom > top)
+    if (a && to !== line) still.current = { post: Number(a.dataset.item), y: a.getBoundingClientRect().top }
+    setLine(to)
+  }
+  /** Goes back to the first of the skipped ones. What was read after them is
+   *  new again until they're read too. */
+  const unskip = () => {
+    const f = state.feeds.get(id), first = skipped[0], to = Math.max(f?.marker ?? 0, reach.unsent), past = skipped.at(-1)!
+    if (to >= first) {
+      putBack(first)
+      if (to > past) reach.later = { past, to }
+    } else moveLine(first - 1)
+    setSkipped([])
+  }
+  const toSkipped = async () => {
+    const first = skipped[0], more: Item[] = []
+    await busy.current.older
+    let oldest = loaded.current![0].id
+    busy.current.older = (async () => {
+      while (oldest >= first) {
+        const w = await engine.older(id, oldest)
+        setOlder(w.hasOlder)
+        if (!w.items.length) break
+        more.unshift(...w.items)
+        oldest = w.items[0].id
+      }
+    })()
+    await busy.current.older
+    busy.current.older = null
+    if (!nowOpen.current) return
+    unskip()
+    still.current = null
+    jump.current = first
+    setItems(now => [...more, ...now!])
+  }
+  /** The posts that were gone through, by where they are. */
+  const gone = () => {
+    const el = box.current!, { top, bottom } = el.getBoundingClientRect()
+    return [...el.querySelectorAll<HTMLElement>('article')].filter(a => {
+      const b = a.getBoundingClientRect()
+      return b.top < bottom && passed(b.top - top, b.bottom - top, bottom - top)
+    }).map(a => Number(a.dataset.item))
+  }
+
   /** Reads what was gone through. Those still showing at the end are read in
    *  order as it's scrolled on and pulled, or all at once by going to the next
    *  source from there (`over`). */
@@ -78,7 +151,8 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     if (!el || !opened.current) return
     if (reach.still !== -1 && Math.abs(el.scrollTop - reach.still) > 1) reach.still = -1
     const { top, bottom } = el.getBoundingClientRect(), tall = bottom - top
-    const past: number[] = [], showing: number[] = []
+    const showing: number[] = []
+    let past = 0
     for (const a of el.querySelectorAll<HTMLElement>('article')) {
       const n = Number(a.dataset.item), b = a.getBoundingClientRect()
       if (b.top >= bottom) break
@@ -86,18 +160,22 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         reach.first = Math.min(reach.first, n)
         showing.push(n)
       }
-      if (over ? b.bottom > top + UNDER : n >= reach.first && reach.still === -1 && passed(b.top - top, b.bottom - top, tall)) past.push(n)
+      const went = passed(b.top - top, b.bottom - top, tall)
+      if (!went) reach.again.delete(n)
+      if (over ? b.bottom > top + UNDER : n >= reach.first && reach.still === -1 && went && !reach.again.has(n)) past = n
     }
     read(past)
+    if (skipped.length && showing[0] <= skipped[0]) unskip()
     if (over || !items || newer || (reach.still !== -1 && !reach.pull)) return
-    const most = el.scrollHeight - el.clientHeight, room = Math.max(0, Math.min(spaceUnder(el), most, reach.room))
+    const most = el.scrollHeight - el.clientHeight, whole = Math.min(spaceUnder(el), most)
+    reach.room = Math.max(reach.room, most - el.scrollTop)
+    const room = Math.max(0, Math.min(whole, reach.room))
     const x = Math.max(0, room - (most - el.scrollTop)) + reach.pull
     if (!x) reach.run = null
     else reach.run ??= showing.filter(waits)
-    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, room + (reach.touch ? LIFT : 0))).filter(waits)
+    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, whole + (reach.touch ? LIFT : 0))).at(-1) ?? 0
     if (!reach.pull) read(due)
-    const grey = reach.pull ? due : []
-    setPulled(was => (was.join() === grey.join() ? was : grey))
+    setPulled(reach.pull ? due : 0)
   }
   const ended = () => !!items && !newer && atEnd(box.current!)
   /** Puts the list somewhere, which isn't scrolling. */
@@ -105,6 +183,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     const el = box.current!, was = reach.still
     el.scrollTop = y
     if (was !== -1 || !opened.current) reach.still = el.scrollTop
+    reach.way = el.scrollTop
   }
   /** Puts a post at the top, but none of the space at the end in sight. */
   const putAt = (a: HTMLElement) => {
@@ -117,8 +196,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
 
   useEffect(() => {
     let live = true
-    void (at ? engine.window(id, at) : feedWindow(id)).then(w => {
+    void Promise.all([at ? engine.window(id, at) : feedWindow(id), at && at > line ? engine.idsAfter(id, line) : []]).then(([w, after]) => {
       if (!live || !nowOpen.current) return
+      setSkipped(after.filter(i => i < at!))
       setItems(w.items.filter(i => i.id <= limit.current))
       setOlder(w.hasOlder)
       setNewer(w.hasNewer)
@@ -128,7 +208,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       if (ids.has(id)) void engine.idsAfter(id, past).then(n => live && past === limit.current && setFresh(n.length))
     })
     onLeave(() => {
-      latest.current(reach.over)
+      latest.current.look(reach.over)
       nowOpen.current = false
       clearTimeout(reach.timer)
       send()
@@ -136,16 +216,16 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     return () => { live = false; off() }
   }, [])
 
-  // Open at the "New" line, or the first post kept unread, and keep still when older posts arrive above.
+  // Open at the "New" line, and keep still when older posts arrive above.
   useLayoutEffect(() => {
     const el = box.current!
     if (!items) return
     if (!opened.current) {
-      const line = (at && el.querySelector<HTMLElement>(`[data-item="${at}"]`)) || el.querySelector<HTMLElement>('.newline') || el.querySelector<HTMLElement>('article.unread')
-      if (line) putAt(line)
+      const start = (at && el.querySelector<HTMLElement>(`[data-item="${at}"]`)) || el.querySelector<HTMLElement>('.newline')
+      if (start) putAt(start)
       else put(el.scrollHeight)
       opened.current = true
-      setCur(items.find(i => i.id === at)?.id ?? items.find(i => i.id > from || isUnread(feed!, i.id))?.id ?? items.at(-1)?.id ?? 0)
+      setCur(items.find(i => i.id === at)?.id ?? items.find(i => i.id > line)?.id ?? items.at(-1)?.id ?? 0)
       if (older && el.scrollTop < 400) loadOlder()
       look()
     } else if (hold.current) {
@@ -154,9 +234,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     } else if (jump.current) {
       const a = el.querySelector<HTMLElement>(`[data-item="${jump.current}"]`)
       if (a) {
-        reach.first = jump.current // what it jumps over wasn't read
+        const before = a.previousElementSibling
         opened.current = false
-        putAt(a)
+        putAt(before?.matches('.newline') ? before as HTMLElement : a)
         opened.current = true
         setCur(jump.current)
       }
@@ -165,12 +245,16 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     }
     if (onward.current) { onward.current = false; step(1) }
   }, [items])
+  useLayoutEffect(() => {
+    const was = still.current, a = was && article(was.post)
+    still.current = null
+    if (a) put(box.current!.scrollTop + a.getBoundingClientRect().top - was.y)
+  }, [line])
 
   const loadOlder = () => {
     if (busy.current.older || !items?.length) return
-    busy.current.older = true
-    void engine.older(id, items[0].id).then(w => {
-      busy.current.older = false
+    busy.current.older = engine.older(id, items[0].id).then(w => {
+      busy.current.older = null
       setOlder(w.hasOlder)
       if (!w.items.length) return
       const el = box.current!
@@ -178,18 +262,23 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       setItems(now => [...w.items, ...now!])
     })
   }
-  const loadNewer = async (from: Item[]) => {
+  const loadNewer = async (from: Item[], also?: () => void) => {
     if (busy.current.newer) return
     busy.current.newer = true
     const w = await engine.newer(id, from.at(-1)?.id ?? 0)
     busy.current.newer = false
     const add = w.items.filter(i => i.id <= limit.current)
     setNewer(w.hasNewer && add.length === w.items.length)
-    if (add.length) setItems(now => [...now!, ...add.filter(i => i.id > (now!.at(-1)?.id ?? 0))])
+    if (!add.length) return
+    also?.()
+    setItems(now => [...now!, ...add.filter(i => i.id > (now!.at(-1)?.id ?? 0))])
   }
   const showFresh = async () => {
     const ids = await engine.idsAfter(id, limit.current)
     if (!ids.length || !items) return
+    // Whatever is still unread before them is passed over, if none of it shows once it's there.
+    const now = Math.max(state.feeds.get(id)?.marker ?? 0, reach.unsent), all = await engine.idsAfter(id, now)
+    const pass = () => { setSkipped(was => [...new Set([...was, ...all.filter(i => i < ids[0])])]); setAside(false) }
     jump.current = ids[0]
     room.current = true
     limit.current = ids.at(-1)!
@@ -197,9 +286,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     if (newer) for (let all = items; ;) { // finish the older pages first
       const w = await engine.newer(id, all.at(-1)!.id)
       all = [...all, ...w.items]
-      if (!w.hasNewer) { setNewer(false); setItems(all); return }
+      if (!w.hasNewer) { setNewer(false); pass(); setItems(all); return }
     }
-    await loadNewer(items)
+    await loadNewer(items, pass)
   }
 
   const frame = useRef(0)
@@ -209,6 +298,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       frame.current = 0
       const el = box.current
       if (!el) return
+      const by = el.scrollTop - reach.way
+      if (nearEnd(el) || by < -TURN) setAside(false)
+      else if (by > TURN) setAside(true)
+      if (Math.abs(by) > TURN) reach.way = el.scrollTop
       look()
       lookCur()
       if (older && el.scrollTop < 800) loadOlder()
@@ -221,31 +314,36 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     reach.pull = d
     look()
   }, () => {
-    read(reach.run ?? [])
+    read(reach.run?.at(-1) ?? 0)
     backUp(box.current!)
   }, ended)
   const find = (el: HTMLElement) => items?.find(i => i.id === Number(el.dataset.item))
   useSwipe(screen, (side, start) => {
-    if (side === 'right') return null // the whole screen's
+    if (side === 'right') { setAside(false); return null } // the whole screen's
     const a = start.closest<HTMLElement>('article')
     const item = a && find(a)
     return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => save(item, 'feed') } : null
   })
 
-  const latest = useRef(look)
-  latest.current = look
-  const turn = (item: Item): MenuItem => {
-    const f = state.feeds.get(id)
-    if (f && isUnread(f, item.id)) return { icon: 'check', key: 'u', label: 'Mark read', run: () => { reach.asked.delete(item.id); reach.done.delete(item.id); read([item.id]) } }
+  const turn = (item: Item): MenuItem | undefined => {
+    if (waits(item.id)) return
     return {
-      icon: 'unread', key: 'u', label: 'Mark unread',
+      icon: 'unread', key: 'u', label: 'Mark unread from here', short: 'Unread from here',
       run: () => {
-        reach.asked.add(item.id)
-        send() // what was read before this goes first
-        void act({ type: 'unread', feed: id, item: item.id })
+        send()
+        const was = state.feeds.get(id)!, there = line, began = from.current
+        putBack(item.id)
+        undo('Marked unread from here', () => {
+          const now = state.feeds.get(id)!
+          if (now.marker < was.marker) void act({ type: 'marker', feed: id, marker: was.marker, prev: was.prevMarker }, was.unread)
+          from.current = began
+          if (nowOpen.current) latest.current.moveLine(there)
+        })
       },
     }
   }
+  const latest = useRef({ look, moveLine, turn })
+  latest.current = { look, moveLine, turn }
   useHold(box, start => {
     const a = start.closest<HTMLElement>('article'), item = a && !browsersOwn(start) && find(a)
     return item ? itemChoices(item, 'feed', turn(item)) : null
@@ -254,7 +352,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const step = (way: 1 | -1) => {
     if (!items?.length) return
     const at = items.findIndex(i => i.id === cur), to = items[at + way]
-    if (way > 0 && at >= 0) read([cur])
+    if (way > 0 && at >= 0) read(cur)
     if (to) return go(to.id)
     if (way < 0) return
     if (newer) { onward.current = true; void loadNewer(items) }
@@ -266,22 +364,19 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     ...postKeys(article(cur), item),
     j: () => step(1), k: () => step(-1), m: () => screen.current!.querySelector<HTMLElement>('.bar h1 + .icon')!.click(),
     Enter: () => article(cur)?.querySelector<HTMLElement>('.more')?.click(),
-    s: !!item && (() => save(item, 'feed')), u: !!item && (() => turn(item).run()),
+    s: !!item && (() => save(item, 'feed')), u: item && turn(item)?.run, b: skipped.length > 0 && (() => void toSkipped()),
     undo: !!asked && (() => { if (!takeBack() && feed && answer(feed)) unanswer(id, asked) }),
   }))
   const actions = useRef({
-    read: (item: Item, inline: boolean) => {
-      if (!inline) read([item.id]) // opened here, it's read once it's scrolled past
-      void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' })
-    },
-    menu: (item: Item) => itemMenu(item, 'feed', turn(item)),
+    opened: () => void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' }),
+    menu: (item: Item) => itemMenu(item, 'feed', latest.current.turn(item)),
     save: (item: Item) => save(item, 'feed'),
-    turn: (item: Item) => turn(item).run(),
+    turn: (item: Item) => latest.current.turn(item)?.run(),
   }).current
 
   if (!feed) return <><Header title="" /><p class="empty">This source is gone.</p></>
   // Opened at one post, the first new one may still be among those above to load.
-  const fresher = items?.findIndex(i => i.id > from) ?? -1
+  const fresher = items?.findIndex(i => i.id > line) ?? -1
   const first = fresher > 0 || !older || !at ? items?.[fresher]?.id : undefined
   const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1)) : undefined
   return (
@@ -297,7 +392,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         {items?.map(i => (
           <Fragment key={i.id}>
             {i.id === first && <div class="newline" role="separator"><span>New</span></div>}
-            <Post item={i} start={i.id === at} unread={isUnread(feed, i.id) && !pulled.includes(i.id)} saved={s.saved.has(i.id)} hint={hint} onRead={actions.read} onMenu={actions.menu}
+            <Post item={i} start={i.id === at} unread={isUnread(feed, i.id) && i.id > pulled} saved={s.saved.has(i.id)} hint={hint} onOpened={actions.opened} onMenu={actions.menu}
               desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
@@ -305,7 +400,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         {asked && items && !newer && <Ask feed={feed} was={asked} inside />}
         {next && <button type="button" class="nextup" onClick={() => { reach.over = true; nextFeed(1) }}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}
       </div>
-      {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new</button>}
+      <div class="floats">
+        {skipped.length > 0 && <button type="button" class={'skipped' + (aside && !desk ? ' aside' : '')} title={tip('Back to what was skipped', 'b')} onClick={() => void toSkipped()}><Icon name="toUp" />{skipped.length} skipped</button>}
+        {fresh > 0 && <button type="button" class="fresh" onClick={() => void showFresh()}>{fresh} new<Icon name="toDown" /></button>}
+      </div>
     </div>
   )
 }

@@ -177,7 +177,7 @@ test.describe('reading', () => {
     await expect(cur(page)).toHaveText(['Daily post 27'])
   })
 
-  test('its buttons save it, copy its link, and turn it read and back', async ({ page, context }) => {
+  test('its buttons save it, copy its link, and put it back once it is read', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await start(page)
     await read(page, 'Daily')
@@ -186,9 +186,11 @@ test.describe('reading', () => {
     await expect(acts(page).getByLabel('Remove from Read later')).toBeVisible()
     await acts(page).getByLabel('Copy link').click()
     await expect(page.locator('.toast')).toContainText('Link copied')
-    await acts(page).getByLabel('Mark read').click()
+    await expect(acts(page).getByLabel(/^Mark/)).toHaveCount(0)
+    await page.keyboard.press('j')
     await expect(p).not.toHaveClass(/unread/)
-    await acts(page).getByLabel('Mark unread').click()
+    await page.keyboard.press('k')
+    await acts(page).getByLabel('Mark unread from here').click()
     await expect(p).toHaveClass(/unread/)
     await post(page, 'Daily post 22').hover()
     await expect(p.getByLabel('Remove from Read later')).toHaveCSS('opacity', '1') // what's saved says so
@@ -246,7 +248,7 @@ test.describe('reading', () => {
     await acts(page).getByLabel('Save to Read later').click()
     await page.locator('.side').getByText('Read later').click()
     await expect(cur(page)).toHaveText(['Friend post 4'])
-    await expect(acts(page).getByLabel('Mark read')).toHaveCount(0)
+    await expect(acts(page).getByLabel(/^Mark/)).toHaveCount(0)
     await post(page, 'Friend post 4').locator('.excerpt').click()
     await expect(title(page)).toHaveText('Friend')
     await expect(post(page, 'Friend post 4').locator('.body')).toBeVisible()

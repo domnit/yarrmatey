@@ -47,11 +47,20 @@ What the owner has asked for. Hold new work to it.
 - **Read means scrolled past.** Opening a source reads nothing, however long it's
   open. A post turns grey once it was gone through: a fifth of it is off the top
   and its end is up from the bottom, so a long one does at its end. Opening the
-  original reads it. Those that still show at the end take turns, in order, over
+  original doesn't read it. Those that still show at the end take turns, in order, over
   one push up through the space there and the pull that closes it, or the space
   alone without a finger. A pull that's taken back puts back what it turned grey.
   The space is just enough to stop a fling. Going back only closes the
-  source. Any one can be put back. Catch up can mark a whole source read.
+  source. Catch up can mark a whole source read.
+- **A source is unread from one place on**, the New line. Reading a post passes all
+  before it, so there are no gaps, and no marking single posts: one that's wanted
+  later is saved. "Mark unread from here" puts the line at a post that was read.
+- **What's passed over is offered, once.** Opened further down, at a headline or at
+  what has just arrived, a button says how many new posts were skipped, and goes back
+  to the first. It makes way while scrolling on, and is there again on scrolling up,
+  at the end, and as a swipe begins to go back. In a wide window it stays. Left alone,
+  they were skipped. Going back to them makes what was read since new again, until
+  they're read too.
 - **A link in a post opens as a post**, over it, if it's likely to lead to something to
   read: `web/src/core/links.ts` says which. It opens at once. If there's
   no article, it does what its title would and closes, or has a button for that if it took

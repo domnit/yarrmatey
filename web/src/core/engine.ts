@@ -1,7 +1,7 @@
 // The phone's copy of the data. Runs in a worker. Everything on screen comes
 // from here, and nothing here makes the screen wait for the network.
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
-import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
+import { readTo, unreadFrom } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
 import type { App, Article, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Progress, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
 
@@ -96,34 +96,21 @@ export class Engine {
     this.opts.emit(delta)
     this.setStatus({ queued: this.status.queued + 1 })
     clearTimeout(this.timer)
-    // Only the server has a post saved or kept from far back, so ask for it.
+    // Only the server has a post saved or put back from far back, so ask for it.
     const elsewhere = far || (op.type === 'save' && !delta.saved)
     this.timer = setTimeout(() => void (elsewhere ? this.sync() : this.flush()), this.opts.sendDelay ?? 1500)
     return op.id
   }
 
-  /** Where the marker goes, and which posts before it stay unread, once some
-   *  posts are read or one is put back. */
+  /** Where the marker goes once a source is read up to a post, or unread from one on. */
   private async settleOn(s: Get, body: OpBody & { type: 'read' | 'unread' }): Promise<Omit<Op & { type: 'marker' }, 'id' | 'at'> | null> {
     const f = (await done(s('feeds').get(body.feed))) as Feed | undefined
-    if (!f) return null
-    let now: { marker: number; kept: number[] } | null
-    if (body.type === 'unread') now = afterKeeping(f, body.item)
-    else {
-      const last = Math.max(...body.items)
-      now = afterReading(f, body.items, last > f.marker ? ((await done(s('items').index('feed').getAllKeys(range(f.id, f.marker, last)))) as number[]) : [])
-    }
-    return now && { type: 'marker', feed: f.id, ...now, prev: body.type === 'read' && now.marker > f.marker ? Math.min(body.from, f.marker) : f.prevMarker }
+    const now = f && (body.type === 'read' ? readTo(f, body.item, body.from) : unreadFrom(f, body.item))
+    return now ? { type: 'marker', feed: body.feed, marker: now.marker, prev: now.prevMarker } : null
   }
 
   /** How many posts of a source are unread, of those the copy has. */
-  private async countUnread(s: Get, f: Feed): Promise<number> {
-    const [past, ...kept] = await Promise.all([
-      done(s('items').index('feed').count(range(f.id, f.marker))),
-      ...(f.kept ?? []).map(id => done(s('items').count(id))),
-    ])
-    return kept.reduce((n, x) => n + x, past)
-  }
+  private countUnread = (s: Get, f: Feed): Promise<number> => done(s('items').index('feed').count(range(f.id, f.marker)))
 
   /** The effect of a change on the copy, by the same rules as the server. */
   private async apply(s: Get, op: Op): Promise<Delta> {
@@ -139,7 +126,7 @@ export class Engine {
       case 'marker': {
         const feed = (await done(s('feeds').get(op.feed))) as Feed | undefined
         if (!feed || op.at < feed.markerAt) return {}
-        Object.assign(feed, { marker: op.marker, prevMarker: op.prev, markerAt: op.at, kept: keptUpTo(op.kept ?? feed.kept ?? [], op.marker) })
+        Object.assign(feed, { marker: op.marker, prevMarker: op.prev, markerAt: op.at })
         feed.unread = await this.countUnread(s, feed)
         s('feeds').put(feed)
         return { feeds: [feed] }
@@ -331,7 +318,7 @@ export class Engine {
     else delete f.latest
     f.unread = await this.countUnread(s, f)
     s('feeds').put(f)
-    if (recent.length === KEEP) await this.drop(s, id, Math.min(recent[0].id - 1, before(f), f.prevMarker))
+    if (recent.length === KEEP) await this.drop(s, id, Math.min(recent[0].id - 1, f.marker, f.prevMarker))
     return f
   }
 
@@ -350,7 +337,7 @@ export class Engine {
         const need = await tx(this.db, ['feeds', 'items'], 'readonly', async s => {
           const f = (await done(s('feeds').get(id))) as Feed | undefined
           const first = (await done(s('items').index('feed').getKey(range(id, 0)))) as number | undefined
-          return f && !f.deletedAt && first && f.oldestId < first && before(f) < first - 1 ? { before: first, upTo: before(f) } : null
+          return f && !f.deletedAt && first && f.oldestId < first && f.marker < first - 1 ? { before: first, upTo: f.marker } : null
         })
         if (!need) break
         const got = await this.history(id, need.before)
@@ -416,14 +403,13 @@ export class Engine {
 
   // --- Reading ---
 
-  /** About 50 items around one post, or else the first new one, or else the
-   *  first one kept unread. */
+  /** About 50 items around one post, or else the first new one. */
   window(feed: number, at?: number): Promise<Window> {
     return tx(this.db, ['feeds', 'items'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
       if (!f) return { items: [], hasOlder: false, hasNewer: false }
       if (at && !(await done(s('items').getKey(at)))) at = undefined // it's from before the copy begins
-      const from = at ? at - 1 : f.latestId > f.marker ? f.marker : before(f)
+      const from = at ? at - 1 : f.marker
       const after = (await done(s('items').index('feed').getAll(range(feed, from), AFTER + 1))) as Item[]
       const earlier = await reversed(s, feed, from + 1, after.length ? BEFORE : BEFORE + AFTER)
       const items = [...earlier, ...after.slice(0, AFTER)]
@@ -477,8 +463,7 @@ export class Engine {
   headlines = (feed: number, limit = 8): Promise<Item[]> =>
     tx(this.db, ['items', 'feeds'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
-      const kept = (await Promise.all((f?.kept ?? []).slice(0, limit).map(id => done(s('items').get(id))))).filter(i => !!i) as Item[]
-      const unread = [...kept, ...((await done(s('items').index('feed').getAll(range(feed, f?.marker ?? 0), limit))) as Item[])].slice(0, limit)
+      const unread = (await done(s('items').index('feed').getAll(range(feed, f?.marker ?? 0), limit))) as Item[]
       return unread.length ? unread : reversed(s, feed, Infinity, limit)
     })
 

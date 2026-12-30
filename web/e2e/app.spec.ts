@@ -169,45 +169,61 @@ test.describe('reading', () => {
     await expect(undo(page)).toHaveCount(0)
   })
 
-  test('one post can be marked unread, and stays that way', async ({ page }) => {
+  test('a source can be unread from any read post on, and that can be undone', async ({ page }) => {
+    await start(page)
+    await open(page, 'Daily')
+    const post = (n: number) => page.locator('.feed article', { hasText: `Daily post ${n}` }), count = row(page, 'Daily').locator('.count')
+    const line = page.locator('.newline + article h3'), y = (n: number) => post(n).evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
+    await page.waitForTimeout(300)
+    await post(21).getByLabel(/Options/).tap()
+    await expect(page.locator('.sheet')).toContainText('Copy link')
+    await expect(page.locator('.sheet')).not.toContainText(/Mark/) // there's nothing to put back yet
+    await page.locator('.sheet').getByText('Cancel').tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 25'))!.offsetTop })
+    await expect(post(24)).not.toHaveClass(/unread/)
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 22'))!.offsetTop + 60 })
+    await page.waitForTimeout(300)
+    const at = await y(23)
+    await post(23).getByLabel(/Options/).tap()
+    await page.locator('.sheet').getByText('Mark unread from here').tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    for (const n of [23, 24, 25]) await expect(post(n)).toHaveClass(/unread/)
+    await expect(post(22)).not.toHaveClass(/unread/)
+    await expect(line).toHaveText('Daily post 23')
+    expect(Math.abs(await y(22) - (await y(23) - (at - await y(22))))).toBeLessThan(80) // only the line came between them
+    await undo(page).tap()
+    await expect(post(24)).not.toHaveClass(/unread/)
+    await expect(post(25)).toHaveClass(/unread/)
+    await expect(line).toHaveText('Daily post 21')
+    await page.waitForTimeout(300)
+    expect(Math.abs(await y(23) - at)).toBeLessThan(2) // exactly where it was
+    await post(23).getByLabel(/Options/).tap()
+    await page.locator('.sheet').getByText('Mark unread from here').tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    await goBack(page)
+    await expect(count).toHaveText('58')
+    await page.reload()
+    await expect(count).toHaveText('58')
+    await open(page, 'Daily')
+    await expect(line).toHaveText('Daily post 23')
+    await expect(line).toBeInViewport()
+    await page.waitForTimeout(300)
+    await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 25'))!.offsetTop })
+    await expect(post(24)).not.toHaveClass(/unread/) // read again as any other
+    await goBack(page)
+    await expect(count).toHaveText('56')
+  })
+
+  test('opening the original of a post further down does not read those above it', async ({ page }) => {
+    await opens(page)
     await start(page)
     await open(page, 'Friend')
-    const post = page.locator('.feed article', { hasText: 'Friend post 5' })
-    await expect(post).toHaveClass(/unread/)
     await page.waitForTimeout(300)
-    await post.getByLabel(/Options/).tap()
-    await page.locator('.sheet').getByText('Mark read').tap()
-    await expect(page.locator('.sheet')).toHaveCount(0)
-    await toEnd(page)
-    await expect(page.locator('.feed article.unread')).toHaveCount(1) // the last one waits for a pull
-    await finish(page)
-    await open(page, 'Friend')
-    await expect(page.locator('.feed article').last()).toBeVisible()
-    await expect(page.locator('.feed article.unread')).toHaveCount(0)
-    await page.waitForTimeout(300)
-    await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
-    await post.getByLabel(/Options/).tap()
-    await expect(page.getByText('from here')).toHaveCount(0)
-    await page.locator('.sheet').getByText('Mark unread').tap()
-    await expect(page.locator('.sheet')).toHaveCount(0)
-    await expect(post).toHaveClass(/unread/)
-    await expect(page.locator('.feed article.unread')).toHaveCount(1)
-    await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
-    await toEnd(page)
-    await expect(post).toHaveClass(/unread/) // scrolling past again doesn't undo what was asked
-    await goBack(page)
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
-    await page.reload()
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
-    await goTo(page, 'Catch up')
-    while (await card(page).locator('h2').textContent() !== 'Friend') {
-      await page.getByRole('button', { name: 'Skip' }).tap()
-      await page.waitForTimeout(300)
-    }
-    await expect(card(page).locator('.headlines li')).toHaveText([/Friend post 5/])
-    await page.getByRole('button', { name: 'Mark read' }).tap()
-    await goBack(page)
-    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+    await page.locator('.feed article', { hasText: 'Friend post 5' }).locator('h3 button').tap()
+    expect(await opened(page)).toHaveLength(1)
+    await page.waitForTimeout(400)
+    await expect(page.locator('.feed article.unread')).toHaveCount(3)
   })
 
   test('new posts wait behind a button', async ({ page }) => {
@@ -224,6 +240,7 @@ test.describe('reading', () => {
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
     await expect(page.locator('.feed article.unread h3')).toHaveText(['Friend post 6', 'Late news']) // both still show
+    await expect(page.locator('.skipped')).toHaveCount(0) // so nothing was
     await finish(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
@@ -785,10 +802,11 @@ test.describe('catch up', () => {
     const at = page.locator('.feed article.open')
     await expect(at).toHaveClass(/unread/) // not grey while it's being read
     await finish(page)
-    // One post was read. The other stays unread, and its card is done with.
+    // The one before it was passed over, so its card is done with.
     await expect(page.locator('.layer').getByRole('heading', { name: 'Tables' })).toHaveCount(0)
     await goBack(page)
-    await expect(row(page, 'Tables').locator('.count')).toHaveText('1')
+    await expect(row(page, 'Daily').locator('.count')).toHaveText('60')
+    await expect(row(page, 'Tables').locator('.count')).toHaveCount(0)
   })
 
   test('going back from a source skips what is left of it', async ({ page }) => {

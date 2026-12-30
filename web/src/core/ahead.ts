@@ -2,7 +2,7 @@
 // order, but it can be busy, and an answer to one change says nothing about the
 // ones after it. So those are laid over every answer until their own arrives.
 import type { Feed, OpBody } from './types.ts'
-import { afterKeeping, isUnread, keptUpTo } from './unread.ts'
+import { readTo, unreadFrom } from './unread.ts'
 
 export interface Ahead {
   op: OpBody
@@ -12,20 +12,9 @@ export interface Ahead {
 
 export function foresee(f: Feed, { op, unread }: Ahead): Feed {
   if (!('feed' in op) || op.feed !== f.id) return f
-  if (op.type === 'read') {
-    // The marker stays: only the copy knows every post that was passed over.
-    const n = op.items.filter(id => isUnread(f, id)).length
-    return n ? { ...f, unread: Math.max(0, f.unread - n), kept: f.kept?.filter(id => !op.items.includes(id)), seen: [...(f.seen ?? []), ...op.items] } : f
-  }
-  if (op.type === 'unread') {
-    if (op.item > f.marker && f.seen?.includes(op.item)) return { ...f, unread: f.unread + 1, seen: f.seen.filter(id => id !== op.item) }
-    const now = afterKeeping(f, op.item)
-    return now ? { ...f, ...now, unread: f.unread + 1 } : f
-  }
-  if (op.type !== 'marker') return f
-  const kept = keptUpTo(op.kept ?? f.kept ?? [], op.marker)
-  if (!f.seen && f.marker === op.marker && f.prevMarker === op.prev && String(f.kept ?? []) === String(kept)) return f // it's in, and this count is the real one
-  return { ...f, marker: op.marker, prevMarker: op.prev, kept, seen: undefined, unread: op.marker >= f.latestId ? kept.length : unread ?? f.unread }
+  const now = op.type === 'read' ? readTo(f, op.item, op.from) : op.type === 'unread' ? unreadFrom(f, op.item) : op.type === 'marker' ? { marker: op.marker, prevMarker: op.prev } : null
+  if (!now || (now.marker === f.marker && now.prevMarker === f.prevMarker)) return f // it's in, and this count is the real one
+  return { ...f, ...now, unread: now.marker >= f.latestId ? 0 : unread ?? f.unread }
 }
 
 export function foreseeSaved(ids: Iterable<number>, ahead: Ahead[]): Set<number> {

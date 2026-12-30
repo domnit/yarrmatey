@@ -10,7 +10,6 @@ export interface Feed {
   muted?: boolean
   private?: boolean
   marker: number // everything after this item is unread
-  kept?: number[] // unread though the marker is past them, in order
   seen?: number[] // on the screen only: just read, though the marker isn't past them yet
   markerAt: number
   prevMarker: number
@@ -51,7 +50,7 @@ export interface Item {
 export interface Saved extends Item { feedTitle: string; savedAt: number; removedAt?: number }
 
 type Change =
-  | { type: 'marker'; feed: number; marker: number; prev: number; kept?: number[] }
+  | { type: 'marker'; feed: number; marker: number; prev: number }
   | { type: 'save' | 'unsave'; item: number }
   | { type: 'mute' | 'private'; feed: number; on: boolean }
   | { type: 'rename'; feed: number; name: string }
@@ -65,8 +64,8 @@ type Change =
 
 /** What the screen can ask for. The first two reach the server as markers. */
 export type OpBody =
-  | { type: 'read'; feed: number; items: number[]; from: number } // `from` is the marker to go back to
-  | { type: 'unread'; feed: number; item: number }
+  | { type: 'read'; feed: number; item: number; from: number } // up to there; `from` is the marker to go back to
+  | { type: 'unread'; feed: number; item: number } // from there on
   | Change
 
 export type Op = Change & { id: string; at: number }

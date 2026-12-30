@@ -53,7 +53,8 @@ export interface PostProps {
   bare?: boolean
   hint: ComponentChildren
   /** Runs when the text opens (true) or closes, and when the original opens. */
-  onRead?: (item: Item, inline: boolean) => void
+  /** Runs when it's opened, here or where it's from. */
+  onOpened?: (item: Item) => void
   onMenu: (item: Item) => void
   /** Beside the source list, the buttons are in the margin. */
   desk?: boolean
@@ -65,7 +66,7 @@ export interface PostProps {
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, bare, hint, onRead, onMenu, desk, cur, onSave, onTurn }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, bare, hint, onOpened, onMenu, desk, cur, onSave, onTurn }: PostProps) {
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(start || !!alone)
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
@@ -104,13 +105,13 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if (!el) return
     from0.current = spots(following(el))
     setOpen(to)
-    onRead?.(item, true)
+    onOpened?.(item)
     const list = el.closest<HTMLElement>('.scroll')
     if (!to && list) requestAnimationFrame(() => { if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 8 })
   }
   const original = () => {
     if (!item.link) return void turn(!open)
-    onRead?.(item, false)
+    onOpened?.(item)
     if (shares) void share(item)
     else openOriginal(item.link)
   }
@@ -138,7 +139,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
       <div class="post" onClick={tap}>
         <div class="text">
           <h3>{link
-            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
+            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onOpened?.(item)} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
           <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!bare || item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
@@ -150,7 +151,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
             {!bare && <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave?.(item)} />}
             {plays && <ListenButton item={item} tab={tab} />}
             {item.link && <IconButton icon="copy" label="Copy link" hotkey="c" tabIndex={tab} onClick={() => void copy(item.link!)} />}
-            {onTurn && <IconButton icon={unread ? 'check' : 'unread'} label={unread ? 'Mark read' : 'Mark unread'} hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
+            {onTurn && !unread && <IconButton icon="unread" label="Mark unread from here" hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
           </div></div>
         )}
         {(short || open) && (

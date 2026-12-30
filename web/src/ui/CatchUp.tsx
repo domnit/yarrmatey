@@ -22,7 +22,7 @@ const TRIALS = 0 // stands in a deck for the card with the trials that are over
 /** On that card: an answer, or the card put off or skipped. */
 interface Reply { id: typeof TRIALS; at: number; kind: 'answered' | 'later' | 'skipped'; to?: Side; asked: Asked }
 /** On a source's. One that was opened is `left` if it still had unread posts. */
-interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'left' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
+interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'left' | 'browsed'; to?: Side; marker: number; prev: number; unread: number; event?: Promise<string> }
 interface Deck {
   ids: number[]
   lots: Map<number, number> // what put them in this order
@@ -68,7 +68,7 @@ function following(d: Deck, at: number): number {
 }
 
 /** What's read of a source, to go back to. */
-const reach = (f: Feed) => ({ marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [], unread: f.unread })
+const reach = (f: Feed) => ({ marker: f.marker, prev: f.prevMarker, unread: f.unread })
 
 const inFlight = new WeakMap<HTMLElement, Animation>()
 
@@ -171,7 +171,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     if ('asked' in c) {
       // One that was put off may have been answered somewhere else since.
       for (const [id, was] of c.asked) if (c.kind === 'answered' || state.feeds.get(id)?.trial) unanswer(id, was)
-    } else if (c.kind === 'read' || c.kind === 'opened' || c.kind === 'left') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
+    } else if (c.kind === 'read' || c.kind === 'opened' || c.kind === 'left') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev }, c.unread)
     showBar(null)
     if ('event' in c) void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
     if (c.to) returning.current = { at: c.at, side: c.to }
@@ -277,7 +277,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
     let live = true
     void engine.headlines(feed.id).then(i => live && setItems(i))
     return () => { live = false }
-  }, [feed.id, feed.latestId, feed.marker, feed.kept?.join()])
+  }, [feed.id, feed.latestId, feed.marker])
   const more = feed.unread - items.length
   return (
     <>

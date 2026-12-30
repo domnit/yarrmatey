@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -330,29 +329,41 @@ func TestSavedSurviveEverything(t *testing.T) {
 	}
 }
 
-func TestPostsKeptUnread(t *testing.T) {
+// A source is unread from one place on. Versions before this one could also
+// keep single posts before it.
+func TestAMarkerIsAllThatIsUnread(t *testing.T) {
 	s := open(t)
 	f := addFeed(t, s, 1)
 	ingest(t, s, f, batch(1, 80))
 	top := feedRow(t, s, f).LatestID
-	mark := func(n int, kept string, marker int64) FeedRow {
-		apply(t, s, fmt.Sprintf(`{"id":"%d","type":"marker","feed":%d,"marker":%d,"prev":0%s,"at":%d}`, n, f, marker, kept, ms(time.Duration(n)*time.Second)))
-		return feedRow(t, s, f)
-	}
 	s.Now = func() time.Time { return t0.Add(time.Hour) }
-	r := mark(1, fmt.Sprintf(`,"kept":[%d,%d,%d,-4,%d]`, top-3, top-70, top-3, top+9), top)
-	if r.Unread != 2 || !slices.Equal(r.Kept, []int64{top - 70, top - 3}) {
-		t.Errorf("sorted, once each, none past the marker: %+v", r)
+	apply(t, s, fmt.Sprintf(`{"id":"1","type":"marker","feed":%d,"marker":%d,"prev":0,"kept":[%d],"at":%d}`, f, top, top-3, ms(time.Second)))
+	if r := feedRow(t, s, f); r.Unread != 0 {
+		t.Errorf("kept by a phone that hasn't updated yet: %+v", r)
+	}
+	apply(t, s, fmt.Sprintf(`{"id":"2","type":"marker","feed":%d,"marker":%d,"prev":0,"at":%d}`, f, top-71, ms(2*time.Second)))
+	if r := feedRow(t, s, f); r.Unread != 71 {
+		t.Errorf("unread from there on: %+v", r)
 	}
 	// A new phone gets everything from the first unread one on, without gaps.
 	if n := len(syncAll(t, s, 0).Items); n != 71 {
 		t.Errorf("%d items", n)
 	}
-	if r = mark(2, "", top-10); r.Unread != 11 || !slices.Equal(r.Kept, []int64{top - 70}) {
-		t.Errorf("a marker alone leaves the rest be: %+v", r)
+}
+
+func TestPostsKeptBeforeAreSentAsRead(t *testing.T) {
+	s := open(t)
+	f, other := addFeed(t, s, 1), addFeed(t, s, 2)
+	ingest(t, s, f, batch(1, 5))
+	since := must(s.Sync(0)).Rev
+	must(s.db.Exec(`UPDATE feeds SET kept = '[2]', marker = (SELECT max(id) FROM items) WHERE id = ?`, f))
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-1)))
+	if err := s.migrate(); err != nil {
+		t.Fatal(err)
 	}
-	if r = mark(3, `,"kept":[]`, top); r.Unread != 0 || len(r.Kept) != 0 {
-		t.Errorf("mark read: %+v", r)
+	p := must(s.Sync(since))
+	if len(p.Feeds) != 1 || p.Feeds[0].ID != f || p.Feeds[0].Unread != 0 {
+		t.Errorf("sent again, without %d: %+v", other, p.Feeds)
 	}
 }
 
@@ -867,7 +878,7 @@ func TestSavedFollowsItsSource(t *testing.T) {
 	// Those that were edited before that catch up once.
 	since = must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE saved SET html = 'was' WHERE item <> ?`, page.Items[0].ID))
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-1)))
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-2)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}
