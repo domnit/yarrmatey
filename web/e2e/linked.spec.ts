@@ -219,9 +219,10 @@ test.describe('with a mouse', () => {
     await start(page)
     await unfold(page)
     await click(page, 'Pictures')
-    const tab = page.context().waitForEvent('page', { timeout: 20000 }) // it once didn't come: this way it says whether the click got stuck
-    await link(page, 'this').click({ modifiers: ['ControlOrMeta'], timeout: 10000 })
-    await (await tab).close()
+    // It's the browser that opens the tab, and CI's sometimes says nothing of it. The app only has to leave it the click.
+    await page.evaluate(() => addEventListener('click', e => { (window as any).left = (e as MouseEvent).ctrlKey && !e.defaultPrevented; e.preventDefault() }, { once: true }))
+    await link(page, 'this').click({ modifiers: ['Control'] })
+    expect(await page.evaluate(() => (window as any).left)).toBe(true)
     await expect(title(page)).toHaveText('Pictures')
     await link(page, 'this').click()
     await expect(top(page).locator('h3')).toHaveText(/The article at/)
