@@ -319,8 +319,20 @@ test.describe('keys stay out of the way', () => {
   test('going through many sources keeps none of them', async ({ page }) => {
     await start(page)
     const cdp = await page.context().newCDPSession(page)
-    const nodes = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Memory.getDOMCounters')).nodes }
-    const round = async (n: number) => { for (let i = 0; i < n; i++) { await press(page, 'J'); await expect(page.locator('.feed article').first()).toBeVisible() } }
+    const now = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Memory.getDOMCounters')).nodes }
+    const nodes = async () => { // once all of what's open is there
+      let n = 0
+      await expect.poll(async () => n === (n = await now()), { intervals: [200] }).toBe(true)
+      return n
+    }
+    const round = async (n: number) => {
+      for (let i = 0; i < n; i++) {
+        const was = (await title(page).textContent())!
+        await press(page, 'J')
+        await expect(title(page)).not.toHaveText(was)
+        await expect(page.locator('.layer:not(.leaving) .feed article').first()).toBeVisible()
+      }
+    }
     await round(8)
     const was = await nodes()
     await round(24)
