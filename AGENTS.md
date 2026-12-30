@@ -93,6 +93,9 @@ What the owner has asked for. Hold new work to it.
   and is followed as well as can be.
 - **Play plays, unless something else is playing.** Then it asks: Play now, or Add to
   queue. What's interrupted comes right after, from where it was.
+- **A video interrupts, too.** What was playing waits with its queue, and goes on once
+  the video is over or put away, if it was playing. Videos themselves never queue: a phone
+  in a pocket can't start one. One that's interrupted goes on from there the next time.
 - **The queue lies on the player**, which works under it. A tap plays one now, its handle
   moves it, a swipe left removes it. Its button is there only if something's in it.
   Putting the player away clears it, with Undo.

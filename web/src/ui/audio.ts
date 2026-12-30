@@ -9,7 +9,7 @@ import { showBar, undo } from './parts.tsx'
 import { pref, setPref } from './prefs.ts'
 import { leave, lineUp, quiet, speakable, speech, upNext } from './spoken.ts'
 import { state } from './store.ts'
-import { close } from './video.ts'
+import { close, film } from './video.ts'
 
 declare global { interface Window { ManagedMediaSource?: typeof MediaSource } } // what an iPhone has instead
 
@@ -73,6 +73,7 @@ let address = ''
 let late = false // it had nothing to play, when last heard of
 let hitch: ReturnType<typeof setTimeout> | undefined
 let kept = 0 // where it was when that was last stored
+let due = false // it plays once the video is over
 
 /** Whether it would play, but for what's still on its way. */
 export const coming = () => sound.playing && ((!!said && said.find(sound.at) < 0) || (late && el!.readyState < 3))
@@ -131,6 +132,7 @@ function fail() {
     if (playing) toggle()
     return
   }
+  if (filming() && !sound.playing) return // it's tried again after the video
   if (!advance()) stop(false)
   showBar({ text: navigator.onLine ? 'This can’t be played' : 'You’re offline, so this can’t be played' })
 }
@@ -275,9 +277,14 @@ export function toggle(i: Item | Saved | null = sound.item) {
   const a = player()
   if (!sound.playing) {
     if (a.ended) seek(0)
+    due = false
     close() // only one thing plays
     sound.playing = true // at once, whatever the network does
-    void a.play().catch(() => {}) // what's wrong is said by 'error'
+    void a.play().catch(e => { // what's wrong is said by 'error', but for a phone that wants a tap first
+      if (e.name !== 'NotAllowedError' || !a.paused) return
+      sound.playing = false
+      changed()
+    })
   } else {
     sound.playing = false
     a.pause()
@@ -290,10 +297,23 @@ export function toggle(i: Item | Saved | null = sound.item) {
 /** Whether what's in the player was heard to its end, or there's nothing. */
 export const idle = () => !sound.item || (!sound.playing && !!sound.length && sound.at >= sound.length)
 
-export const isQueued = (i: Item) => sound.queue.some(q => q.id === i.id)
+/** Whether there's a video to interrupt. One that's paused in its post isn't. */
+export const filming = () => !!film.item && (film.away || film.playing)
 
-function setQueue(queue: (Item | Saved)[]) {
-  sound.queue = queue
+/** What plays next, in order. While a video has the bar, what it interrupted is
+ *  the first of it. */
+export const queued = () => (film.away && sound.item ? [sound.item, ...sound.queue] : sound.queue)
+
+export const isQueued = (i: Item) => queued().some(q => q.id === i.id)
+
+/** Sets what plays next. Behind a video, or with `all`, the first of it waits in the player. */
+function setQueue(queue: (Item | Saved)[], all = film.away || !sound.item) {
+  if (all) {
+    const [first, ...rest] = queue
+    if (!first) return sound.item ? stop(false) : undefined
+    sound.queue = rest
+    if (first.id !== sound.item?.id) start(first)
+  } else sound.queue = queue
   relink()
   feed()
   changed()
@@ -301,28 +321,57 @@ function setQueue(queue: (Item | Saved)[]) {
 
 /** Changes what plays next, until that's taken back. */
 function change(text: string, queue: (Item | Saved)[]) {
-  const was = sound.queue
+  const was = queued(), all = film.away || !sound.item, wasDue = due
   setQueue(queue)
-  undo(text, () => { if (sound.item) setQueue(was.filter(i => i.id !== sound.item!.id)) })
+  undo(text, () => {
+    const now = sound.item, rest = was.filter(i => i.id !== now?.id)
+    if (all && !sound.playing) setQueue(was, true)
+    else if (now) setQueue(film.away ? [now, ...rest] : rest)
+    if (filming()) due = wasDue
+  })
 }
 
-export const enqueue = (i: Item | Saved) => change('Added to queue', [...sound.queue, i])
-export const unqueue = (i: Item | Saved) => change('Removed from queue', sound.queue.filter(q => q.id !== i.id))
+export function enqueue(i: Item | Saved) {
+  change('Added to queue', [...queued(), i])
+  if (filming()) due = true
+}
+export const unqueue = (i: Item | Saved) => change('Removed from queue', queued().filter(q => q.id !== i.id))
 export const clearQueue = () => change('Queue cleared', [])
 
 /** Moves one to another place in the queue. */
 export function reorder(id: number, to: number) {
-  const i = sound.queue.find(q => q.id === id)
+  const i = queued().find(q => q.id === id)
   if (!i) return
-  const queue = sound.queue.filter(q => q !== i)
+  const queue = queued().filter(q => q !== i)
   queue.splice(Math.max(0, to), 0, i)
   setQueue(queue)
 }
 
 /** Plays a post at once. What it interrupts comes right after it. */
 export function playNow(i: Item | Saved) {
-  if (sound.item && !idle()) sound.queue = [sound.item, ...sound.queue]
+  if (sound.item && sound.item.id !== i.id && !idle()) sound.queue = [sound.item, ...sound.queue]
   toggle(i)
+}
+
+/** Makes way for a video. What was playing waits, and so does what comes after it. */
+export function giveWay() {
+  if (!sound.item) return
+  due ||= sound.playing
+  if (!idle()) {
+    sound.playing = false
+    el!.pause()
+    return changed()
+  }
+  setQueue(sound.queue, true) // it was heard to its end, so what's next takes its place
+}
+
+/** A video is over. What it interrupted goes on, unless it's `quietly`. */
+export function goOn(quietly = false) {
+  if (due && !quietly && sound.item) {
+    toggle()
+    feed() // if the rest couldn't come meanwhile, this finds out
+  }
+  due = false
 }
 
 /** Goes on to the next one that can be played, and says if there was one. */
@@ -340,6 +389,7 @@ export const aloudFrom = (i: Item) => (sound.item?.id === i.id ? said : undefine
 
 /** Goes a sentence back or on, or some seconds where there are none. */
 export function skip(way: -1 | 1) {
+  if (film.away) return // it isn't what plays
   if (!said) return seek(sound.at + (way < 0 ? -15 : 30))
   const n = said.sentence(sound.at), here = said.starts[n]
   const to = way < 0 && here && sound.at - here.at > 2 ? here : said.starts[n + way] // well into one, back is to its start
@@ -391,7 +441,8 @@ function drop() {
 
 /** Puts it away, and the queue with it. It starts from there the next time. */
 export function stop(undoable = true) {
-  const { item, playing, at, queue } = sound, was = said
+  const { item, playing, at, queue } = sound, was = said, wasDue = due
+  due = false
   keep()
   drop()
   Object.assign(sound, { item: null, playing: false, at: 0, length: 0, ahead: null, queue: [] })
@@ -405,7 +456,8 @@ export function stop(undoable = true) {
   if (undoable && queue.length) undo('Queue cleared', () => {
     sound.queue = queue
     start(item!, at)
-    if (playing) toggle()
-    else changed()
+    if (playing) return toggle()
+    if (filming()) due = wasDue
+    changed()
   })
 }

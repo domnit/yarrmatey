@@ -1,8 +1,9 @@
 // The video that's playing. It's in its post while it shows there, and in the
 // bar under everything once it doesn't. It never starts over on the way: the
 // player itself is moved. Where a browser can't do that, it ends with its post.
+import { remembered } from '../core/places.ts'
 import type { Item, Saved } from '../core/types.ts'
-import { changed, sound, stop } from './audio.ts'
+import { changed, giveWay, goOn, sound } from './audio.ts'
 import { settled } from './gestures.ts'
 
 /** What a player says: how far it is, how long it is, and whether it plays. */
@@ -11,7 +12,8 @@ interface Site {
   origin: string
   /** The page of a video, which internal/clean/embed.go links to. */
   page: RegExp
-  src: (id: string, more: string | undefined) => string
+  /** `at` is where it was left, in seconds, or 0. */
+  src: (id: string, more: string | undefined, at: number) => string
   /** Has it say how it's going. */
   ask: object[]
   play: object
@@ -23,7 +25,7 @@ const command = (func: string) => ({ event: 'command', func, args: [] })
 const youtube: Site = {
   origin: 'https://www.youtube-nocookie.com',
   page: /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})(?:&t=(\d+)s)?$/,
-  src: (id, start = '0') => `/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${start}&enablejsapi=1`,
+  src: (id, start = '0', at) => `/embed/${id}?autoplay=1&playsinline=1&rel=0&start=${at || start}&enablejsapi=1`,
   ask: [{ event: 'listening' }],
   play: command('playVideo'),
   pause: command('pauseVideo'),
@@ -35,7 +37,7 @@ const youtube: Site = {
 const vimeo: Site = {
   origin: 'https://player.vimeo.com',
   page: /^https:\/\/vimeo\.com\/(\d{1,12})(?:\/([0-9a-f]{6,20}))?$/,
-  src: (id, hash) => `/video/${id}?${hash ? `h=${hash}&` : ''}autoplay=1&playsinline=1&dnt=1`,
+  src: (id, hash, at) => `/video/${id}?${hash ? `h=${hash}&` : ''}autoplay=1&playsinline=1&dnt=1${at ? `#t=${at}s` : ''}`,
   ask: [...['play', 'pause', 'ended', 'timeupdate'].map(value => ({ method: 'addEventListener', value })), { method: 'getPaused' }, { method: 'getDuration' }],
   play: { method: 'play' },
   pause: { method: 'pause' },
@@ -55,7 +57,8 @@ export const holder = { current: null as HTMLDivElement | null }
 interface Which { item: Item | Saved; n: number }
 const spots = new Map<HTMLElement, Which>() // every place on a screen
 const seen = new Map<Element, number>() // how much of those for this video shows
-let site = youtube, frame: HTMLIFrameElement | null = null, n = 0, wanted = false
+const left = remembered<number, string>('watched') // where, by its id
+let site = youtube, id = '', frame: HTMLIFrameElement | null = null, n = 0, wanted = false
 
 const same = (w: Which) => film.item?.id === w.item.id && n === w.n
 const covered = (el: Element) => !!el.closest('.leaving, .under')
@@ -85,8 +88,12 @@ export function place(el: HTMLElement, w: Which) {
   }
   return () => {
     if (frame?.parentElement === el) {
-      if (film.playing && movable) leave()
-      else close()
+      const on = film.playing
+      if (on && movable) leave()
+      else {
+        close()
+        goOn(!on)
+      }
     }
     spots.delete(el)
     seen.delete(el)
@@ -102,23 +109,24 @@ export function watch(el: HTMLElement) {
   const w = spots.get(el)!, a = el.querySelector('a')!
   if (film.away && same(w)) return home(el)
   close()
-  if (sound.item) stop()
+  giveWay()
   site = a.dataset.video ? vimeo : youtube
-  const [, id, more] = a.href.match(site.page)!
+  const [, which, more] = a.href.match(site.page)!
+  id = which
   const f = frame = document.createElement('iframe')
   f.className = 'video'
   f.title = a.querySelector('img')?.alt ?? a.textContent
   f.referrerPolicy = 'strict-origin'
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox')
   f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'
-  f.src = site.origin + site.src(id, more)
+  f.src = site.origin + site.src(id, more, left.get(id) ?? 0)
   n = w.n
   Object.assign(film, { item: w.item, playing: false, at: 0, length: 0, away: false })
   // It says nothing until it's asked, and may not hear that at first.
   f.onload = () => {
-    let left = 40
+    let tries = 40
     const ask = () => { for (const m of site.ask) say(m) }
-    const asking = setInterval(() => (frame === f && !film.length && left-- ? ask() : clearInterval(asking)), 250)
+    const asking = setInterval(() => (frame === f && !film.length && tries-- ? ask() : clearInterval(asking)), 250)
     ask()
   }
   el.append(f)
@@ -137,8 +145,17 @@ addEventListener('message', e => {
   if (Number.isFinite(at)) film.at = at as number
   if (Number.isFinite(length)) film.length = length as number
   if (on !== undefined) {
-    if (on === 'over' && film.away) return putAway()
+    if (on === 'over' && film.away) {
+      film.at = 0
+      left.delete(id)
+      return putAway()
+    }
     film.playing = on === true
+    if (on === 'over') {
+      left.delete(id)
+      film.at = 0
+      goOn()
+    }
     look()
   }
   if (film.away) changed()
@@ -181,18 +198,32 @@ export function toggleFilm() {
 export function close() {
   if (film.item) end(f => f.remove())
 }
-/** Ends it from the bar, which takes it along as it goes. */
-export const putAway = () => end(f => settled(() => f.remove()))
+/** Ends it from the bar, which takes it along as it goes, unless something else
+ *  is to be there. */
+export function putAway() {
+  end(f => (sound.item ? f.remove() : settled(() => f.remove())))
+  goOn()
+}
+
+/** Remembers where it is, so that the next time it goes on from there. */
+function keep() {
+  if (!film.item || film.at < 1) return
+  if (film.length && film.at > film.length - 1) left.delete(id)
+  else left.set(id, Math.floor(film.at))
+}
+addEventListener('pagehide', keep)
 
 function end(gone: (f: HTMLIFrameElement) => void) {
   say(site.pause)
-  const f = frame!
+  keep()
+  const f = frame!, spot = document.activeElement === f && f.parentElement
   frame = null
   wanted = false
   Object.assign(film, { item: null, playing: false, at: 0, length: 0, away: false, from: undefined })
   eye.disconnect()
   seen.clear()
   gone(f)
+  if (spot) spot.querySelector('a')?.focus({ preventScroll: true })
   changed()
 }
 

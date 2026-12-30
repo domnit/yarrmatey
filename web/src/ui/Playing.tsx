@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../core/format.ts'
 import type { Item, Saved } from '../core/types.ts'
-import { aloudFrom, sourceOf, stop, useSound } from './audio.ts'
+import { aloudFrom, queued, sourceOf, stop, useSound } from './audio.ts'
 import { openFeed } from './feedactions.tsx'
 import { goToSaid } from './Follow.tsx'
 import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
@@ -49,10 +49,11 @@ export function Playing() {
   const was = useRef(false)
   if (item) was.current = !!seen
   const filmed = was.current // or it was, as it slides away
+  const next = queued().length
   const box = useRef<HTMLDivElement>(null)
   const end = seen ? putAway : stop
   useEffect(() => {
-    if (item) return setLast(item)
+    if (item) { pushed.current = false; return setLast(item) }
     if (pushed.current) { pushed.current = false; setLast(null) }
     else settled(() => setLast(now => (now === last ? null : now)))
   }, [item])
@@ -76,7 +77,7 @@ export function Playing() {
             {filmed && <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={toggleFilm} />}
             <button type="button" class="what" onClick={() => onPlayer(() => show(i))}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
             {filmed && <span class="left">{length > at ? '−' + clock(length - at) : ''}</span>}
-            {!filmed && !!s.queue.length && <button type="button" class="queued" aria-label={`Queue, ${s.queue.length}`} title={tip('Queue', 'q')} onClick={showQueue}><Icon name="queue" />{s.queue.length}</button>}
+            {!!next && <button type="button" class="queued" aria-label={`Queue, ${next}`} title={tip('Queue', 'q')} onClick={showQueue}><Icon name="queue" />{next}</button>}
             <IconButton icon="close" label="Stop" onClick={() => end()} />
             {!filmed && <Listen item={i} />}
           </>

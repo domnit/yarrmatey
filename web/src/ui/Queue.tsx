@@ -2,7 +2,7 @@ import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { playtime } from '../core/format.ts'
 import type { Item } from '../core/types.ts'
-import { clearQueue, heardOf, playNow, reorder, setSpeed, sound, sourceOf, speed, SPEEDS, unqueue, useSound } from './audio.ts'
+import { clearQueue, heardOf, playNow, queued, reorder, setSpeed, sourceOf, speed, SPEEDS, unqueue, useSound } from './audio.ts'
 import { hold, release, useGlide, useSwipe } from './gestures.ts'
 import { useKeys } from './keys.ts'
 import { back, push, top } from './nav.ts'
@@ -76,7 +76,8 @@ function useSort(list: RefObject<HTMLElement | null>, key: string) {
 }
 
 function Queue() {
-  const { queue } = useSound()
+  useSound()
+  const queue = queued()
   const list = useRef<HTMLOListElement>(null)
   const key = queue.map(i => i.id).join(), left = queue.map(leftOf)
   useSort(list, key)
@@ -87,7 +88,7 @@ function Queue() {
   }, [key])
   useEffect(() => () => { app().style.removeProperty('--raised') }, [])
   useSwipe(list, (side, start) => {
-    const li = side === 'left' && start.closest<HTMLElement>('li'), i = li && sound.queue.find(q => q.id === Number(li.dataset.item))
+    const li = side === 'left' && start.closest<HTMLElement>('li'), i = li && queued().find(q => q.id === Number(li.dataset.item))
     return i ? { el: li.querySelector<HTMLElement>('.next')!, leaves: true, label: 'Remove', commit: () => unqueue(i) } : null
   })
   const at = () => queue.findIndex(i => i.id === Number(document.activeElement?.closest<HTMLElement>('li')?.dataset.item))
@@ -155,5 +156,5 @@ function show(view: typeof Queue) {
 const views = new Map([[Queue, () => <Queue />], [Speed, () => <Speed />]])
 
 /** Opens what plays next, or closes it if that's what's open. */
-export const showQueue = () => { if (sound.queue.length) show(Queue) }
+export const showQueue = () => { if (queued().length) show(Queue) }
 export const showSpeed = () => show(Speed)

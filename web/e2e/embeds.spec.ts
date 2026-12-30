@@ -1,6 +1,6 @@
 // What other sites put in posts. A picture stands in for a video until it's tapped.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { desk, drag, goBack, open, place, start, title, wav } from './help.ts'
+import { desk, drag, goBack, menu, open, place, start, title, wav } from './help.ts'
 
 /** Says what YouTube's player says, once it's asked: how it's going, and how
  *  far it is. `tell` stands for its own buttons. */
@@ -267,22 +267,155 @@ test('a Vimeo video plays, goes on in the bar, and comes back', async ({ page, b
   expect(there()).toHaveLength(1)
 })
 
-test('only one thing plays', async ({ page }) => {
-  await outside(page, true)
+const play = (page: Page, n: number) => post(page, n).getByRole('button', { name: 'Play', exact: true })
+const at = (page: Page) => bar(page).getByRole('slider').evaluate((e: HTMLInputElement) => Number(e.value))
+const count = (page: Page, n: number) => expect(bar(page).getByRole('button', { name: `Queue, ${n}`, exact: true })).toBeVisible()
+const listen = async (page: Page) => {
+  const asked = await outside(page, true)
   await page.route('https://example.com/*.wav', r => r.fulfill({ contentType: 'audio/wav', body: wav(), headers: { 'Accept-Ranges': 'bytes' } }))
   await start(page, 'embeds')
   await open(page, 'Embeds')
+  return asked
+}
+/** Has post 4 play from half a minute in, with post 6 after it. */
+const fill = async (page: Page) => {
+  await play(page, 4).tap()
+  await expect(bar(page).getByRole('slider')).toHaveAttribute('max', '60')
+  await bar(page).getByRole('slider').evaluate((e: HTMLInputElement) => { e.value = '30'; e.dispatchEvent(new Event('input', { bubbles: true })) })
+  await play(page, 6).tap()
+  await menu(page).getByText('Add to queue').tap()
+  await count(page, 1)
+}
+
+test('only one thing plays', async ({ page }) => {
+  await listen(page)
   await watch(page)
-  await post(page, 4).getByRole('button', { name: 'Play', exact: true }).tap()
+  await play(page, 4).tap()
+  await menu(page).getByText('Play now').tap()
   await expect(bar(page)).toContainText('Embeds post 4')
   await expect(page.locator('iframe')).toHaveCount(0)
   await expect(post(page, 2).locator('a.video')).toBeVisible()
   await post(page, 3).getByRole('button', { name: 'Show more' }).tap()
   await watch(page, 3)
-  await expect(bar(page)).toHaveCount(0)
+  await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible() // it waits
   await watch(page, 2)
   await expect(post(page, 3).locator('a.video')).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(1)
+  await bar(page).getByRole('button', { name: 'Play', exact: true }).tap() // it's only resumed, so that isn't asked about
+  await expect(bar(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('a video only interrupts what plays, which goes on after it with its queue', async ({ page }) => {
+  await listen(page)
+  await fill(page)
+  await watch(page)
+  await expect(bar(page)).toContainText('Embeds post 4')
+  await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await count(page, 1)
+  const was = await at(page)
+  expect(was).toBeGreaterThanOrEqual(30)
+  await tell(page, 0) // it ends where it is
+  await expect(bar(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await count(page, 1)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect.poll(() => at(page)).toBeGreaterThan(was)
+  expect(await at(page)).toBeLessThan(was + 10)
+
+  // In the bar, the video has what it interrupted next.
+  await watch(page)
+  await goBack(page)
+  await expect(bar(page)).toContainText('Embeds post 2')
+  await count(page, 2)
+  await page.waitForTimeout(300)
+  const b = (await bar(page).boundingBox())!
+  await drag(page, [180, b.y + 28], [400, b.y + 30])
+  await expect(bar(page)).toContainText('Embeds post 4')
+  await expect(bar(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect.poll(async () => (await bar(page).boundingBox())!.x).toBe(0)
+  await count(page, 1)
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('what was paused before a video still is after it, and so is what a paused video leaves', async ({ page }) => {
+  await listen(page)
+  await fill(page)
+  await bar(page).getByRole('button', { name: 'Pause' }).tap()
+  await watch(page)
+  await tell(page, 0)
+  await page.waitForTimeout(300)
+  await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await bar(page).getByRole('button', { name: 'Play', exact: true }).tap()
+  await watch(page)
+  await tell(page, 2)
+  await goBack(page)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(bar(page)).toContainText('Embeds post 4')
+  await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+})
+
+test('what’s queued behind a video plays after it, and can be moved and removed', async ({ page }) => {
+  await listen(page)
+  await watch(page)
+  await play(page, 4).tap()
+  await menu(page).getByText('Add to queue').tap()
+  await expect(bar(page)).toContainText('Embeds post 4')
+  await expect(bar(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await expect(post(page, 2).locator('iframe')).toBeVisible()
+  await play(page, 6).tap()
+  await menu(page).getByText('Add to queue').tap()
+  await goBack(page)
+  await count(page, 2)
+  const names = page.locator('.layer:not(.leaving) .queue .main b')
+  await bar(page).getByRole('button', { name: 'Queue, 2' }).tap()
+  await expect(names).toHaveText(['Embeds post 4', 'Embeds post 6'])
+  await page.waitForTimeout(260)
+  await page.locator('.queue .main').first().focus()
+  await page.keyboard.press('Shift+ArrowDown')
+  await expect(names).toHaveText(['Embeds post 6', 'Embeds post 4'])
+  await page.locator('.queue .main').first().focus()
+  await page.keyboard.press('x')
+  await expect(names).toHaveText(['Embeds post 4'])
+  await page.locator('.toast button').tap()
+  await expect(names).toHaveText(['Embeds post 6', 'Embeds post 4'])
+  await expect(bar(page).locator('iframe')).toBeVisible() // all the while
+  await tell(page, 0)
+  await expect(names).toHaveText(['Embeds post 4'])
+  await expect(bar(page)).toContainText('Embeds post 6')
+  await expect(bar(page).getByRole('button', { name: 'Pause' })).toBeVisible()
+})
+
+test('Undo takes back the first thing that was queued behind a video', async ({ page }) => {
+  await listen(page)
+  await watch(page)
+  await play(page, 4).tap()
+  await menu(page).getByText('Add to queue').tap()
+  await expect(bar(page)).toHaveCount(1)
+  await page.locator('.toast button').tap()
+  await expect(bar(page)).toHaveCount(0)
+  await tell(page, 0)
+  await page.waitForTimeout(300)
+  await expect(bar(page)).toHaveCount(0)
+})
+
+test('a video goes on from where it was left, unless that was its end', async ({ page }) => {
+  const asked = await listen(page), starts = () => asked.filter(a => a.url.startsWith(player)).map(a => new URL(a.url).searchParams.get('start'))
+  await watch(page)
+  await play(page, 4).tap()
+  await menu(page).getByText('Play now').tap()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await watch(page)
+  await tell(page, 0)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await watch(page)
+  expect(starts()).toEqual(['0', '10', '0'])
+  await post(page, 5).locator('a.video').tap()
+  await expect(post(page, 5).frameLocator('iframe').locator('body')).toContainText('playing')
+  await page.waitForTimeout(400)
+  await bar(page).getByRole('button', { name: 'Play', exact: true }).tap()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await post(page, 5).locator('a.video').tap()
+  await expect(post(page, 5).locator('iframe')).toHaveAttribute('src', /&dnt=1#t=10s$/)
 })
 
 test('a tweet is a quote, as text', async ({ page }) => {
