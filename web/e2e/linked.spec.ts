@@ -35,7 +35,7 @@ test('a link in a post opens as one, and back is where it was', async ({ page })
   expect(await place(link(page, 'this'))).toEqual(was)
 })
 
-test('one without an article can be opened, and a video goes to the browser', async ({ page }) => {
+test('one without an article goes on to the browser, and a video straight there', async ({ page }) => {
   await start(page)
   await unfold(page)
   await open(page, 'Pictures')
@@ -45,10 +45,9 @@ test('one without an article can be opened, and a video goes to the browser', as
   await expect(top(page).getByLabel('Loading')).toBeVisible() // at once, whatever the site does
   await page.waitForTimeout(260)
   go()
-  await top(page).getByRole('button', { name: 'Open', exact: true }).tap()
-  await expect(top(page).locator('h3')).toHaveText('without text')
-  expect(await opened(page)).toEqual(['https://example.com/nothing'])
-  await goBack(page)
+  await expect.poll(() => opened(page)).toEqual(['https://example.com/nothing'])
+  await expect(page.locator('.layer')).toHaveCount(1)
+  await expect(title(page)).toHaveText('Pictures')
   const left = await link(page, 'a video').evaluate((e: Element) => {
     let left = false
     addEventListener('click', ev => { left = !ev.defaultPrevented; ev.preventDefault() }, { once: true })
@@ -56,6 +55,36 @@ test('one without an article can be opened, and a video goes to the browser', as
     return left
   })
   expect(left).toBe(true)
+})
+
+test('once it’s too late for that, there’s a button', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } }) }) // as after some seconds
+  await start(page)
+  await unfold(page)
+  await open(page, 'Pictures')
+  await link(page, 'without text').tap()
+  const button = top(page).getByRole('button', { name: 'Open', exact: true })
+  await expect(button).toBeVisible()
+  expect(await opened(page)).toEqual([])
+  await button.tap()
+  expect(await opened(page)).toEqual(['https://example.com/nothing'])
+})
+
+test('one that was closed before it failed opens nothing', async ({ page }) => {
+  await start(page)
+  await unfold(page)
+  await open(page, 'Pictures')
+  let go = () => {}
+  await page.route('**/api/article', async r => { await new Promise<void>(ok => { go = ok }); await r.continue() })
+  await link(page, 'without text').tap()
+  await expect(title(page)).toHaveText('example.com')
+  await goBack(page)
+  const answer = page.waitForResponse('**/api/article')
+  go()
+  await answer
+  await page.waitForTimeout(200)
+  expect(await opened(page)).toEqual([])
+  await expect(title(page)).toHaveText('Pictures')
 })
 
 test('a post on X opens here, unless it’s quoted already', async ({ page }) => {
@@ -88,8 +117,8 @@ test('opening one anyway shares it, if that was chosen', async ({ page }) => {
   await top(page).locator('h3 button').tap()
   await goBack(page)
   await link(page, 'without text').tap()
-  await top(page).getByRole('button', { name: 'Share', exact: true }).tap()
-  await goBack(page)
+  await expect.poll(() => page.evaluate(() => (window as any).shared.length)).toBe(2)
+  await expect(page.locator('.layer')).toHaveCount(1)
   await link(page, 'a video').tap()
   expect(await page.evaluate(() => (window as any).shared)).toEqual(['https://example.com/cats', 'https://example.com/nothing', 'https://www.youtube.com/watch?v=aaaaaaaaaa1'])
   expect(await opened(page)).toEqual([])
