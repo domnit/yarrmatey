@@ -103,6 +103,25 @@ func TestFetcher(t *testing.T) {
 	}
 }
 
+// The kernel refuses broadcasts the way it refuses what's walled off, and
+// loopback is as open as a Sprite's controls would be without the wall.
+func TestWalled(t *testing.T) {
+	sprite, open, shut := t.TempDir(), [4]byte{127, 0, 0, 1}, [4]byte{127, 255, 255, 255}
+	for _, c := range []struct {
+		sock  string
+		at    [][4]byte
+		stops bool
+	}{
+		{sprite, [][4]byte{shut, shut}, false},
+		{sprite, [][4]byte{shut, open}, true},
+		{sprite + "/none", [][4]byte{open}, false}, // not a Sprite
+	} {
+		if err := walled(c.sock, c.at...); (err != nil) != c.stops {
+			t.Errorf("%v: %v", c, err)
+		}
+	}
+}
+
 func TestSpeaker(t *testing.T) {
 	if os.Getenv("CONFINED") == "" {
 		again(t)

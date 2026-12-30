@@ -6,12 +6,18 @@
 // has no use for the socket. It does need the database and the internet, so
 // this doesn't keep the owner's data from it.
 //
+// The same controls answer over the internet's own sockets, at an address of
+// Fly's, and what's here can't see addresses. So scripts/deploy keeps the reader
+// account from every address that's not on the internet, and the fetcher doesn't
+// start unless that's so.
+//
 // What reads posts aloud needs neither. It does have to start the voice, which
 // is as confined as it is.
 package confine
 
 import (
 	"errors"
+	"os"
 	"runtime"
 	"unsafe"
 
@@ -33,9 +39,33 @@ var never = []uint32{
 
 // Fetcher leaves this process only internet sockets, and no way to start or
 // reach into another process. There's no going back. Call it before reading
-// anything from outside, and stop if it fails.
+// anything from outside, and stop if it fails. On a Sprite it also fails if
+// Fly's controls or the machine under the Sprite can be reached.
 func Fetcher() error {
+	if err := walled("/.sprite", [4]byte{198, 18, 0, 1}, [4]byte{172, 16, 0, 1}); err != nil {
+		return err
+	}
 	return confine(append(starting, never...), unix.AF_INET, unix.AF_INET6)
+}
+
+// walled checks that a Sprite's kernel refuses this account those addresses. It
+// sends nothing: with UDP, connecting only asks for the way there.
+func walled(sprite string, addrs ...[4]byte) error {
+	if _, err := os.Stat(sprite); errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	for _, a := range addrs {
+		s, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
+		if err != nil {
+			return errFailed
+		}
+		err = unix.Connect(s, &unix.SockaddrInet4{Port: 80, Addr: a})
+		unix.Close(s)
+		if err != unix.EACCES { // any other error may pass
+			return errors.New("the Sprite's own controls can be reached from here; refusing to go on. Deploying again closes them")
+		}
+	}
+	return nil
 }
 
 // Speaker leaves this process, and what it starts, no sockets at all. There's no

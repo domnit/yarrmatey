@@ -33,10 +33,10 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "INSTALL", "KEEP", "SWITCH", "STOP", "UNDO", "HEALTHY", "TIDY", "SPEAK", "OFFER",
+            for name in ("PREPARE", "WALL", "INSTALL", "KEEP", "SWITCH", "STOP", "UNDO", "HEALTHY", "TIDY", "SPEAK", "OFFER",
                          "FIND", "BACK_UP", "FIRST_BACKUP", "STOP_BACKUPS", "BRING", "PUT_BACK"):
                 if script == getattr(d, name):
-                    self.log[-1] = " ".join((name, *(x for x in rest if x != d.BACKUP)))
+                    self.log[-1] = " ".join((name, *(x for x in rest if x not in (d.BACKUP, d.RULES, d.AT_BOOT))))
             if script == d.BACKED_UP_TO:
                 return self.backed_up_to + "\n"
             if script == d.BRING:
@@ -70,11 +70,11 @@ class Deploy(unittest.TestCase):
         self.go(s)
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
-            "file push", "PREPARE", "INSTALL abc123", "KEEP abc123", "SWITCH abc123", "services register",
+            "file push", "PREPARE", "WALL", "INSTALL abc123", "KEEP abc123", "SWITCH abc123", "services register",
             "services restart", "HEALTHY 1", "TIDY", "SPEAK engine.whl", "automations create", "OFFER exec"])
-        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[5])
-        self.assertIn("--cron 17 11 * * *", steps[10])
-        self.assertTrue(steps[11].endswith("https://github.com/o/r"))
+        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[6])
+        self.assertIn("--cron 17 11 * * *", steps[11])
+        self.assertTrue(steps[12].endswith("https://github.com/o/r"))
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
             "https://r.sprites.app/", "https://r.sprites.app/api/sync"])
@@ -176,8 +176,8 @@ class OnTheSprite(unittest.TestCase):
             "cp /build/reader /tmp/yarrmatey-abc123",
             "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
         scripts = [c[2] for c in self.log if c[0] == "bash"]
-        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO)],
-                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO])
+        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.WALL, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO)],
+                         [d.PREPARE, d.WALL, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO])
         service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
         self.assertIn("https://r.sprites.app", service)
         self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
@@ -523,6 +523,33 @@ class Undo(unittest.TestCase):
                 script = script.replace(d.APP, t).replace(d.DATA, f"{t}/data").replace("sudo -n -u reader -- ", "")
                 self.assertEqual(subprocess.run(["bash", "-euc", script, "deploy", "new"]).returncode, 0)
             self.assertFalse(os.path.exists(f"{t}/did"))
+
+
+def can_make_a_network():
+    try:
+        return subprocess.run(["sudo", "-n", "unshare", "-n", "ip", "rule"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        return False
+
+
+@unittest.skipUnless(can_make_a_network(), "needs Linux, root and ip")
+class Wall(unittest.TestCase):
+    """In a network of its own, where every address leads somewhere."""
+
+    def test_only_the_reader_is_kept_out_and_only_from_what_is_inside(self):
+        script = """
+ip link set lo up
+ip route add default dev lo
+try() { for u in 65534 0; do ip route get "$1" uid $u >/dev/null 2>&1 && echo "$1 $u"; done; true; }
+bash -c "$1"
+bash -c "$1"  # each deploy does it again
+for a in 198.18.0.1 172.16.118.117 10.0.0.1 127.0.0.1 1.1.1.1; do try $a; done
+"""
+        r = subprocess.run(["sudo", "-n", "unshare", "-n", "bash", "-euc", script, "test", d.RULES.replace("reader", "nobody")],
+                           capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [
+            "198.18.0.1 0", "172.16.118.117 0", "10.0.0.1 0",
+            "127.0.0.1 65534", "127.0.0.1 0", "1.1.1.1 65534", "1.1.1.1 0"]), r.stderr)
 
 
 class Speak(unittest.TestCase):

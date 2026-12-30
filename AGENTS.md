@@ -15,7 +15,10 @@ its owner).
   What's newer on GitHub is `reader fetch`'s to ask, in `internal/job/newest.go`.
 - `reader fetch` and `reader preview` give up everything but internet sockets and
   files before they read anything, in `internal/confine`. Anything on a Sprite
-  can use its control socket to become root, so they must never need it.
+  can use its control socket to become root, so they must never need it. The same
+  controls answer at an address, so `RULES` in `scripts/deploy` keeps the `reader`
+  account, which is the server's too, from every address that isn't on the internet
+  but its own. On a Sprite without that, fetch and preview refuse to start.
   `reader speak` gives up every socket, and so does the voice it starts.
 - Reads never change data.
 - The screen never waits for the network.

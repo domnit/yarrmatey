@@ -179,6 +179,46 @@ sudo install -d -o root -g root -m 755 {APP} {APP}/releases
 sudo install -d -o reader -g reader -m 700 {DATA}
 """
 
+# A Sprite's controls, its connectors and the machine that holds its disk also
+# answer at addresses, to every account. These rules keep the reader account from
+# all that isn't on the internet. Loopback stays: names are looked up there, and
+# visitors come from there. IPv6 goes entirely, since the fetcher never uses it.
+# They need no package, and adding one that's there changes nothing.
+RULES = """#!/bin/bash
+set -eu
+u=$(id -u reader)
+for to in 10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 198.18.0.0/15; do
+  ip rule add pref 100 uidrange "$u-$u" to $to prohibit 2>/dev/null || true
+  if ip route get "${to%/*}" uid "$u" >/dev/null 2>&1; then echo "the reader account can still reach $to" >&2; exit 1; fi
+done
+if [ -e /proc/net/if_inet6 ]; then
+  ip -6 rule add pref 100 uidrange "$u-$u" prohibit 2>/dev/null || true
+  ip -6 rule show pref 100 | grep -q "uidrange $u-$u prohibit" || { echo "the reader account can still use IPv6" >&2; exit 1; }
+fi
+"""
+
+# The kernel forgets them when the Sprite starts afresh.
+AT_BOOT = f"""[Unit]
+Description=Keeps YarrMatey's account from the Sprite's own controls
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart={APP}/wall
+[Install]
+WantedBy=multi-user.target
+"""
+
+WALL = f"""
+[ "$(cat /proc/1/comm)" = systemd ] || {{ echo "this Sprite wasn't started by systemd, as Fly's usual ones are" >&2; exit 1; }}
+echo "$1" | sudo tee {APP}/wall.new >/dev/null
+sudo chmod 755 {APP}/wall.new
+sudo mv -T {APP}/wall.new {APP}/wall
+echo "$2" | sudo tee /etc/systemd/system/yarrmatey-wall.service >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl enable --quiet yarrmatey-wall
+sudo systemctl restart yarrmatey-wall || {{ sudo journalctl -u yarrmatey-wall -n 5 -o cat >&2; exit 1; }}
+"""
+
 INSTALL = f"""
 echo "$2  $3" | sha256sum --check --quiet
 sudo install -D -o root -g root -m 755 "$3" "{APP}/releases/$1/reader"
@@ -503,6 +543,7 @@ def deploy(s, create, schedule, say, step=lambda name: None, backup_to=None):
     upload = f"/tmp/yarrmatey-{commit}"
     s.fly("file", "push", binary, upload)
     s.sh(PREPARE)
+    s.sh(WALL, RULES, AT_BOOT)
     s.sh(INSTALL, commit, digest, upload)
     before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
     if before:
