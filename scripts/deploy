@@ -38,7 +38,6 @@ DATA = "/var/lib/yarrmatey"
 PORT = 8080
 DAILY = "17 11 * * *"  # UTC; early morning in California
 HOURLY = "17 * * * *"
-TRIAL = "origin/claude/exciting-hypatia-tlcqpw"  # tried out before it's on main; take this out when it is
 AS_READER = ["sudo", "-n", "-u", "reader", "--", f"{APP}/current/reader"]
 
 
@@ -137,11 +136,10 @@ def repo():
 
 
 def passed():
-    """Stops unless this commit is on main, or on the branch being tried, and passed CI."""
+    """Stops unless this commit is on main and passed CI."""
     git = lambda *a, name="": run(["git", *a], name, cwd=ROOT).strip()
     commit = git("rev-parse", "HEAD")
-    if not within(commit, TRIAL):
-        git("merge-base", "--is-ancestor", commit, "origin/main", name="this commit isn't on main")
+    git("merge-base", "--is-ancestor", commit, "origin/main", name="this commit isn't on main")
     name = repo()
     if not name:
         raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
