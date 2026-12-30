@@ -5,8 +5,8 @@ import { click, desk, goBack, goTo, open, place, start, title, unfold } from './
 const top = (page: Page) => page.locator('.layer:not(.leaving)').last()
 const link = (page: Page, text: string) => page.locator('.feed article .html a', { hasText: text }).first()
 
-test.beforeEach(async ({ page, context }) => {
-  await context.route('https://example.com/**', r => r.abort()) // in new tabs too, which don't count as open while a site is slow
+test.beforeEach(async ({ page }) => {
+  await page.route('https://example.com/**', r => r.abort())
   await page.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null }) as any })
 })
 const opened = (page: Page) => page.evaluate(() => (window as any).opened)
@@ -219,8 +219,8 @@ test.describe('with a mouse', () => {
     await start(page)
     await unfold(page)
     await click(page, 'Pictures')
-    const tab = page.context().waitForEvent('page')
-    await link(page, 'this').click({ modifiers: ['ControlOrMeta'] })
+    const tab = page.context().waitForEvent('page', { timeout: 20000 }) // it once didn't come: this way it says whether the click got stuck
+    await link(page, 'this').click({ modifiers: ['ControlOrMeta'], timeout: 10000 })
     await (await tab).close()
     await expect(title(page)).toHaveText('Pictures')
     await link(page, 'this').click()

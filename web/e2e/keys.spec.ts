@@ -97,7 +97,6 @@ test.describe('keys for reading', () => {
     await press(page, 'c')
     await expect(toast(page)).toHaveText('Link copied')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://example.com/21')
-    await context.route('https://example.com/**', r => r.abort()) // a tab doesn't count as open while its site is slow
     const tab = context.waitForEvent('page')
     await press(page, 'o')
     await tab
