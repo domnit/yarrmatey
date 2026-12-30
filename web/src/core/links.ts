@@ -19,3 +19,18 @@ export function readable(link: string, quoted = false): boolean {
   if (u.pathname === '/' && !u.search) return false // a site, not something on it
   return !NOT_READING.some(s => u.hostname === s || u.hostname.endsWith('.' + s))
 }
+
+export const siteOf = (link: string) => new URL(link).hostname.replace(/^www\./, '')
+
+/** The id of what a link leads to, on every device. It's below 0, so it's no
+ *  post's in a source. This is cyrb53, which has 53 bits, as many as a number holds. */
+export function linkId(link: string): number {
+  let a = 0xdeadbeef, b = 0x41c6ce57
+  for (const c of link.replace(/#.*/, '')) {
+    a = Math.imul(a ^ c.codePointAt(0)!, 2654435761)
+    b = Math.imul(b ^ c.codePointAt(0)!, 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return -(4294967296 * (2097151 & b) + (a >>> 0)) || -1
+}

@@ -1,5 +1,6 @@
 // The phone's copy of the data. Runs in a worker. Everything on screen comes
 // from here, and nothing here makes the screen wait for the network.
+import { siteOf } from './links.ts'
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
@@ -149,6 +150,10 @@ export class Engine {
         const lifted = this.lifted.get(op.item)
         if (lifted && op.at - lifted.at <= SECOND_THOUGHT) {
           s('saved').put(lifted.was)
+          return { saved: await this.savedIds(s) }
+        }
+        if (op.article) {
+          s('saved').put({ id: op.item, feed: 0, ...op.article, feedTitle: siteOf(op.article.link), savedAt: op.at })
           return { saved: await this.savedIds(s) }
         }
         const item = ((await done(s('items').get(op.item))) as Item | undefined) ?? lifted?.was
@@ -382,7 +387,7 @@ export class Engine {
       for (const k of ['since', 'epoch', 'stats', 'linked']) s('kv').delete(k)
       const [keys, ops] = await Promise.all([done(s('queue').getAllKeys()), done(s('queue').getAll()) as Promise<Op[]>])
       ops.forEach((op, i) => {
-        if (op.type === 'marker' || op.type === 'save' || op.type === 'unsave') s('queue').delete(keys[i])
+        if (op.type === 'marker' || (op.type === 'save' && !op.article) || op.type === 'unsave') s('queue').delete(keys[i])
       })
     })
     this.opts.emit({ reset: true, remote: true })
@@ -448,7 +453,7 @@ export class Engine {
     return { items, hasOlder: items.length > 0 && items[0].id > local.oldest, hasNewer: true }
   }
 
-  private text = (id: number) =>
+  text = (id: number) =>
     tx(this.db, ['bodies', 'saved'], 'readonly', async s => {
       const [b, v] = await Promise.all([done(s('bodies').get(id)), done(s('saved').get(id)) as Promise<Saved | undefined>])
       return (b?.html ?? v?.html) as string | undefined
@@ -462,8 +467,8 @@ export class Engine {
 
   /** Names what a post sounds like by its text, as internal/speak does, or '' if
    *  it isn't here. */
-  async tag(id: number, made: string): Promise<string> {
-    const html = await this.text(id)
+  async tag(id: number, made: string, otherwise?: string): Promise<string> {
+    const html = (await this.text(id)) ?? otherwise
     if (html === undefined) return ''
     const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(made + '\n' + html))
     return [...new Uint8Array(sum, 0, 8)].map(n => n.toString(16).padStart(2, '0')).join('')

@@ -49,8 +49,6 @@ export interface PostProps {
   onOpen?: (item: Item) => void
   /** It's the whole screen, so it's open and stays open. */
   alone?: boolean
-  /** It's in no source, so there's nothing to do with it but read it. */
-  bare?: boolean
   hint: ComponentChildren
   /** Runs when the text opens (true) or closes, and when the original opens. */
   onRead?: (item: Item, inline: boolean) => void
@@ -65,7 +63,8 @@ export interface PostProps {
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, bare, hint, onRead, onMenu, desk, cur, onSave, onTurn }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onRead, onMenu, desk, cur, onSave, onTurn }: PostProps) {
+  const bare = !item.feed && !item.html // what a link leads to, before it's here, if it ever is
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(start || !!alone)
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
@@ -76,10 +75,10 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const from0 = useRef<Map<Element, number> | null>(null)
 
   useEffect(() => {
-    if (open && html === undefined && !bare) void engine.body(item.feed, item.id).catch(() => null).then(setHtml)
+    if (open && html === undefined && item.feed) void engine.body(item.feed, item.id).catch(() => null).then(setHtml)
   }, [])
 
-  useEffect(() => { if (bare) setHtml(item.html) }, [item.html]) // it opened before there was any
+  useEffect(() => { if (!item.feed) setHtml(item.html) }, [item.html]) // it opened before there was any
 
   // Pictures can make even a short post tall, whenever they arrive.
   useLayoutEffect(() => {
@@ -140,7 +139,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <h3>{link
             ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onRead?.(item, false)} onAuxClick={e => { if (e.button === 1) onRead?.(item, false) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
-          <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!bare || item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
+          <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
@@ -157,7 +156,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <div class="body">
             {item.attachUrl && !comes && <Attachment item={item} />}
             <div class={'clip' + (cut && !open ? ' cut' : '')} ref={clip}>
-              {html ? <Html html={html} item={bare ? undefined : item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
+              {html ? <Html html={html} item={item} /> : html === null ? <p class="quiet">The full text isn’t on this device. Connect to load it.</p> : <p>{item.excerpt}</p>}
             </div>
             {aloud && <Follow item={item} text={clip} />} {/* after the text, which has to be there first */}
           </div>

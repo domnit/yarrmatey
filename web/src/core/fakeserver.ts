@@ -43,7 +43,7 @@ export class FakeServer {
     if (op.type === 'move' && f) { f.section = this.sections.has(op.section) ? op.section : ''; this.touch(op.feed) }
     if (op.type === 'section') this.sections.set(op.section, { id: op.section, name: op.name, position: op.position ?? 0, collapsed: !!op.collapsed, rev: ++this.rev })
     if (op.type === 'unsave' && this.saved.has(op.item)) Object.assign(this.saved.get(op.item)!, { removedAt: op.at, rev: ++this.rev })
-    if (op.type === 'save') this.saved.set(op.item, { ...this.items.get(op.item)!, feedTitle: 'F', savedAt: op.at, rev: ++this.rev })
+    if (op.type === 'save') this.saved.set(op.item, { ...(op.article ? { id: op.item, feed: 0, ...op.article } : this.items.get(op.item)!), feedTitle: 'F', savedAt: op.at, rev: ++this.rev })
   }
   fetch = async (url: string, init: RequestInit = {}): Promise<Response> => {
     this.requests.push(`${init.method ?? 'GET'} ${url}`)

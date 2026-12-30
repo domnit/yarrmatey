@@ -26,9 +26,9 @@ func TestReadX(t *testing.T) {
 		ask + "ann%2Fstatus%2F22":                    `<html>`,
 	}
 	for addr, want := range map[string]Article{
-		"https://x.com/ann_b/status/1617979122625712128?s=20":           {Title: "Ann <B> (@ann_b)", Published: 1674591258, HTML: `<p>One &amp; two<br/><br/>three <a href="https://t.co/a">pic.twitter.com/a</a></p>`},
-		"http://mobile.twitter.com/ann_b/status/1617979122625712128/#a": {Title: "Ann <B> (@ann_b)", Published: 1674591258, HTML: `<p>One &amp; two<br/><br/>three <a href="https://t.co/a">pic.twitter.com/a</a></p>`},
-		"https://twitter.com/ann/status/20":                             {Title: "@ann", Published: 1142899200, HTML: `<p>Early</p>`},
+		"https://x.com/ann_b/status/1617979122625712128?s=20":           {Title: "Ann <B> (@ann_b)", Published: 1674591258, Excerpt: "One & two three pic.twitter.com/a", HTML: `<p>One &amp; two<br/><br/>three <a href="https://t.co/a">pic.twitter.com/a</a></p>`},
+		"http://mobile.twitter.com/ann_b/status/1617979122625712128/#a": {Title: "Ann <B> (@ann_b)", Published: 1674591258, Excerpt: "One & two three pic.twitter.com/a", HTML: `<p>One &amp; two<br/><br/>three <a href="https://t.co/a">pic.twitter.com/a</a></p>`},
+		"https://twitter.com/ann/status/20":                             {Title: "@ann", Published: 1142899200, Excerpt: "Early", HTML: `<p>Early</p>`},
 	} {
 		if a, err := Read(context.Background(), c, addr); err != nil || !reflect.DeepEqual(*a, want) {
 			t.Errorf("%s: %v %+v", addr, err, a)

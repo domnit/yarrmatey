@@ -139,7 +139,7 @@ func set(k, v string) func(http.Header) {
 
 var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
 	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/article"}, {"POST", "/api/feeds"},
-	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
+	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"POST", "/api/spoken/-1"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
 func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
 	t.Helper()
@@ -396,6 +396,19 @@ func TestSpoken(t *testing.T) {
 	}
 }
 
+func TestSpokenReadsWhatItIsGiven(t *testing.T) {
+	e := setup(t)
+	e.c.speak = func(_ context.Context, w io.Writer) error { io.WriteString(w, "x"); return nil }
+	tag := speak.Tag("<p>Hi</p>")
+	w := e.do("POST", "/api/spoken/-5?from=1&v="+tag, `{"html":"<p>Hi</p>"}`)
+	if w.Code != 200 || w.Header().Get("X-Spoken") != tag || strings.Join(e.c.spoke, "|") != "1 <p>Hi</p>" {
+		t.Error(w.Code, w.Body, e.c.spoke)
+	}
+	if w := e.do("POST", "/api/spoken/-5", `{`); w.Code != 400 {
+		t.Error(w.Code)
+	}
+}
+
 func TestSpokenIsCachedByItsText(t *testing.T) {
 	e := setup(t)
 	id, err := e.s.Subscribe("https://a.example/feed", "A", "", 0)
@@ -494,8 +507,16 @@ func TestSpokenTakesItsTime(t *testing.T) {
 
 func TestBodyLimits(t *testing.T) {
 	e := setup(t)
-	if w := e.do("POST", "/api/ops", `{"ops":[],"x":"`+strings.Repeat("a", 1<<20)+`"}`); w.Code != 413 {
-		t.Errorf("ops: %d", w.Code)
+	if w := e.do("POST", "/api/ops", `{"ops":[],"x":"`+strings.Repeat("a", 3<<20)+`"}`); w.Code != 200 {
+		t.Errorf("3 MB of ops: %d", w.Code)
+	}
+	for _, path := range []string{"/api/ops", "/api/spoken/-1"} {
+		if w := e.do("POST", path, `{"x":"`+strings.Repeat("a", 5<<20)+`"}`); w.Code != 413 {
+			t.Errorf("%s: %d", path, w.Code)
+		}
+	}
+	if w := e.do("POST", "/api/article", `{"x":"`+strings.Repeat("a", 1<<20)+`"}`); w.Code != 413 {
+		t.Errorf("article: %d", w.Code)
 	}
 	if w := e.do("POST", "/api/opml", "<opml><body>"+strings.Repeat(" ", 3<<20)+"</body></opml>"); w.Code != 200 {
 		t.Errorf("3 MB OPML: %d", w.Code)

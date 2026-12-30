@@ -29,10 +29,11 @@ type Article struct {
 	Title     string `json:"title,omitempty"`
 	Author    string `json:"author,omitempty"`
 	Published int64  `json:"published,omitempty"`
+	Excerpt   string `json:"excerpt,omitempty"`
 	HTML      string `json:"html"`
 }
 
-// Read finds the article on the page at an address. Nothing of it is kept.
+// Read finds the article on the page at an address.
 func Read(ctx context.Context, c Getter, addr string) (*Article, error) {
 	if m := xPost.FindStringSubmatch(addr); m != nil {
 		return readX(ctx, c, m[1], m[2])
@@ -85,7 +86,7 @@ func extract(res *Response, kind string, hidden bool) *Article {
 	if text.TextLen < leastText {
 		return nil
 	}
-	a := &Article{Title: clean.Text(found.Title(), clean.MaxText), Author: clean.Text(found.Byline(), clean.MaxText), HTML: text.HTML}
+	a := &Article{Title: clean.Text(found.Title(), clean.MaxText), Author: clean.Text(found.Byline(), clean.MaxText), Excerpt: text.Excerpt, HTML: text.HTML}
 	if t, err := found.PublishedTime(); err == nil && t.Unix() > 0 {
 		a.Published = t.Unix()
 	}

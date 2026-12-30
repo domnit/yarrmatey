@@ -9,6 +9,7 @@ export interface Start { at: number; text: string }
 
 export class Speech {
   readonly id: number
+  readonly html?: string // its text, if it's in no source: the server may not have it
   name = '' // the hash of its text, once that's known
   pieces: Piece[] = []
   starts: Start[] = []
@@ -22,7 +23,7 @@ export class Speech {
   readonly stop = new AbortController()
   private raw: Uint8Array<ArrayBuffer>[] = []
 
-  constructor(id: number) { this.id = id }
+  constructor(id: number, html?: string) { this.id = id; this.html = html }
 
   /** How much of it is here, in seconds. */
   get here(): number {

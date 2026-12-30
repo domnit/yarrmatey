@@ -74,6 +74,7 @@ func New(c Config) http.Handler {
 	api.HandleFunc("GET /api/opml", s.export)
 	api.HandleFunc("POST /api/opml", s.importOPML)
 	api.HandleFunc("GET /api/spoken/{item}", s.spoken)
+	api.HandleFunc("POST /api/spoken/{item}", s.spoken)
 	api.HandleFunc("POST /api/update", s.update)
 	api.HandleFunc("GET /api/update", s.updating)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -113,7 +114,7 @@ func New(c Config) http.Handler {
 			return
 		}
 		limit := int64(1 << 20)
-		if r.URL.Path == "/api/opml" {
+		if r.URL.Path == "/api/opml" || r.URL.Path == "/api/ops" || strings.HasPrefix(r.URL.Path, "/api/spoken/") { // these have whole texts
 			limit = 5 << 20
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)

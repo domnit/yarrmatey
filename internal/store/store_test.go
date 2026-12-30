@@ -2,6 +2,7 @@ package store
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -327,6 +328,50 @@ func TestSavedSurviveEverything(t *testing.T) {
 		fmt.Sprintf(`{"id":"3","type":"save","item":%d,"at":%d}`, id, ms(0))) // older save loses
 	if p := syncAll(t, s, 0); p.Saved[0].RemovedAt == 0 {
 		t.Error("older save won")
+	}
+}
+
+func TestSaveArticle(t *testing.T) {
+	s := open(t)
+	save := func(id string, item int64, link, html string, at time.Duration) error {
+		return s.Apply(Op{ID: id, Type: "save", Item: item, At: ms(at), Article: &Article{Link: link, Title: "T", Author: "Ann", Published: 5, HTML: html}})
+	}
+	s.Now = func() time.Time { return t0.Add(24 * time.Hour) }
+	for i, bad := range []struct {
+		item       int64
+		link, html string
+	}{{5, "https://www.b.example/a", "<p>x</p>"}, {-5, "javascript:alert(1)", "<p>x</p>"}, {-5, "https:", "<p>x</p>"}, {-5, "https://b.example/a", "<script>x</script>"}} {
+		if err := save(fmt.Sprint("bad", i), bad.item, bad.link, bad.html, 0); !errors.Is(err, ErrInvalid) {
+			t.Errorf("%+v: %v", bad, err)
+		}
+	}
+	must(0, save("1", -5, "https://www.b.example/a", `<p onclick="x()">One <a href="/more">more</a></p><script>x()</script>`, 0))
+	got := syncAll(t, s, 0).Saved
+	if len(got) != 1 || got[0].ID != -5 || got[0].Feed != 0 || got[0].FeedTitle != "b.example" || got[0].Title != "T" || got[0].Author != "Ann" || got[0].Published != 5 || got[0].Excerpt == "" ||
+		strings.Contains(*got[0].HTML, "script") || strings.Contains(*got[0].HTML, "onclick") || !strings.Contains(*got[0].HTML, `href="https://www.b.example/more"`) {
+		t.Fatalf("%+v", got)
+	}
+	if text, err := s.Post(-5); err != nil || text != *got[0].HTML {
+		t.Error(text, err)
+	}
+	first := got[0].SavedAt
+	// Taken out and put back at once, it's in its place. Later it's new, and says what it says then.
+	apply(t, s, fmt.Sprintf(`{"id":"2","type":"unsave","item":-5,"at":%d}`, ms(time.Hour)), fmt.Sprintf(`{"id":"3","type":"save","item":-5,"at":%d}`, ms(time.Hour+time.Second)))
+	if got := syncAll(t, s, 0).Saved; got[0].RemovedAt != 0 || got[0].SavedAt != first {
+		t.Errorf("%+v", got)
+	}
+	apply(t, s, fmt.Sprintf(`{"id":"4","type":"unsave","item":-5,"at":%d}`, ms(2*time.Hour)))
+	must(0, save("5", -5, "https://www.b.example/a", "<p>Two</p>", time.Hour)) // an older one loses
+	if got := syncAll(t, s, 0).Saved; got[0].RemovedAt == 0 {
+		t.Errorf("%+v", got)
+	}
+	must(0, save("6", -5, "https://www.b.example/a", "<p>Two</p>", 3*time.Hour))
+	if got := syncAll(t, s, 0).Saved; got[0].RemovedAt != 0 || got[0].SavedAt != ms(3*time.Hour) || *got[0].HTML != "<p>Two</p>" {
+		t.Errorf("%+v", got)
+	}
+	must(0, s.Housekeep())
+	if got := syncAll(t, s, 0).Saved; len(got) != 1 {
+		t.Errorf("%+v", got)
 	}
 }
 
