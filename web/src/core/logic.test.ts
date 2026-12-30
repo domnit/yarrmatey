@@ -3,7 +3,7 @@ import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
 import { current } from './current.ts'
 import { catchUpOrder, groupFeeds, nextSource, sectionUnread, shuffle, surface } from './order.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
-import { afterKeeping, afterReading, before, isUnread } from './unread.ts'
+import { isUnread, readTo, unreadFrom } from './unread.ts'
 import { ago, errorText, posted } from './format.ts'
 import type { Feed, OpBody, Section } from './types.ts'
 
@@ -119,21 +119,19 @@ describe('swipes', () => {
 })
 
 describe('unread posts', () => {
-  const f = feed(1, { marker: 10, kept: [4, 7], latestId: 15 })
-  test('are those past the marker, and those kept', () => {
-    expect([3, 4, 7, 10, 11, 15].filter(i => isUnread(f, i))).toEqual([4, 7, 11, 15])
-    expect(before(f)).toBe(3)
-    expect(before(feed(1, { marker: 10 }))).toBe(10)
+  const f = feed(1, { marker: 10, prevMarker: 6, latestId: 15 })
+  test('are those past the marker', () => {
+    expect([3, 10, 11, 15].filter(i => isUnread(f, i))).toEqual([11, 15])
   })
-  test('reading some leaves the ones passed over unread', () => {
-    expect(afterReading(f, [12, 13], [11, 12, 13])).toEqual({ marker: 13, kept: [4, 7, 11] })
-    expect(afterReading(f, [7], [])).toEqual({ marker: 10, kept: [4] })
-    expect(afterReading(f, [3, 10], [])).toBeNull()
+  test('reading one reads all before it', () => {
+    expect(readTo(f, 13, 10)).toEqual({ marker: 13, prevMarker: 10 })
+    expect(readTo(f, 13, 6)).toEqual({ marker: 13, prevMarker: 6 }) // still the same batch
+    expect(readTo(f, 10, 6)).toBeNull()
   })
-  test('one can be put back', () => {
-    expect(afterKeeping(f, 5)).toEqual({ marker: 10, kept: [4, 5, 7] })
-    expect(afterKeeping(f, 7)).toBeNull()
-    expect(afterKeeping(f, 12)).toBeNull()
+  test('putting one back puts back all after it', () => {
+    expect(unreadFrom(f, 8)).toEqual({ marker: 7, prevMarker: 6 })
+    expect(unreadFrom(f, 4)).toEqual({ marker: 3, prevMarker: 3 })
+    expect(unreadFrom(f, 11)).toBeNull()
   })
 })
 
@@ -153,8 +151,8 @@ test('times and errors in plain words', () => {
 })
 
 describe('what the screen shows before the copy answers', () => {
-  const read: OpBody = { type: 'marker', feed: 1, marker: 9, prev: 4, kept: [] }
-  const undo: OpBody = { type: 'marker', feed: 1, marker: 4, prev: 2, kept: [] }
+  const read: OpBody = { type: 'marker', feed: 1, marker: 9, prev: 4 }
+  const undo: OpBody = { type: 'marker', feed: 1, marker: 4, prev: 2 }
   const before = feed(1, { marker: 4, prevMarker: 2, latestId: 9, unread: 5 })
 
   test('undoing "mark read" brings the count back at once', () => {
@@ -170,38 +168,16 @@ describe('what the screen shows before the copy answers', () => {
     const answer = { ...before, unread: 6 }
     expect(foresee(answer, { op: undo, unread: 5 }).unread).toBe(6)
   })
-  test('reading posts takes them off the count, once', () => {
-    const f = { ...before, kept: [3] }
-    const op: OpBody = { type: 'read', feed: 1, items: [2, 3, 5, 6], from: 4 }
-    expect(foresee(f, { op }).unread).toBe(2)
-    expect(foresee({ ...f, marker: 6, kept: [], unread: 3 }, { op }).unread).toBe(3)
-  })
-  test('marking one unread adds it, once', () => {
-    const op: OpBody = { type: 'unread', feed: 1, item: 2 }
-    const f = foresee(before, { op })
-    expect(f).toMatchObject({ unread: 6, kept: [2] })
-    expect(foresee(f, { op })).toBe(f)
+  test('reading up to a post, and putting it back, count at once', () => {
+    const gone = foresee(before, { op: { type: 'read', feed: 1, item: 6, from: 4 }, unread: 3 })
+    expect(gone).toMatchObject({ marker: 6, prevMarker: 4, unread: 3 })
+    expect(foresee(gone, { op: { type: 'read', feed: 1, item: 6, from: 4 }, unread: 3 })).toBe(gone) // it's in
+    expect(foresee(gone, { op: { type: 'unread', feed: 1, item: 5 }, unread: 5 })).toMatchObject({ marker: 4, prevMarker: 4, unread: 5 })
+    expect(foresee(before, { op: { type: 'read', feed: 1, item: 9, from: 4 } }).unread).toBe(0)
   })
   test('other sources are left alone', () => {
     expect(foresee(before, { op: { ...read, feed: 2 } })).toBe(before)
   })
-  test('a post reads as read at once, and can be put back at once', () => {
-    const f = { ...before, marker: 4, kept: [2], unread: 4 }
-    const gone = foresee(f, { op: { type: 'read', feed: 1, items: [2, 6], from: 4 } })
-    expect([2, 5, 6, 7].filter(id => isUnread(gone, id))).toEqual([5, 7])
-    expect(gone.unread).toBe(2)
-    expect(foresee(gone, { op: { type: 'read', feed: 1, items: [6], from: 4 } }).unread).toBe(2) // it was already
-    const back = foresee(gone, { op: { type: 'unread', feed: 1, item: 6 } })
-    expect([2, 5, 6, 7].filter(id => isUnread(back, id))).toEqual([5, 6, 7])
-    expect(back.unread).toBe(3)
-    // Moving the marker says what's unread, whatever was read before it.
-    const undone = foresee(gone, { op: { type: 'marker', feed: 1, marker: 4, prev: 2, kept: [2] }, unread: 4 })
-    expect([2, 5, 6, 7].filter(id => isUnread(undone, id))).toEqual([2, 5, 6, 7])
-    expect(undone.unread).toBe(4)
-    const seen = foresee(f, { op: { type: 'read', feed: 1, items: [6], from: 4 } })
-    expect(isUnread(foresee(seen, { op: { type: 'marker', feed: 1, marker: 4, prev: 2, kept: [2] }, unread: 4 }), 6)).toBe(true)
-  })
-
   test('saves', () => {
     const later = [{ op: { type: 'save', item: 7 } }, { op: { type: 'unsave', item: 3 } }] as Ahead[]
     expect([...foreseeSaved([3, 4], later)]).toEqual([4, 7])

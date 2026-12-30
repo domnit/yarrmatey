@@ -2,10 +2,8 @@ package store
 
 import (
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 
@@ -21,7 +19,6 @@ var (
 	maxBytes      = 50 << 20
 	maxTombstones = 20000
 	maxRemovals   = 200
-	maxKept       = 1000
 	maxLink       = 8 << 10
 )
 
@@ -506,7 +503,6 @@ type Op struct {
 	Item      int64    `json:"item"`
 	Marker    int64    `json:"marker"`
 	Prev      *int64   `json:"prev"`
-	Kept      *[]int64 `json:"kept"`
 	Name      *string  `json:"name"`
 	Section   string   `json:"section"`
 	Position  *float64 `json:"position"`
@@ -567,8 +563,7 @@ func applyOp(t *tx, op Op) (err error) {
 	switch op.Type {
 	case "marker":
 		var marker, at, latest int64
-		var old string
-		err := t.QueryRow(`SELECT marker, marker_at, coalesce((SELECT max(id) FROM items WHERE feed = feeds.id), 0), kept FROM feeds WHERE id = ?`, op.Feed).Scan(&marker, &at, &latest, &old)
+		err := t.QueryRow(`SELECT marker, marker_at, coalesce((SELECT max(id) FROM items WHERE feed = feeds.id), 0) FROM feeds WHERE id = ?`, op.Feed).Scan(&marker, &at, &latest)
 		if errors.Is(err, sql.ErrNoRows) || err == nil && op.At < at {
 			return nil
 		}
@@ -580,13 +575,7 @@ func applyOp(t *tx, op Op) (err error) {
 			prev = min(max(*op.Prev, 0), latest)
 		}
 		to := min(max(op.Marker, 0), latest)
-		var kept []int64
-		if op.Kept != nil {
-			kept = *op.Kept
-		} else if err := json.Unmarshal([]byte(old), &kept); err != nil {
-			return err
-		}
-		return feed(`marker = ?, prev_marker = ?, marker_at = ?, kept = ?`, to, prev, op.At, keptList(kept, to))
+		return feed(`marker = ?, prev_marker = ?, marker_at = ?`, to, prev, op.At)
 	case "save":
 		if op.Article != nil {
 			return saveArticle(t, op)
@@ -705,16 +694,6 @@ func saveArticle(t *tx, op Op) error {
 		op.Item, strings.TrimPrefix(u.Hostname(), "www."), op.At, a.Link, clean.Text(a.Title, clean.MaxText), clean.Text(a.Author, clean.MaxText), max(a.Published, 0),
 		text.HTML, clean.Version, text.Excerpt, t.rev())
 	return err
-}
-
-// keptList is the items up to the marker that stay unread, the newest ones if
-// there are too many.
-func keptList(ids []int64, marker int64) string {
-	ids = slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return id <= 0 || id > marker })
-	slices.Sort(ids)
-	ids = slices.Compact(ids)
-	b, _ := json.Marshal(append([]int64{}, ids[max(0, len(ids)-maxKept):]...))
-	return string(b)
 }
 
 func upsertSection(t *tx, op Op) error {

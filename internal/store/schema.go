@@ -143,4 +143,9 @@ UPDATE saved SET (link, title, author, published, html, cleaner, excerpt, paid, 
 	rev = (SELECT rev FROM settings) + (SELECT count(*) FROM saved s WHERE s.item <= saved.item)
 	WHERE EXISTS (SELECT 1 FROM items i WHERE i.id = saved.item AND i.removed = 0 AND (i.html, i.title) <> (saved.html, saved.title));
 UPDATE settings SET rev = rev + (SELECT count(*) FROM saved);
+`, `
+-- What's unread is what's past the marker, and nothing else. The column has no
+-- use from here on, and is only there for going back a version.
+UPDATE feeds SET kept = '[]', rev = (SELECT rev FROM settings) + (SELECT count(*) FROM feeds f WHERE f.id <= feeds.id) WHERE kept <> '[]';
+UPDATE settings SET rev = rev + (SELECT count(*) FROM feeds);
 `}

@@ -26,10 +26,10 @@ export function nextFeed(way: 1 | -1) {
   if (id) openFeed(id, 'list', undefined, undefined, true)
 }
 
-const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker, kept: f.kept ?? [] }, f.unread)
+const restore = (f: Feed) => () => void act({ type: 'marker', feed: f.id, marker: f.marker, prev: f.prevMarker }, f.unread)
 
-/** Everything read. What went back to unread before still can, if this was only odd posts. */
-export const allRead = (f: Feed): OpBody => ({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker < f.latestId ? f.marker : f.prevMarker, kept: [] })
+/** Everything read. */
+export const allRead = (f: Feed): OpBody => ({ type: 'marker', feed: f.id, marker: f.latestId, prev: f.marker < f.latestId ? f.marker : f.prevMarker })
 
 export function markRead(f: Feed) {
   if (!f.unread) return

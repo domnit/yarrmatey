@@ -330,7 +330,7 @@ test.describe('holding a post', () => {
     await expect(ring(page)).toBeVisible()
     await f.lift()
     await page.waitForTimeout(400)
-    await expect(ring(page).getByRole('button')).toHaveCount(5)
+    await expect(ring(page).getByRole('button')).toHaveCount(4) // it's unread already, so not that
     await ring(page).getByRole('button', { name: 'Save to Read later' }).tap()
     await expect(post).toContainText('Saved')
     await expect(ring(page)).toHaveCount(0)

@@ -26,14 +26,18 @@ test.describe('keys for reading', () => {
     await press(page, 'k')
     await expect(cur(page)).toHaveText(['Daily post 20'])
     await expect(count(page, 'Daily')).toHaveText('59')
-    await press(page, 'j', 'u') // put back by hand, it stays unread
+    await press(page, 'j', 'u') // unread from there on
     await expect(count(page, 'Daily')).toHaveText('60')
-    await press(page, 'j')
-    await expect(cur(page)).toHaveText(['Daily post 22'])
+    await press(page, 'u') // which it is already
     await page.waitForTimeout(400)
     await expect(count(page, 'Daily')).toHaveText('60')
-    await press(page, 'k', 'u')
+    await press(page, 'j', 'j', 'j') // and read again like any other
+    await expect(cur(page)).toHaveText(['Daily post 24'])
+    await expect(count(page, 'Daily')).toHaveText('57')
+    await press(page, 'k', 'k', 'u')
     await expect(count(page, 'Daily')).toHaveText('59')
+    await press(page, 'Control+z')
+    await expect(count(page, 'Daily')).toHaveText('57')
   })
 
   test('a post is read at once and put back at once, however long that takes to store', async ({ page }) => {
@@ -97,7 +101,7 @@ test.describe('keys for reading', () => {
     const tab = context.waitForEvent('page')
     await press(page, 'o')
     await tab
-    await expect(count(page, 'Daily')).toHaveText('59') // opened is read
+    await expect(count(page, 'Daily')).toHaveText('60') // that's no sign of having got this far
   })
 
   test('j at the last post goes on to the next source, and J and K go from source to source', async ({ page }) => {
@@ -427,7 +431,7 @@ test.describe('keys in the source list', () => {
     await start(page)
     await read(page, 'Friend', 'Friend post 4')
     const inFeed = () => page.locator('.feed article').evaluateAll(all => all.flatMap(a => [a as HTMLElement, ...a.querySelectorAll<HTMLElement>('a, button')].filter(e => e.tabIndex >= 0).map(e => (e === a ? 'post' : e.getAttribute('aria-label') ?? e.textContent))))
-    expect(await inFeed()).toEqual(['post', 'Friend post 4', 'Save to Read later', 'Copy link', 'Mark read'])
+    expect(await inFeed()).toEqual(['post', 'Friend post 4', 'Save to Read later', 'Copy link'])
     await press(page, 'j', 'Tab', 'Tab', 'Tab')
     await at(page).toBe('Copy link')
     await post(page, 'Friend post 6').hover()
@@ -592,8 +596,10 @@ test.describe('finding out about keys', () => {
     await expect(page.locator('.places button').first()).toHaveAttribute('title', 'Catch up (1)')
     await read(page, 'Friend', 'Friend post 4')
     const acts = page.locator('.feed article.cur .acts')
-    for (const [label, key] of [['Save to Read later', 's'], ['Copy link', 'c'], ['Mark read', 'u']]) await expect(acts.getByLabel(label)).toHaveAttribute('title', `${label} (${key})`)
+    for (const [label, key] of [['Save to Read later', 's'], ['Copy link', 'c']]) await expect(acts.getByLabel(label)).toHaveAttribute('title', `${label} (${key})`)
     await expect(page.locator('.feed article.cur h3 a')).toHaveAttribute('title', 'Open the original (o)')
+    await press(page, 'j', 'k')
+    await expect(acts.getByLabel('Mark unread from here')).toHaveAttribute('title', 'Mark unread from here (u)')
   })
 
   test('a menu shows the keys that do the same without it', async ({ page }) => {

@@ -20,7 +20,7 @@ const paths = {
   queue: 'M4 6.5h16M4 12h8M4 17.5h8M15 11.5v7l5.5-3.5z', grip: 'M6 9.5h12M6 14.5h12',
   byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
-  listen: 'M6.5 19v-6h-3v6zM17.5 19v-6h3v6zM3.5 14v-1.5a8.5 8.5 0 0 1 17 0V14', deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
+  listen: 'M6.5 19v-6h-3v6zM17.5 19v-6h3v6zM3.5 14v-1.5a8.5 8.5 0 0 1 17 0V14', deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6', toUp: 'M12 19V5M6 11l6-6 6 6', toDown: 'M12 5v14M6 13l6 6 6-6',
 }
 
 /** Lines are cut square, like the logo's. Only the dots are round.

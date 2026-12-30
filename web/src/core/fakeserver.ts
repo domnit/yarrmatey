@@ -30,14 +30,14 @@ export class FakeServer {
   touch(id: number) {
     const f = this.feeds.get(id)!
     const own = [...this.items.values()].filter(i => i.feed === id && !i.removed).map(i => i.id)
-    Object.assign(f, { unread: own.filter(i => i > f.marker || f.kept?.includes(i)).length, latestId: Math.max(0, ...own), oldestId: own.length ? Math.min(...own) : 0, rev: ++this.rev })
+    Object.assign(f, { unread: own.filter(i => i > f.marker).length, latestId: Math.max(0, ...own), oldestId: own.length ? Math.min(...own) : 0, rev: ++this.rev })
   }
   apply(op: any) {
     if (this.seen.has(op.id)) return
     this.seen.add(op.id)
     this.applied.push(op)
     const f = this.feeds.get(op.feed)
-    if (op.type === 'marker' && f && op.at >= f.markerAt) { f.marker = op.marker; f.prevMarker = op.prev; f.kept = (op.kept ?? f.kept ?? []).filter((i: number) => i <= op.marker); f.markerAt = op.at; this.touch(op.feed) }
+    if (op.type === 'marker' && f && op.at >= f.markerAt) { f.marker = op.marker; f.prevMarker = op.prev; f.markerAt = op.at; this.touch(op.feed) }
     if (op.type === 'mute' && f) { f.muted = op.on; this.touch(op.feed) }
     if (op.type === 'trial' && f) { if (op.trial) f.trial = op.trial; else delete f.trial; this.touch(op.feed) }
     if (op.type === 'move' && f) { f.section = this.sections.has(op.section) ? op.section : ''; this.touch(op.feed) }
@@ -80,7 +80,7 @@ export class FakeServer {
         ...[...this.saved.values()].map(v => ({ k: 'saved', v })),
         ...[...this.items.values()].filter(i => {
           const f = this.feeds.get(i.feed)!
-          return i.removed ? since > 0 : i.id > Math.min(f.marker, ...(f.kept ?? []).map(k => k - 1)) || i.id > f.latestId - 50
+          return i.removed ? since > 0 : i.id > f.marker || i.id > f.latestId - 50
         }).map(v => ({ k: 'items', v })),
       ].filter(x => x.v.rev > since).sort((a, b) => a.v.rev - b.v.rev)
       const page = all.slice(0, this.page)

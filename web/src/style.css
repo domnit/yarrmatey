@@ -104,7 +104,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; position: relative; overflow-anchor: none; padding-bottom: calc(72px + var(--bottom)); }
 .card .scroll { padding-bottom: 72px; }
 .steady { overflow-anchor: auto; } /* pictures arriving above leave the text where it is */
-.screen:has(> .fresh) > .feed { padding-bottom: calc(124px + var(--bottom)); }
+.screen:has(> .floats > .fresh) > .feed, .screen:has(> .floats > .skipped):has(.nextup, .ask) > .feed { padding-bottom: calc(124px + var(--bottom)); }
 .bar { display: flex; align-items: center; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--line); flex: none; }
 .bar h1 { flex: 1; min-width: 0; padding-left: 12px; font-size: var(--title); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar .icon + h1 { padding-left: 4px; }
@@ -270,8 +270,13 @@ article:not(.unread) h3 { color: var(--quiet); }
 .spin svg { animation: spin 900ms linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
 section { background: var(--bg); }
-.fresh, .updated { font-size: var(--label); text-align: center; padding: 0 20px; }
-.fresh { position: absolute; bottom: calc(16px + var(--bottom)); left: 50%; transform: translateX(-50%); border-radius: var(--corner); }
+.updated { font-size: var(--label); text-align: center; padding: 0 20px; }
+.floats { position: absolute; inset: auto 12px calc(16px + var(--bottom)); display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.floats button { display: flex; align-items: center; gap: 6px; padding: 0 16px; border-radius: var(--corner); font-size: var(--label); white-space: nowrap; pointer-events: auto; transition: transform var(--ease), opacity var(--ease), visibility var(--ease); }
+.floats svg { width: 18px; height: 18px; }
+.skipped { background: var(--choice); font-weight: 700; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.skipped:active { background: var(--under); }
+.floats .aside { transform: translate3d(0, 24px, 0); opacity: 0; visibility: hidden; }
 .updated { width: 100%; flex: none; background: var(--press); color: var(--accent); font-weight: 700; border-bottom: 1px solid var(--line); }
 .updated:active { background: var(--here); }
 
@@ -398,14 +403,13 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .toast { position: fixed; inset: auto 12px calc(12px + var(--player, var(--bottom))); z-index: 5; pointer-events: none; display: flex; justify-content: center; transition: transform var(--ease); }
 /* Clear of the buttons there. */
 #app:not(:has(.layer:not(.over, .leaving))) .toast { transform: translate3d(0, -52px, 0); }
-#app:has(.layer:not(.leaving) .fresh) .toast { transform: translate3d(0, -52px, 0); }
+#app:has(.layer:not(.leaving) .floats > :not(.aside)) .toast { transform: translate3d(0, -52px, 0); }
 #app:has(.layer:not(.leaving, .under) .choices) .toast { transform: translate3d(0, -72px, 0); }
 #app:has(.queue) .toast { z-index: 7; bottom: calc(12px + var(--player, 0px) + var(--raised, 0px)); transform: none; }
 .toast > div { pointer-events: auto; max-width: 28rem; display: flex; align-items: center; min-height: 48px; background: var(--bar); color: var(--on-bar); border-radius: var(--corner); font-size: var(--text); }
 .toast > div { touch-action: pan-y; transition: transform var(--ease), opacity var(--ease); }
 .toast > .leaving { transform: translate3d(0, 24px, 0); opacity: 0; }
-@starting-style { .toast > div { transform: translate3d(0, 24px, 0); opacity: 0; } .fresh { opacity: 0; } }
-.fresh { transition: opacity var(--ease); }
+@starting-style { .toast > div { transform: translate3d(0, 24px, 0); opacity: 0; } .floats button { opacity: 0; } }
 .toast span { padding: 8px 16px; overflow-wrap: anywhere; }
 .toast span:empty { display: none; }
 .toast button { color: var(--bar-accent); font-weight: 700; padding: 0 16px; flex: none; }
