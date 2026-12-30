@@ -3,7 +3,7 @@ import { useEffect, useReducer } from 'preact/hooks'
 
 type Key =
   | 'order' // the source list's: 'name', or anything else for the newest first
-  | 'openIn' // 'share', or anything else to open
+  | 'openIn' // 'share', 'browser', or anything else to read links here and open posts
   | 'speed' // how fast things play
 
 const now = new Map<Key, string>()

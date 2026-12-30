@@ -125,18 +125,15 @@ export function AppSettings() {
           <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}{about && <small>{about}</small>}</span></button>
         </div>
         {!s.fresh && !!s.status.app.titles?.length && <Changes titles={s.status.app.titles} />}
-        {canShare && (
-          <>
-            <h2>Reading</h2>
-            <div class="list">
-              <label><span>Open links in</span>
-                <select aria-label="Open links in" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
-                  <option value="">Browser</option>
-                  <option value="share">Share menu</option>
-                </select></label>
-            </div>
-          </>
-        )}
+        <h2>Reading</h2>
+        <div class="list">
+          <label><span>Open links in</span>
+            <select aria-label="Open links in" value={openIn === 'browser' || (openIn === 'share' && canShare) ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
+              <option value="">YarrMatey</option>
+              <option value="browser">Browser</option>
+              {canShare && <option value="share">Share menu</option>}
+            </select></label>
+        </div>
         <h2>Subscriptions</h2>
         <div class="list">
           <label class={busy ? 'disabled' : ''}><span>Import a list<small>An OPML file from another reader</small></span>

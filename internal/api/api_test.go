@@ -83,6 +83,14 @@ func (c *child) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 	return []fetch.Candidate{{URL: addr, Title: "<b>"}}, nil
 }
 
+func (c *child) Article(_ context.Context, addr string) (*fetch.Article, error) {
+	c.previews.Add(1)
+	if strings.Contains(addr, "bad") {
+		return nil, fetch.Error("not_article")
+	}
+	return &fetch.Article{Title: addr, HTML: "<p>x</p>"}, nil
+}
+
 type env struct {
 	*testing.T
 	s *store.Store
@@ -130,7 +138,7 @@ func set(k, v string) func(http.Header) {
 }
 
 var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
-	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/feeds"},
+	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/article"}, {"POST", "/api/feeds"},
 	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
 func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
@@ -205,6 +213,17 @@ func TestRequestsFromOtherSites(t *testing.T) {
 	}
 	if e.c.refreshes.Load()+e.c.previews.Load() != 0 {
 		t.Error("a refused request started a fetch")
+	}
+}
+
+func TestArticle(t *testing.T) {
+	e := setup(t)
+	w := e.do("POST", "/api/article", `{"url":"https://x.example/a"}`)
+	if w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"title":"https://x.example/a","html":"\u003cp\u003ex\u003c/p\u003e"}` {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+	if w = e.do("POST", "/api/article", `{"url":"https://bad.example/a"}`); w.Code != 422 || !strings.Contains(w.Body.String(), "not_article") {
+		t.Errorf("%d %s", w.Code, w.Body)
 	}
 }
 

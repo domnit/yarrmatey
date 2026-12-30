@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test'
+import { click, desk, goBack, open, place, start, title, unfold } from './help.ts'
+
+const top = (page: Page) => page.locator('.layer:not(.leaving)').last()
+const link = (page: Page, text: string) => page.locator('.feed article .html a', { hasText: text }).first()
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://example.com/**', r => r.abort())
+  await page.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null }) as any })
+})
+const opened = (page: Page) => page.evaluate(() => (window as any).opened)
+
+test('a link in a post opens as one, and back is where it was', async ({ page }) => {
+  await start(page)
+  await unfold(page)
+  await open(page, 'Pictures')
+  await page.waitForTimeout(260)
+  const was = await place(link(page, 'this'))
+  await link(page, 'this').tap()
+  await expect(title(page)).toHaveText('example.com')
+  await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/cats')
+  await expect(top(page).locator('.meta')).toContainText(/3h ago.*min read.*Ann/)
+  await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
+  await expect(top(page).locator('.listen, .hear, .icon:not([aria-label=Back])')).toHaveCount(0)
+  expect(await page.evaluate(() => (window as any).pwned)).toBeUndefined()
+  await top(page).locator('h3 button').tap()
+  expect(await opened(page)).toEqual(['https://example.com/cats'])
+  // One in it opens over it.
+  await top(page).locator('.html a', { hasText: 'More' }).tap()
+  await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/more')
+  await goBack(page)
+  await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/cats')
+  await goBack(page)
+  await page.waitForTimeout(260)
+  expect(await place(link(page, 'this'))).toEqual(was)
+})
+
+test('one without an article can be opened, and a video goes to the browser', async ({ page }) => {
+  await start(page)
+  await unfold(page)
+  await open(page, 'Pictures')
+  let go = () => {}
+  await page.route('**/api/article', async r => { await new Promise<void>(ok => { go = ok }); await r.continue() })
+  await link(page, 'without text').tap()
+  await expect(top(page).getByLabel('Loading')).toBeVisible() // at once, whatever the site does
+  await page.waitForTimeout(260)
+  go()
+  await top(page).getByRole('button', { name: 'Open', exact: true }).tap()
+  await expect(top(page).locator('h3')).toHaveText('without text')
+  expect(await opened(page)).toEqual(['https://example.com/nothing'])
+  await goBack(page)
+  const left = await link(page, 'a video').evaluate((e: Element) => {
+    let left = false
+    addEventListener('click', ev => { left = !ev.defaultPrevented; ev.preventDefault() }, { once: true })
+    ;(e as HTMLElement).click()
+    return left
+  })
+  expect(left).toBe(true)
+})
+
+test.describe('with a mouse', () => {
+  test.use(desk)
+  test('a click opens it here, and Ctrl a tab', async ({ page }) => {
+    await start(page)
+    await unfold(page)
+    await click(page, 'Pictures')
+    const tab = page.context().waitForEvent('page')
+    await link(page, 'this').click({ modifiers: ['ControlOrMeta'] })
+    await (await tab).close()
+    await expect(title(page)).toHaveText('Pictures')
+    await link(page, 'this').click()
+    await expect(top(page).locator('h3')).toHaveText(/The article at/)
+    await page.keyboard.press('o')
+    await page.keyboard.press('Escape')
+    await expect(title(page)).toHaveText('Pictures')
+  })
+})

@@ -108,4 +108,7 @@ export interface Linked { site: string; feeds: number[]; posts: number }
 
 export interface Candidate { url: string; title: string; site: string; items: { title: string; excerpt: string; published: number }[] }
 
+/** What a link leads to, without what's around it on its page. */
+export interface Article { title?: string; author?: string; published?: number; html: string }
+
 export const nameOf = (f: Feed) => f.name || f.title || 'Untitled source'

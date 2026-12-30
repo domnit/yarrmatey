@@ -3,7 +3,7 @@
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { afterKeeping, afterReading, before, keptUpTo } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
-import type { App, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Progress, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
+import type { App, Article, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Progress, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
 
 export interface Options { fetch: Fetch; now: () => number; emit: (d: Delta) => void; dbName?: string; sendDelay?: number }
 
@@ -513,6 +513,8 @@ export class Engine {
   freshLinked = () => this.fresh<Linked[]>('linked')
 
   preview = (url: string) => this.ask<{ feeds: Candidate[]; error?: undefined }>('/api/feeds/preview', { method: 'POST', body: JSON.stringify({ url }) })
+
+  article = (url: string) => this.ask<Article & { error?: undefined }>('/api/article', { method: 'POST', body: JSON.stringify({ url }) })
 
   async subscribe(url: string, title: string, section: string, days = 0): Promise<{ id: number; error?: undefined } | { error: string }> {
     await this.flush() // the section may be new too

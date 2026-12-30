@@ -134,8 +134,12 @@ func long(n int) string {
 	return fmt.Sprintf("<h2>Part %d</h2><p>%s</p><blockquote>%s</blockquote><p>%s</p>", n, strings.Repeat("Some words to read. ", 30), strings.Repeat("Quoted words. ", 10), strings.Repeat("More words. ", 30))
 }
 
-func pictures(int) string {
-	return `<p>Look at <a href="https://example.com/cats">this</a>.</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
+func pictures(n int) string {
+	more := ""
+	if n == 1 {
+		more = ` <a href="https://example.com/nothing">without text</a>, <a href="https://www.youtube.com/watch?v=aaaaaaaaaa1">a video</a>`
+	}
+	return `<p>Look at <a href="https://example.com/cats">this</a>.` + more + `</p><img src="https://example.com/cat.png" alt="A cat asleep on a keyboard" width="300" height="2000">`
 }
 
 // Many screens long, with a picture near its start that says nothing of its size.
@@ -267,6 +271,15 @@ func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 	}
 	return []fetch.Candidate{{URL: "https://new.example/feed", Title: "New Source",
 		Items: []fetch.PreviewItem{{Title: "A first post", Published: time.Now().Unix()}}}}, nil
+}
+
+// Article reads any page but those with "nothing" in their address.
+func (w *world) Article(_ context.Context, addr string) (*fetch.Article, error) {
+	if strings.Contains(addr, "nothing") {
+		return nil, fetch.Error("not_article")
+	}
+	r := clean.HTML(essay(0)+`<p><a href="/more">More</a></p>`+hostile, addr)
+	return &fetch.Article{Title: "The article at " + addr, Author: "Ann", Published: time.Now().Add(-3 * time.Hour).Unix(), HTML: r.HTML}, nil
 }
 
 // says is the sentences of a piece of an essay: two seconds each. The first

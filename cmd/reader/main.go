@@ -36,7 +36,7 @@ const usage = `usage: reader <command> [flags]
 
   serve      run the web server
   fetch      fetch feeds; --mode daily also makes the backup
-  preview    find feeds at the address on standard input
+  preview    find feeds at the address on standard input; --article reads the article there
   speak      read the post on standard input aloud, as sound on standard output
   import     subscribe to the OPML list on standard input
   export     print subscriptions as OPML
@@ -84,8 +84,9 @@ func command(name string, args []string) error {
 		fl.Parse(args)
 		return fetchCommand(*data, *mode, *feed)
 	case "preview":
+		article := fl.Bool("article", false, "read the article there instead")
 		fl.Parse(args)
-		return preview()
+		return preview(*article)
 	case "speak":
 		from := fl.Int("from", 0, "the piece to start with")
 		voice := fl.String("voice", speak.Dir, "folder with the voice")
@@ -226,7 +227,7 @@ func fetchCommand(dir, mode string, feed int64) error {
 	return err
 }
 
-func preview() error {
+func preview(article bool) error {
 	addr, err := io.ReadAll(io.LimitReader(os.Stdin, 8<<10))
 	if err != nil {
 		return errors.New("no address")
@@ -234,7 +235,12 @@ func preview() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
 	var res api.PreviewResult
-	if res.Feeds, err = fetch.Preview(ctx, fetch.New(), string(addr), time.Now()); err != nil {
+	if article {
+		res.Article, err = fetch.Read(ctx, fetch.New().Pages(), string(addr))
+	} else {
+		res.Feeds, err = fetch.Preview(ctx, fetch.New(), string(addr), time.Now())
+	}
+	if err != nil {
 		res.Error = "internal"
 		var e fetch.Error
 		if errors.As(err, &e) {

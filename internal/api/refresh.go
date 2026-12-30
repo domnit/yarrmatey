@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -159,29 +160,43 @@ func (c Command) Refresh(ctx context.Context, mode store.DueMode, one int64, emi
 
 // PreviewResult is what the preview command prints.
 type PreviewResult struct {
-	Error string            `json:"error,omitempty"`
-	Feeds []fetch.Candidate `json:"feeds,omitempty"`
+	Error   string            `json:"error,omitempty"`
+	Feeds   []fetch.Candidate `json:"feeds,omitempty"`
+	Article *fetch.Article    `json:"article,omitempty"`
 }
 
 func (c Command) Preview(ctx context.Context, addr string) ([]fetch.Candidate, error) {
-	cmd := c.start(ctx, "preview")
+	res, err := c.preview(ctx, addr)
+	return res.Feeds, err
+}
+
+// Article reads the article at an address.
+func (c Command) Article(ctx context.Context, addr string) (*fetch.Article, error) {
+	res, err := c.preview(ctx, addr, "--article")
+	if err == nil && res.Article == nil {
+		err = errors.New("no answer")
+	}
+	return res.Article, err
+}
+
+func (c Command) preview(ctx context.Context, addr string, args ...string) (res PreviewResult, err error) {
+	cmd := c.start(ctx, append([]string{"preview"}, args...)...)
 	cmd.Stdin = bytes.NewReader([]byte(addr))
 	out, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, err
+		return res, err
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, err
+		return res, err
 	}
-	var res PreviewResult
-	derr := json.NewDecoder(io.LimitReader(out, 1<<20)).Decode(&res)
+	derr := json.NewDecoder(io.LimitReader(out, 4<<20)).Decode(&res)
 	io.Copy(io.Discard, out)
 	cmd.Wait()
 	if derr != nil {
-		return nil, derr
+		return res, derr
 	}
 	if res.Error != "" {
-		return nil, fetch.Error(res.Error)
+		return res, fetch.Error(res.Error)
 	}
-	return res.Feeds, nil
+	return res, nil
 }

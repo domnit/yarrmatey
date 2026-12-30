@@ -144,6 +144,9 @@ func TestCommands(t *testing.T) {
 	if out, _ = reader(t, "http://127.0.0.1/?token=SECRET", "preview"); out != "{\"error\":\"blocked\"}\n" {
 		t.Errorf("%s", out)
 	}
+	if out, _ = reader(t, "http://127.0.0.1/?token=SECRET", "preview", "--article"); out != "{\"error\":\"blocked\"}\n" {
+		t.Errorf("%s", out)
+	}
 	if _, err = reader(t, "", "nonsense"); err == nil {
 		t.Error("unknown command accepted")
 	}

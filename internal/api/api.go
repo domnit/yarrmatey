@@ -35,6 +35,7 @@ const csp = "default-src 'none'; script-src 'self'; style-src 'self'; connect-sr
 type Child interface {
 	Refresh(ctx context.Context, mode store.DueMode, one int64, emit func(job.Line)) error
 	Preview(ctx context.Context, addr string) ([]fetch.Candidate, error)
+	Article(ctx context.Context, addr string) (*fetch.Article, error)
 	// Speaks reports whether there's a voice here. Speak has it read a cleaned
 	// post aloud, from its nth piece on.
 	Speaks() bool
@@ -67,6 +68,7 @@ func New(c Config) http.Handler {
 	api.HandleFunc("POST /api/ops", s.ops)
 	api.HandleFunc("POST /api/refresh", s.refresh)
 	api.HandleFunc("POST /api/feeds/preview", s.preview)
+	api.HandleFunc("POST /api/article", s.article)
 	api.HandleFunc("POST /api/feeds", s.subscribe)
 	api.HandleFunc("DELETE /api/feeds/{id}", s.unsubscribe)
 	api.HandleFunc("GET /api/opml", s.export)
@@ -275,15 +277,36 @@ func (s *server) preview(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	got, err := s.Child.Preview(ctx, in.URL)
 	if err != nil {
-		code := "internal"
-		var e fetch.Error
-		if errors.As(err, &e) {
-			code = string(e)
-		}
-		fail(w, http.StatusUnprocessableEntity, code)
+		unread(w, err)
 		return
 	}
 	reply(w, r, 200, map[string]any{"feeds": got})
+}
+
+// article reads what a link leads to. Nothing of it is kept.
+func (s *server) article(w http.ResponseWriter, r *http.Request) {
+	var in struct{ URL string }
+	if !read(w, r, &in) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second) // someone is looking at an empty screen
+	defer cancel()
+	got, err := s.Child.Article(ctx, in.URL)
+	if err != nil {
+		unread(w, err)
+		return
+	}
+	reply(w, r, 200, got)
+}
+
+// unread says why there's nothing from an address, as a fixed code.
+func unread(w http.ResponseWriter, err error) {
+	code := "internal"
+	var e fetch.Error
+	if errors.As(err, &e) {
+		code = string(e)
+	}
+	fail(w, http.StatusUnprocessableEntity, code)
 }
 
 func (s *server) subscribe(w http.ResponseWriter, r *http.Request) {

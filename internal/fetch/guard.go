@@ -160,10 +160,16 @@ type options struct {
 }
 
 // Client is the one guarded HTTP client.
-type Client struct{ http *http.Client }
+type Client struct {
+	http   *http.Client
+	accept string // the kinds of answer it asks for
+}
 
 // New returns the guarded client. It has no settings.
 func New() *Client { return newClient(options{resolver: net.DefaultResolver}) }
+
+// Pages is the same client, asking for web pages rather than feeds.
+func (c *Client) Pages() *Client { return &Client{c.http, acceptPages} }
 
 func newClient(o options) *Client {
 	d := &net.Dialer{Timeout: 10 * time.Second}
@@ -210,7 +216,7 @@ func newClient(o options) *Client {
 		}
 		return nil, last
 	}
-	return &Client{&http.Client{
+	return &Client{accept: acceptFeeds, http: &http.Client{
 		Timeout: 30 * time.Second,
 		// Redirects are followed by Get, so every hop is checked and gets
 		// only the headers meant for it.
@@ -270,7 +276,7 @@ func (c *Client) Get(ctx context.Context, raw string, v *Validators) (*Response,
 		}
 		req.Header.Set("User-Agent", userAgent)
 		req.Header.Set("Accept-Encoding", "gzip")
-		req.Header.Set("Accept", acceptFeeds)
+		req.Header.Set("Accept", c.accept)
 		res, err := c.http.Do(req)
 		if err != nil {
 			return nil, classify(ctx, err)
