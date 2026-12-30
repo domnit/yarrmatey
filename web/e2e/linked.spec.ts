@@ -58,6 +58,26 @@ test('one without an article can be opened, and a video goes to the browser', as
   expect(left).toBe(true)
 })
 
+test('opening one anyway shares it, if that was chosen', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).shared = []; navigator.share = async d => { (window as any).shared.push(d!.url) } })
+  await start(page)
+  await unfold(page)
+  await page.getByLabel('Settings', { exact: true }).tap()
+  await page.getByLabel('Open links in').selectOption({ label: 'Share menu' })
+  await goBack(page)
+  await open(page, 'Pictures')
+  await link(page, 'this').tap() // still read here
+  await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
+  await top(page).locator('h3 button').tap()
+  await goBack(page)
+  await link(page, 'without text').tap()
+  await top(page).getByRole('button', { name: 'Share', exact: true }).tap()
+  await goBack(page)
+  await link(page, 'a video').tap()
+  expect(await page.evaluate(() => (window as any).shared)).toEqual(['https://example.com/cats', 'https://example.com/nothing', 'https://www.youtube.com/watch?v=aaaaaaaaaa1'])
+  expect(await opened(page)).toEqual([])
+})
+
 test.describe('with a mouse', () => {
   test.use(desk)
   test('a click opens it here, and Ctrl a tab', async ({ page }) => {

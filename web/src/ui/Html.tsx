@@ -55,7 +55,7 @@ function unfold(b: HTMLElement) {
   el.animate([{ height: was + 'px', opacity: was ? 1 : 0 }, { height: to + 'px', opacity: open ? 1 : 0 }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = done
 }
 
-/** Opens a tapped link here, or shares it if that's what tapping a title does. Asking for a new
+/** Opens a tapped link here, or else does what tapping a title does. Asking for a new
  *  tab or window still gets one, and only web addresses can be shared. */
 function tapped(e: MouseEvent) {
   const note = (e.target as Element).closest<HTMLElement>('.mark')
@@ -68,7 +68,7 @@ function tapped(e: MouseEvent) {
     e.preventDefault()
     return watch(a.parentElement!)
   }
-  if (a && !/^(share|browser)$/.test(pref('openIn')) && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && readable(a.href)) {
+  if (a && pref('links') !== 'away' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && readable(a.href)) {
     e.preventDefault()
     return openLinked(a.href, a.textContent.trim() || a.querySelector('img')?.alt || a.href)
   }

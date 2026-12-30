@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Article, Item } from '../core/types.ts'
 import { useKeyed, useKeys } from './keys.ts'
 import { push } from './nav.ts'
-import { copy, Header, Icon, openOriginal } from './parts.tsx'
+import { canShare, copy, Header, Icon, openOriginal, share } from './parts.tsx'
 import { Post } from './Post.tsx'
+import { usePref } from './prefs.ts'
 import { engine } from './store.ts'
 import { useWide } from './wide.ts'
 
@@ -11,6 +12,7 @@ import { useWide } from './wide.ts'
  *  it can't be saved or read aloud. */
 function Linked({ link, words }: { link: string; words: string }) {
   const desk = useWide(), on = useKeyed()
+  const shares = usePref('openIn')[0] === 'share' && canShare
   const box = useRef<HTMLDivElement>(null)
   const [got, set] = useState<Article | null>() // null when there's nothing to read
   useEffect(() => {
@@ -25,7 +27,7 @@ function Linked({ link, words }: { link: string; words: string }) {
       <Header title={new URL(link).hostname.replace(/^www\./, '')}>{got === undefined && <span class="icon spin" role="status" aria-label="Loading"><Icon name="coming" /></span>}</Header>
       <div class="scroll steady" ref={box}>
         <Post item={item} alone bare hint={null} onMenu={() => {}} desk={desk} cur={on || undefined} />
-        {got === null && <div class="empty"><button type="button" class="primary" onClick={() => openOriginal(link)}>Open</button></div>}
+        {got === null && <div class="empty"><button type="button" class="primary" onClick={() => (shares ? void share(item) : openOriginal(link))}>{shares ? 'Share' : 'Open'}</button></div>}
       </div>
     </div>
   )

@@ -91,6 +91,7 @@ export function AppSettings() {
   const [report, setReport] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [openIn, setOpenIn] = usePref('openIn')
+  const [links, setLinks] = usePref('links')
   useEffect(() => void follow(), [])
   const about = aboutUpdate(s.status.app, s.update, s.fresh)
   const removed = [...s.feeds.values()].filter((f: Feed) => f.deletedAt && Date.now() / 1000 - f.deletedAt < WEEK)
@@ -127,12 +128,14 @@ export function AppSettings() {
         {!s.fresh && !!s.status.app.titles?.length && <Changes titles={s.status.app.titles} />}
         <h2>Reading</h2>
         <div class="list">
-          <label><span>Open links in</span>
-            <select aria-label="Open links in" value={openIn === 'browser' || (openIn === 'share' && canShare) ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
-              <option value="">YarrMatey</option>
-              <option value="browser">Browser</option>
-              {canShare && <option value="share">Share menu</option>}
-            </select></label>
+          <label><span>Read links here</span><input type="checkbox" checked={links !== 'away'} onChange={e => setLinks(e.currentTarget.checked ? '' : 'away')} /></label>
+          {canShare && (
+            <label><span>Open links in</span>
+              <select aria-label="Open links in" value={openIn === 'share' ? openIn : ''} onChange={e => setOpenIn(e.currentTarget.value)}>
+                <option value="">Browser</option>
+                <option value="share">Share menu</option>
+              </select></label>
+          )}
         </div>
         <h2>Subscriptions</h2>
         <div class="list">

@@ -26,6 +26,10 @@ func TestRead(t *testing.T) {
 		case "/latin":
 			w.Header().Set("Content-Type", "text/html; charset=iso-8859-1")
 			fmt.Fprint(w, page("<article><p>Caf\xe9 au lait. </p>"+text+"</article>"))
+		case "/hidden": // until a script draws it again
+			fmt.Fprint(w, page(`<div aria-hidden="true" hidden style="position:absolute;left:-10000px;display: none">`+`<article>`+text+`<p style="display:none">Secret</p></article></div><div id="app"></div>`))
+		case "/covered": // only a notice is hidden
+			fmt.Fprint(w, page(`<div aria-hidden="true">`+text+`</div><p>Turn on scripts.</p>`))
 		case "/teaser":
 			fmt.Fprint(w, page(`<article><p>Only a little, for those who don't pay.</p></article>`))
 		case "/deep":
@@ -63,7 +67,10 @@ func TestRead(t *testing.T) {
 	if a, err = Read(context.Background(), c, "http://blog.example/latin"); err != nil || !strings.Contains(a.HTML, "Café") {
 		t.Errorf("%v %+v", err, a)
 	}
-	for path, want := range map[string]string{"/teaser": "not_article", "/denied": "http_403", "/doc": "not_article", "/deep": "not_article"} {
+	if a, err = Read(context.Background(), c, "http://blog.example/hidden"); err != nil || !strings.Contains(a.HTML, "Some words") || strings.Contains(a.HTML, "Secret") {
+		t.Errorf("%v %+v", err, a)
+	}
+	for path, want := range map[string]string{"/teaser": "not_article", "/covered": "not_article", "/denied": "http_403", "/doc": "not_article", "/deep": "not_article"} {
 		if a, err := Read(context.Background(), c, "http://blog.example"+path); code(err) != want {
 			t.Errorf("%s: %v %+v", path, err, a)
 		}
