@@ -67,7 +67,7 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
   useDragDown(ref, () => (l.sheet ? sheet() : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
   useGrip(() => (l.sheet ? sheet() : null))
 
-  const state = (l.sheet ? ' over' : ' pane') + (l.leaving ? ' leaving' : '')
+  const state = (l.above ? ' over above' : l.sheet ? ' over' : ' pane') + (l.leaving ? ' leaving' : '')
   return (
     <>
       <div class={'shade' + state} ref={shade} />

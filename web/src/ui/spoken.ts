@@ -16,6 +16,9 @@ const kept = new Map<number, { url: string; length: number }>() // what's on thi
 const wanted = remembered<string>('spoken') // what should be, by the name it gets
 const failed = new Set<number>() // couldn't come, for now
 let job: Speech | undefined // the one that's coming
+let line: Item[] = [] // what plays next, in order
+let onMore = (_: Speech) => {}
+const lined = new Map<number, Speech>() // theirs, for as long as they're in it
 let playing: Speech | undefined
 
 const nameOf = (i: Item) => `${i.id}-${i.published ?? 0}` // a restored server may give an id to another post
@@ -54,14 +57,35 @@ function hold(s: Speech) {
 
 /** The speech of a post that's about to play. It comes before any other. */
 export function speech(i: Item): Speech {
-  playing = job?.id === i.id ? job : begin(new Speech(i.id, nameOf(i)))
+  playing = upNext(i.id) ?? (job?.id === i.id ? job : begin(new Speech(i.id, nameOf(i))))
   hold(playing)
   return playing
 }
 
+/** The speech of a post that plays later, once it's on its way. */
+export function upNext(id: number): Speech | undefined {
+  const s = lined.get(id)
+  return s && !s.failed && !s.stop.signal.aborted ? s : undefined
+}
+
+/** Has what plays next come before it's needed, so that nothing has to be asked
+ *  for by then. `was` is what played until now: it may be among them. */
+export function lineUp(items: Item[], more: (s: Speech) => void, was?: Speech) {
+  line = items
+  onMore = more
+  const ids = new Set(items.map(i => i.id)), old = [...lined.values()]
+  if (was && ids.has(was.id)) lined.set(was.id, was)
+  for (const id of lined.keys()) if (!ids.has(id)) lined.delete(id)
+  for (const s of [...old, ...(was ? [was] : [])]) if (s !== playing && lined.get(s.id) !== s) leave(s)
+  next()
+}
+
+/** Nothing is playing, for now. */
+export const quiet = () => { playing = undefined }
+
 /** It won't play any more, so it stops coming unless it was asked for. */
 export function leave(s: Speech) {
-  playing = undefined
+  if (playing === s) playing = undefined
   s.more = undefined
   if (job === s && !isComing(s.id)) s.stop.abort()
 }
@@ -86,6 +110,14 @@ function begin(s: Speech): Speech {
 
 /** Goes on to what was asked for and isn't here. */
 function next() {
+  for (const i of line) {
+    if (job) return
+    if (playing?.id === i.id || upNext(i.id) || failed.has(i.id) || (!kept.has(i.id) && (!state.status.speaks || cutOff()))) continue
+    const s = new Speech(i.id, nameOf(i))
+    s.more = () => onMore(s)
+    lined.set(i.id, s)
+    begin(s)
+  }
   if (job || !state.status.speaks || cutOff()) return
   const id = [...state.saved].find(id => isComing(id) && !(playing?.id === id && playing.done))
   if (id) begin(new Speech(id, wanted.get(id)!))

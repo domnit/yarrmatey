@@ -13,6 +13,8 @@ interface Options {
   row?: string
   /** Lies over what's open rather than taking its place, one of these at a time. */
   aside?: boolean
+  /** Lies on the player, which stays in reach under it. */
+  above?: boolean
   /** The source a menu is about. */
   held?: number
   /** Shows nothing of its own: some sources are selected, and back lets them go.

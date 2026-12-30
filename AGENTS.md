@@ -87,9 +87,15 @@ What the owner has asked for. Hold new work to it.
 - **Read later is the list of downloads.** Audio stays on a device only while its
   post is there. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
+- **Play plays, unless something else is playing.** Then it asks: Play now, or Add to
+  queue. What's interrupted comes right after, from where it was.
+- **The queue lies on the player**, which works under it. A tap plays one now, its handle
+  moves it, a swipe left removes it. Its button is there only if something's in it.
+  Putting the player away clears it, with Undo.
+- **Speed is a slider and the usual ones**, on the player too.
 - **What's playing goes on when its post closes.** Its bar is under everything, or
   under the list in a wide window, has all its controls, and leads back to it, at the sentence
-  that's being said. At its end it stays, to go back in or to save, until it's put
+  that's being said. At its end the queue goes on, and the last one stays, to go back in or to save, until it's put
   away; the next time, it starts over. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
 - **A newer version is a dot on Settings**, whether it's on GitHub or already
@@ -157,6 +163,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 - What's read aloud is one stream from start to end, which `web/src/ui/audio.ts`
   feeds piece by piece. A phone stops a page in the background if its player goes
   from one file to the next, so never give it another in between.
+  The next one in the queue goes into the same stream, after its end. Only a podcast
+  is a file of its own.
 - `web/src/sw.ts` can't share a module with the app; the build fails if it does.
 - Raise `clean.Version` when the cleaner's output changes.
 - Never edit a migration that has shipped; add one to `internal/store/schema.go`.

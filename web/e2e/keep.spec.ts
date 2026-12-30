@@ -128,6 +128,7 @@ test.describe('something to listen to', () => {
     await to(page, 30)
     await expect.poll(() => at(page)).toBeGreaterThanOrEqual(30)
     await talk(page, 3).getByRole('button', { name: 'Play' }).tap()
+    await page.getByRole('dialog').getByText('Play now').tap()
     await expect(bar(page)).toContainText('Talks post 3')
     await expect(talk(page, 2).getByRole('button', { name: 'Play' })).toBeVisible()
     await bar(page).getByRole('button', { name: 'Stop' }).tap()

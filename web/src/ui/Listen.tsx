@@ -1,14 +1,24 @@
 import { clock, playtime } from '../core/format.ts'
 import type { Item } from '../core/types.ts'
-import { audible, coming, faster, heardOf, seek, speed, toggle, useSound } from './audio.ts'
-import { IconButton } from './parts.tsx'
+import { audible, coming, enqueue, heardOf, idle, isQueued, playNow, seek, sound, speed, toggle, unqueue, useSound } from './audio.ts'
+import { IconButton, openMenu } from './parts.tsx'
 import { isComing, isHere, lengthHere, speakable } from './spoken.ts'
 import { useStore } from './store.ts'
+import { showSpeed } from './Queue.tsx'
+
+/** Plays or pauses a post. If another is playing, it asks what's to become of it. */
+export function press(item: Item) {
+  if (sound.item?.id === item.id || idle()) return toggle(item)
+  openMenu(item.title || item.excerpt || 'Post', [
+    { label: 'Play now', run: () => playNow(item) },
+    isQueued(item) ? { label: 'Remove from queue', run: () => unqueue(item) } : { label: 'Add to queue', run: () => enqueue(item) },
+  ])
+}
 
 /** Plays or pauses a post. It spins until there's something to hear. */
 function PlayButton({ item, label, class: more = '', tab }: { item: Item; label: string; class?: string; tab?: number }) {
   const s = useSound(), on = s.item?.id === item.id && s.playing, busy = on && coming()
-  return <IconButton icon={busy ? 'coming' : on ? 'pause' : 'play'} filled={!on} class={busy ? more + ' spin' : more} busy={busy} label={on ? 'Pause' : label} hotkey="p" tabIndex={tab} onClick={() => toggle(item)} />
+  return <IconButton icon={busy ? 'coming' : on ? 'pause' : 'play'} filled={!on} class={busy ? more + ' spin' : more} busy={busy} label={on ? 'Pause' : label} hotkey="p" tabIndex={tab} onClick={() => press(item)} />
 }
 
 /** All there is to do with what plays. */
@@ -20,7 +30,7 @@ export function Listen({ item }: { item: Item }) {
       <PlayButton item={item} label="Play" />
       <input type="range" aria-label="How far" aria-valuetext={clock(at)} min={0} max={length || 1} step="any" value={length ? at : 0} disabled={!length} onInput={e => seek(Number(e.currentTarget.value), item)} />
       <span class="left">{length ? '−' + clock(length - at) : ''}</span>
-      <button type="button" class="speed" aria-label={`Speed, ${speed()}×`} onClick={faster}>{speed()}×</button>
+      <button type="button" class="speed" aria-label={`Speed, ${speed()}×`} onClick={showSpeed}>{speed()}×</button>
     </div>
   )
 }
@@ -31,7 +41,7 @@ export function ListenButton({ item, tab }: { item: Item; tab?: number }) {
   const mine = useSound().item?.id === item.id, comes = audible(item)
   useStore()
   if (!comes && !mine && !speakable(item)) return null
-  return <PlayButton item={item} label={comes ? 'Play' : 'Listen'} class={(mine ? 'mine' : '') + (mine || comes ? ' on' : '')} tab={tab} />
+  return <PlayButton item={item} label={comes ? 'Play' : 'Listen'} class={(mine ? 'hear mine' : 'hear') + (mine || comes ? ' on' : '')} tab={tab} />
 }
 
 /** Says how much of the audio that comes with a post is left to hear. */

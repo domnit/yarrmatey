@@ -5,10 +5,12 @@ import { aloudFrom, sourceOf, stop, useSound } from './audio.ts'
 import { openFeed } from './feedactions.tsx'
 import { goToSaid } from './Follow.tsx'
 import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
+import { tip } from './keys.ts'
 import { Listen } from './Listen.tsx'
-import { top, useNav } from './nav.ts'
-import { IconButton } from './parts.tsx'
+import { back, top, useNav } from './nav.ts'
+import { Icon, IconButton } from './parts.tsx'
 import { read } from './ReadLater.tsx'
+import { onPlayer, showQueue } from './Queue.tsx'
 import { state } from './store.ts'
 import { film, goToFilm, holder, look, putAway, toggleFilm } from './video.ts'
 
@@ -58,20 +60,24 @@ export function Playing() {
     if (seen) shrink() // not before the bar shows
     look()
   })
+  // What lies on the player goes with it.
+  const lost = !!top()?.above && !item
+  useEffect(() => { if (lost) back() }, [lost])
   useSwipe(box, () => ({ el: box.current!.firstElementChild as HTMLElement, host: box.current!, leaves: true, commit: () => { pushed.current = true; end() } }))
   const i = item ?? last
   return (
     <div ref={box}>
       {/* Always there, because a video has to have somewhere to go before the bar shows. */}
-      <aside class={i ? (item ? 'playing' : 'playing leaving') : undefined} hidden={!i} aria-label="Playing" inert={!item || !!top()?.sheet}>
+      <aside class={i ? (item ? 'playing' : 'playing leaving') : undefined} hidden={!i} aria-label="Playing" inert={!item || (!!top()?.sheet && !top()?.above)}>
         <div class="film" ref={holder} inert />
         {i && (
           <>
             {filmed && <span class="far" style={{ transform: `scaleX(${length ? Math.min(1, at / length) : 0})` }} />}
             {filmed && <IconButton icon={playing ? 'pause' : 'play'} filled={!playing} label={playing ? 'Pause' : 'Play'} hotkey="p" onClick={toggleFilm} />}
-            <button type="button" class="what" onClick={() => show(i)}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
+            <button type="button" class="what" onClick={() => onPlayer(() => show(i))}><span class="name">{i.title || i.excerpt || 'Untitled'}</span><small>{sourceOf(i)}</small></button>
             {filmed && <span class="left">{length > at ? '−' + clock(length - at) : ''}</span>}
-            <IconButton icon="close" label="Stop" onClick={end} />
+            {!filmed && !!s.queue.length && <button type="button" class="queued" aria-label={`Queue, ${s.queue.length}`} title={tip('Queue', 'q')} onClick={showQueue}><Icon name="queue" />{s.queue.length}</button>}
+            <IconButton icon="close" label="Stop" onClick={() => end()} />
             {!filmed && <Listen item={i} />}
           </>
         )}

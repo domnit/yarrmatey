@@ -64,7 +64,13 @@ type Run = ((e: KeyboardEvent) => void) | undefined
 
 function find(key: string, on: Element): Run {
   const menu = document.querySelector<HTMLElement>('.layer.over:not(.leaving)')
-  if (menu) return choose(menu, key)
+  if (menu) {
+    for (const s of screens) {
+      const run = s.box.current && menu.contains(s.box.current) && s.keys()[key]
+      if (run) return run
+    }
+    return choose(menu, key)
+  }
   if (key === 'Enter' && on.closest('a, button, label, input, summary, audio, video, [role=button]')) return undefined
   for (const where of ['list', 'here', 'anywhere']) {
     if (where === 'list' && wide.matches && !on.closest('.side')) continue
@@ -133,7 +139,7 @@ function home() {
   const box = [...document.querySelectorAll<HTMLElement>('.layer:not(.leaving)')].at(-1) ?? document.querySelector<HTMLElement>('.home > .pane')
   if (!box) return toRow(rowOf(''))
   if (box.contains(document.activeElement)) return
-  for (const s of box.matches('.over') ? ['input', '[aria-current=true]', 'button'] : ['article.cur', '.card.front .title', '.scroll']) {
+  for (const s of box.matches('.over') ? ['input', '[aria-current=true]', 'li button', 'button'] : ['article.cur', '.card.front .title', '.scroll']) {
     const el = box.querySelector<HTMLElement>(s)
     if (el) return give(el)
   }

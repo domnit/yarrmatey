@@ -302,6 +302,7 @@ test('the bar does all there is to do with what plays, on any screen', async ({ 
   await expect.poll(where).toBeGreaterThan(8)
   expect(await where()).toBeLessThan(10)
   await bar(page).getByRole('button', { name: 'Speed, 1×' }).tap()
+  await page.getByRole('dialog').getByRole('button', { name: '1.25×' }).tap()
   await expect(bar(page).getByRole('button', { name: 'Speed, 1.25×' })).toBeVisible()
   const was = await where()
   await bar(page).getByRole('button', { name: 'Play' }).tap()

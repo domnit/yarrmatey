@@ -17,6 +17,7 @@ const paths = {
   copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 5v14M15.5 5v14', coming: 'M12 5a7 7 0 1 1-7 7',
+  queue: 'M4 6.5h16M4 12h8M4 17.5h8M15 11.5v7l5.5-3.5z', grip: 'M6 9.5h12M6 14.5h12',
   byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   listen: 'M6.5 19v-6h-3v6zM17.5 19v-6h3v6zM3.5 14v-1.5a8.5 8.5 0 0 1 17 0V14', deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6',
@@ -174,14 +175,14 @@ function aim() {
 }
 
 /** Rises from the bottom, or opens where it was asked for. */
-function Sheet({ title, menu, children }: { title: string; menu?: boolean; children: ComponentChildren }) {
+export function Sheet({ title, menu, class: more, children }: { title: string; menu?: boolean; class?: string; children: ComponentChildren }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
     el.style.setProperty('--x', Math.max(8, Math.min(at.x, innerWidth - el.offsetWidth - 8)) + 'px')
     el.style.setProperty('--y', Math.max(8, Math.min(at.y, innerHeight - el.offsetHeight - 8)) + 'px')
   }, [])
-  return <div class={menu ? 'sheet menu' : 'sheet'} role="dialog" aria-label={title} ref={ref}>{children}</div>
+  return <div class={'sheet' + (menu ? ' menu' : '') + (more ? ' ' + more : '')} role="dialog" aria-label={title} ref={ref}>{children}</div>
 }
 
 /** `held` is the source it's about. */

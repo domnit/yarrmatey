@@ -2,9 +2,10 @@ import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { current } from '../core/current.ts'
 import type { Item } from '../core/types.ts'
-import { audible, toggle } from './audio.ts'
+import { audible } from './audio.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
+import { press } from './Listen.tsx'
 import { copy, later } from './parts.tsx'
 import { offerable, speakable } from './spoken.ts'
 
@@ -83,7 +84,11 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
 /** What keys do with any post that's current. */
 export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined): Keys => ({
   o: !!a && (() => a.querySelector<HTMLElement>('h3 .plain')!.click()),
-  p: !!item && (audible(item) || (a?.matches('.open:not(.waiting)') && speakable(item))) && (() => toggle(item)),
+  p: !!item && (audible(item) || (a?.matches('.open:not(.waiting)') && speakable(item))) && (() => {
+    const b = a?.querySelector<HTMLElement>('.hear')
+    if (b) b.click() // so that what it asks is beside it
+    else press(item)
+  }),
   l: !!item && offerable(item) && (() => later(item, 'feed')),
   c: !!item?.link && (() => void copy(item.link!)),
 })
