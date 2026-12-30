@@ -17,13 +17,20 @@ import (
 // piecemeal sends each piece as it comes.
 type piecemeal struct {
 	http.ResponseWriter
-	sent bool
+	tag   string
+	asked bool // for that one
+	sent  bool
 }
 
 func (p *piecemeal) Write(b []byte) (int, error) {
 	if !p.sent {
 		p.sent = true
-		p.Header().Set("Content-Type", "application/octet-stream")
+		h := p.Header()
+		h.Set("Content-Type", "application/octet-stream")
+		h.Set("X-Spoken", p.tag)
+		if p.asked { // what has this address never changes
+			h.Set("Cache-Control", "private, max-age=31536000, immutable")
+		}
 	}
 	n, err := p.ResponseWriter.Write(b)
 	if err == nil {
@@ -33,7 +40,8 @@ func (p *piecemeal) Write(b []byte) (int, error) {
 }
 
 // spoken reads a post aloud. Nothing is kept here: the app keeps what it wants,
-// and asks for the rest by piece if it was cut off.
+// and asks for the rest by piece if it was cut off. It names the text it has, so
+// that the browser can cache what comes, and so that the rest is of the same text.
 func (s *server) spoken(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("item"), 10, 64)
 	if !s.Child.Speaks() {
@@ -43,6 +51,11 @@ func (s *server) spoken(w http.ResponseWriter, r *http.Request) {
 	post, err := s.Store.Post(id)
 	if err != nil {
 		broken(w, "spoken")
+		return
+	}
+	v, tag, from := r.FormValue("v"), speak.Tag(post), int(number(r, "from"))
+	if v != tag && v != "" && from > 0 {
+		fail(w, http.StatusConflict, "changed")
 		return
 	}
 	// It can take longer than a request may, which is about reading it, and it was.
@@ -56,8 +69,8 @@ func (s *server) spoken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.Platform.KeepAwake()()
-	out := &piecemeal{ResponseWriter: w}
-	if err := s.Child.Speak(ctx, post, int(number(r, "from")), out); err == nil {
+	out := &piecemeal{ResponseWriter: w, tag: tag, asked: v == tag}
+	if err := s.Child.Speak(ctx, post, from, out); err == nil {
 		return
 	} else if ctx.Err() == nil {
 		if !out.sent {

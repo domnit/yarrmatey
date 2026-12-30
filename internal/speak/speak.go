@@ -3,7 +3,9 @@ package speak
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -40,6 +42,17 @@ var (
 func Here(dir string) bool {
 	_, err := os.Stat(filepath.Join(dir, "engine"))
 	return err == nil
+}
+
+// made is what's sent, and by which voice. It goes up when that changes, with
+// CACHE in web/src/ui/spoken.ts.
+const made = "spoken-2"
+
+// Tag names what a cleaned post sounds like, by its text. The app works it out
+// the same way, in web/src/core/engine.ts.
+func Tag(post string) string {
+	sum := sha256.Sum256([]byte(made + "\n" + post))
+	return hex.EncodeToString(sum[:8])
 }
 
 // Post writes a cleaned post as speech, from its nth piece on. Each piece is a

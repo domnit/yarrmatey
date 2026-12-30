@@ -9,21 +9,20 @@ export interface Start { at: number; text: string }
 
 export class Speech {
   readonly id: number
-  readonly name: string // what it's kept under
+  name = '' // the hash of its text, once that's known
   pieces: Piece[] = []
   starts: Start[] = []
   left = 0 // about how long what's still to come is
   done = false
   failed = false
+  stale = false // it's of an older text than the post has now
+  outdated = false // its post was edited, so the rest of it can't come
   /** Runs when there's more of it, or there won't be. */
   more?: () => void
   readonly stop = new AbortController()
   private raw: Uint8Array<ArrayBuffer>[] = []
 
-  constructor(id: number, name: string) {
-    this.id = id
-    this.name = name
-  }
+  constructor(id: number) { this.id = id }
 
   /** How much of it is here, in seconds. */
   get here(): number {
@@ -42,13 +41,18 @@ export class Speech {
   /** The sentence that's said at a time, or -1 before the first. */
   sentence = (at: number): number => this.starts.findLastIndex(s => s.at <= at + 0.01)
 
-  /** Takes in all that comes. It's done only if the last piece says so. */
+  /** Stops it from coming, unless all of it has. */
+  cancel() { if (!this.done) this.stop.abort() }
+
+  /** Takes in all that comes. It's done only if the last piece says so. The end
+   *  is waited for even then, since the browser caches only what was read to it. */
   async read(body: ReadableStream<Uint8Array>) {
     const r = body.getReader()
     let had = new Uint8Array(0)
-    while (!this.done) {
+    for (;;) {
       const { value, done } = await r.read()
       if (done) return
+      if (this.done) continue
       const all = new Uint8Array(had.length + value.length)
       all.set(had)
       all.set(value, had.length)

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { click, desk, drag, goBack, goTo, open, post, start, title } from './help.ts'
 
 const bar = (page: Page) => page.locator('.playing:not(.leaving)')
@@ -321,6 +321,79 @@ test('it goes on from where it was cut off', async ({ page }) => {
   await expect(slider(page)).toHaveAttribute('max', '12', { timeout: 10000 })
   await to(page, 9)
   await expect.poll(() => at(page)).toBeGreaterThan(9.1)
+  expect(await spoken(page)).toBe(2)
+})
+
+test('played again, it comes from the browser’s cache', async ({ page }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  const again = async () => {
+    await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+    await expect(slider(page)).toHaveAttribute('max', '12')
+    await to(page, 9)
+    await expect.poll(() => at(page)).toBeGreaterThan(9.1)
+    await bar(page).getByRole('button', { name: 'Stop' }).tap() // as soon as all of it is here
+    await expect(bar(page)).toHaveCount(0)
+  }
+  await again()
+  await page.waitForTimeout(1000)
+  await again()
+  expect(await spoken(page)).toBe(1)
+  await later(page, 1) // that's as good a place to keep it from
+  await expect.poll(() => kept(page)).toBe(1)
+  expect(await spoken(page)).toBe(1)
+})
+
+test('if a post is edited while it’s cut off, it starts over with the new text', async ({ page }) => {
+  await start(page, 'spoken')
+  await page.request.get('/test/cut')
+  await open(page, 'Essays')
+  await unfold(page, 1)
+  const asked: string[] = []
+  page.on('response', r => { if (r.url().includes('/api/spoken/')) asked.push(new URL(r.url()).searchParams.get('from') + ' ' + r.status()) })
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => at(page)).toBeGreaterThan(0.1)
+  await page.request.get('/test/edit?n=1')
+  await expect.poll(() => asked, { timeout: 15000 }).toEqual(['0 200', '1 409', '0 200'])
+  await expect(slider(page)).toHaveAttribute('max', '12')
+  await expect.poll(() => at(page), { timeout: 10000 }).toBeGreaterThan(4.5) // it plays on
+  await expect(page.locator('.toast > div')).toHaveCount(0)
+})
+
+test('a saved post follows its source, and its old audio plays until the new one is here', async ({ page, context }) => {
+  await start(page, 'spoken')
+  await open(page, 'Essays')
+  await later(page, 1)
+  await expect.poll(() => kept(page)).toBe(1)
+  const name = () => page.evaluate(async () => (await (await caches.open('spoken-2')).keys()).map(k => k.url).join())
+  const was = await name(), old = page.locator('.toast', { hasText: 'from before the post was edited' })
+  const no = (r: Route) => r.abort()
+  await page.route('**/api/spoken/*', no)
+  await page.request.get('/test/edit?n=1')
+  await page.reload()
+  await goTo(page, 'Read later')
+  await expect(essay(page, 1)).toContainText('Something new')
+  await expect(essay(page, 1)).toContainText('1 min audio')
+
+  await context.setOffline(true)
+  await essay(page, 1).locator('.excerpt').tap()
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect(old).toBeVisible()
+  await expect.poll(() => at(page)).toBeGreaterThan(0.2)
+  const marked = () => page.evaluate(() => [...(CSS.highlights.get('said') ?? [])].map(String).join())
+  await expect.poll(marked).toBe('It begins.') // though a lot is before it now
+  await bar(page).getByRole('button', { name: 'Stop' }).tap()
+
+  await page.unroute('**/api/spoken/*', no)
+  await context.setOffline(false)
+  await expect.poll(name, { timeout: 15000 }).not.toBe(was)
+  expect(await kept(page)).toBe(1)
+  expect(await spoken(page)).toBe(2)
+  await expect(old).toHaveCount(0, { timeout: 10000 })
+  await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
+  await expect.poll(() => at(page)).toBeGreaterThan(0.2)
+  await expect(old).toHaveCount(0)
   expect(await spoken(page)).toBe(2)
 })
 

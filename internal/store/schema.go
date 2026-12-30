@@ -136,4 +136,11 @@ ALTER TABLE feeds ADD COLUMN trial_later INTEGER NOT NULL DEFAULT 0;
 `, `
 -- What is known of newer versions of the app, as JSON. See Newest.
 ALTER TABLE settings ADD COLUMN newest TEXT NOT NULL DEFAULT '{}';
+`, `
+-- Saved posts follow their source. Those that were edited before they did catch up.
+UPDATE saved SET (link, title, author, published, html, cleaner, excerpt, paid, thumbnail, attach_url, attach_type) =
+	(SELECT link, title, author, published, html, cleaner, excerpt, paid, thumbnail, attach_url, attach_type FROM items WHERE id = saved.item),
+	rev = (SELECT rev FROM settings) + (SELECT count(*) FROM saved s WHERE s.item <= saved.item)
+	WHERE EXISTS (SELECT 1 FROM items i WHERE i.id = saved.item AND i.removed = 0 AND (i.html, i.title) <> (saved.html, saved.title));
+UPDATE settings SET rev = rev + (SELECT count(*) FROM saved);
 `}

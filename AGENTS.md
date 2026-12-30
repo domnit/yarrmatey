@@ -84,9 +84,13 @@ What the owner has asked for. Hold new work to it.
   that the Sprite can sleep while it plays. The sentence that's being said is
   marked, and tapping one goes to it, or marks it and waits if the voice isn't
   there yet. The page goes along only if the last one was in sight.
-- **Read later is the list of downloads.** Audio stays on a device only while its
-  post is there. Listen later saves a post with its audio. Offline, only what's on
+- **Read later is the list of downloads.** Audio is kept on a device only while its
+  post is there. What was played may come from the browser's cache, but nothing
+  counts on that or says so. Listen later saves a post with its audio. Offline, only what's on
   the device has a play button.
+- **A saved post follows its source**, though never while it's being read. If it was
+  edited, its audio comes again. Until then the old one plays, says that it's old,
+  and is followed as well as can be.
 - **Play plays, unless something else is playing.** Then it asks: Play now, or Add to
   queue. What's interrupted comes right after, from where it was.
 - **The queue lies on the player**, which works under it. A tap plays one now, its handle
@@ -159,7 +163,10 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   license: many come from recordings that are only for research.
 - `internal/speak/text.go` cuts sentences where the engine does, by its rules, and
   `web/src/ui/Follow.tsx` finds them in the page. What one leaves out, so must the
-  other. Raise `CACHE` in `web/src/ui/spoken.ts` when what's sent changes.
+  other. Raise `CACHE` in `web/src/ui/spoken.ts` and `made` in
+  `internal/speak/speak.go` when what's sent changes, or the voice.
+- Speech is asked for by a hash of its text, so the browser may cache it for good.
+  Never send other text under that name. Nothing else in `/api` is cached.
 - What's read aloud is one stream from start to end, which `web/src/ui/audio.ts`
   feeds piece by piece. A phone stops a page in the background if its player goes
   from one file to the next, so never give it another in between.

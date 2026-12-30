@@ -153,6 +153,10 @@ func (s *Store) Ingest(feed int64, f *fetch.Feed) (changes int, err error) {
 				id = e.id
 				_, err = t.Exec(`UPDATE items SET link=?, title=?, author=?, published=?, html=?, cleaner=?, excerpt=?, text_len=?, paid=?, thumbnail=?, attach_url=?, attach_type=?, size=?, rev=? WHERE id=?`,
 					it.Link, it.Title, it.Author, published, it.HTML, clean.Version, it.Excerpt, it.TextLen, it.Paid, it.Thumbnail, it.AttachURL, it.AttachType, size, t.rev(), id)
+				if err == nil { // even one that was taken out, since that can be undone
+					_, err = t.Exec(`UPDATE saved SET (link, title, author, published, html, cleaner, excerpt, paid, thumbnail, attach_url, attach_type) =
+						(SELECT link, title, author, published, html, cleaner, excerpt, paid, thumbnail, attach_url, attach_type FROM items WHERE id = ?1), rev = ?2 WHERE item = ?1`, id, t.rev())
+				}
 			}
 			if err != nil {
 				return err

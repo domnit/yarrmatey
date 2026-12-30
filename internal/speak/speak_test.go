@@ -232,3 +232,9 @@ func length(t *testing.T, file []byte) int {
 	}
 	return (end - skip) / 48
 }
+
+func TestTag(t *testing.T) { // web/src/core/engine.test.ts has the same one
+	if got := Tag("<p>b7</p>"); got != "d0467606dacaf007" {
+		t.Error(got)
+	}
+}

@@ -843,3 +843,42 @@ func TestPost(t *testing.T) {
 		t.Errorf("taken out: %q", got)
 	}
 }
+
+func TestSavedFollowsItsSource(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	ingest(t, s, f, batch(1, 3))
+	page := must(s.Sync(0))
+	for i, it := range page.Items[:3] {
+		check := s.Apply(Op{ID: fmt.Sprint("save", i), Type: "save", Item: it.ID, At: t0.UnixMilli()})
+		if check != nil {
+			t.Fatal(check)
+		}
+	}
+	since := must(s.Sync(0)).Rev
+	edited := batch(1, 3)
+	edited[0].HTML, edited[0].Title = "<p>edited</p>", "Edited"
+	ingest(t, s, f, edited)
+	got := must(s.Sync(since)).Saved
+	if len(got) != 1 || got[0].Title != "Edited" || got[0].HTML == nil || *got[0].HTML != "<p>edited</p>" || got[0].SavedAt != t0.UnixMilli() {
+		t.Errorf("%+v", got)
+	}
+
+	// Those that were edited before that catch up once.
+	since = must(s.Sync(0)).Rev
+	must(s.db.Exec(`UPDATE saved SET html = 'was' WHERE item <> ?`, page.Items[0].ID))
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-1)))
+	if err := s.migrate(); err != nil {
+		t.Fatal(err)
+	}
+	next := must(s.Sync(since))
+	if len(next.Saved) != 2 || *next.Saved[0].HTML == "was" || *next.Saved[1].HTML == "was" || next.Rev <= since {
+		t.Errorf("%+v", next)
+	}
+	revs := must(s.db.Query(`SELECT count(DISTINCT rev) FROM saved`))
+	defer revs.Close()
+	var n int
+	if revs.Next(); revs.Scan(&n) != nil || n != 3 {
+		t.Errorf("%d revisions", n)
+	}
+}

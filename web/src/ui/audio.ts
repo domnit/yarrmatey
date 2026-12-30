@@ -66,6 +66,7 @@ let said: Speech | undefined // when it's a post being read aloud
 let source: MediaSource | undefined // what it's played from
 let into: SourceBuffer | undefined
 let given: Piece | undefined // the last piece that went into that
+let warned: Speech | undefined // the one that was said to be old
 let base = 0 // where in it the post starts
 let joined: Speech | undefined // the one that goes on from its end there
 let address = ''
@@ -124,6 +125,12 @@ function player(): HTMLAudioElement {
 }
 
 function fail() {
+  if (said?.outdated) { // from about there, in the new text
+    const { item, playing, at } = sound
+    start(item!, at)
+    if (playing) toggle()
+    return
+  }
   if (!advance()) stop(false)
   showBar({ text: navigator.onLine ? 'This can’t be played' : 'You’re offline, so this can’t be played' })
 }
@@ -186,12 +193,21 @@ function pass(): boolean {
   name(item)
   feed()
   tell()
+  warn()
   return true
+}
+
+/** Says so if what's read aloud isn't what the post says now. */
+function warn() {
+  if (!said?.stale || warned === said) return
+  warned = said
+  showBar({ text: 'This audio is from before the post was edited' })
 }
 
 /** Runs when there's more of a post that's read aloud. */
 function came(s: Speech) {
   if (s === said) {
+    warn()
     sound.length = s.length
     arrive(s)
     tell()

@@ -448,13 +448,25 @@ export class Engine {
     return { items, hasOlder: items.length > 0 && items[0].id > local.oldest, hasNewer: true }
   }
 
-  async body(feed: number, id: number): Promise<string | null> {
-    const local = await tx(this.db, ['bodies', 'saved'], 'readonly', async s => {
+  private text = (id: number) =>
+    tx(this.db, ['bodies', 'saved'], 'readonly', async s => {
       const [b, v] = await Promise.all([done(s('bodies').get(id)), done(s('saved').get(id)) as Promise<Saved | undefined>])
       return (b?.html ?? v?.html) as string | undefined
     })
+
+  async body(feed: number, id: number): Promise<string | null> {
+    const local = await this.text(id)
     if (local !== undefined) return local
     return (await this.history(feed, id + 1))?.find(i => i.id === id)?.html ?? null
+  }
+
+  /** Names what a post sounds like by its text, as internal/speak does, or '' if
+   *  it isn't here. */
+  async tag(id: number, made: string): Promise<string> {
+    const html = await this.text(id)
+    if (html === undefined) return ''
+    const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(made + '\n' + html))
+    return [...new Uint8Array(sum, 0, 8)].map(n => n.toString(16).padStart(2, '0')).join('')
   }
 
   idsAfter = (feed: number, after: number): Promise<number[]> =>

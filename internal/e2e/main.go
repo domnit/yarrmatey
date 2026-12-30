@@ -393,6 +393,15 @@ func main() {
 		defer now.mu.Unlock()
 		now.cut = true
 	})
+	http.HandleFunc("/test/edit", func(_ http.ResponseWriter, r *http.Request) { // a post of Essays, on the server alone
+		n := must(strconv.Atoi(r.FormValue("n")))
+		page := must(now.store.Sync(0))
+		for _, f := range page.Feeds {
+			if f.Title == "Essays" {
+				must(now.store.Ingest(f.ID, &fetch.Feed{Title: f.Title, Site: f.Site, Items: []fetch.Item{item(f.Title, n, fmt.Sprintf("Essays post %d", n), "<p>"+strings.Repeat("Something new. ", 60)+"</p>"+essay(n))}}))
+			}
+		}
+	})
 	http.HandleFunc("/test/slow", func(http.ResponseWriter, *http.Request) { // all speech, until the next reset
 		now.mu.Lock()
 		defer now.mu.Unlock()

@@ -377,6 +377,48 @@ func TestSpoken(t *testing.T) {
 	}
 }
 
+func TestSpokenIsCachedByItsText(t *testing.T) {
+	e := setup(t)
+	id, err := e.s.Subscribe("https://a.example/feed", "A", "", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	post := func(html string) {
+		t.Helper()
+		if _, err := e.s.Ingest(id, &fetch.Feed{Items: []fetch.Item{{Key: "1", Title: "One", HTML: html}}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	post("<p>Old</p>")
+	p, _ := e.s.Sync(0)
+	item := p.Items[0].ID
+	e.c.speak = func(_ context.Context, w io.Writer) error { io.WriteString(w, "x"); return nil }
+	old, now := speak.Tag("<p>Old</p>"), speak.Tag("<p>New</p>")
+	get := func(query string, code int, cached bool, says, tag string) {
+		t.Helper()
+		e.c.spoke = nil
+		w := e.do("GET", fmt.Sprintf("/api/spoken/%d?%s", item, query), "")
+		cache := map[bool]string{true: "private, max-age=31536000, immutable", false: "no-store"}[cached]
+		if w.Code != code || w.Header().Get("Cache-Control") != cache || w.Header().Get("X-Spoken") != tag || strings.Join(e.c.spoke, "|") != says {
+			t.Errorf("%s: %d %v %q", query, w.Code, w.Header(), e.c.spoke)
+		}
+	}
+	get("v="+old+"&from=0", 200, true, "0 <p>Old</p>", old)
+	get("v="+old+"&from=2", 200, true, "2 <p>Old</p>", old)
+	get("from=2", 200, false, "2 <p>Old</p>", old) // the app before this
+
+	// Once it was edited, the new text never goes under the old one's name, and
+	// never after a part of it.
+	post("<p>New</p>")
+	get("v="+old+"&from=0", 200, false, "0 <p>New</p>", now)
+	get("v="+old+"&from=2", 409, false, "", "")
+	get("v="+now+"&from=2", 200, true, "2 <p>New</p>", now)
+
+	// What went wrong is never kept.
+	e.c.speak = func(context.Context, io.Writer) error { return speak.ErrVoice }
+	get("v="+now+"&from=0", 500, false, "0 <p>New</p>", "")
+}
+
 func TestSpokenTakesItsTime(t *testing.T) {
 	e := setup(t)
 	srv := httptest.NewUnstartedServer(e.h)

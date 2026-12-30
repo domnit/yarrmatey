@@ -7,7 +7,7 @@ import { reduced, scrollTo } from './gestures.ts'
 
 const UNSAID = 'pre, figcaption, .mark, .fold, .alt, video' // internal/speak leaves these out
 const BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, blockquote, div'
-const FAR = 500 // characters that can be skipped to find a sentence
+const FAR = 500 // characters that can be skipped to find a sentence, unless it's there only once: the post may have been edited
 
 // Where each open post that's being read aloud has what's being said.
 const spots = new Map<HTMLElement, () => Range | null | undefined>()
@@ -61,7 +61,7 @@ class Text {
   find(s: Speech): (Range | null)[] {
     for (const { text } of s.starts.slice(this.ranges.length)) {
       const t = squeeze(text), i = t ? this.all.indexOf(t, this.at) : -1
-      const span: Span | null = i < 0 || i - this.at > FAR ? null : [i, i + t.length]
+      const span: Span | null = i < 0 || (i - this.at > FAR && this.all.indexOf(t, i + 1) >= 0) ? null : [i, i + t.length]
       this.spans.push(span)
       this.ranges.push(span && this.range(span))
       if (span) this.at = span[1]

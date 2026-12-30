@@ -51,6 +51,14 @@ describe('syncing', () => {
     expect(await e.body(1, 7)).toBe('<p>b7</p>')
   })
 
+  test('names a post’s text by what’s in it, as internal/speak does', async () => {
+    const e = await make()
+    await e.sync()
+    expect(await e.tag(7, 'spoken-2')).toBe('d0467606dacaf007')
+    expect(await e.tag(8, 'spoken-2')).not.toBe('d0467606dacaf007')
+    expect(await e.tag(9999, 'spoken-2')).toBe('') // it isn't here
+  })
+
   test('a redirect means signed out, and nothing is lost', async () => {
     const e = await make()
     await e.sync()
