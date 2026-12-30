@@ -68,7 +68,7 @@ function tapped(e: MouseEvent) {
     e.preventDefault()
     return watch(a.parentElement!)
   }
-  if (a && pref('links') !== 'away' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && readable(a.href)) {
+  if (a && pref('links') !== 'away' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && readable(a.href, !!a.closest('blockquote'))) {
     e.preventDefault()
     return openLinked(a.href, a.textContent.trim() || a.querySelector('img')?.alt || a.href)
   }

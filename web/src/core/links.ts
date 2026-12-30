@@ -7,7 +7,12 @@ const NOT_READING = `youtube.com youtu.be vimeo.com twitch.tv tiktok.com spotify
   amazon.com amzn.to ebay.com etsy.com imgur.com flickr.com giphy.com zoom.us eventbrite.com patreon.com ko-fi.com paypal.com`.split(/\s+/)
 const FILE = /\.(pdf|epub|zip|gz|dmg|exe|apk|docx?|xlsx?|pptx?|csv|json|xml|rss|atom|jpe?g|png|gif|webp|avif|svg|mp3|m4a|ogg|wav|mp4|m4v|mov|webm)$/i
 
-export function readable(link: string): boolean {
+// One post on X. internal/fetch/xpost.go has the same, and reads it.
+const X_POST = /^https?:\/\/(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/\w{1,15}\/status\/\d{1,19}\/?(?:[?#].*)?$/
+
+/** `quoted` is whether it's in a quote. One of a post on X has its text already. */
+export function readable(link: string, quoted = false): boolean {
+  if (X_POST.test(link)) return !quoted
   let u: URL
   try { u = new URL(link) } catch { return false }
   if (!/^https?:$/.test(u.protocol) || FILE.test(u.pathname)) return false

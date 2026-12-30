@@ -55,6 +55,7 @@ What the owner has asked for. Hold new work to it.
 - **A link in a post opens as a post**, over it, if it's likely to lead to something to
   read: `web/src/core/links.ts` says which. It opens at once, and has only an Open button
   if there's no article, which does what its title does. Nothing of it is kept.
+  So does one post on X, but for one that's quoted, whose text is there already.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
 - **How long a post takes** is under its title, on one line with when it was
   posted and who wrote it: 3h ago, 1 min read, author.

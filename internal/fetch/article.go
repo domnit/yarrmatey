@@ -34,6 +34,9 @@ type Article struct {
 
 // Read finds the article on the page at an address. Nothing of it is kept.
 func Read(ctx context.Context, c Getter, addr string) (*Article, error) {
+	if m := xPost.FindStringSubmatch(addr); m != nil {
+		return readX(ctx, c, m[1], m[2])
+	}
 	res, err := c.Get(ctx, addr, nil)
 	if err != nil {
 		return nil, err

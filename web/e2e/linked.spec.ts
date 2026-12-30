@@ -58,6 +58,23 @@ test('one without an article can be opened, and a video goes to the browser', as
   expect(left).toBe(true)
 })
 
+test('a post on X opens here, unless it’s quoted already', async ({ page }) => {
+  await start(page, 'embeds')
+  await open(page, 'Embeds')
+  const x = page.locator('.feed article .html blockquote a[href="https://x.com/ann/status/1"]').first()
+  const left = () => x.evaluate((e: Element) => {
+    let left = false
+    addEventListener('click', ev => { left = !ev.defaultPrevented; ev.preventDefault() }, { once: true })
+    ;(e as HTMLElement).click()
+    return left
+  })
+  expect(await left()).toBe(true)
+  await x.evaluate((e: Element) => { e.closest('.html')!.append(e) })
+  await page.locator('.feed article .html > a[href="https://x.com/ann/status/1"]').evaluate((e: HTMLElement) => e.click())
+  await expect(title(page)).toHaveText('x.com')
+  await expect(top(page).locator('h3')).toHaveText('The article at https://x.com/ann/status/1')
+})
+
 test('opening one anyway shares it, if that was chosen', async ({ page }) => {
   await page.addInitScript(() => { (window as any).shared = []; navigator.share = async d => { (window as any).shared.push(d!.url) } })
   await start(page)
