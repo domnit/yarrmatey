@@ -5,8 +5,8 @@ import { click, desk, goBack, goTo, open, place, start, title, unfold } from './
 const top = (page: Page) => page.locator('.layer:not(.leaving)').last()
 const link = (page: Page, text: string) => page.locator('.feed article .html a', { hasText: text }).first()
 
-test.beforeEach(async ({ page }) => {
-  await page.route('https://example.com/**', r => r.abort())
+test.beforeEach(async ({ page, context }) => {
+  await context.route('https://example.com/**', r => r.abort()) // in new tabs too, which don't count as open while a site is slow
   await page.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null }) as any })
 })
 const opened = (page: Page) => page.evaluate(() => (window as any).opened)
