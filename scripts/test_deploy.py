@@ -161,9 +161,9 @@ class OnTheSprite(unittest.TestCase):
             d.deploy(d.Here(), False, d.DAILY, lambda m: None)
         self.assertEqual(self.did(), [])
 
-    def check(self, runs, main=True, remote="https://github.com/o/r.git"):
+    def check(self, runs, main=True, trial=False, remote="https://github.com/o/r.git"):
         def run(cmd, name="", **kw):
-            if cmd[1] == "merge-base" and not main:
+            if cmd[1] == "merge-base" and not (trial if cmd[-1] == d.TRIAL else main):
                 raise d.Failed(name)
             return {"rev-parse": SHA, "remote": remote}.get(cmd[1], "") + "\n"
         d.run, d.repo = run, self.repo
@@ -182,6 +182,9 @@ class OnTheSprite(unittest.TestCase):
             self.assertEqual(e.exception.code, code)
         with self.assertRaisesRegex(d.Failed, "main"):
             self.check([GREEN], main=False)
+        self.check([GREEN], main=False, trial=True)
+        with self.assertRaisesRegex(d.Failed, "failed"):
+            self.check([{**GREEN, "conclusion": "failure"}], main=False, trial=True)
 
     def test_an_update_keeps_how_often_feeds_are_checked(self):
         self.automations = [{"name": "update"}, {"name": "fetch", "when": {"expression": d.HOURLY}}]
