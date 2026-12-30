@@ -320,7 +320,11 @@ test.describe('keys stay out of the way', () => {
     await start(page)
     const cdp = await page.context().newCDPSession(page)
     const now = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Memory.getDOMCounters')).nodes }
-    const nodes = async () => { // once all of what's open is there
+    const nodes = async () => { // two screens on, since the one just left is still held
+      await press(page, '1')
+      await expect(title(page)).toHaveText('Catch up')
+      await press(page, '2')
+      await expect(title(page)).toHaveText('Read later')
       let n = 0
       await expect.poll(async () => n === (n = await now()), { intervals: [200] }).toBe(true)
       return n
