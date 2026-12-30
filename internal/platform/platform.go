@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -36,7 +37,19 @@ type Platform interface {
 	Update() error
 	// Updating says how the last update went, or is going.
 	Updating() Progress
+	// Backup says how backups elsewhere are going, or nothing if none are made.
+	Backup() *Backup
 }
+
+// Backup is when the last one was sent and read back, or 0. Late is whether
+// they've stopped.
+type Backup struct {
+	At   int64
+	Late bool
+}
+
+// backupLate allows for a day or two that didn't work.
+const backupLate = 3 * 24 * time.Hour
 
 // Progress is how an update is going. At is when it started, or when it ended,
 // or 0 if there was none.
@@ -70,7 +83,7 @@ const updateLimit = 25 * time.Minute
 func New(name string) (Platform, error) {
 	switch name {
 	case "", "sprite":
-		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", step: "/opt/yarrmatey/step", wait: 5 * time.Second}, nil
+		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", step: "/opt/yarrmatey/step", backup: "/opt/yarrmatey/backup", wait: 5 * time.Second}, nil
 	case "local":
 		return local{}, nil
 	}
@@ -78,8 +91,8 @@ func New(name string) (Platform, error) {
 }
 
 type sprite struct {
-	sock, env, step string
-	wait            time.Duration
+	sock, env, step, backup string
+	wait                    time.Duration
 
 	mu    sync.Mutex
 	holds int
@@ -194,6 +207,19 @@ func (p *sprite) stepSince(start time.Time) string {
 	return ""
 }
 
+// Backup reads what the job in scripts/deploy writes down: since when it should
+// work, and when it last did. The file is there only if the job is.
+func (p *sprite) Backup() *Backup {
+	f, err := os.Open(p.backup)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	var since, at int64
+	fmt.Fscan(io.LimitReader(f, 64), &since, &at) // a damaged file counts as late
+	return &Backup{at, time.Since(time.Unix(max(since, at), 0)) > backupLate}
+}
+
 func (p *sprite) automation(verb string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), p.wait)
 	defer cancel()
@@ -215,3 +241,4 @@ func (local) Origin(_ string, port int) string { return "http://localhost:" + st
 func (local) KeepAwake() func()                { return func() {} }
 func (local) Update() error                    { return nil }
 func (local) Updating() Progress               { return Progress{State: UpdateNone} } // it's whatever you built
+func (local) Backup() *Backup                  { return nil }

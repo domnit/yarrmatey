@@ -11,6 +11,7 @@ its owner).
   No flag, variable or build setting may loosen it. The server makes none; it
   starts `reader fetch`, `reader preview` or `reader speak`, or, when the owner taps "Update the
   app", the Sprite's own `update` job. Nothing in the request reaches that job.
+  Backups go out by another such job, `backup`, which nothing in the app starts.
   What's newer on GitHub is `reader fetch`'s to ask, in `internal/job/newest.go`.
 - `reader fetch` and `reader preview` give up everything but internet sockets and
   files before they read anything, in `internal/confine`. Anything on a Sprite
@@ -221,6 +222,14 @@ GitHub the same question, so change both. `scripts/deploy` writes the step it's 
 to `/opt/yarrmatey/step`. The job is `UPDATE` in `scripts/deploy`; its last run is in
 `~/yarrmatey-update.log` on the Sprite.
 
+The daily backup is `BACKUP` in `scripts/deploy`. Its last run is in `~/yarrmatey-backup.log`.
+It takes its bucket from the connector it was given by name, which only the job knows. It
+never deletes, reads back what it sent, and only then writes down that it worked, in
+`/opt/yarrmatey/backup`. Never write a bucket or a connector's id in this repository.
+
+An update keeps the data as it was, and puts it back if it goes back after
+upgrading the database, which the version before couldn't open.
+
 Otherwise, deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
@@ -237,5 +246,7 @@ the address is still private. It worked only if the last line starts with `Done:
 - Without `--hourly`, feeds go back to being checked daily.
 - If the reply is lost, read `/opt/yarrmatey/history` and
   `readlink /opt/yarrmatey/current` before running it again.
+- `--backup-to` and `--restore-backup` work with `--here`. The second one replaces the owner's
+  data, so ask first.
 - The first deploy and `--restore` need a `fly` login. Restoring also rewinds
   the owner's data, so ask first.

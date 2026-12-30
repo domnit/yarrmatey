@@ -138,6 +138,17 @@ func TestCommands(t *testing.T) {
 	if out, err = reader(t, "", "restore", "--data", data, backups[0]); err != nil {
 		t.Errorf("%v %s", err, out)
 	}
+	// What an update keeps in case it has to go back, and what a backup sends.
+	copied := filepath.Join(data, "copy.db")
+	if out, err = reader(t, "", "backup", "--data", data, copied); err != nil || out != "1\n" {
+		t.Errorf("%v %s", err, out)
+	}
+	if out, err = reader(t, "", "restore", "--if-upgraded", "--data", data, copied); err != nil || !strings.Contains(out, "nothing to undo") {
+		t.Errorf("%v %s", err, out)
+	}
+	if out, err = reader(t, "", "backup", "--data", t.TempDir(), copied); err == nil {
+		t.Errorf("a copy of nothing: %s", out)
+	}
 	if out, err = reader(t, "", "removals", "--data", data); err != nil {
 		t.Errorf("%v %s", err, out)
 	}

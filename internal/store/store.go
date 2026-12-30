@@ -192,6 +192,49 @@ func (s *Store) Backup(dir string) (string, error) {
 	return path, nil
 }
 
+// Copy writes a checked copy of the database at from, which may be in use and
+// which it doesn't upgrade. It says how many sources are in it.
+func Copy(from, to string) (sources int, err error) {
+	src, err := connect(from, "mode=ro")
+	if err != nil {
+		return 0, err
+	}
+	defer src.Close()
+	tmp := to + ".tmp"
+	os.Remove(tmp)
+	defer os.Remove(tmp)
+	if _, err := src.Exec(`VACUUM INTO ?`, tmp); err != nil {
+		return 0, err
+	}
+	if err := check(tmp); err != nil {
+		return 0, err
+	}
+	if err := src.QueryRow(`SELECT count(*) FROM feeds WHERE erased = 0`).Scan(&sources); err != nil {
+		return 0, err
+	}
+	return sources, os.Rename(tmp, to)
+}
+
+// Upgraded reports whether the database's structure is newer than a copy's, so
+// that the version which made the copy can't open it.
+func Upgraded(path, since string) (bool, error) {
+	version := func(p string) (v int, err error) {
+		db, err := connect(p, "mode=ro")
+		if err != nil {
+			return 0, err
+		}
+		defer db.Close()
+		err = db.QueryRow(`PRAGMA user_version`).Scan(&v)
+		return
+	}
+	now, err := version(path)
+	if err != nil {
+		return false, err
+	}
+	was, err := version(since)
+	return now > was, err
+}
+
 func check(path string) error {
 	db, err := connect(path, "mode=ro")
 	if err != nil {

@@ -41,7 +41,9 @@ const usage = `usage: reader <command> [flags]
   import     subscribe to the OPML list on standard input
   export     print subscriptions as OPML
   removals   total what the cleaner removes from posts
-  restore    replace the database with a backup (stop the server first)
+  backup     copy the database to a file, and print how many sources it has
+  restore    replace the database with a backup (stop the server first);
+             --if-upgraded only if a newer version changed its structure since
   new-epoch  make every phone rebuild; run after restoring a checkpoint
   version    print the commit this was built from
 `
@@ -95,12 +97,33 @@ func command(name string, args []string) error {
 	case "version":
 		fmt.Println(commit)
 		return nil
-	case "restore":
+	case "backup", "restore":
+		upgraded := new(bool)
+		if name == "restore" {
+			upgraded = fl.Bool("if-upgraded", false, "only if a newer version changed the database's structure since")
+		}
 		fl.Parse(args)
 		if fl.NArg() != 1 {
-			return errors.New("usage: reader restore --data <folder> <backup file>")
+			return fmt.Errorf("usage: reader %s --data <folder> <backup file>", name)
 		}
-		return store.Restore(fl.Arg(0), database(*data))
+		syscall.Umask(0o077)
+		file, db := fl.Arg(0), database(*data)
+		if name == "backup" {
+			n, err := store.Copy(db, file)
+			if err == nil {
+				fmt.Println(n)
+			}
+			return err
+		}
+		if *upgraded {
+			if newer, err := store.Upgraded(db, file); err != nil || !newer {
+				if err == nil {
+					fmt.Println("nothing to undo")
+				}
+				return err
+			}
+		}
+		return store.Restore(file, db)
 	case "import", "export", "removals", "new-epoch":
 		fl.Parse(args)
 	default:

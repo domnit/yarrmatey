@@ -1,4 +1,6 @@
+import base64
 import hashlib
+import http.server
 import importlib.machinery
 import importlib.util
 import json
@@ -6,6 +8,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
 import unittest
 
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deploy")
@@ -19,9 +23,9 @@ HTTP = {"endpoint": {"port": 8080}, "public_url": "https://http--r.sprites.app",
 class Fake(d.Sprite):
     """Answers like flyctl 0.5.41, and records what it was asked."""
 
-    def __init__(self, services=None, automations=(), before="", unhealthy=0, mute=False):
+    def __init__(self, services=None, automations=(), before="", unhealthy=0, mute=False, backed_up_to=""):
         super().__init__("r")
-        self.mute = mute
+        self.mute, self.backed_up_to = mute, backed_up_to
         self.services = services if services is not None else {"http": HTTP}
         self.automations, self.before, self.unhealthy, self.log = automations, before, unhealthy, []
 
@@ -29,9 +33,14 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "INSTALL", "SWITCH", "HEALTHY", "TIDY", "SPEAK", "OFFER"):
+            for name in ("PREPARE", "INSTALL", "KEEP", "SWITCH", "STOP", "UNDO", "HEALTHY", "TIDY", "SPEAK", "OFFER",
+                         "FIND", "BACK_UP", "FIRST_BACKUP", "STOP_BACKUPS", "BRING", "PUT_BACK"):
                 if script == getattr(d, name):
-                    self.log[-1] = " ".join((name, *rest))
+                    self.log[-1] = " ".join((name, *(x for x in rest if x != d.BACKUP)))
+            if script == d.BACKED_UP_TO:
+                return self.backed_up_to + "\n"
+            if script == d.BRING:
+                return "reader-20270131T114700Z.db.gz\n"
             if script == d.SPEAK and self.mute:
                 raise d.Failed("no voice")
             if script == d.HEALTHY and self.unhealthy:
@@ -61,11 +70,11 @@ class Deploy(unittest.TestCase):
         self.go(s)
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
-            "file push", "PREPARE", "INSTALL abc123", "SWITCH abc123", "services register",
+            "file push", "PREPARE", "INSTALL abc123", "KEEP abc123", "SWITCH abc123", "services register",
             "services restart", "HEALTHY 1", "TIDY", "SPEAK engine.whl", "automations create", "OFFER exec"])
-        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[4])
-        self.assertIn("--cron 17 11 * * *", steps[9])
-        self.assertTrue(steps[10].endswith("https://github.com/o/r"))
+        self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[5])
+        self.assertIn("--cron 17 11 * * *", steps[10])
+        self.assertTrue(steps[11].endswith("https://github.com/o/r"))
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
             "https://r.sprites.app/", "https://r.sprites.app/api/sync"])
@@ -81,7 +90,8 @@ class Deploy(unittest.TestCase):
         s = Fake(before="old", unhealthy=1)
         with self.assertRaisesRegex(d.Failed, "old is running again"):
             self.go(s)
-        self.assertIn("SWITCH old", s.log)
+        self.assertLess(s.log.index("STOP"), s.log.index("UNDO abc123"))  # with nothing using the data
+        self.assertLess(s.log.index("UNDO abc123"), s.log.index("SWITCH old"))
         self.assertFalse([line for line in s.log if line.startswith(("automations create", "TIDY"))])
 
     def test_the_app_goes_on_without_a_voice(self):
@@ -89,6 +99,28 @@ class Deploy(unittest.TestCase):
         d.deploy(s, False, d.DAILY, said.append)
         self.assertIn("isn't there", " ".join(said))
         self.assertTrue(said[-1].startswith("Done:"))
+
+    def test_backups_go_on_to_where_they_went(self):
+        jobs = ("FIND", "BACK_UP", "FIRST_BACKUP", "STOP_BACKUPS")
+        for was, asked, want in (("", None, []), ("b2", None, ["BACK_UP b2"]), ("b2", "none", ["STOP_BACKUPS"]),
+                                 ("b2", "s3", ["FIND s3", "FIND s3", "BACK_UP s3", "FIRST_BACKUP s3"])):
+            s = Fake(before="old", backed_up_to=was, automations=["fetch", "update", "backup"])
+            d.deploy(s, False, d.DAILY, lambda m: None, backup_to=asked)
+            self.assertEqual([line for line in s.log if line.split()[0] in jobs], want)
+
+    def test_puts_a_backup_back(self):
+        s = Fake(backed_up_to="b2")
+        d.restore_backup(s, "latest", None, lambda m: None)
+        self.assertEqual([line.split()[0] for line in s.log if line.split()[0].isupper()], ["BRING", "STOP", "PUT_BACK", "HEALTHY"])
+        self.assertIn("BRING b2 latest", s.log)
+        s = Fake(backed_up_to="b2", unhealthy=1)
+        with self.assertRaisesRegex(d.Failed, "is back"):
+            d.restore_backup(s, "latest", None, lambda m: None)
+        self.assertEqual([line for line in s.log if line.startswith("PUT_BACK")], ["PUT_BACK coming-in", "PUT_BACK before-restore"])
+        for s, which, why in ((Fake(), "latest", "--backup-to"), (Fake(backed_up_to="b2"), "../x", "looks like")):
+            with self.assertRaisesRegex(d.Failed, why):
+                d.restore_backup(s, which, None, lambda m: None)
+            self.assertFalse([line for line in s.log if line.split()[0].isupper()])
 
     def test_a_public_address_fails(self):
         d.signed_out = lambda u: False
@@ -144,8 +176,8 @@ class OnTheSprite(unittest.TestCase):
             "cp /build/reader /tmp/yarrmatey-abc123",
             "sprite-env services create http", "sprite-env services restart http", "sprite-env automation update fetch"])
         scripts = [c[2] for c in self.log if c[0] == "bash"]
-        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER)],
-                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER])
+        self.assertEqual([x for x in scripts if x in (d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO)],
+                         [d.PREPARE, d.INSTALL, d.SWITCH, d.HEALTHY, d.TIDY, d.SPEAK, d.OFFER, d.BACKED_UP_TO])
         service, timer = (next(c for c in self.log if c[:3] == ["sprite-env", *x]) for x in (["services", "create"], ["automation", "update"]))
         self.assertIn("https://r.sprites.app", service)
         self.assertEqual(timer[timer.index("--timeout") + 1], "1800")  # sprite-env counts in seconds
@@ -334,6 +366,163 @@ class Tidy(unittest.TestCase):
             code, left = self.tidy(current)
             self.assertNotEqual(code, 0)
             self.assertEqual(left, ["new", "old", "older"])
+
+
+class Bucket(http.server.BaseHTTPRequestHandler):
+    """A bucket that locks what's in it, as B2 answers through Fly's connector."""
+
+    protocol_version = "HTTP/1.1"
+    files, spoil = {}, False
+
+    def do_PUT(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        ok = self.headers["Content-MD5"] == base64.b64encode(hashlib.md5(body).digest()).decode()
+        if ok:
+            self.files[self.path.split("/")[-1]] = body[:-1] if self.spoil else body
+        self.answer(200 if ok else 400)
+
+    def do_GET(self):
+        if "?" in self.path:
+            keys = "".join(f"<Contents><Key>{k}</Key></Contents>" for k in self.files)
+            return self.answer(200, f"<ListBucketResult>{keys}</ListBucketResult>".encode())
+        body = self.files.get(self.path.split("/")[-1])
+        self.answer(404 if body is None else 200, body or b"")
+
+    def answer(self, code, body=b""):
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+class Backup(unittest.TestCase):
+    """Runs the real scripts, with stand-ins for the Sprite, the reader and the bucket."""
+
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t)
+        for folder in ("bin", "current", "data"):
+            os.mkdir(f"{self.t}/{folder}")
+        Bucket.files, Bucket.spoil = {}, False
+        self.bucket = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Bucket)
+        threading.Thread(target=self.bucket.serve_forever, daemon=True).start()
+        self.addCleanup(self.bucket.server_close)
+        self.addCleanup(self.bucket.shutdown)
+        self.can_use("mine", "other")
+        self.script("bin/sudo", 'while [[ $1 == -* ]]; do case $1 in -u) shift 2;; *) shift;; esac; done; exec "$@"')
+        # The database is a file whose first line is how many sources it has.
+        self.script("current/reader", 'case $1 in backup) cp "$3/reader.db" "$4" && head -1 "$4";; restore) cp "$4" "$3/reader.db";; esac')
+        self.write("data/reader.db", "2\nposts")
+        self.write("backup", "5 0")
+
+    def write(self, name, text):
+        with open(f"{self.t}/{name}", "w") as f:
+            f.write(text)
+
+    def read(self, name):
+        with open(f"{self.t}/{name}") as f:
+            return f.read()
+
+    def script(self, name, body):
+        self.write(name, "#!/bin/bash\n" + body)
+        os.chmod(f"{self.t}/{name}", 0o755)
+
+    def can_use(self, *names):
+        at = lambda n: f"http://127.0.0.1:{self.bucket.server_port}/{n}"
+        found = [{"provider": "s3_object_store", "display_name": n, "gateway_base_url": at(n)} for n in names]
+        self.write("connectors", json.dumps({"connections": [{"provider": "github", "display_name": "mine"}, *found], "restricted": [{"display_name": "theirs"}]}))
+        self.script("bin/sprite-env", f"cat {self.t}/connectors")
+
+    def go(self, script, *args):
+        script = script.replace(d.APP, self.t).replace(d.DATA, f"{self.t}/data").replace("/.sprite/bin/", "")
+        env = {**os.environ, "PATH": f"{self.t}/bin:{os.environ['PATH']}", "HOME": self.t, "TMPDIR": f"{self.t}/bin", "no_proxy": "*"}
+        return subprocess.run(["bash", "-euc", script, "deploy", *args], env=env, capture_output=True, text=True)
+
+    def test_what_was_sent_can_be_put_back(self):
+        self.assertEqual(self.go(d.BACKUP, "mine").returncode, 0, self.read("yarrmatey-backup.log"))
+        [name] = Bucket.files
+        self.assertRegex(name, r"^reader-\d{8}T\d{6}Z\.db\.gz$")
+        since, at = self.read("backup").split()
+        self.assertEqual(since, "5")
+        self.assertLess(abs(int(at) - time.time()), 60)
+        self.assertEqual(os.listdir(f"{self.t}/data/backups"), [])
+        self.assertEqual(sorted(os.listdir(f"{self.t}/bin")), ["sprite-env", "sudo"])  # nor anything in TMPDIR
+        Bucket.files["reader-20200101T000000Z.db.gz"] = b"an old one"
+        self.write("data/reader.db", "1\nother")
+        r = self.go(d.BRING, "mine", "latest")
+        self.assertEqual((r.returncode, r.stdout), (0, name + "\n"), r.stderr)
+        self.assertEqual(self.go(d.PUT_BACK, "coming-in").returncode, 0)
+        self.assertEqual(self.read("data/reader.db"), "2\nposts")
+        self.assertEqual(self.read("data/backups/before-restore.db"), "1\nother")
+
+    def test_it_counts_only_if_it_came_back_the_same(self):
+        Bucket.spoil = True
+        self.assertNotEqual(self.go(d.BACKUP, "mine").returncode, 0)
+        self.assertEqual(self.read("backup"), "5 0")
+
+    def test_a_new_app_sends_nothing(self):  # it would be the newest one, just when an older one is wanted
+        self.write("data/reader.db", "0\n")
+        self.assertEqual(self.go(d.BACKUP, "mine").returncode, 0)
+        self.assertEqual(Bucket.files, {})
+
+    def test_only_the_connector_that_was_named(self):
+        for names in (("other",), ("mine", "mine"), ()):
+            self.can_use(*names)
+            self.assertNotEqual(self.go(d.BACKUP, "mine").returncode, 0)
+            self.assertIn("named mine", self.go(d.FIND, "mine").stderr)
+        self.assertEqual(Bucket.files, {})
+
+    def test_brings_nothing_that_is_damaged_or_missing(self):
+        self.assertIn("no backup", self.go(d.BRING, "mine", "latest").stderr)
+        Bucket.files["reader-20200101T000000Z.db.gz"] = b"cut off"
+        self.assertNotEqual(self.go(d.BRING, "mine", "latest").returncode, 0)
+        self.assertFalse(os.path.exists(f"{self.t}/data/backups"))
+
+    def test_the_job_knows_where_it_goes(self):
+        self.script("bin/sprite-env", """echo '{"data":{"action":{"argv":["bash","-c","x","backup","mine"]}}}'""")
+        self.assertEqual(self.go(d.BACKED_UP_TO).stdout, "mine\n")
+        self.script("bin/sprite-env", "exit 1")
+        r = self.go(d.BACKED_UP_TO)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+
+class Stop(unittest.TestCase):
+    """The Sprite says it has stopped the app before it did."""
+
+    def stop(self, runs):
+        with tempfile.TemporaryDirectory() as t:
+            for name, body in (("sprite-env", ""), ("sleep", ""), ("pgrep", f'echo >>{t}/asked; {runs.replace("N", f"$(wc -l <{t}/asked)")}')):
+                with open(f"{t}/{name}", "w") as f:
+                    f.write("#!/bin/bash\n" + body)
+                os.chmod(f"{t}/{name}", 0o755)
+            r = subprocess.run(["bash", "-euc", d.STOP.replace("/.sprite/bin/", "")], capture_output=True, env={**os.environ, "PATH": f"{t}:{os.environ['PATH']}"})
+            with open(f"{t}/asked") as f:
+                return r.returncode, len(f.readlines())
+
+    def test_waits_until_it_is_gone_for_good(self):
+        self.assertEqual(self.stop("[ N -lt 5 ]"), (0, 10))
+        self.assertEqual(self.stop("[ N != 1 ] && [ N -lt 5 ]"), (0, 10))  # it was between two starts
+        self.assertEqual(self.stop("true")[0], 1)
+
+
+class Undo(unittest.TestCase):
+    """What an update keeps, in case it goes back."""
+
+    def test_an_older_copy_is_never_put_back(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(f"{t}/data/backups")
+            os.makedirs(f"{t}/releases/new")
+            with open(f"{t}/releases/new/reader", "w") as f:
+                f.write(f"#!/bin/sh\necho $1 >>{t}/did\n")
+            os.chmod(f"{t}/releases/new/reader", 0o755)
+            open(f"{t}/data/backups/before-update.db", "w").close()
+            for script in (d.KEEP, d.UNDO):  # there's no database to keep yet
+                script = script.replace(d.APP, t).replace(d.DATA, f"{t}/data").replace("sudo -n -u reader -- ", "")
+                self.assertEqual(subprocess.run(["bash", "-euc", script, "deploy", "new"]).returncode, 0)
+            self.assertFalse(os.path.exists(f"{t}/did"))
 
 
 class Speak(unittest.TestCase):

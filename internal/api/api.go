@@ -203,6 +203,9 @@ func (s *server) sync(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Speaks = s.Child.Speaks()
+	if b := s.Platform.Backup(); b != nil {
+		p.Backup = &store.BackupRow{At: b.At, Late: b.Late}
+	}
 	p.App = &store.AppRow{Commit: s.Commit}
 	if n.From == s.Commit { // what another version found out says nothing about this one
 		p.App.Checked, p.App.Passed, p.App.Changes, p.App.Titles = n.Checked, n.Passed, n.Changes, n.Titles

@@ -109,6 +109,35 @@ func TestLocal(t *testing.T) {
 	}
 }
 
+func TestSpriteBackup(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "backup")
+	p := &sprite{backup: file}
+	if p.Backup() != nil {
+		t.Error("backups without a job")
+	}
+	ago := func(d time.Duration) int64 { return time.Now().Add(-d).Unix() }
+	const day = 24 * time.Hour
+	for _, c := range []struct {
+		since, at int64
+		late      bool
+	}{
+		{ago(90 * day), ago(time.Hour), false},
+		{ago(90 * day), ago(2 * day), false}, // one that failed is tried again tomorrow
+		{ago(90 * day), ago(4 * day), true},
+		{ago(time.Hour), 0, false}, // just turned on
+		{ago(4 * day), 0, true},    // it never worked
+	} {
+		os.WriteFile(file, []byte(fmt.Sprintf("%d %d\n", c.since, c.at)), 0o644)
+		if got := p.Backup(); got == nil || *got != (Backup{c.at, c.late}) {
+			t.Errorf("%+v: %+v", c, got)
+		}
+	}
+	os.WriteFile(file, []byte("nope"), 0o644)
+	if got := p.Backup(); got == nil || !got.Late {
+		t.Errorf("a damaged file says all is well: %+v", got)
+	}
+}
+
 func TestSpriteUpdate(t *testing.T) {
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "sprite-env")

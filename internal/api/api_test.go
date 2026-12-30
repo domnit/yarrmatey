@@ -29,6 +29,7 @@ type plat struct {
 	private, host bool
 	updates       int
 	broken        bool
+	backup        *platform.Backup
 }
 
 func (plat) Name() string                  { return "test" }
@@ -40,6 +41,7 @@ func (plat) KeepAwake() func()             { return func() {} }
 func (p *plat) Updating() platform.Progress {
 	return platform.Progress{State: "running", Step: "building", At: 5}
 }
+func (p *plat) Backup() *platform.Backup { return p.backup }
 func (p *plat) Update() error {
 	p.updates++
 	if p.broken {
@@ -602,6 +604,17 @@ func TestSyncSaysWhatIsNewer(t *testing.T) {
 	n.From = "the one before"
 	e.s.SetNewest(n)
 	app(`{"commit":"this"}`)
+}
+
+func TestSyncSaysHowBackupsGo(t *testing.T) {
+	e := setup(t)
+	if s := e.do("GET", "/api/sync", "").Body.String(); strings.Contains(s, "backup") {
+		t.Error("it says there are backups")
+	}
+	e.p.backup = &platform.Backup{At: 7, Late: true}
+	if s := e.do("GET", "/api/sync", "").Body.String(); !strings.Contains(s, `"backup":{"at":7,"late":true}`) {
+		t.Error(s)
+	}
 }
 
 func TestLinked(t *testing.T) {

@@ -938,3 +938,32 @@ func TestSavedFollowsItsSource(t *testing.T) {
 		t.Errorf("%d revisions", n)
 	}
 }
+
+// The version before can't open what a newer one upgraded, so going back to it
+// takes the data as it was. If nothing was upgraded, what came since stays.
+func TestGoingBackAVersion(t *testing.T) {
+	dir := t.TempDir()
+	path, kept := filepath.Join(dir, "r.db"), filepath.Join(dir, "kept.db")
+	s := must(Open(path))
+	must(s.Subscribe("https://a.example/f", "A", "", 0))
+	if n := must(Copy(path, kept)); n != 1 { // while it's in use
+		t.Error(n)
+	}
+	if must(Upgraded(path, kept)) {
+		t.Error("upgraded by nobody")
+	}
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)+1)))
+	must(0, s.Close())
+	if _, err := Open(path); err == nil {
+		t.Fatal("opened a newer one")
+	}
+	if !must(Upgraded(path, kept)) {
+		t.Error("nobody noticed")
+	}
+	must(0, Restore(kept, path))
+	s = must(Open(path))
+	defer s.Close()
+	if list := must(s.Export()); len(list) != 1 {
+		t.Error(list)
+	}
+}

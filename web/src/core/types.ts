@@ -78,6 +78,10 @@ export interface App { commit: string; checked?: number; passed?: number; change
 /** How an update of the server is going. `at` is when it started or ended. */
 export interface Progress { state: string; step?: string; at?: number }
 
+/** When the server last sent a backup elsewhere, or 0, and whether that stopped
+ *  working. The server says so: this copy may only be old. */
+export interface Backup { at: number; late?: boolean }
+
 export interface Status {
   syncing: boolean
   refreshing: boolean
@@ -89,6 +93,7 @@ export interface Status {
   speaks: boolean // the server can read posts aloud
   lastRun: number
   app: App
+  backup: Backup | null // null if none are sent
   synced: boolean // has ever completed a sync
   queued: number
 }

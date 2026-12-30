@@ -49,6 +49,8 @@ one, and later ones keep it. It goes in `/opt/yarrmatey/voice`.
 | To | Run |
 |---|---|
 | Check feeds hourly | `scripts/deploy my-reader --hourly` |
+| Back up every day to a bucket | `scripts/deploy my-reader --backup-to my-connector` |
+| Put the newest backup back | `scripts/deploy my-reader --restore-backup` |
 | Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
 
 After that, "Update the app" in Settings takes the newest `main`
@@ -60,6 +62,27 @@ An agent with only Fly's MCP tools can update it too, without your login; see
 The Sprite must stay private: Fly's sign-in is the only lock. If its address is
 made public, the app stops serving.
 
+### Backups
+
+The last seven days are always kept on the Sprite. To have them elsewhere too, add
+an S3-compatible bucket as a connector in Fly's dashboard, let the Sprite use it,
+and give its name to `--backup-to`. Later deploys and updates keep that, and `none` stops it.
+Settings says when the last one was made, and the list says if they stop.
+
+The files have your feeds' full addresses, so keep the bucket private, with encryption on.
+Nothing here deletes them, so give the bucket a rule that does, such as Backblaze B2's
+lifecycle settings: hide after 90 days, delete 30 days later. With Object Lock and a
+default retention, not even someone on the Sprite can delete them before.
+
+If the Sprite is lost, make a new one, let it use the connector, and say where to look:
+
+    scripts/deploy my-reader --create
+    scripts/deploy my-reader --restore-backup --backup-to my-connector
+
+An older one goes by its name in the bucket, after `--restore-backup`. What was
+there before is kept on the Sprite. Without Fly, download one, unpack it with
+`gunzip`, and put it in place with `reader restore`.
+
 ## Work on it
 
 `make check` runs the checks, and `make hooks` runs the quick ones before every
@@ -67,4 +90,4 @@ commit. The rules that must never break are in
 [AGENTS.md](AGENTS.md).
 
 `reader` also has commands for the terminal: `import`, `export`, `removals`,
-`restore` and `new-epoch`.
+`backup`, `restore` and `new-epoch`.

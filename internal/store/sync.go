@@ -98,6 +98,14 @@ type SyncPage struct {
 	Saved    []SavedRow   `json:"saved"`
 	App      *AppRow      `json:"app,omitempty"`
 	Speaks   bool         `json:"speaks,omitempty"` // it can read posts aloud
+	Backup   *BackupRow   `json:"backup,omitempty"` // nothing if none are made elsewhere
+}
+
+// BackupRow is when the last backup elsewhere was made, or 0, and whether it's
+// been too long. The server fills it in.
+type BackupRow struct {
+	At   int64 `json:"at"`
+	Late bool  `json:"late,omitempty"`
 }
 
 // AppRow is the version that answers, and what a newer one would change. The

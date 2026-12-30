@@ -35,6 +35,7 @@ describe('syncing', () => {
     expect(s.feeds.map(f => [f.id, f.unread, f.latest?.title])).toEqual([[1, 20, 't20'], [2, 5, 't30']])
     expect(s.status).toMatchObject({ synced: true, offline: false, signedOut: false, lastRun: 9 })
     expect(s.status.app).toEqual({ commit: 'c1', changes: 2 })
+    expect(s.status.backup).toEqual({ at: 7 })
     const n = server.requests.length
     await e.sync()
     expect(server.requests.length - n).toBe(1)
@@ -45,6 +46,7 @@ describe('syncing', () => {
     server.mode = 'offline'
     const e = await make()
     expect((await e.snapshot()).feeds).toHaveLength(2)
+    expect((await e.snapshot()).status.backup).toEqual({ at: 7 })
     await e.sync()
     expect((await e.snapshot()).status.offline).toBe(true)
     expect((await e.window(2)).items.map(i => i.id)).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29, 30])

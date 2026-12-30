@@ -1,5 +1,6 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
+import { aboutBackups } from '../core/backup.ts'
 import { ago, errorText } from '../core/format.ts'
 import { isBold, sectionUnread } from '../core/order.ts'
 import { asking } from '../core/trial.ts'
@@ -121,17 +122,17 @@ export function refreshAll() {
   void refreshed().then(news => { if (!news) mention('No new posts') })
 }
 
-const MONTH = 30 * DAY * 1000
-
 function Notices() {
   const { status: s, lastExport, feeds, updating } = useStore()
   if (s.notPrivate) return <p class="notice" role="alert">The server has stopped because its address may be public. Set the Sprite’s URL back to private.</p>
   if (s.signedOut) return <p class="notice"><span>You’re signed out. Everything here still works.</span><a class="button" href="/signin">Sign in to sync</a></p>
   if (s.reload) return <p class="notice"><span>This version is too old to sync.</span><button type="button" onClick={() => void update()}>{updating ? 'Updating…' : 'Update'}</button></p>
   if (s.diskLow) return <p class="notice" role="alert">The server is almost out of space, so new posts aren’t being saved.</p>
-  if (feeds.size && lastExport && Date.now() - lastExport > MONTH) {
+  const backups = feeds.size ? aboutBackups(s.backup, lastExport / 1000) : null
+  if (backups && !backups.make) return <p class="notice" role="alert">{backups.text}</p>
+  if (backups) {
     const later = () => { state.lastExport = Date.now(); void engine.setLastExport(Date.now()); changed() }
-    return <p class="notice"><span>It’s been a month since your last backup.</span><button type="button" onClick={later}>Not now</button><button type="button" onClick={() => void download(true)}>Download</button></p>
+    return <p class="notice"><span>{backups.text}</span><button type="button" onClick={later}>Not now</button><button type="button" onClick={() => void download(true)}>Download</button></p>
   }
   return null
 }

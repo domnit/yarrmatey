@@ -5,11 +5,17 @@
   scripts/deploy my-reader --create      make the Sprite first
   scripts/deploy my-reader --hourly      check feeds hourly, not daily
   scripts/deploy my-reader --restore v3  go back to a checkpoint, data included
+  scripts/deploy my-reader --backup-to NAME   also back up every day, to the
+                                         bucket of the Sprite's connector of that
+                                         name; "none" stops that
+  scripts/deploy my-reader --restore-backup   put the newest of those back, or
+                                         the one named after it
   scripts/deploy --here                  update the Sprite this runs on
   scripts/deploy --here --update         the same, if there's anything new
 
 Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
-and flyctl. Restoring a checkpoint also rewinds the database.
+and flyctl. Restoring a checkpoint also rewinds the database. Later deploys keep
+backing up to where they did.
 
 --here needs no login: it's for something that can only run commands on the
 Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
@@ -38,6 +44,7 @@ DATA = "/var/lib/yarrmatey"
 PORT = 8080
 DAILY = "17 11 * * *"  # UTC; early morning in California
 HOURLY = "17 * * * *"
+NIGHTLY = "47 11 * * *"  # after the feeds
 AS_READER = ["sudo", "-n", "-u", "reader", "--", f"{APP}/current/reader"]
 
 
@@ -184,6 +191,36 @@ sudo ln -sfn "{APP}/releases/$1" {APP}/next
 sudo mv -T {APP}/next {APP}/current
 """
 
+# The version before can't open a database that this one upgraded, so an update
+# that goes back needs it as it was. The new version makes the copy, since the old
+# one may not know how, and it upgrades nothing by doing that.
+KEEP = f"""
+sudo -n -u reader -- rm -f {DATA}/backups/before-update.db
+sudo -n -u reader -- test -e {DATA}/reader.db || exit 0
+sudo -n -u reader -- mkdir -p {DATA}/backups
+sudo -n -u reader -- "{APP}/releases/$1/reader" backup --data {DATA} {DATA}/backups/before-update.db >/dev/null
+"""
+
+# Nothing may have the database open while it's replaced. The Sprite answers
+# before it stops anything, and one that keeps failing is gone for moments at a
+# time, so it has to stay gone.
+STOP = f"""
+/.sprite/bin/sprite-env services stop http >/dev/null
+gone=0
+for i in $(seq 80); do
+  if pgrep -u reader -f '^{APP}/current/reader serve' >/dev/null; then gone=0; else gone=$((gone + 1)); fi
+  [ $gone -lt 6 ] || exit 0
+  sleep 0.5
+done
+echo "the app didn't stop" >&2
+exit 1
+"""
+
+UNDO = f"""
+sudo -n -u reader -- test -e {DATA}/backups/before-update.db || exit 0
+sudo -n -u reader -- "{APP}/releases/$1/reader" restore --if-upgraded --data {DATA} {DATA}/backups/before-update.db
+"""
+
 # Only once the new version runs: until then the old one is there to go back to.
 TIDY = f"""
 now=$(readlink -e {APP}/current)
@@ -259,6 +296,103 @@ if job get update 2>/dev/null; then verb=update; fi
 job $verb update --cron '0 0 1 1 *' --exec --timeout 1200 --after none --paused -- bash -c "$1" update "$2"
 """
 
+# Finds where a connector's bucket is. There may be others on the Sprite, so it
+# goes by name, and never takes another instead.
+CONNECTOR = r"""
+connector() {
+  /.sprite/bin/sprite-env connectors list | tr -d '\000-\037' | jq -er --arg name "$1" '
+    [.connections[] | select(.provider == "s3_object_store" and .display_name == $name)]
+    | if length == 1 then .[0].gateway_base_url else empty end' ||
+    { echo "this Sprite can't use exactly one storage connector named $1" >&2; return 1; }
+}
+"""
+
+# The daily job. Its bucket may lock what's in it, which takes a checksum. What
+# was sent is read back before it counts. It never deletes: that's up to the
+# bucket's own rules, so that nothing here needs to be able to. Its log says no
+# more than where it stopped. internal/platform reads what it writes at the end:
+# since when it should work, and when it last did.
+BACKUP = f"""
+exec >"$HOME/yarrmatey-backup.log" 2>&1
+set -euo pipefail
+umask 077
+{CONNECTOR}
+d=$(mktemp -d)
+copy={DATA}/backups/going-out.db
+trap 'rm -rf "$d"; sudo -n -u reader -- rm -f "$copy"' EXIT
+say() {{ echo "$1 $2" | sudo tee {APP}/backup >/dev/null; }}
+to=$(connector "$1")
+sudo -n -u reader -- mkdir -p {DATA}/backups
+if [ "$(sudo -n -u reader -- {APP}/current/reader backup --data {DATA} "$copy")" = 0 ]; then
+  echo "There are no sources to back up"
+  say "$(date +%s)" 0
+  exit 0
+fi
+sudo -n -u reader -- cat "$copy" | gzip -n >"$d/sent"
+name=reader-$(date -u +%Y%m%dT%H%M%SZ).db.gz
+echo "Sending $name"
+curl -fsS --retry 3 --max-time 300 -o /dev/null -H "Content-MD5: $(openssl md5 -binary "$d/sent" | base64)" -T "$d/sent" "$to/$name"
+echo "Reading it back"
+curl -fsS --retry 3 --max-time 300 -o "$d/back" "$to/$name"
+cmp -s "$d/sent" "$d/back"
+since=$(cut -d ' ' -f 1 {APP}/backup 2>/dev/null || true)
+say "${{since:-0}}" "$(date +%s)"
+echo "Done"
+"""
+
+# Which connector the job uses, if there is one. Only the job knows it.
+BACKED_UP_TO = """
+{ /.sprite/bin/sprite-env automation get backup 2>/dev/null || true; } | jq -r '.data.action.argv[-1] // empty'
+"""
+
+FIND = f"""
+{CONNECTOR}
+connector "$1" >/dev/null
+"""
+
+BACK_UP = f"""
+job() {{ /.sprite/bin/sprite-env automation "$@" >/dev/null; }}
+[ -s {APP}/backup ] || echo "$(date +%s) 0" | sudo tee {APP}/backup >/dev/null
+verb=create
+if job get backup 2>/dev/null; then verb=update; fi
+job $verb backup --cron '{NIGHTLY}' --exec --timeout 1800 --after sleep_if_woken -- bash -c "$1" backup "$2"
+"""
+
+FIRST_BACKUP = """
+bash -c "$1" backup "$2"
+"""
+
+STOP_BACKUPS = f"""
+if /.sprite/bin/sprite-env automation get backup >/dev/null 2>&1; then /.sprite/bin/sprite-env automation delete backup >/dev/null; fi
+sudo rm -f {APP}/backup
+"""
+
+# Brings a backup here, and keeps what's here now, before anything is replaced.
+BRING = f"""
+set -o pipefail
+umask 077
+{CONNECTOR}
+to=$(connector "$1")
+name=$2
+if [ "$name" = latest ]; then
+  name=$(curl -fsS --max-time 60 "$to/?list-type=2&prefix=reader-" | grep -o '<Key>reader-[0-9TZ]*[.]db[.]gz</Key>' | sed 's/<[^>]*>//g' | sort | tail -1) ||
+    {{ echo "there's no backup there" >&2; exit 1; }}
+fi
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+curl -fsS --retry 3 --max-time 300 -o "$d/backup.gz" "$to/$name"
+gzip -t "$d/backup.gz"
+as() {{ sudo -n -u reader -- "$@"; }}
+as mkdir -p {DATA}/backups
+gzip -dc "$d/backup.gz" | as tee {DATA}/backups/coming-in.db >/dev/null
+as {APP}/current/reader backup --data {DATA} {DATA}/backups/before-restore.db >/dev/null
+echo "$name"
+"""
+
+PUT_BACK = f"""
+sudo -n -u reader -- {APP}/current/reader restore --data {DATA} "{DATA}/backups/$1.db"
+"""
+
 # Asks through the real access checks, so it also proves the app can confirm
 # that its address is private. A restart can be put off for a moment, so an
 # answer counts only once the process giving it is the current version.
@@ -311,7 +445,40 @@ def start(s, origin):
     s.sh(HEALTHY, app_version())
 
 
-def deploy(s, create, schedule, say, step=lambda name: None):
+def start_backups(s, name, say):
+    s.sh(FIND, name)
+    s.sh(BACK_UP, BACKUP, name)
+    try:
+        s.sh(FIRST_BACKUP, BACKUP, name)
+        say(f"Backed up to {name}, and will be every day")
+    except Failed:
+        say(f"It will back up to {name} every day, but the first one didn't work. ~/yarrmatey-backup.log on the Sprite says where it stopped")
+
+
+def restore_backup(s, which, name, say):
+    if which != "latest" and not re.fullmatch(r"reader-\d{8}T\d{6}Z\.db\.gz", which):
+        raise Failed("a backup's name looks like reader-20270131T114700Z.db.gz")
+    to = name or s.sh(BACKED_UP_TO).strip()
+    if not to:
+        raise Failed("this Sprite isn't backed up anywhere. Say where to look with --backup-to")
+    origin = s.json("info")["url"].rstrip("/")
+    which = s.sh(BRING, to, which).strip()
+    s.sh(STOP)
+    try:
+        s.sh(PUT_BACK, "coming-in")
+        start(s, origin)
+    except Failed as e:
+        say("That backup didn't work, so going back to what was here")
+        s.sh(STOP)
+        s.sh(PUT_BACK, "before-restore")
+        start(s, origin)
+        raise Failed(f"{e}. What was here is back") from None
+    say(f"Restored {which}. What was here is in {DATA}/backups/before-restore.db")
+    if name:
+        start_backups(s, name, say)
+
+
+def deploy(s, create, schedule, say, step=lambda name: None, backup_to=None):
     step("building")
     commit, binary, digest = build()
     step("installing")
@@ -325,16 +492,21 @@ def deploy(s, create, schedule, say, step=lambda name: None):
     # These also fail on Sprites 1, which has no automations.
     services = s.json("services", "list")["services"]
     only(services, ["http"], "services")
-    only([a["name"] for a in s.json("automations", "list")["automations"]], ["fetch", "update"], "automations")
+    only([a["name"] for a in s.json("automations", "list")["automations"]], ["fetch", "update", "backup"], "automations")
     exposure = (services.get("http") or {}).get("exposure", "authenticated")
     if exposure != "authenticated":
         raise Failed("this Sprite's address is not private. Run: fly sprites config update --url-auth sprite --sprite " + s.name)
+
+    if backup_to and backup_to != "none":
+        s.sh(FIND, backup_to)
 
     upload = f"/tmp/yarrmatey-{commit}"
     s.fly("file", "push", binary, upload)
     s.sh(PREPARE)
     s.sh(INSTALL, commit, digest, upload)
     before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
+    if before:
+        s.sh(KEEP, commit)
     step("restarting")
     s.sh(SWITCH, commit)
     try:
@@ -343,6 +515,8 @@ def deploy(s, create, schedule, say, step=lambda name: None):
         if not before:
             raise
         say(f"The new version didn't start, so going back to {before}")
+        s.sh(STOP)
+        s.sh(UNDO, commit)
         s.sh(SWITCH, before)
         start(s, origin)
         raise Failed(f"{e}. {before} is running again") from None
@@ -359,6 +533,14 @@ def deploy(s, create, schedule, say, step=lambda name: None):
     say(f"Feeds are checked at {schedule} UTC")
     if source := repo():
         s.sh(OFFER, UPDATE, f"https://github.com/{source}")
+    if backup_to == "none":
+        s.sh(STOP_BACKUPS)
+        say("It isn't backed up anywhere else")
+    elif backup_to:
+        start_backups(s, backup_to, say)
+    elif name := s.sh(BACKED_UP_TO).strip():
+        s.sh(BACK_UP, BACKUP, name)
+        say(f"It's backed up to {name} every day")
 
     addresses = {origin} | {v["public_url"].rstrip("/") for v in s.json("services", "list")["services"].values() if v.get("public_url")}
     for a in sorted(addresses):
@@ -432,27 +614,33 @@ def main():
     p.add_argument("--create", action="store_true")
     p.add_argument("--hourly", action="store_true")
     p.add_argument("--restore", metavar="CHECKPOINT")
+    p.add_argument("--backup-to", metavar="CONNECTOR")
+    p.add_argument("--restore-backup", nargs="?", const="latest", metavar="BACKUP")
     a = p.parse_args()
     if bool(a.sprite) == a.here:
         p.error("name a Sprite, or use --here on the Sprite itself")
     if a.here and (a.create or a.restore):
         p.error("--create and --restore only work from your computer")
-    if a.update and (a.hourly or not a.here):
-        p.error("--update goes with --here, and keeps how often feeds are checked")
+    if a.update and (a.hourly or a.backup_to or a.restore_backup or not a.here):
+        p.error("--update goes with --here, and keeps how often feeds are checked and where they're backed up to")
+    if a.restore_backup and (a.create or a.restore or a.hourly or a.backup_to == "none"):
+        p.error("--restore-backup goes only with --backup-to and where to look")
     say = lambda m: print(m, flush=True)
     try:
-        if a.here:
+        if a.restore_backup:
+            restore_backup(Here() if a.here else Sprite(a.sprite), a.restore_backup, a.backup_to, say)
+        elif a.here:
             s = Here()
             if a.update:
                 go_to(newest(s))
                 deploy(s, False, checked(s), say, lambda name: s.sh(STEP, name))
             else:
                 passed()
-                deploy(s, False, HOURLY if a.hourly else DAILY, say)
+                deploy(s, False, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
         elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
         else:
-            deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say)
+            deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
     except Failed as e:
         print(f"Not deployed: {e}.", file=sys.stderr)
         sys.exit(e.code)

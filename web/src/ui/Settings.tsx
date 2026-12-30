@@ -119,7 +119,7 @@ export function AppSettings() {
     <div class="screen">
       <Header title="Settings" />
       <div class="scroll form">
-        <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
+        <p class="quiet">{s.status.lastRun ? `Last checked ${fullDate(s.status.lastRun)}.` : 'Not checked yet.'} {!!s.status.backup?.at && `Backed up ${fullDate(s.status.backup.at)}.`} {s.status.queued > 0 && `${s.status.queued} changes waiting to be sent.`}</p>
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
           <button type="button" onClick={() => push(() => <Stats />)}><span>Stats</span></button>
           {saysKeys() && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
