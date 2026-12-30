@@ -64,7 +64,8 @@ What the owner has asked for. Hold new work to it.
 - **A link in a post opens as a post**, over it, if it's likely to lead to something to
   read: `web/src/core/links.ts` says which. It opens at once. If there's
   no article, it does what its title would and closes, or has a button for that if it took
-  too long for the browser to allow it. Nothing of it is kept.
+  too long for the browser to allow it. It can be saved and read aloud as any post can,
+  and unless it was saved, nothing of it is kept.
   So does one post on X, but for one that's quoted, whose text is there already.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
 - **How long a post takes** is under its title, on one line with when it was
@@ -198,6 +199,9 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   `internal/speak/speak.go` when what's sent changes, or the voice.
 - Speech is asked for by a hash of its text, so the browser may cache it for good.
   Never send other text under that name. Nothing else in `/api` is cached.
+- What a link leads to is in no source: its feed is 0, and its id is below 0, made from its
+  address by `linkId` in `web/src/core/links.ts`, which can never change. The app sends its
+  text along to save it, and to have it read aloud.
 - What's read aloud is one stream from start to end, which `web/src/ui/audio.ts`
   feeds piece by piece. A phone stops a page in the background if its player goes
   from one file to the next, so never give it another in between.

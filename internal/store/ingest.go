@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"errors"
+	"net/url"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ var (
 	maxBytes      = 50 << 20
 	maxTombstones = 20000
 	maxRemovals   = 200
+	maxLink       = 8 << 10
 )
 
 const (
@@ -510,6 +512,18 @@ type Op struct {
 	Screen    string   `json:"screen"`
 	Event     string   `json:"event"`
 	Trial     *Trial   `json:"trial"` // none keeps the source
+	Article   *Article `json:"article"`
+}
+
+// Article is what a link led to. It's in no source, so what's saved of it comes
+// from the app, and its id is below 0, made from its address by
+// web/src/core/links.ts.
+type Article struct {
+	Link      string `json:"link"`
+	Title     string `json:"title"`
+	Author    string `json:"author"`
+	Published int64  `json:"published"`
+	HTML      string `json:"html"`
 }
 
 // Trial is a source being tried, in seconds. Nothing happens when it ends, but
@@ -563,6 +577,9 @@ func applyOp(t *tx, op Op) (err error) {
 		to := min(max(op.Marker, 0), latest)
 		return feed(`marker = ?, prev_marker = ?, marker_at = ?`, to, prev, op.At)
 	case "save":
+		if op.Article != nil {
+			return saveArticle(t, op)
+		}
 		var at int64
 		err := t.QueryRow(`SELECT at FROM saved WHERE item = ?`, op.Item).Scan(&at)
 		if err == nil {
@@ -657,6 +674,26 @@ func applyOp(t *tx, op Op) (err error) {
 		return err
 	}
 	return ErrInvalid
+}
+
+// saveArticle saves what a link led to, as it is now.
+func saveArticle(t *tx, op Op) error {
+	a := op.Article
+	u, err := url.Parse(a.Link)
+	if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" || len(a.Link) > maxLink || op.Item >= 0 {
+		return ErrInvalid
+	}
+	text := clean.HTML(a.HTML, a.Link)
+	if text.HTML == "" {
+		return ErrInvalid
+	}
+	_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, rev)
+		VALUES (?1, 0, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+		ON CONFLICT DO UPDATE SET at = ?3, saved_at = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN ?3 ELSE saved_at END, removed_at = 0,
+			title = ?5, author = ?6, published = ?7, html = ?8, cleaner = ?9, excerpt = ?10, rev = ?11 WHERE at <= ?3`,
+		op.Item, strings.TrimPrefix(u.Hostname(), "www."), op.At, a.Link, clean.Text(a.Title, clean.MaxText), clean.Text(a.Author, clean.MaxText), max(a.Published, 0),
+		text.HTML, clean.Version, text.Excerpt, t.rev())
+	return err
 }
 
 func upsertSection(t *tx, op Op) error {

@@ -51,7 +51,8 @@ export interface Saved extends Item { feedTitle: string; savedAt: number; remove
 
 type Change =
   | { type: 'marker'; feed: number; marker: number; prev: number }
-  | { type: 'save' | 'unsave'; item: number }
+  | { type: 'save'; item: number; article?: Article & { link: string } } // what a link led to is in no source, so it's all here
+  | { type: 'unsave'; item: number }
   | { type: 'mute' | 'private'; feed: number; on: boolean }
   | { type: 'rename'; feed: number; name: string }
   | { type: 'move'; feed: number; section: string }
@@ -108,6 +109,6 @@ export interface Linked { site: string; feeds: number[]; posts: number }
 export interface Candidate { url: string; title: string; site: string; items: { title: string; excerpt: string; published: number }[] }
 
 /** What a link leads to, without what's around it on its page. */
-export interface Article { title?: string; author?: string; published?: number; html: string }
+export interface Article { title?: string; author?: string; published?: number; excerpt?: string; html: string }
 
 export const nameOf = (f: Feed) => f.name || f.title || 'Untitled source'

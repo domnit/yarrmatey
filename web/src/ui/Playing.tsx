@@ -6,6 +6,7 @@ import { openFeed } from './feedactions.tsx'
 import { goToSaid } from './Follow.tsx'
 import { glide, reduced, scrollTo, settled, useSwipe } from './gestures.ts'
 import { tip } from './keys.ts'
+import { openLinked } from './Linked.tsx'
 import { Listen } from './Listen.tsx'
 import { back, top, useNav } from './nav.ts'
 import { Icon, IconButton } from './parts.tsx'
@@ -26,6 +27,7 @@ function show(i: Item | Saved) {
   }
   if (list) scrollTo(list, a, () => {})
   else if ('feedTitle' in i && state.saved.has(i.id)) read(i)
+  else if (!i.feed) openLinked(i.link!, i.title ?? '', i)
   else openFeed(i.feed, 'catchup', undefined, i.id)
 }
 

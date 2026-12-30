@@ -42,16 +42,26 @@ func (p *piecemeal) Write(b []byte) (int, error) {
 // spoken reads a post aloud. Nothing is kept here: the app keeps what it wants,
 // and asks for the rest by piece if it was cut off. It names the text it has, so
 // that the browser can cache what comes, and so that the rest is of the same text.
+// What a link led to may not be here at all, so its text comes with the request.
 func (s *server) spoken(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("item"), 10, 64)
 	if !s.Child.Speaks() {
 		fail(w, http.StatusNotFound, "no_voice")
 		return
 	}
-	post, err := s.Store.Post(id)
-	if err != nil {
-		broken(w, "spoken")
-		return
+	var post string
+	if r.Method == "POST" {
+		var in struct{ HTML string }
+		if !read(w, r, &in) {
+			return
+		}
+		post = in.HTML
+	} else {
+		var err error
+		if post, err = s.Store.Post(id); err != nil {
+			broken(w, "spoken")
+			return
+		}
 	}
 	v, tag, from := r.FormValue("v"), speak.Tag(post), int(number(r, "from"))
 	if v != tag && v != "" && from > 0 {

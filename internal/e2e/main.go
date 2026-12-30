@@ -279,7 +279,7 @@ func (w *world) Article(_ context.Context, addr string) (*fetch.Article, error) 
 		return nil, fetch.Error("not_article")
 	}
 	r := clean.HTML(essay(0)+`<p><a href="/more">More</a></p>`+hostile, addr)
-	return &fetch.Article{Title: "The article at " + addr, Author: "Ann", Published: time.Now().Add(-3 * time.Hour).Unix(), HTML: r.HTML}, nil
+	return &fetch.Article{Title: "The article at " + addr, Author: "Ann", Published: time.Now().Add(-3 * time.Hour).Unix(), Excerpt: r.Excerpt, HTML: r.HTML}, nil
 }
 
 // says is the sentences of a piece of an essay: two seconds each. The first

@@ -42,7 +42,7 @@ func readX(ctx context.Context, c Getter, user, id string) (*Article, error) {
 	if text.TextLen == 0 {
 		return nil, errNotArticle
 	}
-	a := &Article{Title: "@" + user, HTML: text.HTML}
+	a := &Article{Title: "@" + user, Excerpt: text.Excerpt, HTML: text.HTML}
 	if name := clean.Text(got.Name, clean.MaxText); name != "" {
 		a.Title = name + " (@" + user + ")"
 	}

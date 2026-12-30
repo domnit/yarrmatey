@@ -225,6 +225,31 @@ describe('changes made on the phone', () => {
     expect((await e.savedList())[0].id).toBe(4)
   })
 
+  test('what a link led to is saved with its text, even if the server starts over before it hears of it', async () => {
+    const e = await make()
+    await e.sync()
+    const article = { link: 'https://www.example.com/a', title: 'A', html: '<p>a</p>' }
+    server.mode = 'offline'
+    await e.act({ type: 'save', item: -7, article })
+    expect((await e.savedList())[0]).toMatchObject({ id: -7, feed: 0, title: 'A', html: '<p>a</p>', feedTitle: 'example.com' })
+    expect(await e.tag(-7, 'x')).toBe(await e.tag(-8, 'x', '<p>a</p>'))
+    server.mode = 'ok'
+    server.epoch = 'e2'
+    await e.sync()
+    expect(server.saved.get(-7)).toMatchObject({ html: '<p>a</p>' })
+    expect((await e.savedList()).map(i => i.id)).toEqual([-7])
+  })
+
+  test('long texts are sent a few at a time', async () => {
+    const e = await make()
+    await e.sync()
+    for (let n = 1; n <= 5; n++) await e.act({ type: 'save', item: -n, article: { link: 'https://example.com/' + n, html: 'x'.repeat(400_000) } })
+    server.requests = []
+    await e.sync()
+    expect(server.requests.filter(r => r.endsWith('/api/ops'))).toHaveLength(3)
+    expect(server.applied.map(o => o.item)).toEqual([-1, -2, -3, -4, -5])
+  })
+
   test('a post only the server has can be saved', async () => {
     server.addFeed(3, { marker: 400 })
     server.addItems(3, 101, 400)

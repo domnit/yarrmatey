@@ -1,7 +1,7 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks'
-import { nameOf, type Feed, type Item } from '../core/types.ts'
+import { nameOf, type Feed, type Item, type OpBody } from '../core/types.ts'
 import { offerable, want } from './spoken.ts'
 import { settled, useSwipe } from './gestures.ts'
 import { pref } from './prefs.ts'
@@ -257,13 +257,17 @@ export const moveFeed = (feed: number) => pickSection([feed], section => void ac
 
 // --- Things you can do with an item ---
 
+/** The change that saves a post. */
+const saving = ({ id, feed, link, title, author, published, excerpt, html }: Item): OpBody =>
+  ({ type: 'save', item: id, ...(!feed && link && html && { article: { link, title, author, published, excerpt, html } }) })
+
 export function save(item: Item, screen: 'feed' | 'catchup', has = state.saved.has(item.id)) {
   if (has) {
     void act({ type: 'unsave', item: item.id })
-    return undo('Removed from Read later', () => void act({ type: 'save', item: item.id }))
+    return undo('Removed from Read later', () => void act(saving(item)))
   }
-  void act({ type: 'save', item: item.id })
-  void act({ type: 'event', feed: item.feed, action: 'saved', screen })
+  void act(saving(item))
+  if (item.feed) void act({ type: 'event', feed: item.feed, action: 'saved', screen })
   undo('Saved to Read later', () => void act({ type: 'unsave', item: item.id }))
 }
 

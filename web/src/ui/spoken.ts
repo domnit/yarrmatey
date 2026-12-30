@@ -21,7 +21,10 @@ let onMore = (_: Speech) => {}
 const lined = new Map<number, Speech>() // theirs, for as long as they're in it
 let playing: Speech | undefined
 
-const idOf = (url: string) => Number(url.match(/(\d+)-\w*\?length=/)?.[1])
+/** One in no source brings its own text. */
+const speechOf = (i: Item) => new Speech(i.id, i.feed ? undefined : i.html)
+
+const idOf = (url: string) => Number(url.match(/(-?\d+)-\w*\?length=/)?.[1])
 const nameOf = (url: string) => url.match(/-(\w*)\?length=/)?.[1]
 const lengthOf = (url: string) => Number(new URL(url).searchParams.get('length'))
 
@@ -60,7 +63,7 @@ function hold(s: Speech) {
 
 /** The speech of a post that's about to play. It comes before any other. */
 export function speech(i: Item): Speech {
-  playing = upNext(i.id) ?? (job?.id === i.id ? job : begin(new Speech(i.id)))
+  playing = upNext(i.id) ?? (job?.id === i.id ? job : begin(speechOf(i)))
   hold(playing)
   return playing
 }
@@ -116,7 +119,7 @@ function next() {
   for (const i of line) {
     if (job) return
     if (playing?.id === i.id || upNext(i.id) || failed.has(i.id) || (!kept.has(i.id) && (!state.status.speaks || cutOff()))) continue
-    const s = new Speech(i.id)
+    const s = speechOf(i)
     s.more = () => onMore(s)
     lined.set(i.id, s)
     begin(s)
@@ -137,13 +140,14 @@ async function run(s: Speech) {
   }
   if (good(s.id)) await old()
   if (s.done) return
-  let tag = await engine.tag(s.id, CACHE).catch(() => '')
+  let tag = await engine.tag(s.id, CACHE, s.html).catch(() => '')
   for (let tries = 0; tries < (kept.has(s.id) ? 2 : TRIES) && !s.done; tries++) {
     if (tries) await new Promise(ok => setTimeout(ok, 500 * 2 ** tries))
     const from = s.pieces.length
     // Not send.ts's `call`: the service worker can't share code with the app.
     // It may come from the browser's cache, since the same address is always the same sound.
-    const r = await fetch(`/api/spoken/${s.id}?v=${tag}&from=${from}`, { redirect: 'manual', headers: { 'X-Reader': '1' }, signal: s.stop.signal }).catch(() => null)
+    const own = s.id < 0 && { method: 'POST', body: JSON.stringify({ html: (await engine.text(s.id).catch(() => undefined)) ?? s.html ?? '' }) }
+    const r = await fetch(`/api/spoken/${s.id}?v=${tag}&from=${from}`, { redirect: 'manual', headers: { 'X-Reader': '1' }, signal: s.stop.signal, ...own }).catch(() => null)
     if (s.stop.signal.aborted) return
     if (!r?.status) continue // out of reach, or signed out
     if (r.ok) {
