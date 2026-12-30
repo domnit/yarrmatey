@@ -8,6 +8,8 @@ test('stays quick with 300 sources and 10,000 posts', async ({ page }) => {
   await start(page, 'large')
   await expect.poll(() => page.locator('li[data-feed]').count(), { timeout: 60000 }).toBe(298) // two have nothing new, so they're folded away
   await page.waitForTimeout(1500)
+  const tall = await page.locator('li[data-feed]').evaluateAll(all => all.map(e => Math.round(e.getBoundingClientRect().height)))
+  expect([...new Set(tall)]).toEqual([45]) // also those that weren't drawn yet, or the list moves once they are
 
   const shift = await page.evaluate(async () => {
     let total = 0
