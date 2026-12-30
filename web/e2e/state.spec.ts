@@ -89,8 +89,10 @@ test('a sync while reading from the first card changes nothing about the deck', 
   await read()
   await away(page)
   await goBack(page)
-  await expect(page.locator('.layer')).toHaveCount(1)
-  await expect(counter(page)).toHaveText('1 of 4') // not finished with
+  await expect(counter(page)).toHaveText('2 of 4')
+  expect(await title(page).textContent()).toBe(second)
+  await again(page).tap()
+  await expect(counter(page)).toHaveText('1 of 4')
   expect(await title(page).textContent()).toBe(first)
   await read()
   await toEnd(page)

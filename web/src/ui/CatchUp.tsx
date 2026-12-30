@@ -21,7 +21,8 @@ const TRIALS = 0 // stands in a deck for the card with the trials that are over
 
 /** On that card: an answer, or the card put off or skipped. */
 interface Reply { id: typeof TRIALS; at: number; kind: 'answered' | 'later' | 'skipped'; to?: Side; asked: Asked }
-interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
+/** On a source's. One that was opened is `left` if it still had unread posts. */
+interface Choice { id: number; at: number; kind: 'read' | 'skipped' | 'opened' | 'left' | 'browsed'; to?: Side; marker: number; prev: number; kept: number[]; unread: number; event?: Promise<string> }
 interface Deck {
   ids: number[]
   lots: Map<number, number> // what put them in this order
@@ -96,8 +97,7 @@ function comeBack(el: HTMLElement, side: Side) {
   if (!reduced.matches) el.animate([{ transform: from }, { transform: 'none' }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' })
 }
 
-/** A deck, and the source on its front card if that was opened and not yet decided. */
-interface Kept { deck: Deck; visited?: { at: number; event?: Promise<string> } }
+interface Kept { deck: Deck }
 let whole: Kept | undefined // everything's, kept for coming back to
 
 /** Everything, or one section; the same screen either way. */
@@ -140,7 +140,6 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     release(cards.get(behind))
     setDeck(d => ({ ...d, at: following(d, c.at), choices: [...d.choices, c], gone: leaves ? [...d.gone, c.at] : d.gone }))
   }
-  const opened = () => (kept.visited?.at === deck.at ? kept.visited.event : undefined)
   const choose = (kind: Choice['kind'], to: Side, speed?: number) => {
     if (trials) {
       const later = to === 'right'
@@ -151,21 +150,19 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     const c: Choice = { id: feed.id, at: deck.at, kind: deck.browse ? 'browsed' : kind, to, ...reach(feed) }
     if (!deck.browse) {
       if (kind === 'read') void act(allRead(feed))
-      // Opened first, it counts as opened.
-      c.event = opened() ?? act({ type: 'event', feed: feed.id, action: kind === 'read' ? 'marked read' : 'skipped', screen: 'catchup' })
+      c.event = act({ type: 'event', feed: feed.id, action: kind === 'read' ? 'marked read' : 'skipped', screen: 'catchup' })
     }
     next(c, speed)
   }
   const open = (item?: Item) => {
     if (!feed) return
     const c: Choice = { id: feed.id, at: deck.at, kind: 'opened', ...reach(feed) }
-    if (!deck.browse) c.event = opened() ?? act({ type: 'event', feed: feed.id, action: 'opened', screen: 'catchup' })
+    if (!deck.browse) c.event = act({ type: 'event', feed: feed.id, action: 'opened', screen: 'catchup' })
     reading.current = true
     openFeed(feed.id, 'catchup', () => {
       reading.current = false
-      // With posts left, the card stays, to mark them read or skip them.
-      if (!deck.browse && state.feeds.get(feed.id)?.unread) kept.visited = { at: deck.at, event: c.event }
-      else next(c)
+      // Posts that are left stay unread, as if it was skipped.
+      next(!deck.browse && state.feeds.get(feed.id)?.unread ? { ...c, kind: 'left' } : c)
     }, item?.id)
   }
   const undo = () => {
@@ -174,9 +171,8 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     if ('asked' in c) {
       // One that was put off may have been answered somewhere else since.
       for (const [id, was] of c.asked) if (c.kind === 'answered' || state.feeds.get(id)?.trial) unanswer(id, was)
-    } else if (c.kind === 'read' || c.kind === 'opened') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
+    } else if (c.kind === 'read' || c.kind === 'opened' || c.kind === 'left') void act({ type: 'marker', feed: c.id, marker: c.marker, prev: c.prev, kept: c.kept }, c.unread)
     showBar(null)
-    kept.visited = undefined
     if ('event' in c) void c.event?.then(event => act({ type: 'event_undo', feed: c.id, event }))
     if (c.to) returning.current = { at: c.at, side: c.to }
     setDeck(d => ({ ...d, at: c.at, choices: d.choices.slice(0, -1), gone: d.gone.filter(x => x !== c.at) }))
@@ -216,7 +212,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     Enter: () => open(), m: !!feed && (() => feedMenu(feed.id, 'card')), undo: () => { if (!takeBack()) undo() },
   }))
 
-  const skipped = deck.choices.filter(c => c.kind === 'skipped').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f?.unread) // some may have been read since
+  const skipped = deck.choices.filter(c => c.kind === 'skipped' || c.kind === 'left').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f?.unread) // some may have been read since
   return (
     <div class="screen stack">
       <Header title={name ?? 'Catch up'} />

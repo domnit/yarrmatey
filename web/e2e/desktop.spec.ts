@@ -71,7 +71,7 @@ test.describe('side by side', () => {
     await expect(other.locator('.count')).toHaveCount(1)
   })
 
-  test('opened from a card, a source goes back to it', async ({ page }) => {
+  test('opened from a card, a source goes back to the next one', async ({ page }) => {
     await start(page)
     const first = await front(page)
     await page.locator('.card.front .title').click()
@@ -79,7 +79,8 @@ test.describe('side by side', () => {
     await expect(page.locator('li.at .name')).toHaveText([first])
     await page.locator('.layer').getByLabel('Back').click()
     await expect(title(page)).toHaveText('Catch up')
-    await expect(page.locator('.deckbar:visible span')).toHaveText('1 of 4')
+    await expect(page.locator('.deckbar:visible span')).toHaveText('2 of 4')
+    await expect(page.locator('li.at .name')).toHaveText([await front(page)])
   })
 
   test('opened from the list, there is nothing to go back to', async ({ page }) => {

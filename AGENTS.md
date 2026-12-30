@@ -61,7 +61,8 @@ What the owner has asked for. Hold new work to it.
 - **One order for sources**, the list's: by section, unread ones first, then by the
   time the row shows. The button over the list puts it by name, to find one in.
 - **Catch up is shuffled**, across sections too, and anew each time it starts over.
-  One that's under way keeps its order, whatever arrives.
+  One that's under way keeps its order, whatever arrives. Going back from a source
+  that was opened there goes on to the next card, and skips what's still unread.
 - **A trial's end asks, and does nothing else.** The source stays until it's
   answered: Keep or Unsubscribe, the only words for it. It's asked after the
   posts, under the source's last one and on Catch up's last card, which has them

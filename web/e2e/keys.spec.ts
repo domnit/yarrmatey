@@ -247,7 +247,7 @@ test.describe('keys for Catch up', () => {
     expect(await front(page)).toBe(first)
   })
 
-  test('down goes to the headlines, Enter opens one, and Esc comes back to it', async ({ page }) => {
+  test('down goes to the headlines, Enter opens one, and Esc goes on to the next card', async ({ page }) => {
     await start(page)
     const first = await front(page)
     await expect(page.locator('.card.front .headlines button').nth(1)).toBeVisible()
@@ -262,9 +262,12 @@ test.describe('keys for Catch up', () => {
     await expect.poll(() => focus(page)).toContain('post ')
     await press(page, 'Escape')
     await expect(title(page)).toHaveText('Catch up')
-    expect(await front(page)).toBe(first)
+    await expect(counter(page)).toHaveText('2 of 4')
+    const second = await front(page)
+    expect(second).not.toBe(first)
+    await expect.poll(() => focus(page)).toBe('card ' + second)
     await press(page, 'Enter')
-    await expect(title(page)).toHaveText(first)
+    await expect(title(page)).toHaveText(second)
   })
 
   test('a flurry of keys ends where it should', async ({ page }) => {

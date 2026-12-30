@@ -780,19 +780,36 @@ test.describe('catch up', () => {
     await expect(page.locator('.feed article.open')).toHaveCount(1)
     const at = page.locator('.feed article.open')
     await expect(at).toHaveClass(/unread/) // not grey while it's being read
-    await goBack(page)
-    await expect(card(page)).toContainText('2 unread')
-    await card(page).locator('.headlines button', { hasText: 'Tables post 3' }).tap()
-    await expect(at).toBeVisible()
     await finish(page)
-    await expect(page.locator('.layer')).toHaveCount(1)
-    // One post was read. The card waits for a decision about the other.
-    await expect(card(page).locator('h2')).toHaveText('Tables')
-    await expect(card(page)).toContainText('1 unread')
-    await expect(card(page).locator('.headlines li')).toHaveText([/Tables post 2/])
-    await page.getByRole('button', { name: 'Mark read' }).tap()
+    // One post was read. The other stays unread, and its card is done with.
+    await expect(page.locator('.layer').getByRole('heading', { name: 'Tables' })).toHaveCount(0)
     await goBack(page)
-    await expect(row(page, 'Tables').locator('.count')).toHaveCount(0)
+    await expect(row(page, 'Tables').locator('.count')).toHaveText('1')
+  })
+
+  test('going back from a source skips what is left of it', async ({ page }) => {
+    await start(page)
+    await goTo(page, 'Catch up')
+    const counter = page.locator('.layer .deckbar span'), left = page.locator('.end li .name')
+    const first = (await card(page).locator('h2').textContent())!, had = await card(page).locator('.title .quiet').textContent()
+    const look = async () => {
+      await card(page).locator('.title').tap()
+      await expect(page.locator('.feed article').first()).toBeVisible()
+      await goBack(page)
+    }
+    await look()
+    await expect(counter).toHaveText('2 of 4')
+    await expect(card(page).locator('h2')).not.toHaveText(first)
+    await page.locator('.deckbar button').tap()
+    await expect(counter).toHaveText('1 of 4')
+    await expect(card(page).locator('h2')).toHaveText(first)
+    await expect(card(page).locator('.title .quiet')).toHaveText(had!)
+    await look()
+    for (let n = 2; n <= 4; n++) {
+      await expect(counter).toHaveText(`${n} of 4`)
+      await page.getByRole('button', { name: 'Mark read' }).tap()
+    }
+    await expect(left).toHaveText([first])
   })
 
   test('tapping anywhere else on a card opens the feed too', async ({ page }) => {
