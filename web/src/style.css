@@ -310,7 +310,6 @@ section { background: var(--bg); }
 .html figure { margin-inline: 0; }
 .html figcaption { color: var(--quiet); font-size: .875em; }
 .html img { max-width: 100%; height: auto; vertical-align: middle; background: var(--press); }
-.html .says { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .spot, .video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--press); }
 .spot > iframe { position: absolute; inset: 0; }
 .spot:has(> iframe) > a { visibility: hidden; }

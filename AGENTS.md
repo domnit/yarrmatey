@@ -72,8 +72,8 @@ What the owner has asked for. Hold new work to it.
   and unless it was saved, nothing of it is kept.
   So does one post on X, but for one that's quoted, whose text is there already.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
-- **Tapping a picture shows what it says**, its alt text, in a sheet from the bottom or
-  at the pointer. One that's a link stays a link, and one that's cut off shows in full first.
+- **Tapping a picture shows what it says**, its alt text, in a sheet from the bottom. With
+  a mouse it does nothing. One that's a link stays a link, and one that's cut off shows in full first.
 - **How long a post takes** is under its title, on one line with when it was
   posted and who wrote it: 3h ago, 1 min read, author.
 - **What sources link to** is only on Add a source, under everything.

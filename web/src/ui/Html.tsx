@@ -6,6 +6,7 @@ import { openLinked } from './Linked.tsx'
 import { shareInstead, showText } from './parts.tsx'
 import { pref } from './prefs.ts'
 import { isVideo, place, watch } from './video.ts'
+import { touch } from './wide.ts'
 
 const notes = new WeakMap<Element, HTMLElement>()
 
@@ -73,18 +74,10 @@ function tapped(e: MouseEvent) {
     return openLinked(a.href, a.textContent.trim() || a.querySelector('img')?.alt || a.href)
   }
   if (a) return shareInstead(e, a.textContent.trim() || undefined, a.href)
-  const img = (e.target as Element).closest<HTMLImageElement>('img.says')
-  if (!img || img.closest('.cut')) return // the rest of it comes first: what it says may give it away
+  const img = e.target as HTMLImageElement
+  if (!touch.matches || !img.matches('img') || !img.alt.trim() || img.closest('.cut')) return // the rest of it comes first: what it says may give it away
   e.preventDefault()
-  showText('Description', img.alt.trim(), img)
-}
-
-/** A picture isn't a button, so keys don't press it by themselves. */
-function pressed(e: KeyboardEvent) {
-  const img = e.target as HTMLElement
-  if (!img.matches('img.says') || (e.key !== 'Enter' && e.key !== ' ')) return
-  e.preventDefault()
-  img.click()
+  showText('Description', img.alt.trim(), e)
 }
 
 /** The only place feed HTML enters the page. The server has cleaned it. Without
@@ -110,11 +103,6 @@ export function Html({ html, item, class: c }: { html: string; item?: Item | Sav
       img.loading = 'lazy'
       img.decoding = 'async'
       img.referrerPolicy = 'no-referrer'
-      if (img.alt.trim() && !img.closest('a')) {
-        img.className = 'says'
-        img.role = 'button'
-        img.tabIndex = 0
-      }
       img.addEventListener('error', () => {
         const alt = document.createElement('span')
         alt.className = 'alt'
@@ -133,5 +121,5 @@ export function Html({ html, item, class: c }: { html: string; item?: Item | Sav
     const gone = videos.map((el, n) => place(el, { item: item!, n }))
     return () => { for (const f of gone) f() }
   }, [html])
-  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} onKeyDown={pressed} />
+  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} />
 }
