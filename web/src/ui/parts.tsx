@@ -270,7 +270,8 @@ export type Pass = (item: Item) => void
 const saving = ({ id, feed, link, title, author, published, excerpt, html }: Item): OpBody =>
   ({ type: 'save', item: id, ...(!feed && link && html && { article: { link, title, author, published, excerpt, html } }) })
 
-/** `pass` reads it once it's saved, where that's done. Removing it leaves it read. */
+/** `pass` is what else its screen does once it's saved, such as reading it. Removing
+ *  it doesn't take that back. */
 export function save(item: Item, screen: 'feed' | 'catchup', pass?: Pass, has = state.saved.has(item.id)) {
   if (has) {
     void act({ type: 'unsave', item: item.id })

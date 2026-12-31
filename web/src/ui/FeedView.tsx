@@ -13,6 +13,7 @@ import { tip, useKeys } from './keys.ts'
 import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
+import { notePlace } from './place.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
@@ -342,7 +343,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       },
     }
   }
-  const pass = (item: Item) => read(item.id)
+  const pass = (item: Item) => { notePlace(box.current!, item.id); read(item.id) }
   const latest = useRef({ look, moveLine, turn, pass })
   latest.current = { look, moveLine, turn, pass }
   useHold(box, start => {

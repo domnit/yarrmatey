@@ -7,6 +7,24 @@ import { atEnd } from './gestures.ts'
 // holds in any width and at any text size.
 const places = remembered<[number, number]>('places')
 
+/** Remembers where a post is, in `el`. At its beginning or its end there's
+ *  nothing to go back to. */
+function note(el: HTMLElement, post: ParentNode, id: number, over: boolean) {
+  const edge = el.getBoundingClientRect().top, all = [...(post.querySelector('.html')?.children ?? [])]
+  const at = all.findIndex(p => p.getBoundingClientRect().bottom > edge)
+  if (over || at < 0) return places.delete(id)
+  const b = all[at].getBoundingClientRect()
+  places.set(id, [at, (edge - b.top) / (b.height || 1)])
+}
+
+/** Remembers where an open post is as it's saved, to go on from there. */
+export function notePlace(el: HTMLElement, id: number) {
+  const post = el.querySelector<HTMLElement>(`article.open[data-item="${id}"]`), text = post?.querySelector('.html')
+  if (!text) return
+  const { top, bottom } = el.getBoundingClientRect()
+  note(el, post!, id, post!.getBoundingClientRect().top >= top || text.getBoundingClientRect().bottom <= bottom)
+}
+
 /** Opens a post where it was left, and remembers where that is. One read to
  *  its end starts again. */
 export function usePlace(box: RefObject<HTMLElement | null>, id: number) {
@@ -23,11 +41,7 @@ export function usePlace(box: RefObject<HTMLElement | null>, id: number) {
       if (!timer) return // it hasn't moved
       clearTimeout(timer)
       timer = undefined
-      const edge = el.getBoundingClientRect().top, all = [...(el.querySelector('.html')?.children ?? [])]
-      const at = all.findIndex(p => p.getBoundingClientRect().bottom > edge)
-      if (el.scrollTop < 8 || at < 0 || atEnd(el)) return places.delete(id)
-      const b = all[at].getBoundingClientRect()
-      places.set(id, [at, (edge - b.top) / (b.height || 1)])
+      note(el, el, id, el.scrollTop < 8 || atEnd(el))
     }
     const moved = () => { timer ??= setTimeout(keep, 250) }
     el.addEventListener('scroll', moved, { passive: true })

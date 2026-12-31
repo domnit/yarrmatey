@@ -6,6 +6,7 @@ import { useKeyed, useKeys } from './keys.ts'
 import { back, push } from './nav.ts'
 import { canShare, Header, Icon, itemChoices, openMenu, openOriginal, save, share } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
+import { notePlace } from './place.ts'
 import { usePref } from './prefs.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { engine, state, useStore } from './store.ts'
@@ -39,10 +40,11 @@ function Linked({ link, words, had }: { link: string; words: string; had?: Item 
     return () => { live = false }
   }, [])
   const item = useMemo(() => ({ ...got, id, feed: 0, link, title: got?.title || words, html: got === null ? '' : got?.html, feedTitle: siteOf(link), savedAt: 0 }), [got])
-  const menu = useRef((i: Item) => { const c = itemChoices(i, 'feed'); openMenu(c.title, c.items) }).current
-  const keep = useRef((i: Item) => save(i, 'feed')).current
-  useKeys(box, () => ({ ...postKeys(box.current, item), s: !!item.html && (() => keep(item)) }))
-  useHold(box, start => (item.html && start.closest('article') && !browsersOwn(start) ? itemChoices(item, 'feed') : null))
+  const pass = useRef((i: Item) => notePlace(box.current!, i.id)).current
+  const menu = useRef((i: Item) => { const c = itemChoices(i, 'feed', undefined, pass); openMenu(c.title, c.items) }).current
+  const keep = useRef((i: Item) => save(i, 'feed', pass)).current
+  useKeys(box, () => ({ ...postKeys(box.current, item, pass), s: !!item.html && (() => keep(item)) }))
+  useHold(box, start => (item.html && start.closest('article') && !browsersOwn(start) ? itemChoices(item, 'feed', undefined, pass) : null))
   return (
     <div class="screen">
       <Header title={siteOf(link)}>{got === undefined && <span class="icon spin" role="status" aria-label="Loading"><Icon name="coming" /></span>}</Header>
