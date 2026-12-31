@@ -60,7 +60,7 @@ With [gh](https://cli.github.com) signed in too, let GitHub do it:
     scripts/connect-github my-reader --org my-org
 
 From then on, each commit on `main` that passes CI goes on the Sprite. GitHub gets
-a token for that Sprite's automations alone, which only `main` can use. It lasts a year;
+a token that can only run things on that Sprite, which only `main` can use. It lasts a year;
 run the same command again to replace it. If a deploy fails, its page on GitHub says
 what to do, and GitHub mails you if you've turned that on for Actions in its settings.
 

@@ -239,8 +239,8 @@ than what runs. The job is `UPDATE` in `scripts/deploy`; its last run is in
 `~/yarrmatey-update.log` on the Sprite. So push to `main` only what may go live.
 
 `scripts/connect-github` gives GitHub its token, and replaces it when it expires after a year.
-The token can only use that one Sprite's automations, but one that changes a job can run
-anything, so only `main` may use it. The repository is public, and so is what a deploy
+Running a job takes `exec`, so the token can run anything on that one Sprite, and only `main`
+may use it. The repository is public, and so is what a deploy
 says: never name the Sprite or its organization there. When a deploy fails, its page says what to do.
 
 The daily backup is `BACKUP` in `scripts/deploy`. Its last run is in `~/yarrmatey-backup.log`.

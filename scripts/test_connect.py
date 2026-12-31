@@ -153,14 +153,14 @@ class Connect(WithFly):
         self.assertEqual(self.log, [
             'PUT /environments/sprite {"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}',
             'POST /environments/sprite/deployment-branch-policies {"name": "main", "type": "branch"}',
-            "mine=automations"])
+            "mine=automations,start,stop,exec"])
         self.assertEqual(self.secrets, {"SPRITE_NAME": "mine", "SPRITE_TOKEN": "good"})
 
     def test_again_only_replaces_the_token(self):
         self.place = {"deployment_branch_policy": {"custom_branch_policies": True}}
         self.rules = [{"id": 1, "name": "main", "type": "branch"}]
         self.go()
-        self.assertEqual(self.log, ["mine=automations"])
+        self.assertEqual(self.log, ["mine=automations,start,stop,exec"])
 
     def test_closes_what_was_open_to_other_branches(self):
         self.place = {"deployment_branch_policy": None}  # as the workflow makes it
@@ -168,14 +168,8 @@ class Connect(WithFly):
         self.go()
         self.assertEqual([line.split(" {")[0] for line in self.log[:2]], ["PUT /environments/sprite", "DELETE /environments/sprite/deployment-branch-policies/2"])
 
-    def test_asks_for_more_only_if_it_must(self):
-        self.minted = ["too little", "good"]
-        self.go()
-        self.assertEqual(self.log[-2:], ["mine=automations", "mine=read,automations"])
-        self.assertEqual(self.secrets["SPRITE_TOKEN"], "good")
-
     def test_a_token_that_does_not_work_replaces_nothing(self):
-        for looks, minted in (([404], ["good"]), ([OLD], ["bad", "bad"])):
+        for looks, minted in (([404], ["good"]), ([OLD], ["bad"])):
             Fly.looks, self.minted = looks, minted
             with self.assertRaisesRegex(c.Failed, "keeps what it had"):
                 self.go()

@@ -4,8 +4,8 @@
   scripts/connect-github my-reader --org my-org
 
 Run it once, on your own computer, and again whenever the token has to be
-replaced: it lasts a year. It makes a token that can only use that one Sprite's
-automations, puts it where only this repository's main branch can use it, and
+replaced: it lasts a year. It makes a token that can only run things on that one
+Sprite, puts it where only this repository's main branch can use it, and
 deploys once to see that it works. The token is never shown or stored here.
 
 Needs Python 3, flyctl and gh, both signed in, and the Sprite must have the app
@@ -34,8 +34,8 @@ API = "https://api.sprites.dev"
 PLACE = "sprite"  # GitHub's environment, and .github/workflows/deploy.yml's
 FLOW = "deploy.yml"
 YEAR = "8760h"  # the longest Fly allows
-# Some automations calls may need to read the Sprite too, so that's tried second.
-ACTIONS = ("automations", "read,automations")
+# Looking at a job takes the first of these, and running it takes all.
+ACTIONS = "automations,start,stop,exec"
 LOOK = 5
 LIMIT = 25 * 60  # a little longer than the job may take, in scripts/deploy
 
@@ -70,7 +70,7 @@ class Job:
                 return json.loads(r.read() or b"{}").get("data") or {}
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                raise Failed("Fly refused the token. It may have expired.", AGAIN) from None
+                raise Failed("Fly refused the token. It may have expired, or not allow this.", AGAIN) from None
             if e.code == 404:
                 raise Failed("The Sprite has no `update` job, or the token is for another Sprite.", AGAIN) from None
             raise Failed(f"Fly answered {e.code}.", RETRY) from None
@@ -160,17 +160,15 @@ def only_main(repo):
 
 
 def mint(sprite, org):
-    """A token that was seen to work."""
-    for actions in ACTIONS:
-        token = run(["fly", "tokens", "create", "sprites", "--org", org, "--name", "github-deploy", "--sprite", f"{sprite}={actions}", "--expiry", YEAR],
-                    "Fly made no token; its message is above.", "If it doesn't know the command, run `fly version upgrade` first.")
-        try:
-            Job(sprite, token).ask()
-            return token
-        except Failed as e:
-            if actions == ACTIONS[-1] or not str(e).startswith("Fly refused"):
-                raise Failed(f"The new token doesn't work, so GitHub keeps what it had. {e}",
-                             "Check the Sprite's name and organization, and that scripts/deploy has put the app there.") from None
+    """A token that can at least see the job. Only a deploy shows that it can run it."""
+    token = run(["fly", "tokens", "create", "sprites", "--org", org, "--name", "github-deploy", "--sprite", f"{sprite}={ACTIONS}", "--expiry", YEAR],
+                "Fly made no token; its message is above.", "If it doesn't know the command, run `fly version upgrade` first.")
+    try:
+        Job(sprite, token).ask()
+    except Failed as e:
+        raise Failed(f"The new token doesn't work, so GitHub keeps what it had. {e}",
+                     "Check the Sprite's name and organization, and that scripts/deploy has put the app there.") from None
+    return token
 
 
 def newest_run(repo):
