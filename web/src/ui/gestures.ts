@@ -1,3 +1,4 @@
+import { atEnd } from '../core/passed.ts'
 import type { RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { wide } from './wide.ts'
@@ -229,7 +230,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
 }
 
 export const atTop = (el: HTMLElement) => el.scrollTop <= 0
-export const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+export { atEnd }
 
 /** Everything after `el` in what it's in. */
 export function* following(el: Element) {
