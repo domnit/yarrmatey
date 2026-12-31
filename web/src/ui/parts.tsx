@@ -116,6 +116,9 @@ export function showBar(b: Bar | null, ms = 5000, slide = true) {
   barChanged()
 }
 
+/** Whether something is said or offered there. */
+export const offering = () => !!bar
+
 /** Says something that isn't worth losing an Undo for. */
 export const mention = (text: string, action?: string, run?: () => void) => { if (!bar) showBar({ text, action, run }, run ? 5000 : 2500) }
 

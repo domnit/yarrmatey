@@ -1,5 +1,4 @@
-# Deletes the branches whose every commit is in main. It must never fail:
-# scripts/deploy refuses a commit if any of its checks did.
+# Deletes the branches whose every commit is in main.
 name: tidy
 on:
   push:

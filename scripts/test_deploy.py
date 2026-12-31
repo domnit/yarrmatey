@@ -205,7 +205,7 @@ class OnTheSprite(unittest.TestCase):
 
     def test_only_what_passed_ci_on_main(self):
         self.check([GREEN])
-        self.assertEqual(self.asked, [f"https://api.github.com/repos/o/r/commits/{SHA}/check-runs"])
+        self.assertEqual(self.asked, [f"https://api.github.com/repos/o/r/commits/{SHA}/check-runs?check_name=check"])
         self.check([GREEN], remote="https://github.com/o/r")
         for runs, why, code in (([], "hasn't started", 11), ([{**GREEN, "status": "in_progress", "conclusion": None}], "still running", 11),
                                 ([GREEN, {**GREEN, "conclusion": "failure"}], "failed", 12)):
@@ -218,11 +218,6 @@ class OnTheSprite(unittest.TestCase):
     def test_an_update_keeps_how_often_feeds_are_checked(self):
         self.automations = [{"name": "update"}, {"name": "fetch", "when": {"expression": d.HOURLY}}]
         self.assertEqual(d.checked(d.Here()), d.HOURLY)
-
-    def test_an_update_says_which_step_it_is_at(self):
-        d.deploy(d.Here(), False, d.DAILY, lambda m: None, lambda name: self.log.append(["step", name]))
-        order = [c[1] if c[0] == "step" else "SWITCH" for c in self.log if c[0] == "step" or d.SWITCH in c]
-        self.assertEqual(order, ["building", "installing", "restarting", "SWITCH"])
 
 
 class Newest(unittest.TestCase):
@@ -286,18 +281,8 @@ class Newest(unittest.TestCase):
         self.assertEqual(started[0][1][1], os.path.join(d.ROOT, "scripts/deploy"))
 
 
-class Step(unittest.TestCase):
-    def test_it_is_written_down_and_never_stops_an_update(self):
-        with tempfile.TemporaryDirectory() as t:
-            go = lambda where: subprocess.run(["bash", "-euc", d.STEP.replace(d.APP, where).replace("sudo ", ""), "deploy", "building"], capture_output=True).returncode
-            self.assertEqual(go(t), 0)
-            with open(f"{t}/step") as f:
-                self.assertEqual(f.read(), "building\n")
-            self.assertEqual(go(f"{t}/none"), 0)
-
-
 class Update(unittest.TestCase):
-    """Runs the button's job for real, on a stand-in for the repository."""
+    """Runs the job for real, on a stand-in for the repository."""
 
     def test_the_exit_code_says_how_it_went(self):
         with tempfile.TemporaryDirectory() as t:

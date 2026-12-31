@@ -1010,177 +1010,96 @@ test.describe('updating the app', () => {
   const second = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-version', 'second')
   const first = (page: Page) => expect(page.locator('html')).not.toHaveAttribute('data-version')
   const button = (page: Page) => page.getByRole('button', { name: 'Update the app' })
-  const ship = (page: Page, how: string) => page.request.get('/test/ship?' + how)
-  const settings = (page: Page) => page.getByLabel(/^Settings/).tap()
+  const due = (page: Page) => page.getByLabel('Settings, update available', { exact: true })
+  const settings = (page: Page) => page.getByLabel(/^Settings/)
+  const ship = (page: Page, how = '') => page.request.get('/test/ship?name=second' + how)
   async function installed(page: Page) {
     await start(page)
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
   }
-
-  test('takes a new version now, and keeps it offline', async ({ page }) => {
-    await installed(page)
-    await ship(page, 'name=second')
-    await settings(page)
-    await button(page).tap()
-    await second(page)
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-    await page.request.get('/test/down')
-    await page.reload()
-    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-    await second(page)
-  })
-
-  test('takes one that was waiting for the next launch', async ({ page }) => {
-    await installed(page)
-    await ship(page, 'name=second')
-    await page.reload()
-    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true)
-    await first(page)
-    await page.request.get('/test/down') // it's here already
-    await settings(page)
-    await button(page).tap()
-    await second(page)
-  })
-
-  const line = (page: Page) => button(page).locator('small')
-  const notes = (page: Page) => page.getByRole('list', { name: 'What’s new' }).getByRole('listitem')
-  const due = (page: Page) => page.getByLabel('Settings, update available', { exact: true })
-  const found = (page: Page, ...titles: string[]) => page.request.get('/test/newest?' + titles.map(t => 'title=' + encodeURIComponent(t)).join('&'))
-  const going = (page: Page) => page.getByRole('button', { name: 'Updating…' }).locator('small')
-
-  test('a dot on Settings says there is one, and Settings what it changes', async ({ page }) => {
-    await installed(page)
-    await found(page, 'Seven', 'Six <img src=x onerror=window.pwned=1>', 'Five', 'Four', 'Three', 'Two', 'One')
-    await page.reload()
-    await due(page).tap()
-    await expect(line(page)).toHaveText('7 changes, ready 2h ago')
-    await expect(notes(page)).toHaveText(['Seven', 'Six <img src=x onerror=window.pwned=1>', 'Five', 'Four', 'Three'])
-    await page.getByRole('button', { name: 'Show more' }).tap()
-    await expect(notes(page)).toHaveCount(7)
-    await expect(page.getByRole('button', { name: 'Show less' })).toBeFocused()
-    expect(await page.evaluate(() => (window as any).pwned)).toBeUndefined()
-    await merge(page, 'name=second&state=done')
-    await button(page).tap()
-    await expect(page.locator('html')).toHaveAttribute('data-version', 'second', { timeout: 15000 })
-    await expect(page.getByLabel('Settings', { exact: true })).toBeVisible()
-    await expect(due(page)).toHaveCount(0)
-  })
-
-  test('without one there is no dot', async ({ page }) => {
-    await installed(page)
-    await found(page)
-    await page.reload()
-    await settings(page)
-    await expect(line(page)).toHaveText('Up to date, checked 5m ago')
-    await expect(notes(page)).toHaveCount(0)
-  })
-
-  test('the dot is there offline', async ({ page }) => {
-    await installed(page)
-    await found(page, 'One')
-    await page.reload()
-    await expect(due(page)).toBeVisible()
-    await page.request.get('/test/down')
-    await page.reload()
-    await expect(due(page)).toBeVisible()
-  })
-
-  test('gets what another device put on the server, and says it is ready', async ({ page }) => {
-    await installed(page)
-    await found(page, 'One')
-    await page.reload()
-    await expect(due(page)).toBeVisible()
-    await ship(page, 'name=second')
+  /** Puts a new version on the server, and waits until it's on the device too. */
+  async function arrives(page: Page) {
+    await ship(page)
     await page.getByLabel('Refresh all').tap()
-    await due(page).tap()
-    await expect(line(page)).toHaveText('Ready to open')
-    await expect(notes(page)).toHaveCount(0)
-    await first(page)
-    await button(page).tap()
-    await second(page)
-    await expect(page.getByLabel('Settings', { exact: true })).toBeVisible()
-  })
+    await expect(due(page)).toBeVisible()
+  }
+  const turn = (page: Page, to: 'hidden' | 'visible') => page.evaluate(v => {
+    Object.defineProperty(document, 'visibilityState', { value: v, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, to)
 
-  test('says which step an update is at, also to who opens the app later', async ({ page }) => {
-    const step = (how: string) => page.request.get('/test/step?' + how)
+  test('a dot on Settings says there is one, which is taken there and kept offline', async ({ page }) => {
     await installed(page)
-    await found(page, 'One')
-    await step('name=building')
+    await settings(page).tap()
+    await expect(page.getByText('Stats')).toBeVisible()
+    await expect(button(page)).toHaveCount(0)
+    await goBack(page)
+    await arrives(page)
+    await page.request.get('/test/down') // it's here already
     await page.reload()
     await due(page).tap()
-    await expect(going(page)).toHaveText('Building · 3 min')
-    await step('name=restarting')
-    await expect(going(page)).toHaveText('Restarting · 3 min')
-    await step('state=failed')
-    await expect(line(page)).toHaveText('Couldn’t be installed, just now')
-    await expect(notes(page)).toHaveText(['One'])
     await first(page)
-  })
-
-  test('says so when there is none', async ({ page }) => {
-    await installed(page)
-    await settings(page)
     await button(page).tap()
-    await expect(page.locator('.toast')).toContainText('No new version')
-    await expect(button(page)).toBeVisible() // still in settings
-  })
-
-  const merge = (page: Page, how: string) => page.request.get('/test/merge?' + how)
-
-  test('never takes away what you went on to read', async ({ page }) => {
-    await installed(page)
-    await merge(page, 'name=second&state=done')
-    await settings(page)
-    await button(page).tap()
-    await goBack(page)
-    await open(page, 'Friend')
-    await expect(page.locator('.toast')).toContainText('A new version is ready', { timeout: 15000 })
-    await first(page)
-    await expect(title(page)).toHaveText('Friend')
-    await undo(page).tap()
+    await second(page)
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+    await expect(due(page)).toHaveCount(0)
+    await page.reload()
     await second(page)
   })
 
-  for (const [state, text] of [['checking', 'still being tested'], ['refused', 'didn’t pass its tests'], ['failed', 'couldn’t be installed'], ['done', 'Updated']]) {
-    test(`says how an update went: ${state}`, async ({ page }) => {
-      await installed(page)
-      await merge(page, 'state=' + state)
-      await settings(page)
-      await button(page).tap()
-      await expect(page.locator('.toast')).toContainText(text, { timeout: 8000 })
-      await expect(button(page)).toBeVisible()
+  test('takes it by itself while nobody is looking', async ({ page }) => {
+    await installed(page)
+    await arrives(page)
+    await page.waitForTimeout(1500) // more than it waits
+    await first(page)
+    await turn(page, 'hidden')
+    await second(page)
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+  })
+
+  test('but not when it would lose your place', async ({ page }) => {
+    await installed(page)
+    await arrives(page)
+    const stays = async () => {
+      await turn(page, 'hidden')
+      await page.waitForTimeout(1500)
+      await turn(page, 'visible')
       await first(page)
-    })
-  }
+    }
+    await open(page, 'Friend')
+    await stays()
+    await goBack(page)
+    await goTo(page, 'Catch up')
+    await swipe(page, card(page), 'right')
+    await goBack(page)
+    await expect(page.locator('.toast > div')).toHaveCount(0, { timeout: 8000 }) // an Undo would keep it too
+    await stays()
+  })
 
   test('follows another window that has moved on', async ({ page, context }) => {
     await installed(page)
-    await settings(page)
     const other = await context.newPage()
     await other.goto('/')
-    await ship(page, 'name=second')
-    await settings(other)
+    await arrives(other)
+    await due(other).tap()
     await button(other).tap()
     await second(other)
+    await due(page).tap()
     await button(page).tap()
     await second(page)
   })
 
-  // Being offline in a test doesn't stop the browser looking for a new version.
-  for (const [how, path, text] of [['out of reach', 'down', 'You’re offline'], ['broken', 'ship?name=second&broken=1', 'couldn’t be downloaded']]) {
-    test(`keeps the old version when the new one is ${how}`, async ({ page }) => {
-      await installed(page)
-      await page.request.get('/test/' + path)
-      await settings(page)
-      await button(page).tap()
-      await expect(page.locator('.toast')).toContainText(text)
-      await expect(button(page)).toBeVisible()
-      await page.request.get('/test/down')
-      await page.reload()
-      await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-      await first(page)
-    })
-  }
+  test('keeps the old version when the new one is broken', async ({ page }) => {
+    await installed(page)
+    await ship(page, '&broken=1')
+    await page.getByLabel('Refresh all').tap()
+    await page.waitForTimeout(1000)
+    await expect(due(page)).toHaveCount(0)
+    await page.request.get('/test/down')
+    await page.reload()
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
+    await first(page)
+  })
 })
 
 test('sources are one line each, with the read ones folded away', async ({ page }) => {

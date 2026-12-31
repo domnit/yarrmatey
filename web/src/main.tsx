@@ -14,7 +14,7 @@ import { showQueue } from './ui/Queue.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { useKeeping } from './ui/spoken.ts'
 import { adopt, engine, reload, reorder, state, useStore } from './ui/store.ts'
-import { look } from './ui/update.ts'
+import { look, whileAway } from './ui/update.ts'
 import { film, toggleFilm } from './ui/video.ts'
 import { useWide } from './ui/wide.ts'
 
@@ -74,6 +74,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     hiddenAt = Date.now()
     void engine.flush(true)
+    whileAway()
     return
   }
   if (!hiddenAt) return

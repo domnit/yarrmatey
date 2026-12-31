@@ -1,5 +1,5 @@
 // Stores the app itself, never data. What's read aloud is kept by ui/spoken.ts. A new version waits until the app is
-// next launched, or asked for in Settings, so nothing changes while you're
+// next launched, or takes it: see ui/update.ts. So nothing changes while you're
 // reading.
 import { openDB } from './core/db.ts'
 import { sendQueue } from './core/send.ts'

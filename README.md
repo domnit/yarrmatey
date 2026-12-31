@@ -53,8 +53,19 @@ one, and later ones keep it. It goes in `/opt/yarrmatey/voice`.
 | Put the newest backup back | `scripts/deploy my-reader --restore-backup` |
 | Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
 
-After that, "Update the app" in Settings takes the newest `main`
-that passed CI. A dot on Settings says when there is one.
+### Deploy every commit
+
+With [gh](https://cli.github.com) signed in too, let GitHub do it:
+
+    scripts/connect-github my-reader --org my-org
+
+From then on, each commit on `main` that passes CI goes on the Sprite. GitHub gets
+a token for that Sprite's automations alone, which only `main` can use. It lasts a year;
+run the same command again to replace it. If a deploy fails, its page on GitHub says
+what to do, and GitHub mails you if you've turned that on for Actions in its settings.
+
+The app takes a new version by itself while it's in the background, or from
+Settings, which has a dot when there is one.
 
 An agent with only Fly's MCP tools can update it too, without your login; see
 [AGENTS.md](AGENTS.md).

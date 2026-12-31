@@ -13,7 +13,6 @@ import (
 	"os"
 	"os/exec"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 )
@@ -32,11 +31,6 @@ type Platform interface {
 	Origin(configured string, port int) string
 	// KeepAwake holds the machine awake until release is called.
 	KeepAwake() (release func())
-	// Update starts putting the newest version here. It takes nothing from
-	// whoever asks: what it runs was set by the last deploy.
-	Update() error
-	// Updating says how the last update went, or is going.
-	Updating() Progress
 	// Backup says how backups elsewhere are going, or nothing if none are made.
 	Backup() *Backup
 }
@@ -51,39 +45,12 @@ type Backup struct {
 // backupLate allows for a day or two that didn't work.
 const backupLate = 3 * 24 * time.Hour
 
-// Progress is how an update is going. At is when it started, or when it ended,
-// or 0 if there was none.
-type Progress struct {
-	State string `json:"state"`
-	Step  string `json:"step,omitempty"`
-	At    int64  `json:"at,omitempty"`
-}
-
-// How an update went. scripts/deploy says it with an exit code.
-const (
-	UpdateRunning  = "running"
-	UpdateDone     = "done"
-	UpdateNone     = "none"     // this is the newest version
-	UpdateChecking = "checking" // CI hasn't finished
-	UpdateRefused  = "refused"  // it failed CI
-	UpdateFailed   = "failed"
-)
-
-var updates = map[int]string{0: UpdateDone, 10: UpdateNone, 11: UpdateChecking, 12: UpdateRefused}
-
-// steps are what scripts/deploy says it's doing. Before the first, it's
-// downloading.
-var steps = map[string]bool{"building": true, "installing": true, "restarting": true}
-
-// updateLimit is a little longer than an update may take, in scripts/deploy.
-const updateLimit = 25 * time.Minute
-
 // New returns a platform by name. The default is "sprite"; "local" must be
 // asked for.
 func New(name string) (Platform, error) {
 	switch name {
 	case "", "sprite":
-		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", step: "/opt/yarrmatey/step", backup: "/opt/yarrmatey/backup", wait: 5 * time.Second}, nil
+		return &sprite{sock: "/.sprite/api.sock", env: "/.sprite/bin/sprite-env", backup: "/opt/yarrmatey/backup", wait: 5 * time.Second}, nil
 	case "local":
 		return local{}, nil
 	}
@@ -91,8 +58,8 @@ func New(name string) (Platform, error) {
 }
 
 type sprite struct {
-	sock, env, step, backup string
-	wait                    time.Duration
+	sock, env, backup string
+	wait              time.Duration
 
 	mu    sync.Mutex
 	holds int
@@ -154,59 +121,6 @@ func (p *sprite) keepAwake(args ...string) {
 	exec.CommandContext(ctx, p.env, append([]string{"keep-awake"}, args...)...).Run()
 }
 
-func (p *sprite) Update() error {
-	_, err := p.automation("run")
-	if err != nil && p.Updating().State == UpdateRunning {
-		return nil // asked twice
-	}
-	return err
-}
-
-func (p *sprite) Updating() Progress {
-	out, err := p.automation("get")
-	var got struct {
-		Data struct {
-			Code     *int      `json:"last_exit_code"`
-			Started  time.Time `json:"last_triggered_at"`
-			Finished time.Time `json:"last_finished_at"`
-		} `json:"data"`
-	}
-	if err != nil || json.Unmarshal(out, &got) != nil || got.Data.Started.IsZero() {
-		return Progress{State: UpdateFailed}
-	}
-	d := got.Data
-	if d.Finished.Before(d.Started) {
-		if time.Since(d.Started) < updateLimit {
-			return Progress{UpdateRunning, p.stepSince(d.Started), d.Started.Unix()}
-		}
-		return Progress{State: UpdateFailed, At: d.Started.Unix()}
-	}
-	state := UpdateFailed
-	if d.Code != nil && updates[*d.Code] != "" {
-		state = updates[*d.Code]
-	}
-	return Progress{State: state, At: d.Finished.Unix()}
-}
-
-// stepSince is the last step the update said it's at, unless an earlier update
-// said it.
-func (p *sprite) stepSince(start time.Time) string {
-	f, err := os.Open(p.step)
-	if err != nil {
-		return ""
-	}
-	defer f.Close()
-	at, err := f.Stat()
-	if err != nil || at.ModTime().Before(start) {
-		return ""
-	}
-	b, _ := io.ReadAll(io.LimitReader(f, 32))
-	if s := strings.TrimSpace(string(b)); steps[s] {
-		return s
-	}
-	return ""
-}
-
 // Backup reads what the job in scripts/deploy writes down: since when it should
 // work, and when it last did. The file is there only if the job is.
 func (p *sprite) Backup() *Backup {
@@ -218,12 +132,6 @@ func (p *sprite) Backup() *Backup {
 	var since, at int64
 	fmt.Fscan(io.LimitReader(f, 64), &since, &at) // a damaged file counts as late
 	return &Backup{at, time.Since(time.Unix(max(since, at), 0)) > backupLate}
-}
-
-func (p *sprite) automation(verb string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), p.wait)
-	defer cancel()
-	return exec.CommandContext(ctx, p.env, "automation", verb, "update").Output()
 }
 
 type local struct{}
@@ -239,6 +147,4 @@ func (local) HostOK(host string) bool {
 }
 func (local) Origin(_ string, port int) string { return "http://localhost:" + strconv.Itoa(port) }
 func (local) KeepAwake() func()                { return func() {} }
-func (local) Update() error                    { return nil }
-func (local) Updating() Progress               { return Progress{State: UpdateNone} } // it's whatever you built
 func (local) Backup() *Backup                  { return nil }

@@ -5,7 +5,7 @@ import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
 import { groupFeeds, surface } from '../core/order.ts'
 import { pref, setPref } from './prefs.ts'
-import type { Delta, Feed, OpBody, Progress, Section, Status, Window } from '../core/types.ts'
+import type { Delta, Feed, OpBody, Section, Status, Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
 
@@ -35,7 +35,6 @@ export const state = {
   touched: false,
   lastExport: 0,
   updating: false, // the app itself, to a new version
-  update: null as Progress | null, // how the server's last update went, or is going
   fresh: false, // a newer version of the app is on this device
 }
 

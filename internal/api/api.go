@@ -75,8 +75,6 @@ func New(c Config) http.Handler {
 	api.HandleFunc("POST /api/opml", s.importOPML)
 	api.HandleFunc("GET /api/spoken/{item}", s.spoken)
 	api.HandleFunc("POST /api/spoken/{item}", s.spoken)
-	api.HandleFunc("POST /api/update", s.update)
-	api.HandleFunc("GET /api/update", s.updating)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", csp)
@@ -197,19 +195,11 @@ func (s *server) sync(w http.ResponseWriter, r *http.Request) {
 		broken(w, "sync")
 		return
 	}
-	n, err := s.Store.Newest()
-	if err != nil {
-		broken(w, "sync")
-		return
-	}
 	p.Speaks = s.Child.Speaks()
 	if b := s.Platform.Backup(); b != nil {
 		p.Backup = &store.BackupRow{At: b.At, Late: b.Late}
 	}
 	p.App = &store.AppRow{Commit: s.Commit}
-	if n.From == s.Commit { // what another version found out says nothing about this one
-		p.App.Checked, p.App.Passed, p.App.Changes, p.App.Titles = n.Checked, n.Passed, n.Changes, n.Titles
-	}
 	reply(w, r, 200, p)
 }
 
@@ -255,21 +245,6 @@ func (s *server) ops(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	reply(w, r, 200, map[string]any{"epoch": epoch, "rejected": rejected})
-}
-
-// update has the machine fetch and start the newest version. The request says
-// nothing about which.
-func (s *server) update(w http.ResponseWriter, r *http.Request) {
-	if err := s.Platform.Update(); err != nil {
-		log.Print("the update didn't start")
-		reply(w, r, 200, platform.Progress{State: platform.UpdateFailed})
-		return
-	}
-	s.updating(w, r)
-}
-
-func (s *server) updating(w http.ResponseWriter, r *http.Request) {
-	reply(w, r, 200, s.Platform.Updating())
 }
 
 func (s *server) preview(w http.ResponseWriter, r *http.Request) {

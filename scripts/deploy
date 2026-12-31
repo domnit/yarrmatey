@@ -19,9 +19,9 @@ backing up to where they did.
 
 --here needs no login: it's for something that can only run commands on the
 Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
-command. "Update the app" in Settings runs it with --update, which goes to the
-newest commit that passed, leaves how often feeds are checked alone, writes down
-which step it's at, and says how it went with its exit code.
+command. The Sprite's `update` job runs it with --update, which goes to the newest
+commit that passed, leaves how often feeds are checked alone, and says how it went
+with its exit code. GitHub starts that job: see scripts/connect-github.
 """
 import argparse
 import atexit
@@ -48,7 +48,7 @@ NIGHTLY = "47 11 * * *"  # after the feeds
 AS_READER = ["sudo", "-n", "-u", "reader", "--", f"{APP}/current/reader"]
 
 
-# internal/platform reads these codes.
+# scripts/connect-github reads these codes.
 class Failed(Exception):
     code = 1
 
@@ -150,7 +150,7 @@ def passed():
     name = repo()
     if not name:
         raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
-    runs = ask(f"https://api.github.com/repos/{name}/commits/{commit}/check-runs")["check_runs"]
+    runs = ask(f"https://api.github.com/repos/{name}/commits/{commit}/check-runs?check_name=check")["check_runs"]
     if not runs:
         raise Checking("CI hasn't started on this commit")
     if any(r["status"] != "completed" for r in runs):
@@ -166,7 +166,7 @@ def build():
     folder = tempfile.mkdtemp(prefix="yarrmatey-")
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
     out = os.path.join(folder, "reader")
-    run(["make", "release", f"OUT={out}", f"SOURCE={repo() or ''}"], cwd=ROOT)
+    run(["make", "release", f"OUT={out}"], cwd=ROOT)
     with open(out, "rb") as f:
         return commit, out, hashlib.sha256(f.read()).hexdigest()
 
@@ -312,13 +312,8 @@ sudo rm -rf {APP}/voice
 sudo mv -T {APP}/voice.new {APP}/voice
 """
 
-# Settings shows it; internal/platform reads it. An update goes on without it.
-STEP = f"""
-echo "$1" | sudo tee {APP}/step >/dev/null || true
-"""
-
-# The job behind "Update the app". It's paused, so only a tap starts it, and it
-# takes nothing from whoever does.
+# The job that GitHub starts once a commit has passed. It's paused, so nothing else
+# does, and it takes nothing from whoever does.
 UPDATE = """
 exec >"$HOME/yarrmatey-update.log" 2>&1
 set -e
@@ -518,10 +513,8 @@ def restore_backup(s, which, name, say):
         start_backups(s, name, say)
 
 
-def deploy(s, create, schedule, say, step=lambda name: None, backup_to=None):
-    step("building")
+def deploy(s, create, schedule, say, backup_to=None):
     commit, binary, digest = build()
-    step("installing")
     say(f"Built {commit}, sha256 {digest}")
     if create:
         run(["fly", "sprites", "create", s.name, "--skip-console"])
@@ -548,7 +541,6 @@ def deploy(s, create, schedule, say, step=lambda name: None, backup_to=None):
     before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
     if before:
         s.sh(KEEP, commit)
-    step("restarting")
     s.sh(SWITCH, commit)
     try:
         start(s, origin)
@@ -603,7 +595,7 @@ def within(old, new):
 
 def newest(s):
     """The newest commit on main that passed CI. Stops if it's not newer than the
-    one running. The fetcher asks the same, in internal/job/newest.go."""
+    one running."""
     running = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
     name = repo()
     if not name:
@@ -674,7 +666,7 @@ def main():
             s = Here()
             if a.update:
                 go_to(newest(s))
-                deploy(s, False, checked(s), say, lambda name: s.sh(STEP, name))
+                deploy(s, False, checked(s), say)
             else:
                 passed()
                 deploy(s, False, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)

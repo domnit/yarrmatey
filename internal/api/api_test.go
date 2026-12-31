@@ -27,8 +27,6 @@ const origin = "https://reader.example"
 
 type plat struct {
 	private, host bool
-	updates       int
-	broken        bool
 	backup        *platform.Backup
 }
 
@@ -38,17 +36,7 @@ func (p *plat) Private() bool              { return p.private }
 func (p *plat) HostOK(string) bool         { return p.host }
 func (plat) Origin(c string, _ int) string { return c }
 func (plat) KeepAwake() func()             { return func() {} }
-func (p *plat) Updating() platform.Progress {
-	return platform.Progress{State: "running", Step: "building", At: 5}
-}
-func (p *plat) Backup() *platform.Backup { return p.backup }
-func (p *plat) Update() error {
-	p.updates++
-	if p.broken {
-		return io.EOF
-	}
-	return nil
-}
+func (p *plat) Backup() *platform.Backup   { return p.backup }
 
 type child struct {
 	refreshes, previews atomic.Int32
@@ -141,7 +129,7 @@ func set(k, v string) func(http.Header) {
 
 var routes = [][2]string{{"GET", "/"}, {"GET", "/share?url=https://x.example"}, {"GET", "/assets/a-1.js"}, {"GET", "/nope"}, {"GET", "/signin"}, {"GET", "/api/nope"},
 	{"GET", "/api/sync"}, {"POST", "/api/ops"}, {"POST", "/api/refresh"}, {"POST", "/api/feeds/preview"}, {"POST", "/api/article"}, {"POST", "/api/feeds"},
-	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"POST", "/api/spoken/-1"}, {"GET", "/api/update"}, {"POST", "/api/update"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
+	{"DELETE", "/api/feeds/1"}, {"GET", "/api/opml"}, {"POST", "/api/opml"}, {"GET", "/api/spoken/1"}, {"POST", "/api/spoken/-1"}, {"PUT", "/api/sync"}, {"GET", "/debug/pprof/"}, {"GET", "/../../etc/passwd"}}
 
 func checkHeaders(t *testing.T, name string, w *httptest.ResponseRecorder) {
 	t.Helper()
@@ -566,44 +554,6 @@ func TestStats(t *testing.T) {
 	if r := e.do("GET", "/api/stats", "", func(h http.Header) { h.Del("X-Reader") }); r.Code != http.StatusForbidden {
 		t.Errorf("without its header: %d", r.Code)
 	}
-}
-
-func TestUpdate(t *testing.T) {
-	e := setup(t)
-	says := func(method, want string, updates int) {
-		t.Helper()
-		w := e.do(method, "/api/update", "")
-		if w.Code != 200 || strings.TrimSpace(w.Body.String()) != want || e.p.updates != updates {
-			t.Errorf("%s: %d %s, %d updates", method, w.Code, w.Body, e.p.updates)
-		}
-	}
-	going := `{"state":"running","step":"building","at":5}`
-	says("GET", going, 0) // looking starts nothing
-	says("POST", going, 1)
-	e.p.broken = true
-	says("POST", `{"state":"failed"}`, 2)
-	if w := e.do("POST", "/api/update", "", set("Origin", "https://evil.example")); w.Code != 403 || e.p.updates != 2 {
-		t.Error("another site can start an update")
-	}
-}
-
-func TestSyncSaysWhatIsNewer(t *testing.T) {
-	e := setup(t)
-	app := func(want string) {
-		t.Helper()
-		var p struct{ App json.RawMessage }
-		json.Unmarshal(e.do("GET", "/api/sync", "").Body.Bytes(), &p)
-		if string(p.App) != want {
-			t.Errorf("%s, want %s", p.App, want)
-		}
-	}
-	app(`{"commit":"this"}`)
-	n := store.Newest{From: "this", Checked: 9, Passed: 8, Changes: 1, Titles: []string{"It’s new"}}
-	e.s.SetNewest(n)
-	app(`{"commit":"this","checked":9,"passed":8,"changes":1,"titles":["It’s new"]}`)
-	n.From = "the one before"
-	e.s.SetNewest(n)
-	app(`{"commit":"this"}`)
 }
 
 func TestSyncSaysHowBackupsGo(t *testing.T) {
