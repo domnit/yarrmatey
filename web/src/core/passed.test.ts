@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { atEnd, turns } from './passed.ts'
+import { atEnd, into, turns } from './passed.ts'
 
 test('scrolling through the space reads the last ones in turn, the very last at its end', () => {
   const at = (n: number) => (x: number) => turns(n, x, 256, 0, 120)
@@ -8,6 +8,14 @@ test('scrolling through the space reads the last ones in turn, the very last at 
   expect([220, 230, 253].map(at(8))).toEqual([6, 7, 7])
   expect([1, 3, 8].map(n => at(n)(254.7))).toEqual([1, 3, 8]) // the space measured short by part of a pixel
   expect(at(0)(256)).toBe(0)
+})
+
+test('wherever scrolling on began, the end of the space is reached at the end of the list', () => {
+  const read = (room: number, n = 2) => (left: number) => { const s = into(left, 256, room); return turns(n, s.x, s.whole, 0, 120) }
+  expect([256, 130, 120, 5, 0].map(read(Infinity))).toEqual([0, 0, 1, 1, 2])
+  expect([200, 110, 90, 5, 0].map(read(200))).toEqual([0, 0, 1, 1, 2]) // put back with this much left
+  expect([60, 0].map(read(60, 1))).toEqual([0, 1])
+  expect([20, 0].map(read(20, 1))).toEqual([0, 0]) // so little is a slip, which mustn't take back what was just put back
 })
 
 test('the pull reads those that couldn’t be scrolled to', () => {

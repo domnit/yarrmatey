@@ -67,12 +67,21 @@ test.describe('reading', () => {
     await expect(posts.last()).toBeInViewport()
     await expect(page.locator('.unreadline')).toHaveCount(0) // over nothing
 
-    // Put back there, there's nothing left to scroll, so the pull reads it.
-    await posts.last().getByLabel(/Options/).tap()
-    await page.locator('.sheet').getByText('Mark unread from here').tap()
-    await expect(page.locator('.sheet')).toHaveCount(0)
-    await page.waitForTimeout(300)
-    await expect(unread).toHaveCount(1)
+    // Put back a little before the end, it's read there again.
+    const putBack = async () => {
+      await posts.last().getByLabel(/Options/).tap()
+      await page.locator('.sheet').getByText('Mark unread from here').tap()
+      await expect(page.locator('.sheet')).toHaveCount(0)
+      await page.waitForTimeout(300)
+      await expect(unread).toHaveCount(1)
+    }
+    await left(page, 120)
+    await putBack()
+    await left(page, 0)
+    await expect(unread).toHaveCount(0)
+
+    // Put back at the very end, there's nothing left to scroll, so the pull reads it.
+    await putBack()
     const f = await finger(page, 200, 600)
     await f.to(200, 500)
     await expect(unread).toHaveCount(1)
