@@ -105,17 +105,33 @@ test.describe('reading', () => {
     await expect(page.locator('.layer')).toHaveCount(0)
   })
 
-  test('a long last post is read at its end', async ({ page }) => {
+  test('a long post is read once its title is off the top, and stays unread if it’s put back there', async ({ page }) => {
     await start(page)
     await open(page, 'Tables')
     const last = page.locator('.feed article').last()
     await last.locator('.excerpt').tap()
     await expect(last.locator('.html')).toContainText('More words.')
     await page.waitForTimeout(300)
-    await left(page, 256 - 20) // its last line has just come up
-    await page.waitForTimeout(300)
+    /** Scrolls until the title's end is this far below the top. */
+    const title = async (px: number) => {
+      await last.evaluate((a: Element, px: number) => { const e = a.closest('.scroll')!; e.scrollTop += a.querySelector('h3')!.getBoundingClientRect().bottom - e.getBoundingClientRect().top - px }, px)
+      await page.waitForTimeout(300)
+    }
+    await title(6)
     await expect(last).toHaveClass(/unread/)
-    await left(page, 256 - 60)
+    await title(-6)
+    await expect(last).not.toHaveClass(/unread/)
+    expect(await last.evaluate((a: Element) => a.getBoundingClientRect().bottom)).toBeGreaterThan(page.viewportSize()!.height) // its end is still to come
+    await title(6)
+    await expect(last).not.toHaveClass(/unread/)
+    await title(-20)
+    await last.locator('.html p').first().dispatchEvent('contextmenu')
+    await page.locator('.sheet').getByText('Mark unread from here').tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    await title(-60)
+    await expect(last).toHaveClass(/unread/)
+    await title(6)
+    await title(-6)
     await expect(last).not.toHaveClass(/unread/)
   })
 

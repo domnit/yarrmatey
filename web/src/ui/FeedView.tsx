@@ -2,7 +2,7 @@ import { Fragment } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { errorText } from '../core/format.ts'
 import { nextSource } from '../core/order.ts'
-import { passed, turns, UNDER } from '../core/passed.ts'
+import { turns, UNDER } from '../core/passed.ts'
 import { answer, asking } from '../core/trial.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
@@ -21,6 +21,8 @@ import { useWide } from './wide.ts'
 
 const hint = <Hint left="save" />
 const TURN = 12 // px it's scrolled one way before that means anything
+/** Whether a post's title has gone off the top, which is where it starts being read. */
+const begun = (a: HTMLElement, top: number) => a.querySelector('h3')!.getBoundingClientRect().bottom <= top
 /** Whether the last post's end is in sight. */
 const nearEnd = (list: HTMLElement) => atEnd(list) || list.scrollHeight - list.clientHeight - list.scrollTop < spaceUnder(list)
 
@@ -56,7 +58,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     still: -1, // where the list was put; until it's anywhere else, nothing was scrolled
     unsent: 0, // it's read up to here
     later: null as { past: number; to: number } | null, // what was read after the skipped ones, for when they're read too
-    again: new Set<number>(), // gone through before they were put back, so they have to be again
+    again: new Set<number>(), // their titles were off the top before anything was scrolled there, so they have to show first
     way: 0, // where the list was when it last turned
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
     over: false, // it was left for the next source, from its end
@@ -135,33 +137,34 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     jump.current = first
     setItems(now => [...more, ...now!])
   }
-  /** The posts that were gone through, by where they are. */
+  /** The posts whose titles are off the top. */
   const gone = () => {
-    const el = box.current!, { top, bottom } = el.getBoundingClientRect()
-    return [...el.querySelectorAll<HTMLElement>('article')].filter(a => {
-      const b = a.getBoundingClientRect()
-      return b.top < bottom && passed(b.top - top, b.bottom - top, bottom - top)
-    }).map(a => Number(a.dataset.item))
+    const el = box.current!, { top } = el.getBoundingClientRect()
+    return [...el.querySelectorAll<HTMLElement>('article')].filter(a => begun(a, top)).map(a => Number(a.dataset.item))
   }
 
-  /** Reads what was gone through. Those still showing at the end are read in
-   *  order as it's scrolled on and pulled, or all at once by going to the next
-   *  source from there (`over`). */
+  /** Reads a post once its title was scrolled off the top, however much of it is
+   *  still to come. One that came in from above, end first, wasn't. Those whose
+   *  titles still show at the end are read in order as it's scrolled on and
+   *  pulled, or all at once by going to the next source from there (`over`). */
   const look = (over = false) => {
     const el = box.current
     if (!el || !opened.current) return
     if (reach.still !== -1 && Math.abs(el.scrollTop - reach.still) > 1) reach.still = -1
-    const { top, bottom } = el.getBoundingClientRect(), tall = bottom - top
+    const { top, bottom } = el.getBoundingClientRect()
     const showing: number[] = []
     let past = 0
     for (const a of el.querySelectorAll<HTMLElement>('article')) {
       const n = Number(a.dataset.item), b = a.getBoundingClientRect()
       if (b.top >= bottom) break
+      const went = begun(a, top)
       if (b.bottom > top + UNDER) {
-        reach.first = Math.min(reach.first, n)
+        if (n < reach.first) {
+          reach.first = n
+          if (went) reach.again.add(n)
+        }
         showing.push(n)
       }
-      const went = passed(b.top - top, b.bottom - top, tall)
       if (!went) reach.again.delete(n)
       if (over ? b.bottom > top + UNDER : n >= reach.first && reach.still === -1 && went && !reach.again.has(n)) past = n
     }
@@ -242,6 +245,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
         setCur(jump.current)
       }
       jump.current = 0
+      reach.first = Infinity // what it went over wasn't scrolled past
       look()
     }
     if (onward.current) { onward.current = false; step(1) }

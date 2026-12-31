@@ -60,6 +60,10 @@ test.describe('posts that are passed over', () => {
 
   test('nothing is skipped if nothing is read', async ({ page }) => {
     await at(page, 24)
+    await by(page, -40) // the end of the one before shows, its title doesn't
+    await expect(post(page, 23)).toBeInViewport()
+    await expect(post(page, 23).locator('h3')).not.toBeInViewport()
+    await expect(post(page, 23)).toHaveClass(/unread/)
     await leave(page)
     await expect(count(page)).toHaveText('60')
   })
@@ -132,6 +136,9 @@ test.describe('posts that are passed over', () => {
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
     await expect(button(page)).toHaveText(/^5\d skipped$/) // the last of them show
+    await page.waitForTimeout(300)
+    await by(page, -5)
+    await expect(post(page, 23)).toHaveClass(/unread/) // a slip reads none of them
     await button(page).tap()
     await expect(post(page, 23)).toBeInViewport()
     await expect(page.locator('.newline + article h3')).toHaveText('Daily post 23')

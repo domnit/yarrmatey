@@ -49,9 +49,11 @@ What the owner has asked for. Hold new work to it.
   opens as its own screen: back keeps it, lifting it away at its end removes it.
   The source's name over it opens the source at that post, and back is the saved one.
 - **Read means scrolled past.** Opening a source reads nothing, however long it's
-  open. A post turns grey once it was gone through: a fifth of it is off the top
-  and its end is up from the bottom, so a long one does at its end. Opening the
-  original doesn't read it. Those that still show at the end take turns, in order, over
+  open. A post turns grey once its title was scrolled off the top, so a long one can be
+  left half way. While its title shows, it's unread, however little there is under it.
+  One that comes in from above, end first, is unread until its title was there. So is one
+  that was marked unread half way, unless a later one is read. Opening the
+  original doesn't read it. Those whose titles still show at the end take turns, in order, over
   one push up through the space there and the pull that closes it, or the space
   alone without a finger. A pull that's taken back puts back what it turned grey.
   The space is just enough to stop a fling. Going back only closes the
