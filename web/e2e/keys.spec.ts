@@ -196,7 +196,7 @@ test.describe('keys for reading', () => {
     await expect(title(page)).toHaveText('Read later')
     await expect(cur(page)).toHaveText(['Friend post 4'])
     await read(page, 'Friend', 'Friend post 5')
-    await press(page, 'j', 's', '2')
+    await press(page, 's', '2')
     await expect(title(page)).toHaveText('Read later')
     await expect(page.locator('.pane:not([inert]) article')).toHaveCount(2)
     await expect(cur(page)).toHaveText(['Friend post 5'])
