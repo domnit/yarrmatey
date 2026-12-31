@@ -199,6 +199,14 @@ export function openMenu(title: string, items: (MenuItem | false | undefined | n
   ), { sheet: true, held })
 }
 
+/** Shows some text about `el`, where that was pressed or, with a key, under it. */
+export function showText(title: string, text: string, el: HTMLElement) {
+  const e = window.event, b = el.getBoundingClientRect(), by = e instanceof MouseEvent && e.detail > 0
+  at.x = by ? e.clientX : b.left
+  at.y = by ? e.clientY : b.bottom + 4
+  push(() => <Sheet title={title} class="text"><p>{text}</p></Sheet>, { sheet: true })
+}
+
 function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
   const [v, set] = useState(value)
   const ref = useRef<HTMLInputElement>(null)

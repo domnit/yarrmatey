@@ -128,7 +128,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   // With no "Show more" to press, the text itself is the button.
   const opens = onOpen && { role: 'button' as const, tabIndex: tab ?? 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
   useLayoutEffect(() => {
-    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .mark)')) el.tabIndex = cur ? 0 : -1
+    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .mark, .says)')) el.tabIndex = cur ? 0 : -1
   }, [cur, open, html])
   const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'

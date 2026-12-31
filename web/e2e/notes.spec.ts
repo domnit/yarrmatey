@@ -1,4 +1,4 @@
-// Footnotes, how long a post takes, and what sources link to.
+// Footnotes, what pictures say, how long a post takes, and what sources link to.
 import { expect, test } from '@playwright/test'
 import { desk, goBack, goTo, open, start, swipe, title, click, post } from './help.ts'
 
@@ -111,5 +111,26 @@ test.describe('in a wide window', () => {
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Enter')
     await expect(p.locator('.fold')).toHaveCount(0)
+  })
+
+  test('Tab finds a picture, Enter shows what it says under it, and Escape goes back to it', async ({ page }) => {
+    await page.route('https://example.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>' }))
+    await start(page, 'talks')
+    await click(page, 'Essays')
+    const p = post(page, 'Essays post 2'), picture = p.getByRole('button', { name: 'A map' })
+    await p.getByRole('button', { name: 'Show more' }).click()
+    await picture.scrollIntoViewIfNeeded()
+    await p.getByRole('link').first().focus()
+    for (let n = 0; n < 9 && !await picture.evaluate(e => e === document.activeElement); n++) await page.keyboard.press('Tab')
+    await expect(picture).toBeFocused()
+    const b = (await picture.boundingBox())!
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.sheet')).toHaveText('A map')
+    const s = (await page.locator('.sheet').boundingBox())!
+    expect(s.x).toBeCloseTo(b.x, 0)
+    expect(s.y).toBeCloseTo(b.y + b.height + 4, 0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.sheet')).toHaveCount(0)
+    await expect(picture).toBeFocused()
   })
 })
