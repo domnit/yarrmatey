@@ -174,10 +174,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     const most = el.scrollHeight - el.clientHeight, whole = Math.min(spaceUnder(el), most)
     reach.room = Math.max(reach.room, most - el.scrollTop)
     const room = Math.max(0, Math.min(whole, reach.room))
-    const x = Math.max(0, room - (most - el.scrollTop)) + reach.pull
-    if (!x) reach.run = null
+    const x = Math.max(0, room - (most - el.scrollTop))
+    if (!x && !reach.pull) reach.run = null
     else reach.run ??= showing.filter(waits)
-    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, whole + (reach.touch ? LIFT : 0))).at(-1) ?? 0
+    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, whole, reach.pull, reach.touch ? LIFT : 0)).at(-1) ?? 0
     if (!reach.pull) read(due)
     setPulled(reach.pull ? due : 0)
   }

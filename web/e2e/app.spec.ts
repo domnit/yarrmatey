@@ -43,10 +43,10 @@ test.describe('reading', () => {
     await expect(unread).toHaveCount(3)
     await page.waitForTimeout(1300)
     await expect(unread).toHaveCount(3) // however long they're looked at
-    await left(page, 140) // of 256, and then a pull of 120
+    await left(page, 180) // of 256, a third for each
     await page.waitForTimeout(300)
     await expect(unread).toHaveCount(3)
-    await left(page, 120)
+    await left(page, 160)
     await expect(unread).toHaveCount(2)
     await expect(posts.first()).not.toHaveClass(/unread/)
     await left(page, 0)

@@ -53,9 +53,9 @@ What the owner has asked for. Hold new work to it.
   left half way. While its title shows, it's unread, however little there is under it.
   One that comes in from above, end first, is unread until its title was there. So is one
   that was marked unread half way, unless a later one is read. Opening the
-  original doesn't read it. Those whose titles still show at the end take turns, in order, over
-  one push up through the space there and the pull that closes it, or the space
-  alone without a finger. A pull that's taken back puts back what it turned grey.
+  original doesn't read it. Those whose titles still show at the end take turns, in order, as
+  it's scrolled on through the space there: all but the last, so that it can be left. That
+  one is read by the pull that closes it, or without a finger, at the end of the space. A pull that's taken back puts back what it turned grey.
   The space is just enough to stop a fling. Going back only closes the
   source. Catch up can mark a whole source read.
 - **Saving a post in its source reads it**, however it's saved. On a card in Catch up
