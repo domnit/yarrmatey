@@ -36,7 +36,14 @@ export async function swipe(page: Page, on: Locator, way: 'left' | 'right') {
 }
 
 export const row = (page: Page, name: string) => page.locator('li[data-feed]', { has: page.locator('.name', { hasText: new RegExp(`^${name}$`) }) })
-export const open = (page: Page, name: string) => row(page, name).locator('.main').tap()
+
+/** Opens a source, and waits for it to have slid in. A tap on something in it
+ *  that still moves would scroll it to its end first, which reads it. */
+export async function open(page: Page, name: string) {
+  await row(page, name).locator('.main').tap()
+  await page.waitForTimeout(260)
+}
+
 /** Catch up goes in the list's order, for what needs a certain card first. Call
  *  it before `start`. */
 export const unshuffled = (page: Page) => page.addInitScript(() => { Math.random = () => 0.5 })

@@ -65,7 +65,6 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     room: Infinity, // how far it could be scrolled when it was put where it is
     run: null as number[] | null, // the last posts, which take turns from here to the end
     pull: 0, // how far it's pulled on past the end
-    touch: matchMedia('(pointer: coarse)').matches, // only a finger can pull
   }).current
 
   const send = () => {
@@ -145,11 +144,12 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
 
   /** Reads a post once its title was scrolled off the top, however much of it is
    *  still to come. One that came in from above, end first, wasn't. Those whose
-   *  titles still show at the end are read in order as it's scrolled on and
-   *  pulled, or all at once by going to the next source from there (`over`). */
+   *  titles still show at the end are read in order as it's scrolled on
+   *  through the space there, or all at once by going to the next source from there (`over`). */
   const look = (over = false) => {
     const el = box.current
     if (!el || !opened.current) return
+    makeRoom()
     if (reach.still !== -1 && Math.abs(el.scrollTop - reach.still) > 1) reach.still = -1
     const { top, bottom } = el.getBoundingClientRect()
     const showing: number[] = []
@@ -177,7 +177,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     const x = Math.max(0, room - (most - el.scrollTop))
     if (!x && !reach.pull) reach.run = null
     else reach.run ??= showing.filter(waits)
-    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, whole, reach.pull, reach.touch ? LIFT : 0)).at(-1) ?? 0
+    const run = reach.run ?? [], due = run.slice(0, turns(run.length, x, whole, reach.pull, LIFT)).at(-1) ?? 0
     if (!reach.pull) read(due)
     setPulled(reach.pull ? due : 0)
   }
@@ -196,6 +196,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     reach.room = newer ? Infinity : most - el.scrollTop
     reach.run = null
   }
+  /** One that scrolls at all has the whole space to scroll, not a few pixels
+   *  of it, which would read the last posts at a slip. */
+  const makeRoom = () => { const el = box.current!; if (el.scrollHeight > el.clientHeight) el.classList.add('scrolls') }
   const nowOpen = useRef(true)
 
   useEffect(() => {
@@ -224,6 +227,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   useLayoutEffect(() => {
     const el = box.current!
     if (!items) return
+    makeRoom()
     if (!opened.current) {
       const start = (at && el.querySelector<HTMLElement>(`[data-item="${at}"]`)) || el.querySelector<HTMLElement>('.newline')
       if (start) putAt(start)
@@ -388,7 +392,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" hotkey="m" onClick={() => feedMenu(id, 'feed')} /></Header>
-      <div class="scroll feed" ref={box} onScroll={onScroll} onTouchStart={() => { reach.touch = true }} onWheel={() => { reach.touch = false }} onContextMenu={e => {
+      <div class="scroll feed" ref={box} onScroll={onScroll} onContextMenu={e => {
         const t = e.target as HTMLElement
         const a = t.closest<HTMLElement>('article')
         const item = a && find(a)

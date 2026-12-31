@@ -25,6 +25,8 @@ test.describe('reading', () => {
     await expect(post(21)).not.toHaveClass(/unread/)
     await expect(post(25)).toHaveClass(/unread/)
     await expect.poll(() => ink(23)).not.toBe(before)
+    const words = (n: number) => post(n).locator('.clip').evaluate((e: Element) => getComputedStyle(e).color)
+    expect(await words(24)).toBe(await words(25)) // only the title turns grey, not what's being read
     await expect(line).toBeAttached() // it stays where it was
     await goBack(page)
     await expect(count).toHaveText('56')
@@ -36,7 +38,7 @@ test.describe('reading', () => {
   /** Scrolls a feed until there's this much left. */
   const left = (page: Page, px: number) => feedBox(page).evaluate((e: Element, px: number) => { e.scrollTop = e.scrollHeight - e.clientHeight - px }, px)
 
-  test('short posts that all show stay unread, and are read in order through the space and the pull', async ({ page }) => {
+  test('short posts that all show stay unread, and are read in order through the space', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
     const unread = page.locator('.feed article.unread'), posts = page.locator('.newline ~ article')
@@ -49,18 +51,23 @@ test.describe('reading', () => {
     await left(page, 160)
     await expect(unread).toHaveCount(2)
     await expect(posts.first()).not.toHaveClass(/unread/)
-    await left(page, 0)
+    await left(page, 20)
     await expect(unread).toHaveCount(1)
     await expect(posts.last()).toHaveClass(/unread/)
-    await expect(posts.last()).toBeInViewport()
     await page.waitForTimeout(300)
     await goBack(page) // which leaves it for later
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
-
     await open(page, 'Friend')
     await expect(unread).toHaveCount(1)
     await page.waitForTimeout(300)
     await left(page, 0)
+    await expect(unread).toHaveCount(0)
+    await expect(posts.last()).toBeInViewport()
+
+    // Put back there, there's nothing left to scroll, so the pull reads it.
+    await posts.last().getByLabel(/Options/).tap()
+    await page.locator('.sheet').getByText('Mark unread from here').tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
     await page.waitForTimeout(300)
     await expect(unread).toHaveCount(1)
     const f = await finger(page, 200, 600)
@@ -72,11 +79,38 @@ test.describe('reading', () => {
     await expect(unread).toHaveCount(1)
     await f.lift()
     await page.waitForTimeout(300)
-    await expect(unread).toHaveCount(1)
     await expect(row(page, 'Friend').locator('.count')).toHaveText('1')
     const g = await finger(page, 200, 600)
     await g.to(200, 450)
     await g.lift()
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+  })
+
+  test('a source that barely scrolls has all of that space, and one that doesn’t is read by the pull', async ({ page }) => {
+    const unread = page.locator('.feed article.unread'), most = () => feedBox(page).evaluate((e: Element) => e.scrollHeight - e.clientHeight)
+    await page.setViewportSize({ width: 412, height: 2000 })
+    await start(page)
+    await open(page, 'Friend')
+    await expect(unread).toHaveCount(3)
+    expect(await most()).toBe(0)
+    const tall = await page.locator('.room').evaluate((e: HTMLElement) => e.offsetTop + 256 + e.closest('.layer')!.clientHeight - e.closest('.scroll')!.clientHeight)
+    await goBack(page)
+    await page.setViewportSize({ width: 412, height: tall - 8 })
+    await open(page, 'Friend')
+    await expect(unread).toHaveCount(3)
+    await page.waitForTimeout(300)
+    expect(await most()).toBe(256)
+    await left(page, 240)
+    await page.waitForTimeout(300)
+    await expect(unread).toHaveCount(3)
+    await goBack(page)
+    await page.setViewportSize({ width: 412, height: tall + 8 })
+    await open(page, 'Friend')
+    await expect(unread).toHaveCount(3)
+    await page.waitForTimeout(300)
+    expect(await most()).toBe(0)
+    await drag(page, [200, 600], [200, 380])
     await expect(page.locator('.layer')).toHaveCount(0)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })
@@ -245,8 +279,8 @@ test.describe('reading', () => {
     await expect(page.locator('article', { hasText: 'Late news' })).toHaveCount(0)
     await page.locator('.fresh').tap()
     await expect(page.locator('article h3', { hasText: 'Late news' })).toBeInViewport()
-    await expect(page.locator('.feed article.unread h3')).toHaveText(['Friend post 6', 'Late news']) // both still show
-    await expect(page.locator('.skipped')).toHaveCount(0) // so nothing was
+    await expect(page.locator('.feed article.unread h3')).toHaveText(['Late news'])
+    await expect(page.locator('.skipped')).toHaveCount(0)
     await finish(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
   })

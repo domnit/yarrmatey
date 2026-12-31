@@ -241,8 +241,7 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .post h3 .plain::after { content: ''; position: absolute; inset: -2px 0 -3px; } /* a finger's reach, over the line below */
 article:not(.unread) h3 { color: var(--quiet); }
 .feed .post h3 { font-weight: 700; } /* read or not, so that reading one never moves the rest */
-.feed article:not(.unread, .open) :is(.excerpt, .clip) { color: var(--quiet); }
-.feed :is(h3, .excerpt, .clip) { transition: color var(--ease); }
+.feed h3 { transition: color var(--ease); } /* only this turns grey: what's under it may still be being read */
 .meta { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--quiet); font-size: var(--small); margin: 2px 0; }
 /* When, how long and who stay on one line, however long the name. */
 .byline { display: flex; gap: 10px; min-width: 0; max-width: 100%; white-space: nowrap; }
@@ -253,8 +252,10 @@ article:not(.unread) h3 { color: var(--quiet); }
 .thumb { flex: none; width: 72px; height: 72px; background: var(--press); border-radius: var(--corner); overflow: hidden; }
 .thumb img { width: 72px; height: 72px; object-fit: cover; display: block; }
 /* Space to scroll on through after the last post, which reads those that still
-   show and keeps a scroll from ending in a pull. What's asked there is in it. */
-.room::after { content: ''; position: absolute; width: 1px; height: 256px; visibility: hidden; }
+   show and keeps a scroll from ending in a pull. What's asked there is in it.
+   A source that fits the display with it doesn't scroll. Any other has all of it to scroll. */
+.room::after, .scrolls:has(> .room)::after { content: ''; position: absolute; width: 1px; height: 256px; visibility: hidden; }
+.scrolls:has(> .room)::after { top: 100%; }
 .room:last-child::before { content: ''; position: absolute; left: calc(50% - 20px); width: 40px; height: 2px; margin-top: 127px; background: var(--quiet); }
 .newline { display: flex; align-items: center; gap: 10px; padding: 6px 16px; color: var(--accent); font-size: var(--small); font-weight: 700; }
 .newline::before { content: ''; flex: 1; border-top: 2px solid var(--orange); }

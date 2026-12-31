@@ -49,14 +49,14 @@ What the owner has asked for. Hold new work to it.
   opens as its own screen: back keeps it, lifting it away at its end removes it.
   The source's name over it opens the source at that post, and back is the saved one.
 - **Read means scrolled past.** Opening a source reads nothing, however long it's
-  open. A post turns grey once its title was scrolled off the top, so a long one can be
+  open. A post is read once its title was scrolled off the top, so a long one can be
   left half way. While its title shows, it's unread, however little there is under it.
   One that comes in from above, end first, is unread until its title was there. So is one
   that was marked unread half way, unless a later one is read. Opening the
   original doesn't read it. Those whose titles still show at the end take turns, in order, as
-  it's scrolled on through the space there: all but the last, so that it can be left. That
-  one is read by the pull that closes it, or without a finger, at the end of the space. A pull that's taken back puts back what it turned grey.
-  The space is just enough to stop a fling. Going back only closes the
+  it's scrolled on through the space there, the last one at its end. If there's nothing to
+  scroll, the pull that closes the source reads them, and puts them back if it's taken back.
+  A source that scrolls at all has the whole space to scroll. Only a title turns grey, never the text, which may still be being read. The space is just enough to stop a fling. Going back only closes the
   source. Catch up can mark a whole source read.
 - **Saving a post in its source reads it**, however it's saved. On a card in Catch up
   it doesn't: what's done with the card decides that. Saving has no Undo, removing does.
