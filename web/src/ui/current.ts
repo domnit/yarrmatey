@@ -9,6 +9,9 @@ import { press } from './Listen.tsx'
 import { copy, later, type Pass } from './parts.tsx'
 import { offerable, speakable } from './spoken.ts'
 
+/** How far above a post it's put at the top: the line over it shows, the post before it doesn't. */
+export const ABOVE = 11
+
 /** How much space there is under the last post, to scroll on through. */
 export function spaceUnder(list: HTMLElement) {
   const room = list.querySelector<HTMLElement>('.room')
@@ -42,7 +45,7 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
     const a = find(id)!, list = box.current!, from = list.scrollTop
     a.focus({ preventScroll: true })
     // Going to a post isn't scrolling on from it, so the space at the end stays out of sight.
-    scrollTo(list, () => Math.min(a.offsetTop - 8, Math.max(from, list.scrollHeight - list.clientHeight - spaceUnder(list))), () => { going.current = false })
+    scrollTo(list, () => Math.min(a.offsetTop - ABOVE, Math.max(from, list.scrollHeight - list.clientHeight - spaceUnder(list))), () => { going.current = false })
   }
   // Focus goes with it, so Tab goes on from there.
   useLayoutEffect(() => {

@@ -257,8 +257,16 @@ article:not(.unread) h3 { color: var(--quiet); }
 .room::after, .scrolls:has(> .room)::after { content: ''; position: absolute; width: 1px; height: 256px; visibility: hidden; }
 .scrolls:has(> .room)::after { top: 100%; }
 .room:last-child::before { content: ''; position: absolute; left: calc(50% - 20px); width: 40px; height: 2px; margin-top: 127px; background: var(--quiet); }
-.newline { display: flex; align-items: center; gap: 10px; padding: 6px 16px; color: var(--accent); font-size: var(--small); font-weight: 700; }
-.newline::before { content: ''; flex: 1; border-top: 2px solid var(--orange); }
+/* These lie on the line that parts two posts and take no room, so nothing moves when they do. */
+.feed > :first-child { margin-top: 10px; } /* for one over the very first */
+.markline { position: relative; z-index: 1; height: 0; color: var(--quiet); font-size: var(--small); font-weight: 700; pointer-events: none; transition: opacity var(--ease); }
+.markline::before { content: ''; position: absolute; inset: -2px 0 auto; border-top: 2px solid; }
+.markline span { position: absolute; right: 0; top: -10px; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 16px 0 10px; background: var(--bg); box-shadow: 1px 0 var(--bg); } /* to the very edge, whatever a pixel is */
+.markline svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.newline { color: var(--accent); }
+.newline::before { border-color: var(--orange); }
+.unreadline.gone { opacity: 0; }
+@starting-style { .unreadline { opacity: 0; } }
 .pull { display: block; width: 100%; padding: 14px; text-align: center; color: var(--quiet); font-size: var(--label); }
 .pullbox { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .pullbox > .scroll { background: var(--bg); transition: transform var(--ease); }
@@ -561,9 +569,8 @@ fieldset { border: 0; padding: 0; }
   .post .acts .icon { margin: 0; opacity: 0; pointer-events: none; } /* one that can't be seen can't be pressed */
   .acts svg { width: 20px; height: 20px; }
   .post .acts :is(.on, :focus-visible), .cur .acts .icon { opacity: 1; pointer-events: auto; }
-  .pane .newline { height: 32px; padding: 0 var(--right) 0 var(--left); position: relative; }
-  .pane .newline::before { order: 1; }
-  .pane .newline span { position: absolute; right: calc(100% - var(--left) + 20px); }
+  .pane .markline::before { left: var(--left); right: var(--right); }
+  .pane .markline span { right: calc(100% - var(--left) + 20px); padding: 0; }
   .nextup { display: flex; align-items: center; gap: 10px; width: calc(100% - var(--left) - var(--right) + 24px); margin: 14px 0 0 calc(var(--left) - 12px); padding: 0 12px; border-radius: var(--corner); }
   .nextup .site { width: 20px; height: 20px; font-size: var(--tiny); }
   .pane .feed > .ask { padding: 24px var(--right) 14px var(--left); }

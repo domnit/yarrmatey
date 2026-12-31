@@ -18,6 +18,7 @@ test.describe('reading', () => {
     await expect(page.locator('.newline + article h3')).toHaveText('Daily post 21')
     await page.waitForTimeout(400)
     await expect(post(21)).toHaveClass(/unread/)
+    await expect(page.locator('.unreadline')).toHaveCount(0) // the New line says it
     const ink = (n: number) => post(n).locator('h3').evaluate((e: Element) => getComputedStyle(e).color)
     const before = await ink(23)
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 25'))!.offsetTop })
@@ -27,7 +28,8 @@ test.describe('reading', () => {
     await expect.poll(() => ink(23)).not.toBe(before)
     const words = (n: number) => post(n).locator('.clip').evaluate((e: Element) => getComputedStyle(e).color)
     expect(await words(24)).toBe(await words(25)) // only the title turns grey, not what's being read
-    await expect(line).toBeAttached() // it stays where it was
+    await expect(page.locator('.newline + article h3')).toHaveText('Daily post 21') // it stays where it was
+    await expect(page.locator('.unreadline:not(.gone) + article h3')).toHaveText('Daily post 25')
     await goBack(page)
     await expect(count).toHaveText('56')
     await expect(undo(page)).toHaveCount(0) // nothing to keep, since nothing else was read
@@ -63,6 +65,7 @@ test.describe('reading', () => {
     await left(page, 0)
     await expect(unread).toHaveCount(0)
     await expect(posts.last()).toBeInViewport()
+    await expect(page.locator('.unreadline')).toHaveCount(0) // over nothing
 
     // Put back there, there's nothing left to scroll, so the pull reads it.
     await posts.last().getByLabel(/Options/).tap()
@@ -196,7 +199,7 @@ test.describe('reading', () => {
   test('scrolling loads both ways and never moves what you are reading', async ({ page }) => {
     await start(page)
     await open(page, 'Daily')
-    await expect(page.locator('.newline')).toBeVisible()
+    await expect(page.locator('.newline span')).toBeVisible()
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = 0 })
     await expect(page.locator('article[data-item]').first().locator('h3')).toHaveText('Daily post 1')
     await feedBox(page).evaluate(async (e: Element) => {
@@ -224,14 +227,14 @@ test.describe('reading', () => {
     await expect(post(24)).not.toHaveClass(/unread/)
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 22'))!.offsetTop + 60 })
     await page.waitForTimeout(300)
-    const at = await y(23)
+    const at = await y(23), above = await y(22)
     await post(23).getByLabel(/Options/).tap()
     await page.locator('.sheet').getByText('Mark unread from here').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)
     for (const n of [23, 24, 25]) await expect(post(n)).toHaveClass(/unread/)
     await expect(post(22)).not.toHaveClass(/unread/)
     await expect(line).toHaveText('Daily post 23')
-    expect(Math.abs(await y(22) - (await y(23) - (at - await y(22))))).toBeLessThan(80) // only the line came between them
+    expect([await y(22), await y(23)]).toEqual([above, at]) // the line takes no room
     await undo(page).tap()
     await expect(post(24)).not.toHaveClass(/unread/)
     await expect(post(25)).toHaveClass(/unread/)
@@ -269,7 +272,7 @@ test.describe('reading', () => {
   test('new posts wait behind a button', async ({ page }) => {
     await start(page)
     await open(page, 'Friend')
-    await expect(page.locator('.newline')).toBeVisible()
+    await expect(page.locator('.newline span')).toBeVisible()
     await toEnd(page)
     const friend = await row(page, 'Friend').getAttribute('data-feed')
     await page.request.get(`/test/post?feed=${friend}&title=Late+news`)

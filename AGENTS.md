@@ -63,6 +63,9 @@ What the owner has asked for. Hold new work to it.
 - **A source is unread from one place on**, the New line. Reading a post passes all
   before it, so there are no gaps, and no marking single posts: one that's wanted
   later is saved. "Mark unread from here" puts the line at a post that was read.
+  It stays there while the source is open. A grey Unread line goes along with what's read,
+  and is gone where it would be on the New line, or over nothing. Both lie on the line that
+  parts two posts, so they take no room.
 - **What's passed over is offered, once.** Opened further down, at a headline or at
   what has just arrived, a button says how many new posts were skipped, and goes back
   to the first. It makes way while scrolling on, and is there again on scrolling up,

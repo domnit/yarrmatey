@@ -68,7 +68,7 @@ test.describe('keys for reading', () => {
     await expect(cur(page)).toHaveText(['Daily post 26'])
     await page.waitForTimeout(260)
     const at = await post(page, 'Daily post 26').evaluate(e => e.getBoundingClientRect().top - e.closest('.scroll')!.getBoundingClientRect().top)
-    expect(Math.abs(at - 8)).toBeLessThan(2)
+    expect(Math.abs(at - 11)).toBeLessThan(2)
     await expect(count(page, 'Daily')).toHaveText('55')
   })
 
