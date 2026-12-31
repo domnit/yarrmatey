@@ -9,10 +9,8 @@ its owner).
 
 - Every outside request uses the guarded client in `internal/fetch/guard.go`.
   No flag, variable or build setting may loosen it. The server makes none; it
-  starts `reader fetch`, `reader preview` or `reader speak`, or, when the owner taps "Update the
-  app", the Sprite's own `update` job. Nothing in the request reaches that job.
-  Backups go out by another such job, `backup`, which nothing in the app starts.
-  What's newer on GitHub is `reader fetch`'s to ask, in `internal/job/newest.go`.
+  starts `reader fetch`, `reader preview` or `reader speak`, and nothing else.
+  The Sprite's own jobs, `update` and `backup`, are never started by the app.
 - `reader fetch` and `reader preview` give up everything but internet sockets and
   files before they read anything, in `internal/confine`. Anything on a Sprite
   can use its control socket to become root, so they must never need it. The same
@@ -138,9 +136,9 @@ What the owner has asked for. Hold new work to it.
   that's being said. At its end the queue goes on, and the last one stays, to go back in or to save, until it's put
   away; the next time, it starts over. A video that plays goes
   there once it's out of sight, and back once it isn't, without starting over.
-- **A newer version is a dot on Settings**, whether it's on GitHub or already
-  here. What it changes is under "Update the app", in its commits' own titles, so
-  write those for the owner. How an update is going is there too, whoever began it.
+- **The app updates itself while nobody is looking**, once nothing would be lost by
+  starting over: nothing is open, playing, scrolled, half decided or waiting for an Undo.
+  Until then, a newer version is a dot on Settings, and "Update the app" there takes it at once.
 - **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 
@@ -235,11 +233,15 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-"Update the app" in Settings puts the newest commit on `main` that passed CI there,
-and never an older one than what runs. `reader fetch` and `scripts/deploy` ask
-GitHub the same question, so change both. `scripts/deploy` writes the step it's at
-to `/opt/yarrmatey/step`. The job is `UPDATE` in `scripts/deploy`; its last run is in
-`~/yarrmatey-update.log` on the Sprite.
+Every commit on `main` that passes CI is deployed. `.github/workflows/deploy.yml` starts
+the Sprite's `update` job, which takes the newest commit that passed, and never an older one
+than what runs. The job is `UPDATE` in `scripts/deploy`; its last run is in
+`~/yarrmatey-update.log` on the Sprite. So push to `main` only what may go live.
+
+`scripts/connect-github` gives GitHub its token, and replaces it when it expires after a year.
+The token can only use that one Sprite's automations, but one that changes a job can run
+anything, so only `main` may use it. The repository is public, and so is what a deploy
+says: never name the Sprite or its organization there. When a deploy fails, its page says what to do.
 
 The daily backup is `BACKUP` in `scripts/deploy`. Its last run is in `~/yarrmatey-backup.log`.
 It takes its bucket from the connector it was given by name, which only the job knows. It
@@ -249,7 +251,7 @@ never deletes, reads back what it sent, and only then writes down that it worked
 An update keeps the data as it was, and puts it back if it goes back after
 upgrading the database, which the version before couldn't open.
 
-Otherwise, deploy only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
+Deploy in any other way only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
 Without one, use Fly's MCP tools:
 
 1. Push to `main` and wait for CI to pass. The script refuses anything else.

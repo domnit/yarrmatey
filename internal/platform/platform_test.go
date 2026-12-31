@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -135,75 +134,5 @@ func TestSpriteBackup(t *testing.T) {
 	os.WriteFile(file, []byte("nope"), 0o644)
 	if got := p.Backup(); got == nil || !got.Late {
 		t.Errorf("a damaged file says all is well: %+v", got)
-	}
-}
-
-func TestSpriteUpdate(t *testing.T) {
-	dir := t.TempDir()
-	bin := filepath.Join(dir, "sprite-env")
-	step := filepath.Join(dir, "step")
-	p := &sprite{sock: "/none", env: bin, step: step, wait: 5 * time.Second}
-	if p.Update() == nil || p.Updating() != (Progress{State: UpdateFailed}) {
-		t.Error("updated without sprite-env")
-	}
-	// As a Sprite running 2.0.20 answers.
-	says := func(run int, fields string) {
-		os.WriteFile(bin, []byte(fmt.Sprintf("#!/bin/sh\necho \"$@\" >> %s/log\n[ \"$2\" = get ] || exit %d\necho '{\"data\":{\"name\":\"update\"%s}}'\n", dir, run, fields)), 0o755)
-	}
-	at := func(ago time.Duration) string { return time.Now().Add(-ago).UTC().Format(time.RFC3339) }
-	ran := func(code string) string {
-		return `,"last_triggered_at":"` + at(time.Minute) + `","last_finished_at":"` + at(time.Second) + `","last_exit_code":` + code
-	}
-	began := func(ago time.Duration) string {
-		return `,"last_exit_code":0,"last_finished_at":"` + at(48*time.Hour) + `","last_triggered_at":"` + at(ago) + `"`
-	}
-	for _, c := range []struct{ fields, want string }{
-		{ran("0"), UpdateDone}, {ran("10"), UpdateNone}, {ran("11"), UpdateChecking}, {ran("12"), UpdateRefused},
-		{ran("1"), UpdateFailed}, {ran("null"), UpdateFailed}, {"", UpdateFailed},
-		{began(time.Minute), UpdateRunning}, {began(time.Hour), UpdateFailed},
-		{`,"last_triggered_at":"` + at(time.Second) + `"`, UpdateRunning}, // the first ever
-	} {
-		says(0, c.fields)
-		if got := p.Updating(); got.State != c.want || (got.At == 0) != (c.fields == "") {
-			t.Errorf("%s: %+v, want %s", c.fields, got, c.want)
-		}
-	}
-	for _, c := range []struct {
-		step    string
-		ago     time.Duration
-		running bool
-		want    string
-	}{
-		{"building\n", 0, true, "building"},
-		{"building\n", time.Hour, true, ""}, // the update before said it
-		{"building\n", 0, false, ""},
-		{"<b>\n", 0, true, ""}, {strings.Repeat("restarting", 9), 0, true, ""},
-	} {
-		os.WriteFile(step, []byte(c.step), 0o644)
-		os.Chtimes(step, time.Time{}, time.Now().Add(-c.ago))
-		fields := ran("0")
-		if c.running {
-			fields = began(time.Minute)
-		}
-		says(0, fields)
-		if got := p.Updating(); got.Step != c.want {
-			t.Errorf("%+v: %+v", c, got)
-		}
-	}
-	os.Remove(filepath.Join(dir, "log"))
-	says(0, "")
-	if err := p.Update(); err != nil {
-		t.Error(err)
-	}
-	if b, _ := os.ReadFile(filepath.Join(dir, "log")); string(b) != "automation run update\n" {
-		t.Errorf("ran %q", b)
-	}
-	says(1, began(time.Minute))
-	if p.Update() != nil {
-		t.Error("asking twice is an error")
-	}
-	says(1, ran("0"))
-	if p.Update() == nil {
-		t.Error("it didn't start, and nothing said so")
 	}
 }

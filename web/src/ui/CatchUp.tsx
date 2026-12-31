@@ -99,6 +99,8 @@ function comeBack(el: HTMLElement, side: Side) {
 
 interface Kept { deck: Deck }
 let whole: Kept | undefined // everything's, kept for coming back to
+/** Whether it's under way, so that starting over would lose the place. */
+export const catching = () => !!whole?.deck.choices.length && whole.deck.at < whole.deck.ids.length
 
 /** Everything, or one section; the same screen either way. */
 export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { section?: string; name?: string; shown?: boolean }) {

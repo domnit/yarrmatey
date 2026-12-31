@@ -77,12 +77,8 @@ export type OpBody =
 
 export type Op = Change & { id: string; at: number }
 
-/** The version on the server, and what's known of newer ones. Times are in
- *  seconds, and 0 when it isn't known. */
-export interface App { commit: string; checked?: number; passed?: number; changes?: number; titles?: string[] }
-
-/** How an update of the server is going. `at` is when it started or ended. */
-export interface Progress { state: string; step?: string; at?: number }
+/** The version on the server. */
+export interface App { commit: string }
 
 /** When the server last sent a backup elsewhere, or 0, and whether that stopped
  *  working. The server says so: this copy may only be old. */

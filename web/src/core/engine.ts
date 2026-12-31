@@ -4,7 +4,7 @@ import { siteOf } from './links.ts'
 import { done, openDB, range, STORES, tx, type Get } from './db.ts'
 import { readTo, unreadFrom } from './unread.ts'
 import { call, sendQueue, type Fetch, type Outcome } from './send.ts'
-import type { App, Article, Backup, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Progress, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
+import type { App, Article, Backup, Candidate, Delta, Feed, Item, Linked, Op, OpBody, Saved, Section, Snapshot, Stats, Status, Window } from './types.ts'
 
 export interface Options { fetch: Fetch; now: () => number; emit: (d: Delta) => void; dbName?: string; sendDelay?: number }
 
@@ -529,12 +529,6 @@ export class Engine {
     const r = await this.ask<{ added: number; existing: number; invalid: number; invalidNames: string[]; skipped: { sources: number; sections: number; levels: number }; error?: undefined }>('/api/opml', { method: 'POST', body: text })
     if (r.error === undefined) await this.sync()
     return r
-  }
-
-  /** Asks for the newest version to be put on the server, or how that's going. */
-  async deploy(start: boolean): Promise<Progress> {
-    const r = await this.ask<Progress & { error?: undefined }>('/api/update', { method: start ? 'POST' : 'GET' })
-    return r.error === undefined ? r : { state: r.error }
   }
 
   async exportFile(backup: boolean): Promise<Blob | { error: string }> {
