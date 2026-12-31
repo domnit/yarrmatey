@@ -1,6 +1,7 @@
 // What's kept when a post closes: how far it was read, and what's playing.
 import { expect, test, type Page } from '@playwright/test'
-import { desk, drag, goBack, goTo, open, start, swipe, title, wav } from './help.ts'
+import { VERSION } from '../src/core/version.ts'
+import { desk, drag, goBack, goTo, open, start, swipe, title, unfold, wav } from './help.ts'
 
 const top = (page: Page) => page.locator('.layer').last()
 const later = (page: Page) => page.locator('.layer[data-row=later] article')
@@ -76,6 +77,34 @@ test.describe('a long saved post', () => {
     await goTo(page, 'Read later')
     await read(page)
     expect((await first(page)).text).toBe('It begins.')
+  })
+
+  test('goes on from there on another device, inside a long list too', async ({ page, browser }) => {
+    await start(page, 'talks')
+    await unfold(page)
+    await open(page, 'Lists')
+    await swipe(page, page.locator('article', { hasText: 'Lists post 1' }), 'left')
+    await goBack(page)
+    await goTo(page, 'Read later')
+    await read(page)
+    const edge = (p: Page) => top(p).locator('.scroll').evaluate(el => {
+      const y = el.getBoundingClientRect().top, li = [...el.querySelectorAll('.html li')].find(x => x.getBoundingClientRect().bottom > y)!
+      return li.textContent!.slice(0, 8)
+    })
+    await scroll(page, 3000)
+    await page.waitForTimeout(400)
+    const was = await edge(page)
+    expect(was).toMatch(/^Item \d\d/)
+    await goBack(page)
+    const known = async () => (await (await page.request.get('/api/sync?since=0', { headers: { 'X-Reader': '1', 'X-App-Version': String(VERSION) } })).json()).saved[0].place
+    await expect.poll(known, { timeout: 10000 }).toHaveLength(3)
+    const other = await (await browser.newContext({ ...desk, baseURL: new URL(page.url()).origin })).newPage()
+    await other.goto('/')
+    await other.locator('.places button', { hasText: 'Read later' }).click()
+    await other.locator('article .excerpt').click()
+    await expect(top(other).locator('.html')).toBeVisible()
+    await expect.poll(() => edge(other)).toBe(was)
+    await other.context().close()
   })
 
   test('stays there when a picture before it turns up', async ({ page }) => {

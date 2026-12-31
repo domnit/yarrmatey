@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/url"
 	"strings"
@@ -496,23 +497,24 @@ func (s *Store) Removals() (out []RemovalRow, err error) {
 
 // Op is one change made on a phone.
 type Op struct {
-	ID        string   `json:"id"`
-	Type      string   `json:"type"`
-	At        int64    `json:"at"` // milliseconds, by the phone's clock
-	Feed      int64    `json:"feed"`
-	Item      int64    `json:"item"`
-	Marker    int64    `json:"marker"`
-	Prev      *int64   `json:"prev"`
-	Name      *string  `json:"name"`
-	Section   string   `json:"section"`
-	Position  *float64 `json:"position"`
-	Collapsed *bool    `json:"collapsed"`
-	On        bool     `json:"on"`
-	Action    string   `json:"action"`
-	Screen    string   `json:"screen"`
-	Event     string   `json:"event"`
-	Trial     *Trial   `json:"trial"` // none keeps the source
-	Article   *Article `json:"article"`
+	ID        string    `json:"id"`
+	Type      string    `json:"type"`
+	At        int64     `json:"at"` // milliseconds, by the phone's clock
+	Feed      int64     `json:"feed"`
+	Item      int64     `json:"item"`
+	Marker    int64     `json:"marker"`
+	Prev      *int64    `json:"prev"`
+	Name      *string   `json:"name"`
+	Section   string    `json:"section"`
+	Position  *float64  `json:"position"`
+	Collapsed *bool     `json:"collapsed"`
+	On        bool      `json:"on"`
+	Action    string    `json:"action"`
+	Screen    string    `json:"screen"`
+	Event     string    `json:"event"`
+	Trial     *Trial    `json:"trial"` // none keeps the source
+	Article   *Article  `json:"article"`
+	Place     []float64 `json:"place"` // see web/src/ui/place.ts; empty at the start
 }
 
 // Article is what a link led to. It's in no source, so what's saved of it comes
@@ -588,7 +590,8 @@ func applyOp(t *tx, op Op) (err error) {
 			}
 			// Saving again within a minute is Undo, so it goes back to its place.
 			// SECOND_THOUGHT in web/src/core/engine.ts is the same minute.
-			_, err = t.Exec(`UPDATE saved SET at = ?1, saved_at = CASE WHEN removed_at > 0 AND ?1 - removed_at > 60000 THEN ?1 ELSE saved_at END, removed_at = 0, rev = ?2 WHERE item = ?3`, op.At, t.rev(), op.Item)
+			_, err = t.Exec(`UPDATE saved SET at = ?1, saved_at = CASE WHEN removed_at > 0 AND ?1 - removed_at > 60000 THEN ?1 ELSE saved_at END,
+				place = CASE WHEN removed_at > 0 AND ?1 - removed_at > 60000 THEN '[]' ELSE place END, removed_at = 0, rev = ?2 WHERE item = ?3`, op.At, t.rev(), op.Item)
 			return err
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
@@ -600,6 +603,16 @@ func applyOp(t *tx, op Op) (err error) {
 		return err
 	case "unsave":
 		_, err = t.Exec(`UPDATE saved SET at = ?1, removed_at = ?1, rev = ?2 WHERE item = ?3 AND at <= ?1`, op.At, t.rev(), op.Item)
+		return err
+	case "place":
+		if len(op.Place) > 10 {
+			return ErrInvalid
+		}
+		place, err := json.Marshal(append([]float64{}, op.Place...))
+		if err != nil {
+			return err
+		}
+		_, err = t.Exec(`UPDATE saved SET place = ?1, place_at = ?2, rev = ?3 WHERE item = ?4 AND removed_at = 0 AND place_at <= ?2`, string(place), op.At, t.rev(), op.Item)
 		return err
 	case "mute":
 		return feed(`muted = ?`, op.On)
@@ -689,7 +702,8 @@ func saveArticle(t *tx, op Op) error {
 	}
 	_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, rev)
 		VALUES (?1, 0, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
-		ON CONFLICT DO UPDATE SET at = ?3, saved_at = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN ?3 ELSE saved_at END, removed_at = 0,
+		ON CONFLICT DO UPDATE SET at = ?3, saved_at = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN ?3 ELSE saved_at END,
+			place = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN '[]' ELSE place END, removed_at = 0,
 			title = ?5, author = ?6, published = ?7, html = ?8, cleaner = ?9, excerpt = ?10, rev = ?11 WHERE at <= ?3`,
 		op.Item, strings.TrimPrefix(u.Hostname(), "www."), op.At, a.Link, clean.Text(a.Title, clean.MaxText), clean.Text(a.Author, clean.MaxText), max(a.Published, 0),
 		text.HTML, clean.Version, text.Excerpt, t.rev())

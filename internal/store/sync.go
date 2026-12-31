@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"sort"
 )
@@ -79,9 +80,11 @@ type ItemRow struct {
 
 type SavedRow struct {
 	ItemRow
-	FeedTitle string `json:"feedTitle"`
-	SavedAt   int64  `json:"savedAt"`
-	RemovedAt int64  `json:"removedAt,omitempty"`
+	FeedTitle string          `json:"feedTitle"`
+	SavedAt   int64           `json:"savedAt"`
+	RemovedAt int64           `json:"removedAt,omitempty"`
+	Place     json.RawMessage `json:"place,omitempty"` // where it was left
+	PlaceAt   int64           `json:"placeAt,omitempty"`
 }
 
 // SyncPage is one page of everything changed since a revision.
@@ -205,15 +208,18 @@ func (s *Store) Sync(since int64) (*SyncPage, error) {
 			p.Items = append(p.Items, it)
 		case 'v':
 			var x SavedRow
-			var html string
-			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at FROM saved WHERE item = ?`, r.id).
-				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt); err != nil {
+			var html, place string
+			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at, place, place_at FROM saved WHERE item = ?`, r.id).
+				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt, &place, &x.PlaceAt); err != nil {
 				return nil, err
 			}
 			if x.RemovedAt > 0 {
 				x = SavedRow{ItemRow: ItemRow{ID: x.ID, Feed: x.Feed}, SavedAt: x.SavedAt, RemovedAt: x.RemovedAt}
 			} else {
 				x.HTML = &html
+				if x.PlaceAt > 0 {
+					x.Place = json.RawMessage(place)
+				}
 				size += len(html)
 			}
 			p.Saved = append(p.Saved, x)

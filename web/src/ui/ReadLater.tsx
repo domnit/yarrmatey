@@ -10,7 +10,7 @@ import { backUp, lift } from './Layer.tsx'
 import { back, push } from './nav.ts'
 import { Header, Hint, Icon, itemChoices, openMenu, undo } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
-import { usePlace } from './place.ts'
+import { sendPlaces, usePlace } from './place.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
 import { useWide } from './wide.ts'
@@ -41,7 +41,7 @@ function SavedPost({ item }: { item: Saved }) {
   const desk = useWide(), on = useKeyed()
   const box = useRef<HTMLDivElement>(null)
   const mine = () => choices(item, () => back(() => remove(item)))
-  usePlace(box, item.id)
+  usePlace(box, item)
   const menu = useRef(() => { const c = mine(); openMenu(c.title, c.items) }).current
   const done = useRef(() => back(() => remove(item))).current
   useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item) }))
@@ -70,7 +70,7 @@ export const ReadLater = memo(function ReadLater() {
   useEffect(() => {
     let live = true
     const saved = s.saved // more may be by the time it answers
-    void engine.savedList().then(v => { if (live) { loaded.current = saved; setItems(v) } })
+    void engine.savedList().then(v => { if (live) { loaded.current = saved; setItems(v); sendPlaces(v) } })
     return () => { live = false }
   }, [s.saved, s.ready])
   const shown = items?.filter(i => s.saved.has(i.id)) ?? []

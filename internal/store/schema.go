@@ -148,4 +148,8 @@ UPDATE settings SET rev = rev + (SELECT count(*) FROM saved);
 -- use from here on, and is only there for going back a version.
 UPDATE feeds SET kept = '[]', rev = (SELECT rev FROM settings) + (SELECT count(*) FROM feeds f WHERE f.id <= feeds.id) WHERE kept <> '[]';
 UPDATE settings SET rev = rev + (SELECT count(*) FROM feeds);
+`, `
+-- Where a saved post was left, as JSON from the app, and when, in milliseconds.
+ALTER TABLE saved ADD COLUMN place TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE saved ADD COLUMN place_at INTEGER NOT NULL DEFAULT 0;
 `}

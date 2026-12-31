@@ -88,6 +88,7 @@ export class Engine {
       const op = { ...change, id, at: this.opts.now() } as Op
       // Whoever made it saw how things were, so it's newer, whatever the clocks say.
       if (op.type === 'marker') op.at = Math.max(op.at, ((await done(s('feeds').get(op.feed))) as Feed | undefined)?.markerAt ?? 0)
+      if (op.type === 'place') op.at = Math.max(op.at, ((await done(s('saved').get(op.item))) as Saved | undefined)?.placeAt ?? 0)
       const d = await this.apply(s, op)
       s('queue').add(op)
       const far = body.type === 'unread' && !(await done(s('items').getKey(body.item)))
@@ -154,6 +155,12 @@ export class Engine {
         const was = (await done(s('saved').get(op.item))) as Saved | undefined
         if (was) this.lifted.set(op.item, { was, at: op.at })
         s('saved').delete(op.item)
+        return { saved: await this.savedIds(s) }
+      }
+      case 'place': {
+        const was = (await done(s('saved').get(op.item))) as Saved | undefined
+        if (!was || op.at < (was.placeAt ?? 0)) return {}
+        s('saved').put({ ...was, place: op.place, placeAt: op.at })
         return { saved: await this.savedIds(s) }
       }
       case 'mute': return edit(op.feed, f => { f.muted = op.on })
@@ -376,7 +383,7 @@ export class Engine {
       for (const k of ['since', 'epoch', 'stats', 'linked']) s('kv').delete(k)
       const [keys, ops] = await Promise.all([done(s('queue').getAllKeys()), done(s('queue').getAll()) as Promise<Op[]>])
       ops.forEach((op, i) => {
-        if (op.type === 'marker' || (op.type === 'save' && !op.article) || op.type === 'unsave') s('queue').delete(keys[i])
+        if (op.type === 'marker' || (op.type === 'save' && !op.article) || op.type === 'unsave' || (op.type === 'place' && op.item > 0)) s('queue').delete(keys[i])
       })
     })
     this.opts.emit({ reset: true, remote: true })

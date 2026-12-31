@@ -203,6 +203,13 @@ func seed(dir, profile string) *world {
 			must(w.store.Ingest(id, &fetch.Feed{Items: []fetch.Item{it}}))
 		}
 		w.add("Essays", "", 2, 1, essay)
+		w.add("Lists", "", 1, 1, func(int) string {
+			out := "<p>It begins.</p><ol>"
+			for n := range 60 {
+				out += fmt.Sprintf("<li>Item %d. %s</li>", n+1, strings.Repeat("Some words to read. ", 5+n%20)) // of all lengths, so it's not in proportion
+			}
+			return out + "</ol><p>The end.</p>"
+		})
 	case "notes":
 		w.add("Notes", "", 3, 1, notes)
 		w.add("Others", "", 1, 1, func(int) string { return `<p><a href="https://both.example/">x</a></p>` })

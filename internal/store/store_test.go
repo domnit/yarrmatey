@@ -402,13 +402,44 @@ func TestPostsKeptBeforeAreSentAsRead(t *testing.T) {
 	ingest(t, s, f, batch(1, 5))
 	since := must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE feeds SET kept = '[2]', marker = (SELECT max(id) FROM items) WHERE id = ?`, f))
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-1)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-2)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}
 	p := must(s.Sync(since))
 	if len(p.Feeds) != 1 || p.Feeds[0].ID != f || p.Feeds[0].Unread != 0 {
 		t.Errorf("sent again, without %d: %+v", other, p.Feeds)
+	}
+}
+
+func TestWhereASavedPostWasLeft(t *testing.T) {
+	s := open(t)
+	f := addFeed(t, s, 1)
+	ingest(t, s, f, batch(1, 5))
+	id := feedRow(t, s, f).LatestID
+	s.Now = func() time.Time { return t0.Add(24 * time.Hour) }
+	do := func(n int, kind, place string, after time.Duration) {
+		apply(t, s, fmt.Sprintf(`{"id":"%d","type":%q,"item":%d,"place":%s,"at":%d}`, n, kind, id, place, ms(after)))
+	}
+	for n, c := range []struct {
+		kind, place string
+		after       time.Duration
+		want        string
+	}{
+		{"save", "null", 0, ""},
+		{"place", "[3,0.5]", 2 * time.Minute, "[3,0.5]"},
+		{"place", "[1,0]", time.Minute, "[3,0.5]"}, // from a device that was offline
+		{"place", "[2,4,0.25]", 3 * time.Minute, "[2,4,0.25]"},
+		{"unsave", "null", time.Hour, ""},
+		{"save", "null", time.Hour + time.Second, "[2,4,0.25]"}, // Undo
+		{"unsave", "null", 2 * time.Hour, ""},
+		{"save", "null", 3 * time.Hour, "[]"}, // a new decision
+	} {
+		do(n, c.kind, c.place, c.after)
+		if got := string(syncAll(t, s, 0).Saved[0].Place); got != c.want {
+			t.Errorf("%d, %s: %s, not %s", n, c.kind, got, c.want)
+		}
 	}
 }
 
@@ -923,7 +954,8 @@ func TestSavedFollowsItsSource(t *testing.T) {
 	// Those that were edited before that catch up once.
 	since = must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE saved SET html = 'was' WHERE item <> ?`, page.Items[0].ID))
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-2)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-3)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}

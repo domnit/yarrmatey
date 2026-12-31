@@ -47,12 +47,18 @@ export interface Item {
   removed?: boolean
 }
 
-export interface Saved extends Item { feedTitle: string; savedAt: number; removedAt?: number }
+/** Where a post was left: the piece of its text at the top, the piece within that
+ *  if it's a list or a quote, and so on, and how much of the last one has gone by.
+ *  Nothing at the start. That holds in any width and at any text size. */
+export type Place = number[]
+
+export interface Saved extends Item { feedTitle: string; savedAt: number; removedAt?: number; place?: Place; placeAt?: number }
 
 type Change =
   | { type: 'marker'; feed: number; marker: number; prev: number }
   | { type: 'save'; item: number; article?: Article & { link: string } } // what a link led to is in no source, so it's all here
   | { type: 'unsave'; item: number }
+  | { type: 'place'; item: number; place: Place }
   | { type: 'mute' | 'private'; feed: number; on: boolean }
   | { type: 'rename'; feed: number; name: string }
   | { type: 'move'; feed: number; section: string }

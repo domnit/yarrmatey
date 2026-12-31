@@ -101,7 +101,8 @@ What the owner has asked for. Hold new work to it.
 - **Holding a source selects it**, sliding on takes in those it passes, and then a
   tap adds or removes one. Its menu is behind its three dots, or a right click.
 - **A long saved post opens where it was left**, unless that was its end. That's also
-  where it was when it was saved, if it was open.
+  where it was when it was saved, if it was open. It's the same on every device: the last one
+  it was read on says where, and nothing moves in a post that's open.
 - **Any open post can be read aloud**, by a play button beside its title, as
   podcasts are played. It shows how that's going, and spins until there's
   something to hear. The rest is only in the bar. All of it comes at once, so

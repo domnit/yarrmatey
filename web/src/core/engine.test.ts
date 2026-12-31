@@ -272,6 +272,29 @@ describe('changes made on the phone', () => {
     expect(await feedOf(e, 1)).toMatchObject({ marker: 18, unread: 2 })
   })
 
+  test('where a saved post was left goes along, and the last one to read it says where', async () => {
+    const e = await make()
+    await e.sync()
+    const left = async () => (await e.savedList())[0].place
+    await e.act({ type: 'save', item: 3 })
+    await e.act({ type: 'place', item: 3, place: [4, 0.5] })
+    expect(await left()).toEqual([4, 0.5])
+    await e.sync()
+    expect(server.saved.get(3)).toMatchObject({ place: [4, 0.5] })
+    // Read further elsewhere, by a clock that's ahead.
+    Object.assign(server.saved.get(3)!, { place: [9, 0], placeAt: clock + 5000, rev: ++server.rev })
+    await e.sync()
+    expect(await left()).toEqual([9, 0])
+    await e.act({ type: 'place', item: 3, place: [2, 0] }) // and then back here
+    await e.sync()
+    expect(await left()).toEqual([2, 0])
+    // Here first, but it's only heard of once it was read elsewhere.
+    Object.assign(server.saved.get(3)!, { place: [7, 0], placeAt: clock + 9000, rev: ++server.rev })
+    await e.act({ type: 'place', item: 3, place: [3, 0] })
+    await e.sync()
+    expect(await left()).toEqual([7, 0])
+  })
+
   test('deleting a section clears its sources', async () => {
     const e = await make()
     await e.sync()
