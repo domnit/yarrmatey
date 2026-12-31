@@ -12,7 +12,7 @@ import { Kept, Left, ListenButton } from './Listen.tsx'
 import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
 import { usePref } from './prefs.ts'
 import { byFinger } from './Ring.tsx'
-import { engine } from './store.ts'
+import { engine, sourceName } from './store.ts'
 import { wide } from './wide.ts'
 
 const SHORT = 600 // characters; the server counts them
@@ -60,11 +60,13 @@ export interface PostProps {
   cur?: boolean
   onSave?: (item: Item) => void
   onTurn?: (item: Item) => void
+  /** Shows what led to it. Only a saved one says that anything did. */
+  onVia?: () => void
 }
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
  *  and open in place when that's tapped. The title opens the original. */
-export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onOpened, onMenu, desk, cur, onSave, onTurn }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onOpened, onMenu, desk, cur, onSave, onTurn, onVia }: PostProps) {
   const bare = !item.feed && !item.html // what a link leads to, before it's here, if it ever is
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(start || !!alone)
@@ -132,6 +134,8 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   }, [cur, open, html])
   const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
+  const via = onVia && item.via?.[0]
+  const meta = <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}{via && <button type="button" class="via" tabIndex={tab} title={tip('What led to it', 'v')} onClick={onVia}><span>via {sourceName(via)}</span></button>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
   return (
     <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1} aria-label={cur === undefined ? undefined : name}>
       {hint}
@@ -140,7 +144,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <h3>{link
             ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onOpened?.(item)} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}<Icon name="open" /></a>
             : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
-          <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
+          {!via && meta}
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>
         {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
@@ -153,6 +157,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
             {onTurn && !unread && <IconButton icon="unread" label="Mark unread from here" hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
           </div></div>
         )}
+        {via && meta} {/* under the buttons, where there's room for it */}
         {(short || open) && (
           <div class="body">
             {item.attachUrl && !comes && <Attachment item={item} />}

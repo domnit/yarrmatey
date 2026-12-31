@@ -5,7 +5,7 @@ import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
 import { groupFeeds, surface } from '../core/order.ts'
 import { pref, setPref } from './prefs.ts'
-import type { Delta, Feed, OpBody, Section, Status, Window } from '../core/types.ts'
+import { nameOf, type Delta, type Feed, type OpBody, type Section, type Status, type Via, type Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
 
@@ -37,6 +37,9 @@ export const state = {
   updating: false, // the app itself, to a new version
   fresh: false, // a newer version of the app is on this device
 }
+
+/** What a source on the way to a post is called here, if it's still known. */
+export const sourceName = (v: Via) => { const f = v.feed && state.feeds.get(v.feed); return f ? nameOf(f) : v.source }
 
 let ahead: Ahead[] = [] // changes the worker hasn't answered yet
 

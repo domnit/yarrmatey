@@ -353,6 +353,9 @@ func TestSaveArticle(t *testing.T) {
 	if text, err := s.Post(-5); err != nil || text != *got[0].HTML {
 		t.Error(text, err)
 	}
+	if got[0].Via != nil {
+		t.Errorf("via %s", got[0].Via)
+	}
 	first := got[0].SavedAt
 	// Taken out and put back at once, it's in its place. Later it's new, and says what it says then.
 	apply(t, s, fmt.Sprintf(`{"id":"2","type":"unsave","item":-5,"at":%d}`, ms(time.Hour)), fmt.Sprintf(`{"id":"3","type":"save","item":-5,"at":%d}`, ms(time.Hour+time.Second)))
@@ -371,6 +374,34 @@ func TestSaveArticle(t *testing.T) {
 	must(0, s.Housekeep())
 	if got := syncAll(t, s, 0).Saved; len(got) != 1 {
 		t.Errorf("%+v", got)
+	}
+}
+
+// What led to it stays what it was found through first, until it's found anew.
+func TestSavedVia(t *testing.T) {
+	s := open(t)
+	s.Now = func() time.Time { return t0.Add(24 * time.Hour) }
+	n := 0
+	save := func(source string, at time.Duration) string {
+		n++
+		must(0, s.Apply(Op{ID: fmt.Sprint(n), Type: "save", Item: -5, At: ms(at), Article: &Article{Link: "https://b.example/a", HTML: "<p>x</p>",
+			Via: []Via{{Feed: 1, Item: 7, Source: source, Title: " T ", Link: "javascript:alert(1)"}, {Item: -9, Source: "c.example", Link: "https://c.example/a", Published: 4}}}}))
+		x := syncAll(t, s, 0).Saved[0]
+		if all := must(s.AllSaved()); string(all[0].Via) != string(x.Via) {
+			t.Errorf("a backup has %s", all[0].Via)
+		}
+		return string(x.Via)
+	}
+	first := `[{"feed":1,"item":7,"source":"A","title":"T"},{"item":-9,"source":"c.example","link":"https://c.example/a","published":4}]`
+	if got := save("A", 0); got != first {
+		t.Error(got)
+	}
+	if got := save("B", time.Hour); got != first {
+		t.Error(got)
+	}
+	apply(t, s, fmt.Sprintf(`{"id":"u","type":"unsave","item":-5,"at":%d}`, ms(2*time.Hour)))
+	if got := save("B", 3*time.Hour); got == first {
+		t.Error(got)
 	}
 }
 
@@ -402,8 +433,8 @@ func TestPostsKeptBeforeAreSentAsRead(t *testing.T) {
 	ingest(t, s, f, batch(1, 5))
 	since := must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE feeds SET kept = '[2]', marker = (SELECT max(id) FROM items) WHERE id = ?`, f))
-	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at`)) // so that it can be added again
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-2)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-3)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}
@@ -954,8 +985,8 @@ func TestSavedFollowsItsSource(t *testing.T) {
 	// Those that were edited before that catch up once.
 	since = must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE saved SET html = 'was' WHERE item <> ?`, page.Items[0].ID))
-	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at`)) // so that it can be added again
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-3)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-4)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}

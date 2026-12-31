@@ -177,6 +177,43 @@ test('one can be saved, and is read offline', async ({ page, context }) => {
   await expect(page.getByRole('dialog').getByText('Remove from Read later')).toBeVisible()
 })
 
+test('a saved one says which source it was found through, and what else it came by', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await inEssay(page)
+  await top(page).locator('.html a', { hasText: 'More' }).tap()
+  await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/more')
+  await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
+  await top(page).getByLabel(/^Options for/).tap()
+  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  for (let n = 0; n < 3; n++) await goBack(page)
+  await page.waitForTimeout(1800) // it's sent
+  await page.evaluate(() => { indexedDB.databases().then(all => all.forEach(d => indexedDB.deleteDatabase(d.name!))) })
+  await page.reload() // so it comes from the server
+  await goTo(page, 'Read later')
+  await expect(page.locator('.layer article')).not.toContainText('via')
+  await page.locator('.layer article .excerpt').tap()
+  const via = top(page).getByRole('button', { name: 'via Essays' })
+  await page.waitForTimeout(260)
+  const [time, name] = await Promise.all([place(top(page).locator('.meta time')), place(via.locator('span'))])
+  expect(Math.abs(time.y - name.y)).toBeLessThan(2) // one line
+  const shade = page.getByRole('dialog', { name: 'Found through' })
+  await via.tap()
+  await expect(shade.locator('li b')).toHaveText(['Essays post 1', 'The article at https://example.com/cats', 'The article at https://example.com/more'])
+  await expect(shade.locator('li').last()).toContainText('Ann')
+  await shade.getByRole('button', { name: 'Copy' }).tap()
+  await expect(page.locator('.toast')).toContainText('Credit copied')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('The article at https://example.com/more\nhttps://example.com/more\nvia example.com https://example.com/cats\nvia Essays https://example.com/1')
+  await expect(shade).toHaveCount(0)
+  await via.tap()
+  await shade.locator('li button', { hasText: 'cats' }).tap()
+  await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/cats')
+  await goBack(page)
+  await expect(shade).toHaveCount(0)
+  await via.tap()
+  await shade.locator('li button', { hasText: 'Essays post 1' }).tap()
+  await expect(title(page)).toHaveText('Essays')
+})
+
 test('one can be listened to without saving it, and is still there to go back to', async ({ page }) => {
   await inEssay(page)
   await top(page).getByRole('button', { name: 'Listen' }).tap()

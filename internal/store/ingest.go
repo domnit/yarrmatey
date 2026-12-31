@@ -526,7 +526,21 @@ type Article struct {
 	Author    string `json:"author"`
 	Published int64  `json:"published"`
 	HTML      string `json:"html"`
+	Via       []Via  `json:"via"`
 }
+
+// Via is a post on the way to what a link led to: first the one in a source,
+// and then what each link led to. It's as it was then, whatever becomes of it.
+type Via struct {
+	Feed      int64  `json:"feed,omitempty"`
+	Item      int64  `json:"item"`
+	Source    string `json:"source"`
+	Title     string `json:"title,omitempty"`
+	Link      string `json:"link,omitempty"`
+	Published int64  `json:"published,omitempty"`
+}
+
+const maxVia = 10 // through in web/src/core/links.ts has the same
 
 // Trial is a source being tried, in seconds. Nothing happens when it ends, but
 // that the app asks whether to keep it.
@@ -689,24 +703,45 @@ func applyOp(t *tx, op Op) (err error) {
 	return ErrInvalid
 }
 
+// webLink is an address on the web, or nil if it isn't one.
+func webLink(s string) *url.URL {
+	u, err := url.Parse(s)
+	if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" || len(s) > maxLink {
+		return nil
+	}
+	return u
+}
+
 // saveArticle saves what a link led to, as it is now.
 func saveArticle(t *tx, op Op) error {
 	a := op.Article
-	u, err := url.Parse(a.Link)
-	if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" || len(a.Link) > maxLink || op.Item >= 0 {
+	u := webLink(a.Link)
+	if u == nil || op.Item >= 0 || len(a.Via) > maxVia {
 		return ErrInvalid
+	}
+	for i := range a.Via {
+		v := &a.Via[i]
+		v.Source, v.Title, v.Published = clean.Text(v.Source, clean.MaxText), clean.Text(v.Title, clean.MaxText), max(v.Published, 0)
+		if webLink(v.Link) == nil {
+			v.Link = ""
+		}
+	}
+	via, err := json.Marshal(append([]Via{}, a.Via...))
+	if err != nil {
+		return err
 	}
 	text := clean.HTML(a.HTML, a.Link)
 	if text.HTML == "" {
 		return ErrInvalid
 	}
-	_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, rev)
-		VALUES (?1, 0, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+	_, err = t.Exec(`INSERT INTO saved (item, feed, feed_title, at, saved_at, link, title, author, published, html, cleaner, excerpt, rev, via)
+		VALUES (?1, 0, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
 		ON CONFLICT DO UPDATE SET at = ?3, saved_at = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN ?3 ELSE saved_at END,
-			place = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN '[]' ELSE place END, removed_at = 0,
+			place = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN '[]' ELSE place END,
+			via = CASE WHEN removed_at > 0 AND ?3 - removed_at > 60000 THEN ?12 ELSE via END, removed_at = 0,
 			title = ?5, author = ?6, published = ?7, html = ?8, cleaner = ?9, excerpt = ?10, rev = ?11 WHERE at <= ?3`,
 		op.Item, strings.TrimPrefix(u.Hostname(), "www."), op.At, a.Link, clean.Text(a.Title, clean.MaxText), clean.Text(a.Author, clean.MaxText), max(a.Published, 0),
-		text.HTML, clean.Version, text.Excerpt, t.rev())
+		text.HTML, clean.Version, text.Excerpt, t.rev(), string(via))
 	return err
 }
 

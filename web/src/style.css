@@ -165,7 +165,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .sheet header { display: flex; align-items: center; justify-content: space-between; }
 .sheet header h2 { padding-left: 16px; }
 .sheet header button { width: auto; min-height: 44px; padding: 0 16px; color: var(--quiet); font-size: var(--label); }
-.queue ol { list-style: none; padding: 0; }
+:is(.queue, .found) ol { list-style: none; padding: 0; }
 .queue .swipe { content-visibility: visible; border: 0; border-top: 1px solid var(--line); }
 .queue .swipe.held { z-index: 1; box-shadow: var(--shadow); }
 .queue .swipe { transition: transform var(--ease); }
@@ -175,6 +175,12 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .next :is(b, small) { display: block; font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .next small { color: var(--quiet); font-size: var(--small); }
 .sheet .next .icon { display: inline-grid; width: 44px; min-height: 44px; padding: 0; }
+/* What led to a saved post, one after the other. */
+.found .next, .sheet.found .next > .main { position: relative; min-height: 64px; }
+.found .main { padding-right: 16px; }
+.found .main:not(:last-child) { padding-right: 0; }
+.found .last b { font-weight: 700; }
+.found .next:not(.last)::after { content: ''; position: absolute; z-index: 1; left: 27px; top: 46px; width: 2px; height: 36px; background: var(--line); pointer-events: none; }
 .next .grip { cursor: grab; touch-action: none; }
 .sheet .next .out:not(:focus-visible) { display: none; }
 .pace p { padding-top: 6px; font-size: 1.75em; font-weight: 700; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
@@ -247,6 +253,13 @@ article:not(.unread) h3 { color: var(--quiet); }
 .byline { display: flex; gap: 10px; min-width: 0; max-width: 100%; white-space: nowrap; }
 .meta time { color: inherit; }
 .by { overflow: hidden; text-overflow: ellipsis; }
+/* The author gives way first. What takes a finger is below it, off the title. */
+.byline:has(.via) .by { flex: 0 3 auto; }
+.via { position: relative; flex: 0 1 auto; display: flex; min-width: 0; margin: 4px -8px -30px; padding: 0 8px; }
+.via:active { background: none; color: var(--ink); }
+.via span { position: relative; top: -4px; height: 1.4em; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.post > .meta { flex: 0 0 100%; padding-right: 16px; }
+.post:has(> .meta) > .icon { position: relative; z-index: 1; margin-bottom: -13px; }
 .heard { min-width: 6.5em; } /* the line doesn't break anew once there's more to say */
 .excerpt { color: var(--quiet); font-size: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .thumb { flex: none; width: 72px; height: 72px; background: var(--press); border-radius: var(--corner); overflow: hidden; }
@@ -298,6 +311,7 @@ section { background: var(--bg); }
 .post h3 svg { width: .95em; height: .95em; margin-left: 5px; vertical-align: -.1em; color: var(--quiet); }
 .body { flex: 0 0 100%; min-width: 0; padding: 6px 16px 0 0; font-size: var(--text); }
 .open .body { font-size: var(--read); line-height: 1.5; padding-top: 10px; max-width: 42rem; animation: appear var(--ease); }
+.open .meta ~ .body { padding-top: 18px; } /* a tap on its first line is for the text */
 .body > * + * { margin-top: 10px; }
 @keyframes appear { from { opacity: 0; } }
 .swipe:not(.open) .clip { max-height: 50svh; overflow: hidden; }
@@ -586,6 +600,7 @@ fieldset { border: 0; padding: 0; }
 
   .above .sheet { left: 8px; top: auto; bottom: 6px; width: 360px; }
   .above .pace { width: 300px; }
+  .found { width: 360px; }
   .sheet .next { background: var(--card); }
 
   /* Catch up */

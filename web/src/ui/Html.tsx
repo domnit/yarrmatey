@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Item, Saved } from '../core/types.ts'
 import { picture, pictureAt, readable } from '../core/links.ts'
 import { SETTLE, reduced } from './gestures.ts'
-import { openLinked } from './Linked.tsx'
+import { follow, openLinked } from './Linked.tsx'
 import { shareInstead } from './parts.tsx'
 import { openPicture } from './Picture.tsx'
 import { pref } from './prefs.ts'
@@ -64,7 +64,7 @@ const hasMore = (img: HTMLImageElement) => !!img.alt.trim() || img.naturalWidth 
 
 /** Opens a tapped link here, or else does what tapping a title does. Asking for a new
  *  tab or window still gets one, and only web addresses can be shared. */
-function tapped(e: MouseEvent) {
+function tapped(e: MouseEvent, item?: Item | Saved) {
   const note = (e.target as Element).closest<HTMLElement>('.mark')
   if (note) {
     e.preventDefault()
@@ -84,7 +84,8 @@ function tapped(e: MouseEvent) {
   }
   if (here && readable(a.href, !!a.closest('blockquote'))) {
     e.preventDefault()
-    return openLinked(a.href, a.textContent.trim() || a.querySelector('img')?.alt || a.href)
+    const words = a.textContent.trim() || a.querySelector('img')?.alt || a.href
+    return item ? follow(a.href, words, item) : openLinked(a.href, words)
   }
   if (a) return shareInstead(e, a.textContent.trim() || undefined, a.href)
   const img = e.target as HTMLImageElement
@@ -147,5 +148,5 @@ export function Html({ html, item, class: c }: { html: string; item?: Item | Sav
     const gone = videos.map((el, n) => place(el, { item: item!, n }))
     return () => { for (const f of gone) f() }
   }, [html])
-  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} onKeyDown={pressed} />
+  return <div ref={ref} class={'html ' + (c ?? '')} onClick={e => tapped(e, item)} onKeyDown={pressed} />
 }

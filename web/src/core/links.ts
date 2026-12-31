@@ -1,3 +1,5 @@
+import type { Item, Via } from './types.ts'
+
 // Which links are likely to lead to something to read. The rest go straight to
 // the browser, since nothing could be made of them here.
 
@@ -21,8 +23,13 @@ export function readable(link: string, quoted = false): boolean {
   try { u = new URL(link) } catch { return false }
   if (!/^https?:$/.test(u.protocol) || FILE.test(u.pathname)) return false
   if (u.pathname === '/' && !u.search) return false // a site, not something on it
-  return !NOT_READING.some(s => u.hostname === s || u.hostname.endsWith('.' + s))
+  return !elsewhere(u.hostname)
 }
+
+const elsewhere = (host: string) => NOT_READING.some(s => host === s || host.endsWith('.' + s))
+
+/** Whether a site could be a source, and isn't one of those at these addresses. */
+export const couldFollow = (site: string, known: (string | undefined)[]) => !elsewhere(site) && !known.some(x => x && URL.canParse(x) && siteOf(x) === site)
 
 /** Whether it likely leads to a picture. One that doesn't fails to load as one. */
 export function picture(link: string): boolean {
@@ -49,3 +56,19 @@ export function linkId(link: string): number {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
   return -(4294967296 * (2097151 & b) + (a >>> 0)) || -1
 }
+
+const MOST = 10 // maxVia in internal/store/ingest.go is the same
+
+/** The way to what a link in a post leads to. If it was on the way already, that
+ *  ends there. The source is always the first, however long it gets. */
+export function through(item: Item, source: string, link: string): Via[] {
+  const { via = [], id, feed, title, excerpt, published } = item, to = linkId(link)
+  const all = [...via, { item: id, feed: feed || undefined, source, title: title || excerpt?.slice(0, 80), link: item.link, published }]
+  const at = all.findIndex(v => v.item === to)
+  if (at >= 0) all.length = at
+  return all.length > MOST ? [all[0], ...all.slice(1 - MOST)] : all
+}
+
+/** A post's title and address, and those of what led to it, the nearest first. */
+export const credit = ({ title, link, via = [] }: Item) =>
+  [title, link, ...via.toReversed().map(v => ['via', v.source, v.link].filter(Boolean).join(' '))].filter(Boolean).join('\n')

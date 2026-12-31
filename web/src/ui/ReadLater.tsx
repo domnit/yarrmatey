@@ -13,6 +13,7 @@ import { browsersOwn, ours, Post } from './Post.tsx'
 import { sendPlaces, usePlace } from './place.ts'
 import { byFinger, useHold } from './Ring.tsx'
 import { act, engine, state, useStore } from './store.ts'
+import { showVia } from './Via.tsx'
 import { useWide } from './wide.ts'
 
 const hint = <Hint left="close" />
@@ -44,14 +45,14 @@ function SavedPost({ item }: { item: Saved }) {
   usePlace(box, item)
   const menu = useRef(() => { const c = mine(); openMenu(c.title, c.items) }).current
   const done = useRef(() => back(() => remove(item))).current
-  useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item) }))
+  useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item), v: !!item.via && (() => box.current!.querySelector<HTMLElement>('.via')!.click()) }))
   useHold(box, start => (start.closest('article') && !browsersOwn(start) ? mine() : null))
   useLift(box, d => lift(box.current!, d), () => { backUp(box.current!); remove(item) }, () => atEnd(box.current!))
   return (
     <div class="screen">
       <Header title={item.feedTitle} onTitle={toSource(item) || undefined} tip={tip('Go to its source', 'g')} />
       <div class="scroll steady" ref={box} onContextMenu={e => { if ((e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu() } }}>
-        <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={desk} onSave={done} />
+        <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={desk} onSave={done} onVia={item.via && (() => showVia(item))} />
       </div>
       <p class="liftsign" aria-hidden="true"><Icon name="close" />Remove</p>
     </div>

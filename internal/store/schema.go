@@ -152,4 +152,7 @@ UPDATE settings SET rev = rev + (SELECT count(*) FROM feeds);
 -- Where a saved post was left, as JSON from the app, and when, in milliseconds.
 ALTER TABLE saved ADD COLUMN place TEXT NOT NULL DEFAULT '[]';
 ALTER TABLE saved ADD COLUMN place_at INTEGER NOT NULL DEFAULT 0;
+`, `
+-- The posts whose links led to a saved one, from its source on, as JSON. See Via.
+ALTER TABLE saved ADD COLUMN via TEXT NOT NULL DEFAULT '[]';
 `}

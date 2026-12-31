@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { linkId, picture, readable } from './links.ts'
+import { couldFollow, credit, linkId, picture, readable, through } from './links.ts'
 
 test('what opens here, and what goes to the browser', () => {
   for (const x of ['https://blog.example/p/a-walk', 'http://example.com/?p=12', 'https://en.wikipedia.org/wiki/Cat', 'https://notx.com/a', 'https://a.example/v1.2', 'https://x.com/a/status/1', 'https://twitter.com/a_b/status/12?s=20']) expect(readable(x), x).toBe(true)
@@ -20,4 +20,26 @@ test('what a link leads to has the same id everywhere, below 0', () => {
   const all = Array.from({ length: 5000 }, (_, n) => linkId('https://example.com/' + n))
   expect(new Set(all).size).toBe(5000)
   expect(all.every(n => n < 0 && Number.isSafeInteger(n))).toBe(true)
+})
+
+test('what led to a post is known from the source on, and only goes back over itself once', () => {
+  const [b, c] = ['https://b.example/1', 'https://c.example/1'].map(link => ({ id: linkId(link), feed: 0, link, title: link }))
+  const one = through({ id: 5, feed: 1, title: 'Links', link: 'https://a.example/5', published: 9 }, 'A', b.link)
+  expect(one).toEqual([{ item: 5, feed: 1, source: 'A', title: 'Links', link: 'https://a.example/5', published: 9 }])
+  const two = through({ ...b, via: one }, 'b.example', c.link)
+  expect(two.map(v => v.source)).toEqual(['A', 'b.example'])
+  expect(through({ ...c, via: two }, 'c.example', b.link)).toEqual(one) // back to where it had been
+  let long = one
+  for (let n = 0; n < 20; n++) long = through({ id: -100 - n, feed: 0, via: long }, 's' + n, 'https://z.example/' + n)
+  expect(long.map(v => v.source)).toEqual(['A', 's11', 's12', 's13', 's14', 's15', 's16', 's17', 's18', 's19'])
+})
+
+test('credit goes to the nearest first, as far as each has an address', () => {
+  const via = [{ item: 5, feed: 1, source: 'A' }, { item: -7, source: 'b.example', link: 'https://b.example/1' }]
+  expect(credit({ id: -8, feed: 0, title: 'C', link: 'https://c.example/1', via })).toBe('C\nhttps://c.example/1\nvia b.example https://b.example/1\nvia A')
+})
+
+test('a site can be added unless it’s a source already, or nobody’s own', () => {
+  const known = [undefined, 'not an address', 'https://www.a.example/feed']
+  for (const [site, can] of [['b.example', true], ['a.example', false], ['x.com', false]] as const) expect(couldFollow(site, known), site).toBe(can)
 })

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { linkId, pictureAt, siteOf } from '../core/links.ts'
-import type { Article, Item } from '../core/types.ts'
+import { linkId, pictureAt, siteOf, through } from '../core/links.ts'
+import type { Article, Item, Saved, Via } from '../core/types.ts'
 import { postKeys } from './current.ts'
 import { useKeyed, useKeys } from './keys.ts'
 import { push } from './nav.ts'
@@ -14,8 +14,8 @@ import { useWide } from './wide.ts'
 
 /** What a link in a post leads to, as a post of its own. It's in no source, so
  *  it's gone once it closes, unless it was saved or plays. `had` is it, if it's
- *  known already. */
-function Linked({ link, words, had }: { link: string; words: string; had?: Item }) {
+ *  known already. `via` is what led to it, which is kept if it's saved. */
+function Linked({ link, words, had, via }: { link: string; words: string; had?: Item; via?: Via[] }) {
   const s = useStore(), desk = useWide(), on = useKeyed()
   const { shares, onward, leave } = useOnward(link, words)
   const box = useRef<HTMLDivElement>(null)
@@ -36,7 +36,7 @@ function Linked({ link, words, had }: { link: string; words: string; had?: Item 
     return () => { live = false }
   }, [])
   const read = got === 'picture' ? undefined : got
-  const item = useMemo(() => ({ ...read, id, feed: 0, link, title: read?.title || words, html: got === null ? '' : read?.html, feedTitle: siteOf(link), savedAt: 0 }), [got])
+  const item = useMemo(() => ({ via, ...read, id, feed: 0, link, title: read?.title || words, html: got === null ? '' : read?.html, feedTitle: siteOf(link), savedAt: 0 }), [got])
   const pass = useRef((i: Item) => notePlace(box.current!, i.id)).current
   const menu = useRef((i: Item) => { const c = itemChoices(i, 'feed', undefined, pass); openMenu(c.title, c.items) }).current
   const keep = useRef((i: Item) => save(i, 'feed', pass)).current
@@ -54,4 +54,8 @@ function Linked({ link, words, had }: { link: string; words: string; had?: Item 
   )
 }
 
-export const openLinked = (link: string, words: string, had?: Item) => push(() => <Linked link={link} words={words} had={had} />)
+export const openLinked = (link: string, words: string, had?: Item, via?: Via[]) => push(() => <Linked link={link} words={words} had={had} via={via} />)
+
+/** Opens what a link in a post leads to. The source goes by the name it gives itself. */
+export const follow = (link: string, words: string, from: Item | Saved) =>
+  openLinked(link, words, undefined, through(from, state.feeds.get(from.feed)?.title || ('feedTitle' in from && from.feedTitle) || 'Untitled source', link))

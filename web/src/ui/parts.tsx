@@ -83,10 +83,10 @@ export function Header({ title, onTitle, tip: says, children }: { title: string;
   )
 }
 
-export function SiteIcon({ feed }: { feed: Feed }) {
-  return feed.icon
+export function SiteIcon({ feed, name = nameOf(feed!) }: { feed?: Feed; name?: string }) {
+  return feed?.icon
     ? <img class="site" src={feed.icon} alt="" width="24" height="24" />
-    : <span class="site letter" aria-hidden="true">{[...nameOf(feed)][0]?.toUpperCase()}</span>
+    : <span class="site letter" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>
 }
 
 /** What lies behind something that swipes. The gesture fills in the words. */
@@ -167,7 +167,7 @@ export interface MenuItem { label: string; run: () => void; danger?: boolean; ic
 /** Where the next menu goes in a wide window: at the pointer, or under the
  *  button that was pressed. One that another menu leads to takes its place. */
 const at = { x: 0, y: 0 }
-function aim() {
+export function aim() {
   const e = window.event
   const el = e instanceof MouseEvent ? (e.target as Element).closest('button, li, .section')
     : e instanceof KeyboardEvent && [...document.querySelectorAll('.card.front .site')].at(-1)
@@ -263,8 +263,8 @@ export const moveFeed = (feed: number) => pickSection([feed], section => void ac
 export type Pass = (item: Item) => void
 
 /** The change that saves a post. */
-const saving = ({ id, feed, link, title, author, published, excerpt, html }: Item): OpBody =>
-  ({ type: 'save', item: id, ...(!feed && link && html && { article: { link, title, author, published, excerpt, html } }) })
+const saving = ({ id, feed, link, title, author, published, excerpt, html, via }: Item): OpBody =>
+  ({ type: 'save', item: id, ...(!feed && link && html && { article: { link, title, author, published, excerpt, html, via } }) })
 
 /** `pass` is what else its screen does once it's saved, such as reading it. Removing
  *  it doesn't take that back. */
@@ -286,12 +286,12 @@ export function later(item: Item, screen: 'feed' | 'catchup', pass?: Pass) {
   want(item)
 }
 
-export async function copy(link: string) {
+export async function copy(text: string, what = 'Link') {
   try {
-    await navigator.clipboard.writeText(link)
-    showBar({ text: 'Link copied' })
+    await navigator.clipboard.writeText(text)
+    showBar({ text: what + ' copied' })
   } catch {
-    showBar({ text: 'Couldn’t copy the link' })
+    showBar({ text: `Couldn’t copy the ${what.toLowerCase()}` })
   }
 }
 

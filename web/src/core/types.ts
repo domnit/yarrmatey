@@ -45,7 +45,12 @@ export interface Item {
   attachUrl?: string
   attachType?: string
   removed?: boolean
+  via?: Via[] // only of what a link led to
 }
+
+/** A post on the way to what a link led to: first the one in a source, then what
+ *  each link led to. It's as it was then, whatever becomes of it. */
+export interface Via { feed?: number; item: number; source: string; title?: string; link?: string; published?: number }
 
 /** Where a post was left: the piece of its text at the top, the piece within that
  *  if it's a list or a quote, and so on, and how much of the last one has gone by.
@@ -56,7 +61,7 @@ export interface Saved extends Item { feedTitle: string; savedAt: number; remove
 
 type Change =
   | { type: 'marker'; feed: number; marker: number; prev: number }
-  | { type: 'save'; item: number; article?: Article & { link: string } } // what a link led to is in no source, so it's all here
+  | { type: 'save'; item: number; article?: Article & { link: string; via?: Via[] } } // what a link led to is in no source, so it's all here
   | { type: 'unsave'; item: number }
   | { type: 'place'; item: number; place: Place }
   | { type: 'mute' | 'private'; feed: number; on: boolean }

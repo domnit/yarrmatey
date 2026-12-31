@@ -85,6 +85,15 @@ type SavedRow struct {
 	RemovedAt int64           `json:"removedAt,omitempty"`
 	Place     json.RawMessage `json:"place,omitempty"` // where it was left
 	PlaceAt   int64           `json:"placeAt,omitempty"`
+	Via       json.RawMessage `json:"via,omitempty"` // the posts whose links led to it
+}
+
+// list is a stored JSON list to send, or nothing if it's empty.
+func list(s string) json.RawMessage {
+	if s == "[]" {
+		return nil
+	}
+	return json.RawMessage(s)
 }
 
 // SyncPage is one page of everything changed since a revision.
@@ -203,9 +212,9 @@ func (s *Store) Sync(since int64) (*SyncPage, error) {
 			p.Items = append(p.Items, it)
 		case 'v':
 			var x SavedRow
-			var html, place string
-			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at, place, place_at FROM saved WHERE item = ?`, r.id).
-				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt, &place, &x.PlaceAt); err != nil {
+			var html, place, via string
+			if err := t.QueryRow(`SELECT item, feed, link, title, author, published, html, excerpt, paid, thumbnail, attach_url, attach_type, feed_title, saved_at, removed_at, place, place_at, via FROM saved WHERE item = ?`, r.id).
+				Scan(&x.ID, &x.Feed, &x.Link, &x.Title, &x.Author, &x.Published, &html, &x.Excerpt, &x.Paid, &x.Thumbnail, &x.AttachURL, &x.AttachType, &x.FeedTitle, &x.SavedAt, &x.RemovedAt, &place, &x.PlaceAt, &via); err != nil {
 				return nil, err
 			}
 			if x.RemovedAt > 0 {
@@ -215,6 +224,7 @@ func (s *Store) Sync(since int64) (*SyncPage, error) {
 				if x.PlaceAt > 0 {
 					x.Place = json.RawMessage(place)
 				}
+				x.Via = list(via)
 				size += len(html)
 			}
 			p.Saved = append(p.Saved, x)
