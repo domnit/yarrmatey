@@ -215,8 +215,7 @@ test('Listen later has it in Read later with its audio, for offline', async ({ p
 
 test.describe('with a mouse', () => {
   test.use(desk)
-  test('a click opens it here, and Ctrl a tab, and one on a picture does nothing', async ({ page }) => {
-    await page.route('https://example.com/cat.png', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="2000"/>' }))
+  test('a click opens it here, and Ctrl a tab', async ({ page }) => {
     await start(page)
     await unfold(page)
     await click(page, 'Pictures')
@@ -234,10 +233,5 @@ test.describe('with a mouse', () => {
     await page.keyboard.press('o')
     await page.keyboard.press('Escape')
     await expect(title(page)).toHaveText('Pictures')
-    const post = top(page).locator('article').first()
-    await post.getByRole('button', { name: 'Show more' }).click()
-    await post.locator('.html img').click({ position: { x: 100, y: 100 } })
-    await page.waitForTimeout(300)
-    await expect(page.locator('.sheet')).toHaveCount(0)
   })
 })

@@ -310,6 +310,18 @@ section { background: var(--bg); }
 .html figure { margin-inline: 0; }
 .html figcaption { color: var(--quiet); font-size: .875em; }
 .html img { max-width: 100%; height: auto; vertical-align: middle; background: var(--press); }
+.html img[role=button] { cursor: zoom-in; }
+.look { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.glass { position: absolute; inset: 0; touch-action: none; }
+.moves { position: absolute; inset: 0 0 var(--says, var(--bottom)); transition: transform var(--ease); }
+.moves > * { position: absolute; inset: 0; width: fit-content; height: fit-content; margin: auto; }
+.moves img { width: auto; height: auto; max-width: 100%; max-height: 100%; -webkit-user-select: none; user-select: none; }
+.moves .coming { visibility: hidden; }
+.says { position: absolute; inset: auto 0 0; max-height: 60%; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 var(--bottom); background: var(--bg); transition: opacity var(--ease); }
+.closer .says { opacity: 0; }
+.says button { display: block; width: 100%; }
+.says p { max-width: calc(42rem + 40px); margin: 0 auto; padding: 12px 20px; font-size: var(--text); overflow-wrap: anywhere; }
+.says .few { padding-bottom: 0; margin-bottom: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .spot, .video { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--press); }
 .spot > iframe { position: absolute; inset: 0; }
 .spot:has(> iframe) > a { visibility: hidden; }
@@ -422,7 +434,6 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .sheet button { display: block; width: 100%; padding: 0 20px; min-height: 48px; }
 .sheet [aria-current=true] { font-weight: 700; }
 .sheet input { display: block; width: calc(100% - 40px); margin: 0 20px 10px; }
-.sheet.text p { padding: 8px 20px 16px; font-size: var(--read); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .sheet .row { padding: 0 8px; background: none; min-height: 48px; }
 .sheet .row button { text-align: center; }
 .danger { color: var(--danger) !important; }
@@ -569,8 +580,6 @@ fieldset { border: 0; padding: 0; }
   .sheet::before, .menu h2, .menu .quiet { display: none; }
   @starting-style { .sheet { transform: none; opacity: 0; } }
 
-  .sheet.text { width: 340px; }
-  .sheet.text p { padding: 8px 14px; font-size: var(--text); }
   .above .sheet { left: 8px; top: auto; bottom: 6px; width: 360px; }
   .above .pace { width: 300px; }
   .sheet .next { background: var(--card); }

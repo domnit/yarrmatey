@@ -7,6 +7,10 @@ const NOT_READING = `youtube.com youtu.be vimeo.com twitch.tv tiktok.com spotify
   amazon.com amzn.to ebay.com etsy.com imgur.com flickr.com giphy.com zoom.us eventbrite.com patreon.com ko-fi.com paypal.com`.split(/\s+/)
 const FILE = /\.(pdf|epub|zip|gz|dmg|exe|apk|docx?|xlsx?|pptx?|csv|json|xml|rss|atom|jpe?g|png|gif|webp|avif|svg|mp3|m4a|ogg|wav|mp4|m4v|mov|webm)$/i
 
+const PICTURE = /\.(jpe?g|png|gif|webp|avif|svg)$/i
+// A page about a picture, on wikis (File:Cat.jpg) and where code is kept.
+const ABOUT = /\/[^/:]+:[^/]*$|\/blob\//
+
 // One post on X. internal/fetch/xpost.go has the same, and reads it.
 const X_POST = /^https?:\/\/(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/\w{1,15}\/status\/\d{1,19}\/?(?:[?#].*)?$/
 
@@ -19,6 +23,17 @@ export function readable(link: string, quoted = false): boolean {
   if (u.pathname === '/' && !u.search) return false // a site, not something on it
   return !NOT_READING.some(s => u.hostname === s || u.hostname.endsWith('.' + s))
 }
+
+/** Whether it likely leads to a picture. One that doesn't fails to load as one. */
+export function picture(link: string): boolean {
+  let u: URL
+  try { u = new URL(link) } catch { return false }
+  if (!/^https?:$/.test(u.protocol)) return false
+  return PICTURE.test(u.pathname) ? !ABOUT.test(u.pathname) : u.hostname === 'pbs.twimg.com' && u.pathname.startsWith('/media/')
+}
+
+/** Pictures only ever come over https, as in posts. */
+export const pictureAt = (link: string) => link.replace(/^http:/i, 'https:')
 
 export const siteOf = (link: string) => new URL(link).hostname.replace(/^www\./, '')
 

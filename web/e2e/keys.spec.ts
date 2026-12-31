@@ -583,7 +583,7 @@ test.describe('finding out about keys', () => {
     await press(page, '?')
     await expect(title(page)).toHaveText('Keys')
     const list = page.locator('.keys')
-    await expect(list.locator('h2')).toHaveText(['Anywhere', 'On a post', 'In the list', 'In what plays next', 'In Catch up'])
+    await expect(list.locator('h2')).toHaveText(['Anywhere', 'On a post', 'In the list', 'In what plays next', 'On a picture', 'In Catch up'])
     await expect(list).toContainText('Next or previous post')
     await press(page, 'Escape')
     await expect(title(page)).toHaveText('Friend')

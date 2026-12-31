@@ -74,8 +74,11 @@ What the owner has asked for. Hold new work to it.
   and unless it was saved, nothing of it is kept.
   So does one post on X, but for one that's quoted, whose text is there already.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
-- **Tapping a picture shows what it says**, its alt text, in a sheet from the bottom. With
-  a mouse it does nothing. One that's a link stays a link, and one that's cut off shows in full first.
+- **Tapping a picture shows it large**, with what it says, its alt text, under it. A small one
+  that says nothing stays as it is. A link that leads to a picture opens the same way, over the
+  small one that's here already; any other link stays a link. One that's cut off shows in full
+  first. One finger is enough to look closer: two taps, or a tap and then holding and sliding.
+  All of it showing, a swipe goes back. What turns out to be no picture goes to the browser.
 - **How long a post takes** is under its title, on one line with when it was
   posted and who wrote it: 3h ago, 1 min read, author.
 - **What sources link to** is only on Add a source, under everything.
@@ -209,6 +212,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   `internal/speak/speak.go` when what's sent changes, or the voice.
 - Speech is asked for by a hash of its text, so the browser may cache it for good.
   Never send other text under that name. Nothing else in `/api` is cached.
+- A picture always comes straight from its site, in an `<img>`, where even an SVG can't run
+  anything. Never fetch one through the server, or put one in the page any other way.
 - What a link leads to is in no source: its feed is 0, and its id is below 0, made from its
   address by `linkId` in `web/src/core/links.ts`, which can never change. The app sends its
   text along to save it, and to have it read aloud.

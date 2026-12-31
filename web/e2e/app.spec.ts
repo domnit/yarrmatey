@@ -452,25 +452,6 @@ test.describe('reading', () => {
     expect(await held('.html p')).toBe(true)
   })
 
-  test('tapping a picture shows what it says, once all of it shows', async ({ page }) => {
-    await page.route('https://example.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="2000"/>' }))
-    await start(page)
-    await unfold(page)
-    await open(page, 'Pictures')
-    const post = page.locator('.feed article').first(), picture = post.locator('.html img'), sheet = page.locator('.sheet')
-    await expect(post.getByRole('button', { name: 'Show more' })).toBeVisible()
-    await picture.tap({ position: { x: 100, y: 100 } })
-    await expect(post).toHaveClass(/open/)
-    await expect(sheet).toHaveCount(0)
-    await page.waitForTimeout(260)
-    await picture.tap({ position: { x: 100, y: 100 } })
-    await expect(sheet).toHaveText('A cat asleep on a keyboard')
-    await expect(sheet).toBeInViewport({ ratio: 1 })
-    await page.touchscreen.tap(200, 100)
-    await expect(sheet).toHaveCount(0)
-    await expect(post).toHaveClass(/open/)
-  })
-
   test('tapping a title opens the post, or shares it if that was chosen', async ({ page }) => {
     await opens(page)
     await page.addInitScript(() => {

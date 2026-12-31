@@ -19,6 +19,7 @@ import (
 
 const (
 	errNotArticle = Error("not_article")
+	errPicture    = Error("picture") // which the app shows by itself
 	acceptPages   = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1"
 	// A page with fewer characters than this has a notice or a teaser, not an article.
 	leastText = 500
@@ -47,6 +48,9 @@ func Read(ctx context.Context, c Getter, addr string) (*Article, error) {
 	}
 	kind := res.Header.Get("Content-Type")
 	if t, _, err := mime.ParseMediaType(kind); err == nil && t != "text/html" && t != "application/xhtml+xml" {
+		if strings.HasPrefix(t, "image/") {
+			return nil, errPicture
+		}
 		return nil, errNotArticle
 	}
 	if a := extract(res, kind, false); a != nil {

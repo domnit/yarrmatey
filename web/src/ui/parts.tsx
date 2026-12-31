@@ -199,13 +199,6 @@ export function openMenu(title: string, items: (MenuItem | false | undefined | n
   ), { sheet: true, held })
 }
 
-/** Shows some text about what was tapped. */
-export function showText(title: string, text: string, e: MouseEvent) {
-  at.x = e.clientX
-  at.y = e.clientY
-  push(() => <Sheet title={title} class="text"><p>{text}</p></Sheet>, { sheet: true })
-}
-
 function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
   const [v, set] = useState(value)
   const ref = useRef<HTMLInputElement>(null)

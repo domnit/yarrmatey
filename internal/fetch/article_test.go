@@ -40,6 +40,9 @@ func TestRead(t *testing.T) {
 		case "/doc":
 			w.Header().Set("Content-Type", "application/pdf")
 			fmt.Fprint(w, page(text))
+		case "/photo":
+			w.Header().Set("Content-Type", "image/jpeg")
+			fmt.Fprint(w, page(text))
 		}
 	}))
 	defer srv.Close()
@@ -70,7 +73,7 @@ func TestRead(t *testing.T) {
 	if a, err = Read(context.Background(), c, "http://blog.example/hidden"); err != nil || !strings.Contains(a.HTML, "Some words") || strings.Contains(a.HTML, "Secret") {
 		t.Errorf("%v %+v", err, a)
 	}
-	for path, want := range map[string]string{"/teaser": "not_article", "/covered": "not_article", "/denied": "http_403", "/doc": "not_article", "/deep": "not_article"} {
+	for path, want := range map[string]string{"/teaser": "not_article", "/covered": "not_article", "/denied": "http_403", "/doc": "not_article", "/photo": "picture", "/deep": "not_article"} {
 		if a, err := Read(context.Background(), c, "http://blog.example"+path); code(err) != want {
 			t.Errorf("%s: %v %+v", path, err, a)
 		}

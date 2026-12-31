@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Item, Saved } from '../core/types.ts'
-import { readable } from '../core/links.ts'
+import { picture, pictureAt, readable } from '../core/links.ts'
 import { SETTLE, reduced } from './gestures.ts'
 import { openLinked } from './Linked.tsx'
-import { shareInstead, showText } from './parts.tsx'
+import { shareInstead } from './parts.tsx'
+import { openPicture } from './Picture.tsx'
 import { pref } from './prefs.ts'
 import { isVideo, place, watch } from './video.ts'
-import { touch } from './wide.ts'
 
 const notes = new WeakMap<Element, HTMLElement>()
 
@@ -56,6 +56,12 @@ function unfold(b: HTMLElement) {
   el.animate([{ height: was + 'px', opacity: was ? 1 : 0 }, { height: to + 'px', opacity: open ? 1 : 0 }], { duration: SETTLE, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = done
 }
 
+/** Whether a tap shows the picture in a link larger, once all of its post shows. */
+export const enlarges = (el: Element) => el.matches('a img') && pref('links') !== 'away' && picture(el.closest('a')!.href)
+
+/** Whether there's more to a picture than its post shows. */
+const hasMore = (img: HTMLImageElement) => !!img.alt.trim() || img.naturalWidth > img.clientWidth + 1
+
 /** Opens a tapped link here, or else does what tapping a title does. Asking for a new
  *  tab or window still gets one, and only web addresses can be shared. */
 function tapped(e: MouseEvent) {
@@ -69,15 +75,29 @@ function tapped(e: MouseEvent) {
     e.preventDefault()
     return watch(a.parentElement!)
   }
-  if (a && pref('links') !== 'away' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && readable(a.href, !!a.closest('blockquote'))) {
+  const here = a && pref('links') !== 'away' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey
+  if (here && picture(a.href)) {
+    e.preventDefault()
+    const img = a.querySelector('img')
+    if (img?.closest('.cut')) return // the rest of it comes first: what it says may give it away
+    return openPicture({ src: pictureAt(a.href), link: a.href, words: a.textContent.trim(), alt: img?.alt.trim(), small: img?.naturalWidth ? img.currentSrc : undefined })
+  }
+  if (here && readable(a.href, !!a.closest('blockquote'))) {
     e.preventDefault()
     return openLinked(a.href, a.textContent.trim() || a.querySelector('img')?.alt || a.href)
   }
   if (a) return shareInstead(e, a.textContent.trim() || undefined, a.href)
   const img = e.target as HTMLImageElement
-  if (!touch.matches || !img.matches('img') || !img.alt.trim() || img.closest('.cut')) return // the rest of it comes first: what it says may give it away
+  if (!img.matches('img') || !hasMore(img) || img.closest('.cut')) return
   e.preventDefault()
-  showText('Description', img.alt.trim(), e)
+  openPicture({ src: img.currentSrc || img.src, alt: img.alt.trim() })
+}
+
+/** A picture is pressed as a button is. */
+function pressed(e: KeyboardEvent) {
+  if (!(e.target as Element).matches('img') || (e.key !== 'Enter' && e.key !== ' ')) return
+  e.preventDefault()
+  ;(e.target as HTMLElement).click()
 }
 
 /** The only place feed HTML enters the page. The server has cleaned it. Without
@@ -103,6 +123,12 @@ export function Html({ html, item, class: c }: { html: string; item?: Item | Sav
       img.loading = 'lazy'
       img.decoding = 'async'
       img.referrerPolicy = 'no-referrer'
+      if (!img.closest('a')) img.addEventListener('load', () => {
+        if (!hasMore(img)) return
+        img.role = 'button'
+        const post = img.closest('article')
+        img.tabIndex = post?.hasAttribute('tabindex') && !post.matches('.cur') ? -1 : 0
+      })
       img.addEventListener('error', () => {
         const alt = document.createElement('span')
         alt.className = 'alt'
@@ -121,5 +147,5 @@ export function Html({ html, item, class: c }: { html: string; item?: Item | Sav
     const gone = videos.map((el, n) => place(el, { item: item!, n }))
     return () => { for (const f of gone) f() }
   }, [html])
-  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} />
+  return <div ref={ref} class={'html ' + (c ?? '')} onClick={tapped} onKeyDown={pressed} />
 }

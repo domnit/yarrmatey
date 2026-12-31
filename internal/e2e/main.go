@@ -280,10 +280,14 @@ func (w *world) Preview(_ context.Context, addr string) ([]fetch.Candidate, erro
 		Items: []fetch.PreviewItem{{Title: "A first post", Published: time.Now().Unix()}}}}, nil
 }
 
-// Article reads any page but those with "nothing" in their address.
+// Article reads any page but those with "nothing" in their address, and those
+// with "photo", which are pictures.
 func (w *world) Article(_ context.Context, addr string) (*fetch.Article, error) {
 	if strings.Contains(addr, "nothing") {
 		return nil, fetch.Error("not_article")
+	}
+	if strings.Contains(addr, "photo") {
+		return nil, fetch.Error("picture")
 	}
 	r := clean.HTML(essay(0)+`<p><a href="/more">More</a></p>`+hostile, addr)
 	return &fetch.Article{Title: "The article at " + addr, Author: "Ann", Published: time.Now().Add(-3 * time.Hour).Unix(), Excerpt: r.Excerpt, HTML: r.HTML}, nil

@@ -6,7 +6,7 @@ import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
 import { Follow } from './Follow.tsx'
 import { following, slideFrom, spots } from './gestures.ts'
-import { Html } from './Html.tsx'
+import { enlarges, Html } from './Html.tsx'
 import { tip } from './keys.ts'
 import { Kept, Left, ListenButton } from './Listen.tsx'
 import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
@@ -118,7 +118,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const comes = audible(item), aloud = open && !!html && !comes && !bare
   const plays = aloud || (comes && (short || open))
   const tap = (e: MouseEvent) => {
-    if (e.defaultPrevented && !open && longer && (e.target as HTMLElement).closest('.video, .mark')) return void turn(true) // none of what opens is cut off
+    if (e.defaultPrevented && !open && longer && ((e.target as HTMLElement).closest('.video, .mark') || (cut && enlarges(e.target as Element)))) return void turn(true) // none of what opens is cut off
     if ((e.target as HTMLElement).closest('a, button, video') || open || !longer) return
     void turn(true)
   }
@@ -128,7 +128,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   // With no "Show more" to press, the text itself is the button.
   const opens = onOpen && { role: 'button' as const, tabIndex: tab ?? 0, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(item) } } }
   useLayoutEffect(() => {
-    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .mark)')) el.tabIndex = cur ? 0 : -1
+    if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .mark, img[role=button])')) el.tabIndex = cur ? 0 : -1
   }, [cur, open, html])
   const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
