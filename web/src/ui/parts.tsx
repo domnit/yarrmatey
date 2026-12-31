@@ -264,24 +264,28 @@ export const moveFeed = (feed: number) => pickSection([feed], section => void ac
 
 // --- Things you can do with an item ---
 
+export type Pass = (item: Item) => void
+
 /** The change that saves a post. */
 const saving = ({ id, feed, link, title, author, published, excerpt, html }: Item): OpBody =>
   ({ type: 'save', item: id, ...(!feed && link && html && { article: { link, title, author, published, excerpt, html } }) })
 
-export function save(item: Item, screen: 'feed' | 'catchup', has = state.saved.has(item.id)) {
+/** `pass` reads it once it's saved, where that's done. Removing it leaves it read. */
+export function save(item: Item, screen: 'feed' | 'catchup', pass?: Pass, has = state.saved.has(item.id)) {
   if (has) {
     void act({ type: 'unsave', item: item.id })
     return undo('Removed from Read later', () => void act(saving(item)))
   }
   void act(saving(item))
   if (item.feed) void act({ type: 'event', feed: item.feed, action: 'saved', screen })
-  undo('Saved to Read later', () => void act({ type: 'unsave', item: item.id }))
+  pass?.(item)
+  showBar({ text: 'Saved to Read later' })
 }
 
 /** Saves a post, if it isn't yet, and has it read aloud to listen to anywhere. */
-export function later(item: Item, screen: 'feed' | 'catchup') {
+export function later(item: Item, screen: 'feed' | 'catchup', pass?: Pass) {
   if (state.saved.has(item.id)) mention('Getting audio')
-  else save(item, screen, false)
+  else save(item, screen, pass, false)
   want(item)
 }
 
@@ -314,11 +318,11 @@ export function shareInstead(e: MouseEvent, title: string | undefined, link: str
 }
 
 /** What can be done with a post, for the menu and for the ring. */
-export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, has = state.saved.has(item.id)) => ({
+export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass, has = state.saved.has(item.id)) => ({
   title: item.title || item.excerpt || 'Post',
   items: [
-    { icon: 'save', key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, has) },
-    offerable(item) && { icon: 'listen', key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen) },
+    { icon: 'save', key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, pass, has) },
+    offerable(item) && { icon: 'listen', key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
     item.link && { icon: 'copy', key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
     item.link && { icon: 'open', key: screen === 'feed' && 'o', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
     item.link && { icon: 'share', label: 'Share', run: () => void share(item) },
@@ -326,7 +330,7 @@ export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: Menu
   ].filter(i => !!i) as MenuItem[],
 })
 
-export function itemMenu(item: Item, screen: 'feed' | 'catchup', extra?: MenuItem) {
-  const { title, items } = itemChoices(item, screen, extra)
+export function itemMenu(item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass) {
+  const { title, items } = itemChoices(item, screen, extra, pass)
   openMenu(title, items)
 }

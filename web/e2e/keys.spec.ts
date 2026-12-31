@@ -84,7 +84,7 @@ test.describe('keys for reading', () => {
     await expect(p).toHaveClass(/longer/)
   })
 
-  test('s saves, c copies, o opens the original, and Ctrl Z takes it back', async ({ page, context }) => {
+  test('s saves and removes, which Ctrl Z takes back, c copies, and o opens the original', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await start(page)
     await read(page, 'Daily', 'Daily post 21')
@@ -92,15 +92,19 @@ test.describe('keys for reading', () => {
     await press(page, 's')
     await expect(toast(page)).toHaveText('Saved to Read later')
     await expect(saved).toHaveCount(1)
-    await press(page, 'Control+z')
+    await expect(page.locator('.toast button')).toHaveCount(0) // nothing is lost by it
+    await expect(count(page, 'Daily')).toHaveText('59') // it's read
+    await press(page, 's')
     await expect(saved).toHaveCount(0)
+    await press(page, 'Control+z')
+    await expect(saved).toHaveCount(1)
     await press(page, 'c')
     await expect(toast(page)).toHaveText('Link copied')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://example.com/21')
     const tab = context.waitForEvent('page')
     await press(page, 'o')
     await tab
-    await expect(count(page, 'Daily')).toHaveText('60') // that's no sign of having got this far
+    await expect(count(page, 'Daily')).toHaveText('59') // that's no sign of having got this far
   })
 
   test('j at the last post goes on to the next source, and J and K go from source to source', async ({ page }) => {
@@ -191,7 +195,7 @@ test.describe('keys for reading', () => {
     await press(page, 's', '2')
     await expect(title(page)).toHaveText('Read later')
     await expect(cur(page)).toHaveText(['Friend post 4'])
-    await read(page, 'Friend', 'Friend post 4')
+    await read(page, 'Friend', 'Friend post 5')
     await press(page, 'j', 's', '2')
     await expect(title(page)).toHaveText('Read later')
     await expect(page.locator('.pane:not([inert]) article')).toHaveCount(2)

@@ -322,7 +322,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     if (side === 'right') { setAside(false); return null } // the whole screen's
     const a = start.closest<HTMLElement>('article')
     const item = a && find(a)
-    return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => save(item, 'feed') } : null
+    return item ? { el: a.querySelector<HTMLElement>('.post')!, label: s.saved.has(item.id) ? 'Remove' : 'Read later', commit: () => save(item, 'feed', pass) } : null
   })
 
   const turn = (item: Item): MenuItem | undefined => {
@@ -342,11 +342,12 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       },
     }
   }
-  const latest = useRef({ look, moveLine, turn })
-  latest.current = { look, moveLine, turn }
+  const pass = (item: Item) => read(item.id)
+  const latest = useRef({ look, moveLine, turn, pass })
+  latest.current = { look, moveLine, turn, pass }
   useHold(box, start => {
     const a = start.closest<HTMLElement>('article'), item = a && !browsersOwn(start) && find(a)
-    return item ? itemChoices(item, 'feed', turn(item)) : null
+    return item ? itemChoices(item, 'feed', turn(item), pass) : null
   })
   /** On to the next post, which reads this one, or back to the one before. */
   const step = (way: 1 | -1) => {
@@ -361,16 +362,16 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   }
   const item = items?.find(i => i.id === cur)
   useKeys(screen, () => ({
-    ...postKeys(article(cur), item),
+    ...postKeys(article(cur), item, pass),
     j: () => step(1), k: () => step(-1), m: () => screen.current!.querySelector<HTMLElement>('.bar h1 + .icon')!.click(),
     Enter: () => article(cur)?.querySelector<HTMLElement>('.more')?.click(),
-    s: !!item && (() => save(item, 'feed')), u: item && turn(item)?.run, b: skipped.length > 0 && (() => void toSkipped()),
+    s: !!item && (() => save(item, 'feed', pass)), u: item && turn(item)?.run, b: skipped.length > 0 && (() => void toSkipped()),
     undo: !!asked && (() => { if (!takeBack() && feed && answer(feed)) unanswer(id, asked) }),
   }))
   const actions = useRef({
     opened: () => void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' }),
-    menu: (item: Item) => itemMenu(item, 'feed', latest.current.turn(item)),
-    save: (item: Item) => save(item, 'feed'),
+    menu: (item: Item) => itemMenu(item, 'feed', latest.current.turn(item), latest.current.pass),
+    save: (item: Item) => save(item, 'feed', latest.current.pass),
     turn: (item: Item) => latest.current.turn(item)?.run(),
   }).current
 

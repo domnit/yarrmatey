@@ -6,7 +6,7 @@ import { audible } from './audio.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
 import { press } from './Listen.tsx'
-import { copy, later } from './parts.tsx'
+import { copy, later, type Pass } from './parts.tsx'
 import { offerable, speakable } from './spoken.ts'
 
 /** How much space there is under the last post, to scroll on through. */
@@ -82,13 +82,13 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
 }
 
 /** What keys do with any post that's current. */
-export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined): Keys => ({
+export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefined, pass?: Pass): Keys => ({
   o: !!a && (() => a.querySelector<HTMLElement>('h3 .plain')!.click()),
   p: !!item && (audible(item) || (a?.matches('.open:not(.waiting)') && speakable(item))) && (() => {
     const b = a?.querySelector<HTMLElement>('.hear')
     if (b) b.click() // so that what it asks is beside it
     else press(item)
   }),
-  l: !!item && offerable(item) && (() => later(item, 'feed')),
+  l: !!item && offerable(item) && (() => later(item, 'feed', pass)),
   c: !!item?.link && (() => void copy(item.link!)),
 })

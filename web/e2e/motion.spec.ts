@@ -296,6 +296,7 @@ test.describe('holding a post', () => {
     await expect(ring(page).locator('[data-on]')).toHaveAttribute('aria-label', 'Save to Read later')
     await f.lift()
     await expect(post).toContainText('Saved')
+    await expect(post).not.toHaveClass(/unread/)
     await expect(ring(page)).toHaveCount(0)
     await expect(page.locator('.layer')).toHaveCount(1) // the feed neither scrolled nor closed
     expect(await page.locator('.feed').evaluate((e: Element) => e.scrollTop)).toBe(top)
@@ -427,6 +428,7 @@ test.describe('rows', () => {
     await open(page, 'Friend')
     for (const n of [4, 5]) await swipe(page, page.locator('.feed article', { hasText: `Friend post ${n}` }), 'left')
     await goBack(page)
+    await expect(row(page, 'Friend').locator('.count')).toHaveText('1') // they're read
     await goTo(page, 'Read later')
     const all = page.locator('.layer article')
     await expect(all).toHaveCount(2)

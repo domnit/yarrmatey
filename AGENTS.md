@@ -56,6 +56,8 @@ What the owner has asked for. Hold new work to it.
   alone without a finger. A pull that's taken back puts back what it turned grey.
   The space is just enough to stop a fling. Going back only closes the
   source. Catch up can mark a whole source read.
+- **Saving a post in its source reads it**, however it's saved. On a card in Catch up
+  it doesn't: what's done with the card decides that. Saving has no Undo, removing does.
 - **A source is unread from one place on**, the New line. Reading a post passes all
   before it, so there are no gaps, and no marking single posts: one that's wanted
   later is saved. "Mark unread from here" puts the line at a post that was read.

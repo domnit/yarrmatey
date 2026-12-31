@@ -163,19 +163,17 @@ test.describe('reading', () => {
     await expect(cur(page)).toHaveText(['Daily post 27'])
   })
 
-  test('its buttons save it, copy its link, and put it back once it is read', async ({ page, context }) => {
+  test('its buttons save it, which reads it, copy its link, and put it back', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await start(page)
     await read(page, 'Daily')
     const p = post(page, 'Daily post 21')
+    await expect(acts(page).getByLabel(/^Mark/)).toHaveCount(0)
     await acts(page).getByLabel('Save to Read later').click()
     await expect(acts(page).getByLabel('Remove from Read later')).toBeVisible()
     await acts(page).getByLabel('Copy link').click()
     await expect(page.locator('.toast')).toContainText('Link copied')
-    await expect(acts(page).getByLabel(/^Mark/)).toHaveCount(0)
-    await page.keyboard.press('j')
     await expect(p).not.toHaveClass(/unread/)
-    await page.keyboard.press('k')
     await acts(page).getByLabel('Mark unread from here').click()
     await expect(p).toHaveClass(/unread/)
     await post(page, 'Daily post 22').hover()
