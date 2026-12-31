@@ -416,6 +416,7 @@ test.describe('on a tablet', () => {
     const r = await box(row(page, 'Friend'))
     await drag(page, [r.x + 60, r.y + 16], [r.x + 270, r.y + 16])
     await expect(page.locator('.toast')).toContainText('Marked Friend read')
+    await page.waitForTimeout(400) // Chrome ignores taps right after a flick
     await page.locator('.toast button').tap()
     await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
     await page.waitForTimeout(400)
