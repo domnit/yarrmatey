@@ -15,7 +15,7 @@ declare global { interface Window { ManagedMediaSource?: typeof MediaSource } } 
 
 const SLACK = 0.1 // seconds that can be missing where two pieces meet
 const AHEAD = 60 // seconds before a piece starts that the player gets it
-export const SPEEDS = [1, 1.25, 1.5, 1.75, 2]
+export const SPEEDS = [1, 1.2, 1.5, 2]
 const heard = remembered<[at: number, length: number]>('heard')
 
 /** A place in a post that the voice hasn't got to yet. */
@@ -47,7 +47,7 @@ export const sourceOf = (i: Item | Saved) => { const f = state.feeds.get(i.feed)
 /** How far a post was heard, and how long it is, or 0 until that's known. */
 export const heardOf = (i: Item): [number, number] => (sound.item?.id === i.id ? [sound.at, sound.length] : heard.get(i.id) ?? [0, 0])
 
-export const speed = () => Number(pref('speed')) || 1
+export const speed = () => Math.round(Number(pref('speed')) * 10) / 10 || 1 // it could once be set finer
 export function setSpeed(v: number) {
   setPref('speed', String(v))
   if (el) el.playbackRate = v

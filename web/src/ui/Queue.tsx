@@ -138,8 +138,8 @@ function Speed() {
   const now = speed()
   return (
     <Sheet title="Speed" class="pace">
-      <p>{now}×</p>
-      <label>0.5<input type="range" aria-label="Speed" aria-valuetext={`${now}×`} min={0.5} max={3} step={0.05} value={now} onInput={e => setSpeed(Number(e.currentTarget.value))} />3</label>
+      <p>{now.toFixed(1)}×</p>
+      <label>0.5<input type="range" aria-label="Speed" aria-valuetext={`${now}×`} min={0.5} max={3} step={0.1} value={now} onInput={e => setSpeed(Number(e.currentTarget.value))} />3</label>
       <div>{SPEEDS.map(v => <button type="button" key={v} aria-current={v === now} onClick={() => back(() => setSpeed(v))}>{v}×</button>)}</div>
     </Sheet>
   )
