@@ -49,6 +49,7 @@ one, and later ones keep it. It goes in `/opt/yarrmatey/voice`.
 | To | Run |
 |---|---|
 | Check feeds hourly | `scripts/deploy my-reader --hourly` |
+| Try a commit on a copy of your data, until the next deploy | `scripts/deploy my-reader --branch` |
 | Back up every day to a bucket | `scripts/deploy my-reader --backup-to my-connector` |
 | Put the newest backup back | `scripts/deploy my-reader --restore-backup` |
 | Go back to a checkpoint, data included | `scripts/deploy my-reader --restore v3` |
@@ -65,6 +66,10 @@ In the repository's settings, add a ruleset for `main` that requires the status 
 a token that can only run things on that Sprite, which only `main` can use. It lasts a year;
 run the same command again to replace it. If a deploy fails, its page on GitHub says
 what to do, and GitHub mails you if you've turned that on for Actions in its settings.
+
+To put a branch on `main` once it passes, run the `land` workflow on GitHub with its name.
+To try a branch first, run the `deploy` workflow on GitHub with its name. It works on a
+copy of your data, which is gone once `main` is deployed again.
 
 The app takes a new version by itself while it's in the background, or from
 Settings, which has a dot when there is one.

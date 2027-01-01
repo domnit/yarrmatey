@@ -63,7 +63,7 @@ ended = lambda code: {"last_triggered_at": stamp(60), "last_finished_at": stamp(
 
 class GitHub(http.server.BaseHTTPRequestHandler):
     """Lists builds to who's signed in, and sends them elsewhere for one."""
-    there = []
+    there, runs = [], []
 
     def do_GET(self):
         ok = self.headers["Authorization"] == "Bearer github"
@@ -73,6 +73,10 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if self.path.startswith("/repos/o/r/actions/artifacts?name=reader&"):
             self.wfile.write(json.dumps({"artifacts": GitHub.there}).encode())
+        if self.path.startswith("/repos/o/r/git/matching-refs/heads/claude/x"):  # all that begin with it
+            self.wfile.write(json.dumps([{"ref": f"refs/heads/claude/x{n}", "object": {"sha": sha}} for n, sha in (("-old", "a" * 40), ("", NEW))]).encode())
+        if self.path.startswith(f"/repos/o/r/actions/workflows/check.yml/runs?head_sha={NEW}&"):
+            self.wfile.write(json.dumps({"workflow_runs": GitHub.runs.pop(0)}).encode())
 
     log_message = lambda *a: None
 
@@ -97,11 +101,11 @@ class Deploy(WithFly):
         with open(f"{Fly.home}/yarrmatey-build") as f:
             return f.read()
 
-    def go(self, looks, token="good"):
+    def go(self, looks, token="good", commit=""):
         Fly.looks, Fly.asked = looks, []
         keep = dict(os.environ)
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(keep)))
-        os.environ.update(SPRITE_NAME="my reader", SPRITE_TOKEN=token, GITHUB_TOKEN="github", GITHUB_REPOSITORY="o/r")
+        os.environ.update(SPRITE_NAME="my reader", SPRITE_TOKEN=token, GITHUB_TOKEN="github", GITHUB_REPOSITORY="o/r", COMMIT=commit)
         return c.deploy()
 
     def test_starts_the_job_and_waits_for_it(self):
@@ -109,7 +113,7 @@ class Deploy(WithFly):
         self.assertEqual(self.go([OLD, OLD, BUSY, 502, ended(0)]), c.FINE[0])
         self.assertEqual([a.split("?")[0] for a in Fly.asked],
                          [f"GET {at}", "POST /v1/sprites/my%20reader/exec", f"POST {at}/run", *[f"GET {at}"] * 4])
-        self.assertEqual(self.left(), f"{NEW} http://127.0.0.1:1/signed")
+        self.assertEqual(self.left(), f"main {NEW} http://127.0.0.1:1/signed")
         self.assertFalse([a for a in Fly.asked if "signed" in a])  # addresses end up in logs
         self.assertEqual(self.go([{}, ended(10)]), c.FINE[10])  # the first ever
 
@@ -123,10 +127,25 @@ class Deploy(WithFly):
     def test_a_build_that_is_gone_matters_only_if_it_is_needed(self):
         GitHub.there = GitHub.there[:2]
         self.assertEqual(self.go([OLD, ended(10)]), c.FINE[10])
-        self.assertEqual(self.left(), NEW + " ")
+        self.assertEqual(self.left(), f"main {NEW} ")
         with self.assertRaises(c.Failed) as e:
             self.go([OLD, ended(1)])
         self.assertIn("`check`", e.exception.do)
+
+    def test_a_branch_waits_for_its_tests(self):
+        c.run = lambda cmd: "a" * 40  # main
+        self.assertIn("copy", self.go([OLD, ended(0)], commit=NEW))
+        self.assertEqual(self.left(), f"branch {NEW} http://127.0.0.1:1/signed")
+        with self.assertRaisesRegex(c.Failed, "devices"):
+            self.go([OLD, ended(12)], commit=NEW)
+        run = lambda status, how=None: [{"status": status, "conclusion": how}]
+        GitHub.runs = [[], run("in_progress"), run("completed", "success")]
+        self.assertEqual(c.tested("claude/x"), NEW)
+        GitHub.runs = [run("completed", "failure")]
+        with self.assertRaisesRegex(c.Failed, "didn't pass"):
+            c.tested("claude/x")
+        with self.assertRaisesRegex(c.Failed, "no such branch"):
+            c.tested("claude/x-")
 
     def test_says_what_to_do(self):
         for looks, token, do in (([OLD], "expired", c.AGAIN), ([OLD], "", c.AGAIN), ([404], "good", c.AGAIN), ([OLD, ended(1)], "good", "yarrmatey-update.log"),
@@ -155,8 +174,70 @@ class Deploy(WithFly):
     def test_the_workflow_uses_the_same_names(self):
         with open(os.path.join(c.ROOT, ".github/workflows", c.FLOW)) as f:
             flow = f.read()
-        for part in (f"environment: {c.PLACE} ", "secrets.SPRITE_NAME", "secrets.SPRITE_TOKEN", "GITHUB_TOKEN:", "scripts/connect-github --deploy", "workflow_dispatch:"):
+        for part in (f"environment: {c.PLACE} ", "secrets.SPRITE_NAME", "secrets.SPRITE_TOKEN", "GITHUB_TOKEN:", "BRANCH:", "COMMIT:", "scripts/connect-github --tested", "scripts/connect-github --deploy", "workflow_dispatch:"):
             self.assertIn(part, flow)
+
+
+class Land(unittest.TestCase):
+    """On real repositories, where CI passes everything."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        for name in ("ROOT", "github", "tested", "run"):
+            self.addCleanup(setattr, c, name, getattr(c, name))
+        self.started, self.tests, real = [], 0, c.run
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {"GIT_CONFIG_GLOBAL": "/dev/null"}
+        c.run = lambda cmd, *a, **kw: real(cmd, *a, env=env, stderr=subprocess.DEVNULL, **kw)
+        self.git = lambda at, *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=f"{t.name}/{at}", env=env, check=True, capture_output=True, text=True).stdout.strip()
+        self.git("", "init", "-q", "--bare", "-b", "main", "origin")
+        self.git("", "clone", "-q", "origin", "mine")
+        self.at = f"{t.name}/mine"
+        self.commit("main", "a", "1")
+        self.git("", "clone", "-q", "origin", "runner")
+        c.ROOT = f"{t.name}/runner"
+        c.github = lambda path, body: self.started.append((path.split("/")[3], body["ref"]))
+        c.tested = self.passes
+        self.meanwhile = lambda: None
+
+    def commit(self, branch, name, text):
+        self.git("mine", "fetch", "-q")
+        self.git("mine", "checkout", "-q", "-B", branch, *(["origin/main"] if self.git("mine", "branch", "-r") else []))
+        with open(f"{self.at}/{name}", "w") as f:
+            f.write(text)
+        self.git("mine", "add", ".")
+        self.git("mine", "commit", "-qm", name)
+        self.git("mine", "push", "-q", "origin", branch)
+        return self.git("mine", "rev-parse", "HEAD")
+
+    def passes(self, branch):
+        commit, self.tests = self.git("origin", "rev-parse", branch), self.tests + 1
+        self.meanwhile()
+        return commit
+
+    def test_what_passed_is_what_lands(self):
+        x = self.commit("x", "b", "2")
+        c.land("x")
+        self.assertEqual(self.git("origin", "rev-parse", "main"), x)
+        self.assertEqual(self.started, [("deploy.yml", "main"), ("tidy.yml", "main")])
+
+    def test_main_that_moved_on_is_tested_with_it(self):
+        x = self.commit("x", "b", "2")
+        self.meanwhile = lambda: self.tests == 1 and self.commit("main", "c", "3")
+        c.land("x")
+        main = self.git("origin", "rev-parse", "main")
+        self.assertEqual((main, self.tests), (self.git("origin", "rev-parse", "x"), 2))
+        self.assertEqual(self.git("origin", "ls-tree", "--name-only", main).split(), ["a", "b", "c"])
+        self.assertEqual(self.git("origin", "merge-base", x, main), x)
+        self.assertEqual(self.started[0], ("check.yml", "x"))
+
+    def test_a_conflict_changes_nothing(self):
+        x = self.commit("x", "a", "2")
+        main = self.commit("main", "a", "3")
+        with self.assertRaisesRegex(c.Failed, "same lines"):
+            c.land("x")
+        self.assertEqual([self.git("origin", "rev-parse", b) for b in ("x", "main")], [x, main])
+        self.assertEqual(self.started, [])
 
 
 class Connect(WithFly):

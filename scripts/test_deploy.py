@@ -24,9 +24,9 @@ HTTP = {"endpoint": {"port": 8080}, "public_url": "https://http--r.sprites.app",
 class Fake(d.Sprite):
     """Answers like flyctl 0.5.41, and records what it was asked."""
 
-    def __init__(self, services=None, automations=(), before="", unhealthy=0, mute=False, backed_up_to=""):
+    def __init__(self, services=None, automations=(), before="", unhealthy=0, mute=False, backed_up_to="", data=d.DATA):
         super().__init__("r")
-        self.mute, self.backed_up_to = mute, backed_up_to
+        self.mute, self.backed_up_to, self.data = mute, backed_up_to, data
         self.services = services if services is not None else {"http": HTTP}
         self.automations, self.before, self.unhealthy, self.log = automations, before, unhealthy, []
 
@@ -34,12 +34,14 @@ class Fake(d.Sprite):
         self.log.append("exec" if args[0] == "exec" else " ".join(args))
         if args[0] == "exec":
             script, rest = args[5], args[7:]
-            for name in ("PREPARE", "WALL", "INSTALL", "KEEP", "SWITCH", "STOP", "UNDO", "HEALTHY", "TIDY", "SPEAK", "OFFER",
+            for name in ("PREPARE", "WALL", "INSTALL", "KEEP", "SWITCH", "STOP", "UNDO", "COPY", "DROP", "HEALTHY", "TIDY", "SPEAK", "OFFER",
                          "FIND", "BACK_UP", "FIRST_BACKUP", "STOP_BACKUPS", "BRING", "PUT_BACK"):
                 if script == getattr(d, name):
                     self.log[-1] = " ".join((name, *(x for x in rest if x not in (d.BACKUP, d.RULES, d.AT_BOOT))))
             if script == d.BACKED_UP_TO:
                 return self.backed_up_to + "\n"
+            if script == d.WHERE:
+                return self.data + "\n"
             if script == d.BRING:
                 return "reader-20270131T114700Z.db.gz\n"
             if script == d.SPEAK and self.mute:
@@ -71,10 +73,10 @@ class Deploy(unittest.TestCase):
         steps = [line for line in s.log if not line.endswith("--json") and line != "exec"]
         self.assertEqual([" ".join(line.split()[:2]) for line in steps], [
             "file push", "PREPARE", "WALL", "INSTALL abc123", "KEEP abc123", "SWITCH abc123", "services register",
-            "services restart", "HEALTHY 1", "TIDY", "SPEAK engine.whl", "automations create", "OFFER exec"])
+            "services restart", "HEALTHY 1", "TIDY", "SPEAK engine.whl", "automations create", "DROP /var/lib/yarrmatey", "OFFER exec"])
         self.assertIn("sudo -n -u reader -- /opt/yarrmatey/current/reader serve --port 8080 --origin https://r.sprites.app --data", steps[6])
         self.assertIn("--cron 17 11 * * *", steps[11])
-        self.assertTrue(steps[12].endswith("https://github.com/o/r"))
+        self.assertTrue(steps[13].endswith("https://github.com/o/r"))
         self.assertEqual(self.asked, [
             "https://http--r.sprites.app/", "https://http--r.sprites.app/api/sync",
             "https://r.sprites.app/", "https://r.sprites.app/api/sync"])
@@ -93,6 +95,38 @@ class Deploy(unittest.TestCase):
         self.assertLess(s.log.index("STOP"), s.log.index("UNDO abc123"))  # with nothing using the data
         self.assertLess(s.log.index("UNDO abc123"), s.log.index("SWITCH old"))
         self.assertFalse([line for line in s.log if line.startswith(("automations create", "TIDY"))])
+
+    def test_a_branch_gets_a_copy_and_main_the_real_data_again(self):
+        uses = lambda s: [line.split("--data ")[1] for line in s.log if " --data " in line]
+        s = Fake(before="old")
+        d.deploy(s, BUILT, False, d.DAILY, lambda m: None, branch=True)
+        copy = next(line for line in s.log if line.startswith("COPY")).split()[1]
+        self.assertRegex(copy, r"^/var/lib/yarrmatey/branch-\d+$")
+        self.assertLess(s.log.index(f"COPY {copy}"), s.log.index("SWITCH abc123"))  # the version that runs makes it
+        self.assertEqual(uses(s), [copy, copy])  # the app and the timer
+        self.assertIn(f"HEALTHY 1 {copy}", s.log)
+        self.assertIn(f"DROP {copy}", s.log)  # an earlier one goes
+        self.assertNotIn("KEEP abc123", s.log)
+        s = Fake(before="abc123", data=copy)  # main may be the same commit by now
+        self.go(s)
+        self.assertEqual(uses(s), [d.DATA, d.DATA])
+        self.assertIn(f"DROP {d.DATA}", s.log)
+
+    def test_goes_back_to_the_data_it_came_from(self):
+        mine = f"{d.DATA}/branch-5"
+        for branch, was, undone in ((True, d.DATA, False), (True, mine, False), (False, mine, True)):
+            s = Fake(before="old", unhealthy=1, data=was)
+            with self.assertRaisesRegex(d.Failed, "old is running again"):
+                d.deploy(s, BUILT, False, d.DAILY, lambda m: None, branch=branch)
+            self.assertEqual("UNDO abc123" in s.log, undone)
+            self.assertEqual([line for line in s.log if line.startswith(("HEALTHY", "DROP"))][-2:], [f"HEALTHY 1 {was}", f"DROP {was}"])
+
+    def test_restores_nothing_while_a_branch_runs(self):
+        for go in (lambda s: d.restore(s, "v3", print), lambda s: d.restore_backup(s, "latest", None, print)):
+            s = Fake(backed_up_to="b2", data=f"{d.DATA}/branch-5")
+            with self.assertRaisesRegex(d.Failed, "Deploy main first"):
+                go(s)
+            self.assertEqual(s.log, ["exec"])
 
     def test_the_app_goes_on_without_a_voice(self):
         s, said = Fake(before="old", mute=True), []
@@ -130,7 +164,7 @@ class Deploy(unittest.TestCase):
     def test_restore_sets_a_new_epoch(self):
         s = Fake()
         d.restore(s, "v3", lambda m: None)
-        self.assertEqual(s.log, ["restore v3 --yes", "exec", "services restart http", "HEALTHY 1"])
+        self.assertEqual(s.log[1:], ["restore v3 --yes", "exec", "services restart http", "HEALTHY 1 /var/lib/yarrmatey"])
 
     def test_says_what_is_missing(self):
         with self.assertRaisesRegex(d.Failed, "`no-such-tool` isn't installed here"):
@@ -211,10 +245,24 @@ class Newer(unittest.TestCase):
             setattr(d, name, fake)
         for running in (a, x, "0" * 12):  # the last was never pushed
             d.newer(Fake(before=running[:12]), b)
+        d.newer(Fake(before=b[:12], data=f"{d.DATA}/branch-5"), b)  # main takes over, even from itself
         for running, commit, code in ((b, b, 10), (b, a, 10), (a, a, 11), (a, x, 11)):
             with self.assertRaises(d.Failed) as e:
                 d.newer(Fake(before=running[:12]), commit)
             self.assertEqual(e.exception.code, code)
+
+
+class Handed(unittest.TestCase):
+    def test_reads_what_github_left_once(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.addCleanup(os.environ.__setitem__, "HOME", os.environ["HOME"])
+            os.environ["HOME"] = t
+            for left, want in (("main abc https://x/?a=b", (False, "abc", "https://x/?a=b")), ("branch abc ", (True, "abc", ""))):
+                with open(f"{t}/yarrmatey-build", "w") as f:
+                    f.write(left)
+                self.assertEqual(d.handed(), want)
+            with self.assertRaises(d.Failed):
+                d.handed()
 
 
 class Fetch(unittest.TestCase):
@@ -245,6 +293,25 @@ class Fetch(unittest.TestCase):
             self.assertNotIn("secret", str(e.exception))
 
 
+class Fits(unittest.TestCase):
+    def test_a_branch_keeps_what_devices_have(self):
+        real = {}
+        for path, _ in d.KEPT:
+            with open(os.path.join(d.ROOT, path)) as f:
+                real[path] = f.read()
+        self.addCleanup(setattr, d, "run", d.run)
+        for path in (None, *real):
+            def run(cmd, name="", **kw):
+                commit, at = cmd[2].split(":")
+                return d.re.sub(r"\d+\)|= \d+", lambda m: m[0].replace("1", "9"), real[at]) if (commit, at) == ("side", path) else real[at]
+            d.run = run
+            if not path:
+                d.fits("side")
+                continue
+            with self.assertRaises(d.Unfit):
+                d.fits("side")
+
+
 class Update(unittest.TestCase):
     """Runs the job for real, on a stand-in for the repository."""
 
@@ -268,7 +335,7 @@ class Update(unittest.TestCase):
 class Healthy(unittest.TestCase):
     """Runs the real script, with stand-ins for what it finds on the Sprite."""
 
-    def answer(self, running):
+    def answer(self, running, data="/data"):
         with tempfile.TemporaryDirectory() as t:
             for v in ("old", "new"):
                 os.makedirs(f"{t}/releases/{v}")
@@ -276,13 +343,13 @@ class Healthy(unittest.TestCase):
             os.symlink(f"{t}/releases/new", f"{t}/current")
             p = subprocess.Popen([f"{t}/releases/{running}/reader", "-c", "read"], stdin=subprocess.PIPE)  # just waits
             os.mkdir(f"{t}/bin")
-            for name, body in (("curl", "printf 200"), ("pgrep", f"echo {p.pid}"), ("sudo", 'shift; exec "$@"')):
+            for name, body in (("curl", "printf 200"), ("pgrep", f'[[ "/opt/yarrmatey/current/reader serve --port 8080 --data /data" =~ ${{@: -1}} ]] && echo {p.pid}'), ("sudo", 'shift; exec "$@"')):
                 with open(f"{t}/bin/{name}", "w") as f:
                     f.write("#!/bin/bash\n" + body)
                 os.chmod(f"{t}/bin/{name}", 0o755)
             try:
-                script = d.HEALTHY.replace(d.APP, t).replace("seq 40", "seq 2")
-                return subprocess.run(["bash", "-euc", script, "deploy", "1"], capture_output=True, text=True,
+                script = d.HEALTHY.replace(d.APP + "/current/reader)", t + "/current/reader)").replace("seq 40", "seq 2")
+                return subprocess.run(["bash", "-euc", script, "deploy", "1", data], capture_output=True, text=True,
                                       env={**os.environ, "PATH": f"{t}/bin:{os.environ['PATH']}"})
             finally:
                 p.communicate()  # ends its wait
@@ -291,7 +358,8 @@ class Healthy(unittest.TestCase):
         self.assertEqual(self.answer("new").returncode, 0)
         old = self.answer("old")
         self.assertEqual(old.returncode, 1)
-        self.assertIn("old version", old.stderr)
+        self.assertIn("version before", old.stderr)
+        self.assertEqual(self.answer("new", "/data/branch-5").returncode, 1)  # the same version, on other data
 
 
 class Tidy(unittest.TestCase):
@@ -406,6 +474,17 @@ class Backup(unittest.TestCase):
         self.assertEqual(self.go(d.PUT_BACK, "coming-in").returncode, 0)
         self.assertEqual(self.read("data/reader.db"), "2\nposts")
         self.assertEqual(self.read("data/backups/before-restore.db"), "1\nother")
+
+    def test_a_branch_works_on_a_copy(self):
+        copies = [f"{self.t}/data/branch-{n}" for n in (1, 2)]
+        for c in copies:
+            self.assertEqual(self.go(d.COPY, c).returncode, 0)
+        self.assertEqual(os.listdir(copies[1]), ["reader.db"])
+        self.write("data/branch-2/reader.db", "3\nmine")
+        self.assertEqual(self.read("data/reader.db"), "2\nposts")
+        for used, left in ((copies[1], ["branch-2", "reader.db"]), (f"{self.t}/data", ["reader.db"])):
+            self.assertEqual(self.go(d.DROP, used).returncode, 0)
+            self.assertEqual(sorted(os.listdir(f"{self.t}/data")), left)
 
     def test_it_counts_only_if_it_came_back_the_same(self):
         Bucket.spoil = True

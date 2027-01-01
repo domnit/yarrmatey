@@ -1,24 +1,50 @@
 # Has the Sprite update itself to what's on main, which CI tested and built before.
+# Started by hand, it can also put a branch there, on a copy of the data, until main
+# is deployed again. Either way it's main's version of this that runs, and none of
+# the branch's code runs here.
 # scripts/connect-github gives it what it needs, and says what to do if it fails.
 name: deploy
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      branch:
+        description: A branch to try on a copy of the data, or nothing for main
+        type: string
 permissions:
   contents: read
   actions: read # for CI's build
-# One at a time. Each takes the newest, so those in between can be skipped.
-concurrency:
-  group: deploy
 
 jobs:
+  # Apart from the other, so that main doesn't have to wait for a branch's tests.
+  tested:
+    if: inputs.branch != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      commit: ${{ steps.it.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - id: it
+        run: scripts/connect-github --tested
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
   deploy:
+    needs: tested
+    if: ${{ !cancelled() && (needs.tested.result == 'success' || needs.tested.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: sprite # only main can use it
+    # One at a time. Each takes the newest, so those in between can be skipped.
+    concurrency:
+      group: deploy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false
@@ -27,3 +53,4 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SPRITE_NAME: ${{ secrets.SPRITE_NAME }}
           SPRITE_TOKEN: ${{ secrets.SPRITE_TOKEN }}
+          COMMIT: ${{ needs.tested.outputs.commit }}

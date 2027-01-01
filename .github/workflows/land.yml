@@ -1,0 +1,27 @@
+# Puts a branch on main once it has passed its tests, and has it deployed. If main
+# moved on meanwhile, it's merged into the branch and tested again first.
+name: land
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to put on main
+        type: string
+        required: true
+permissions:
+  contents: write
+  actions: write # to start the others
+
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: scripts/connect-github --land
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}

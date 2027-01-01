@@ -16,6 +16,12 @@ already: scripts/deploy does that.
 is what .github/workflows/deploy.yml runs. It leaves the Sprite a link to CI's
 build, starts its own `update` job, waits for it and says how it went. Everyone can
 read what it says, so it names neither the Sprite nor its organization, nor the link.
+It deploys main, or the branch's commit in COMMIT, which --tested found before: that
+waits until BRANCH has passed its tests.
+
+  scripts/connect-github --land
+
+is what .github/workflows/land.yml runs: it puts BRANCH on main once it passed.
 """
 import argparse
 import json
@@ -62,26 +68,77 @@ class NoRedirects(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def build():
-    """This commit, and a link to CI's build of it, which needs no login but works
-    only for about a minute. If the build is gone there's no link, which is fine if
-    the commit runs already."""
-    commit = run(["git", "rev-parse", "HEAD"])
-    ask = lambda url: urllib.request.build_opener(NoRedirects).open(urllib.request.Request(url, headers={
-        "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "deploy"}), timeout=30)
+def github(path, body=None, opener=urllib.request.build_opener(NoRedirects)):
+    """Asks about this repository. `path` may be an address GitHub gave."""
+    body = body and json.dumps(body).encode()
+    url = path if path.startswith("http") else f"{GITHUB}/repos/{os.environ['GITHUB_REPOSITORY']}{path}"
     try:
-        with ask(f"{GITHUB}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?name=reader&per_page=100") as r:
-            found = json.load(r)["artifacts"]
-        it = next((a for a in found if a["workflow_run"]["head_sha"] == commit and not a["expired"]), None)
-        if not it:
-            return commit, ""
-        ask(it["archive_download_url"]).close()
+        with opener.open(urllib.request.Request(url, data=body, headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "deploy"}), timeout=30) as r:
+            return json.loads(r.read() or b"null")
     except urllib.error.HTTPError as e:
         if e.code == 302:
-            return commit, e.headers["Location"]
+            return e.headers["Location"]
+        raise Failed(f"GitHub answered {e.code}.", RETRY) from None
     except (OSError, ValueError):
-        pass
-    raise Failed("GitHub didn't say where CI's build is.", RETRY)
+        raise Failed("GitHub didn't answer.", RETRY) from None
+
+
+def build(commit):
+    """A link to CI's build of a commit, which needs no login but works only for about
+    a minute. Nothing if the build is gone, which is fine if the commit runs already."""
+    found = github("/actions/artifacts?name=reader&per_page=100")["artifacts"]
+    it = next((a for a in found if a["workflow_run"]["head_sha"] == commit and not a["expired"]), None)
+    return github(it["archive_download_url"]) if it else ""
+
+
+def tested(branch):
+    """The newest commit of a branch, once it passed its tests."""
+    there = {b["ref"]: b["object"]["sha"] for b in github(f"/git/matching-refs/heads/{urllib.parse.quote(branch)}")}
+    commit = there.get(f"refs/heads/{branch}")
+    if not commit or branch == "main":
+        raise Failed("There's no such branch." if not commit else "That's main itself.", "Check its name. To deploy main, run `deploy` without one.")
+    end = time.monotonic() + LIMIT
+    while True:
+        runs = github(f"/actions/workflows/check.yml/runs?head_sha={commit}&per_page=1")["workflow_runs"]
+        if runs and runs[0]["status"] == "completed":
+            if runs[0]["conclusion"] == "success":
+                return commit
+            raise Failed("The branch didn't pass its tests.", "Push a fix, and run this again.")
+        if time.monotonic() > end:
+            raise Failed("The branch's tests didn't finish in time.", RETRY)
+        time.sleep(LOOK)
+
+
+def start(flow, ref="main"):
+    github(f"/actions/workflows/{flow}/dispatches", {"ref": ref})
+
+
+def land(branch):
+    """Puts a branch on main, as the very commit that passed. If main moved on, that
+    goes into the branch first, and is tested with it."""
+    git = lambda *a, why="", do="": run(["git", *a], why, do)
+    for _ in range(5):
+        commit = tested(branch)
+        git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", commit)
+        if git("merge-base", "origin/main", commit) == git("rev-parse", "origin/main"):
+            try:
+                git("push", "-q", "origin", f"{commit}:refs/heads/main")
+            except Failed:
+                git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
+                if git("merge-base", "origin/main", commit) == git("rev-parse", "origin/main"):
+                    raise Failed("GitHub didn't let this onto main.", "If the branch changes a workflow, push its commit to main yourself.") from None
+                continue  # another was faster
+            # GitHub starts nothing by itself for what a workflow pushes.
+            start(FLOW)
+            start("tidy.yml")
+            return f"{commit[:12]} is on main, and being deployed."
+        git("checkout", "-q", "--detach", commit)
+        git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+            "merge", "-q", "--no-edit", "-m", f"Merge main into {branch}", "origin/main",
+            why="The branch and main change the same lines.", do="Merge main into the branch yourself, push it, and run this again.")
+        git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", why="The branch couldn't be updated with main.", do="Merge main into the branch yourself, push it, and run this again.")
+        start("check.yml", branch)
+    raise Failed("Main moved on each time.", RETRY)
 
 
 # Leaves what it reads where the job looks: handed() in scripts/deploy.
@@ -135,12 +192,12 @@ class Job:
                 raise Failed("The Sprite's `update` job didn't finish in time.", "Look at ~/yarrmatey-update.log on the Sprite.")
             time.sleep(LOOK)
 
-    def run(self):
+    def run(self, commit, branch):
         """Runs it, after one that's already going. Returns its exit code, and whether
         there was a build for it."""
         before = self.wait(lambda j: not going(j)).get("last_finished_at")
-        commit, link = build()
-        self.leave(f"{commit} {link}")
+        link = build(commit)
+        self.leave(f"{'branch' if branch else 'main'} {commit} {link}")
         self.ask("POST", "/run")
         return self.wait(lambda j: j.get("last_finished_at") not in (None, "", before) and not going(j)).get("last_exit_code"), bool(link)
 
@@ -155,13 +212,17 @@ def deploy():
     sprite, token = os.environ.get("SPRITE_NAME"), os.environ.get("SPRITE_TOKEN")
     if not sprite or not token:
         raise Failed("GitHub isn't connected to the Sprite yet.", AGAIN)
-    code, built = Job(sprite, token).run()
+    branch = os.environ.get("COMMIT")
+    code, built = Job(sprite, token).run(branch or run(["git", "rev-parse", "HEAD"]), bool(branch))
+    if code == 12:
+        raise Failed("The branch and main differ in how data is kept on your devices, or synced, so main couldn't take over again.",
+                     "Merge main into the branch. If it's the branch that changes this, try it on another Sprite: scripts/deploy OTHER --create")
     if code not in FINE and not built:
-        raise Failed("CI's build of the newest commit is gone.", "Re-run its `check` on GitHub, and then this.")
+        raise Failed("CI's build of that commit is gone.", "Re-run its `check` on GitHub, and then this.")
     if code not in FINE:
         raise Failed("The new version couldn't be installed. If it didn't start, the one before is running again.",
                      "Look at ~/yarrmatey-update.log on the Sprite. Then push a fix, or run this again.")
-    return FINE[code]
+    return "The branch is running, on a copy of the data. What's done there is lost once main is deployed." if branch and code == 0 else FINE[code]
 
 
 def tell(what, do=""):
@@ -266,16 +327,24 @@ def main():
     p.add_argument("sprite", nargs="?")
     p.add_argument("--org")
     p.add_argument("--deploy", action="store_true")
+    p.add_argument("--tested", action="store_true")
+    p.add_argument("--land", action="store_true")
     a = p.parse_args()
-    if a.deploy == bool(a.sprite) or a.deploy == bool(a.org):
+    on_github = a.deploy + a.tested + a.land
+    if on_github > 1 or on_github == bool(a.sprite) or on_github == bool(a.org):
         p.error("say which Sprite, and its organization with --org")
     try:
         if a.deploy:
             tell(deploy())
+        elif a.land:
+            tell(land(os.environ["BRANCH"]))
+        elif a.tested:
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"commit={tested(os.environ['BRANCH'])}\n")
         else:
             connect(a.sprite, a.org)
     except Failed as e:
-        if a.deploy:
+        if on_github:
             tell(str(e), e.do)
         else:
             print(*filter(None, (str(e), e.do)), sep="\n", file=sys.stderr)

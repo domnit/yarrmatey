@@ -3,6 +3,7 @@ name: tidy
 on:
   push:
     branches: [main]
+  workflow_dispatch: # by land.yml
 permissions:
   contents: write
 
@@ -11,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Delete branches that are in main

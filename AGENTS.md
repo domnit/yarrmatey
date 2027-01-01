@@ -238,10 +238,19 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-Every commit on `main` is deployed, as CI built it on its branch. A rule on GitHub, "main passes
-CI", takes only commits that passed `check`, so what lands there must be the very commit that
-passed: push the branch, wait for CI, then push that commit to `main`. If `main` moved
-meanwhile, merge it into the branch first, and wait again. So push to `main` only what may go live.
+Every commit on `main` is deployed, as CI built it on its branch. So put there only what may go
+live, and only when the owner says so. To do it, push the branch and start `land`, without
+waiting for CI:
+
+    gh api -X POST repos/domnit/yarrmatey/actions/workflows/land.yml/dispatches -f ref=main -f 'inputs[branch]=BRANCH'
+
+GitHub then waits until the branch passed, puts that very commit on `main`, deploys it, and removes
+a `claude/` branch. If `main` moved meanwhile, it's merged into the branch and tested again first.
+Then follow that run, and the `deploy` one after it: a conflict or a failed test stops it, its page
+says so, and nothing has changed on `main`. Don't push to the branch until it's over.
+
+A rule on GitHub, "main passes CI", takes only commits that passed `check`, from anyone. GitHub may
+not let `land` change what's in `.github/workflows`: then push the commit that passed to `main` yourself.
 
 `.github/workflows/deploy.yml` leaves the Sprite a link to the build, and starts its `update`
 job, which is `UPDATE` in `scripts/deploy`. The link isn't trusted: the Sprite takes only the
@@ -253,6 +262,30 @@ it. The job's last run is in `~/yarrmatey-update.log` on the Sprite.
 To deploy `main` again, start the workflow:
 `gh api -X POST repos/domnit/yarrmatey/actions/workflows/deploy.yml/dispatches -f ref=main`.
 A build is gone after 90 days; re-running its `check` makes it again.
+
+### Trying a branch
+
+A branch can take main's place on the Sprite for a while, on a copy of the data. Do it only
+when asked, and say first that what's read, saved or added meanwhile is lost with the copy.
+
+1. Push the branch, with `main` merged into it, so that it knows the newest database.
+2. Start the workflow. It waits until the branch passed CI, then deploys what CI built:
+   `gh api -X POST repos/domnit/yarrmatey/actions/workflows/deploy.yml/dispatches -f ref=main -f 'inputs[branch]=BRANCH'`.
+   From a computer with a `fly` login, `scripts/deploy <sprite> --branch` does it for a commit
+   that isn't pushed.
+3. Look at it on the devices. They start over from the copy. Starting the workflow again after
+   a push starts from a fresh one.
+4. It ends with the next deploy of `main`, whoever makes it: `land` the branch,
+   or start the workflow without one. Devices start over from the real data.
+
+The workflow is always main's, and `ref` is always `main`: only that can use the token, and
+none of the branch's code runs beside it. Never let another branch use it. The branch's app does run as
+`reader`, so a copy keeps the data from its mistakes, not from malice. Backups stay with the real
+data. A branch that changes the version of the devices' storage, or of syncing, is refused, since
+main couldn't take over from it: try that on another Sprite. Changes to `scripts/deploy` can't be tried
+this way either, as main's is used.
+
+### What it runs on
 
 `scripts/connect-github` gives GitHub its token, and replaces it when it expires after a year.
 Running a job and leaving it the link take `exec`, so the token can run anything on that one Sprite, and only `main`

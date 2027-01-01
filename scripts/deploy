@@ -4,6 +4,8 @@
   scripts/deploy my-reader               deploy (or update) the app
   scripts/deploy my-reader --create      make the Sprite first
   scripts/deploy my-reader --hourly      check feeds hourly, not daily
+  scripts/deploy my-reader --branch      try this commit on a copy of the data,
+                                         until main is deployed again
   scripts/deploy my-reader --restore v3  go back to a checkpoint, data included
   scripts/deploy my-reader --backup-to NAME   also back up every day, to the
                                          bucket of the Sprite's connector of that
@@ -11,7 +13,7 @@
   scripts/deploy my-reader --restore-backup   put the newest of those back, or
                                          the one named after it
   scripts/deploy --here --update         put CI's build of main on the Sprite this
-                                         runs on, if that's newer
+                                         runs on, if that's newer, or of a branch
 
 Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
 and flyctl. Restoring a checkpoint also rewinds the database. Later deploys keep
@@ -58,6 +60,10 @@ class Nothing(Failed):
 
 class Older(Failed):
     code = 11
+
+
+class Unfit(Failed):
+    code = 12
 
 
 def run(cmd, name="", **kw):
@@ -158,16 +164,16 @@ def sha256(path):
 
 
 def handed():
-    """What GitHub left for this run: a commit, and a link to CI's build of it that
-    works for about a minute, if there is one."""
+    """What GitHub left for this run: whether it's for a branch, a commit, and a link to
+    CI's build of it that works for about a minute, if there is one."""
     path = os.path.expanduser("~/yarrmatey-build")
     try:
         with open(path) as f:
-            commit, _, link = f.read().strip().partition(" ")
+            what, commit, *link = f.read().split()
         os.remove(path)
     except FileNotFoundError:
         raise Failed("GitHub starts this, and didn't say what to take") from None
-    return commit, link
+    return what == "branch", commit, *(link or [""])
 
 
 def fetch(commit, link):
@@ -234,6 +240,27 @@ echo "$2" | sudo tee /etc/systemd/system/yarrmatey-wall.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable --quiet yarrmatey-wall
 sudo systemctl restart yarrmatey-wall || {{ sudo journalctl -u yarrmatey-wall -n 5 -o cat >&2; exit 1; }}
+"""
+
+# A branch gets a copy of the data, which takes its place until main is back: what's
+# done meanwhile is lost with it. Its new epoch has every device start over from it,
+# and again from the real data later.
+COPY = f"""
+as() {{ sudo -n -u reader -- "$@"; }}
+as mkdir "$1"
+as {APP}/current/reader backup --data {DATA} "$1/copy.db" >/dev/null
+as {APP}/current/reader restore --data "$1" "$1/copy.db"
+as rm "$1/copy.db"
+"""
+
+# Removes those copies, but for the one that's in use.
+DROP = f"""
+sudo find {DATA} -mindepth 1 -maxdepth 1 -type d -name 'branch-*' ! -path "$1" -exec rm -rf {{}} +
+"""
+
+# What the app was told to keep its data in, which is its last argument.
+WHERE = """
+/.sprite/bin/sprite-env services list | jq -r '.services.http.process.argv[-1] // empty'
 """
 
 INSTALL = f"""
@@ -447,15 +474,16 @@ sudo -n -u reader -- {APP}/current/reader restore --data {DATA} "{DATA}/backups/
 
 # Asks through the real access checks, so it also proves the app can confirm
 # that its address is private. A restart can be put off for a moment, so an
-# answer counts only once the process giving it is the current version.
+# answer counts only once the process giving it is the current version, and uses
+# the data it should.
 HEALTHY = f"""
 for i in $(seq 40); do
   code=$(curl -s -o /dev/null -w '%{{http_code}}' -H 'X-Reader: 1' -H "X-App-Version: $1" http://localhost:{PORT}/api/sync || true)
-  now=$(sudo -n readlink "/proc/$(pgrep -u reader -f '^{APP}/current/reader serve' | head -1)/exe" || true)
+  now=$(sudo -n readlink "/proc/$(pgrep -u reader -f "^{APP}/current/reader serve .*--data $2"'$' | head -1)/exe" || true)
   [ "$code" = 200 ] && [ "$now" = "$(readlink -f {APP}/current/reader)" ] && exit 0
   sleep 0.5
 done
-[ "$code" != 200 ] || code="$code, but from the old version"
+[ "$code" != 200 ] || code="$code, but from the version before"
 echo "the app answered $code" >&2
 exit 1
 """
@@ -489,12 +517,34 @@ def signed_out(url):
     return 300 <= r.status < 400 and (host == "sprites.dev" or host.endswith(".sprites.dev"))
 
 
-def start(s, origin):
+def where(s):
+    """The data the app uses: the real one, or a branch's copy."""
+    at = s.sh(WHERE).strip()
+    return at if re.fullmatch(rf"{DATA}/branch-\d+", at) else DATA
+
+
+def no_branch(s):
+    if where(s) != DATA:
+        raise Failed("a branch is running, on a copy of the data. Deploy main first")
+
+
+# What a branch may not change, since main has to take over from it on every device.
+KEPT = [("web/src/core/db.ts", r"indexedDB\.open\(name, (\d+)\)"), ("web/src/core/version.ts", r"VERSION = (\d+)")]
+
+
+def fits(commit):
+    for path, number in KEPT:
+        a, b = (re.search(number, run(["git", "show", f"{c}:{path}"], f"can't compare {path} with main's", cwd=ROOT)) for c in (commit, "origin/main"))
+        if not a or not b or a[1] != b[1]:
+            raise Unfit("this branch and main differ in how data is kept on your devices, or synced. Merge main into it, or try it on another Sprite")
+
+
+def start(s, origin, data=DATA):
     # "http" is the service a Sprite's address reaches.
     s.fly("services", "register", "http", "--port", str(PORT), "--protocol", "http", "--restart", "always", "--",
-          *AS_READER, "serve", "--port", str(PORT), "--origin", origin, "--data", DATA)
+          *AS_READER, "serve", "--port", str(PORT), "--origin", origin, "--data", data)
     s.fly("services", "restart", "http")
-    s.sh(HEALTHY, app_version())
+    s.sh(HEALTHY, app_version(), data)
 
 
 def start_backups(s, name, say):
@@ -510,6 +560,7 @@ def start_backups(s, name, say):
 def restore_backup(s, which, name, say):
     if which != "latest" and not re.fullmatch(r"reader-\d{8}T\d{6}Z\.db\.gz", which):
         raise Failed("a backup's name looks like reader-20270131T114700Z.db.gz")
+    no_branch(s)
     to = name or s.sh(BACKED_UP_TO).strip()
     if not to:
         raise Failed("this Sprite isn't backed up anywhere. Say where to look with --backup-to")
@@ -530,7 +581,7 @@ def restore_backup(s, which, name, say):
         start_backups(s, name, say)
 
 
-def deploy(s, built, create, schedule, say, backup_to=None):
+def deploy(s, built, create, schedule, say, backup_to=None, branch=False):
     commit, binary, digest = built
     say(f"Deploying {commit}, sha256 {digest}")
     if create:
@@ -542,6 +593,8 @@ def deploy(s, built, create, schedule, say, backup_to=None):
     # These also fail on Sprites 1, which has no automations.
     services = s.json("services", "list")["services"]
     only(services, ["http"], "services")
+    if branch and "http" not in services:
+        raise Failed("the app isn't on this Sprite yet, so there's no data to copy")
     only([a["name"] for a in s.json("automations", "list")["automations"]], ["fetch", "update", "backup"], "automations")
     exposure = (services.get("http") or {}).get("exposure", "authenticated")
     if exposure != "authenticated":
@@ -556,21 +609,27 @@ def deploy(s, built, create, schedule, say, backup_to=None):
     s.sh(WALL, RULES, AT_BOOT)
     s.sh(INSTALL, commit, digest, upload)
     before = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
-    if before:
+    was = where(s)
+    data = f"{DATA}/branch-{int(time.time())}" if branch else DATA
+    if branch:
+        s.sh(COPY, data)
+    elif before:
         s.sh(KEEP, commit)
     s.sh(SWITCH, commit)
     try:
-        start(s, origin)
+        start(s, origin, data)
     except Failed as e:
         if not before:
             raise
         say(f"The new version didn't start, so going back to {before}")
         s.sh(STOP)
-        s.sh(UNDO, commit)
+        if not branch:
+            s.sh(UNDO, commit)
         s.sh(SWITCH, before)
-        start(s, origin)
+        start(s, origin, was)
+        s.sh(DROP, was)
         raise Failed(f"{e}. {before} is running again") from None
-    say("The app is running")
+    say("The app is running" + (", on a copy of the data. What's done there is lost once main is deployed" if branch else ""))
     s.sh(TIDY)
     try:
         s.sh(SPEAK, *(x for f in VOICE for x in f))
@@ -579,7 +638,8 @@ def deploy(s, built, create, schedule, say, backup_to=None):
         say(f"The voice for reading aloud isn't there as it should be: {e}")  # and all else is
 
     s.fly("automations", "create", "fetch", "--cron", schedule, "--exec", "--timeout", "30m", "--after", "sleep_if_woken", "--",
-          *AS_READER, "fetch", "--mode", "daily", "--data", DATA)
+          *AS_READER, "fetch", "--mode", "daily", "--data", data)
+    s.sh(DROP, data)
     say(f"Feeds are checked at {schedule} UTC")
     if source := repo():
         s.sh(OFFER, UPDATE, f"https://github.com/{source}")
@@ -611,11 +671,12 @@ def within(old, new):
 
 
 def newer(s, commit):
-    """Stops unless that's the newest commit on main, and newer than the one running.
+    """Stops unless that's the newest commit on main, and newer than the one running,
+    or a branch is: main always takes over from that.
     All of main passed CI: GitHub takes nothing else."""
     newest = run(["git", "rev-parse", "origin/main"], cwd=ROOT).strip()
     running = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
-    if within(newest, running):
+    if where(s) == DATA and within(newest, running):
         raise Nothing(f"{running} is already running")
     if commit != newest:
         raise Older("there's a newer commit on main")
@@ -627,6 +688,7 @@ def checked(s):
 
 
 def restore(s, checkpoint, say):
+    no_branch(s)
     s.fly("restore", checkpoint, "--yes")
     # Phones must notice that the data went back in time.
     for wait in (1, 2, 4, 8, 16, 0):
@@ -638,7 +700,7 @@ def restore(s, checkpoint, say):
                 raise
             time.sleep(wait)
     s.fly("services", "restart", "http")
-    s.sh(HEALTHY, app_version())
+    s.sh(HEALTHY, app_version(), DATA)
     say(f"Restored {checkpoint}")
 
 
@@ -649,6 +711,7 @@ def main():
     p.add_argument("--update", action="store_true")
     p.add_argument("--create", action="store_true")
     p.add_argument("--hourly", action="store_true")
+    p.add_argument("--branch", action="store_true")
     p.add_argument("--restore", metavar="CHECKPOINT")
     p.add_argument("--backup-to", metavar="CONNECTOR")
     p.add_argument("--restore-backup", nargs="?", const="latest", metavar="BACKUP")
@@ -663,16 +726,22 @@ def main():
         p.error("--update goes with --here, and keeps how often feeds are checked and where they're backed up to")
     if a.restore_backup and (a.create or a.restore or a.hourly or a.backup_to == "none"):
         p.error("--restore-backup goes only with --backup-to and where to look")
+    if a.branch and (a.here or a.create or a.restore or a.restore_backup or a.hourly or a.backup_to):
+        p.error("--branch only goes with a Sprite's name")
     say = lambda m: print(m, flush=True)
     try:
         if a.restore_backup:
             restore_backup(Here() if a.here else Sprite(a.sprite), a.restore_backup, a.backup_to, say)
         elif a.here:
-            s, (commit, link) = Here(), handed()
-            newer(s, commit)
-            deploy(s, fetch(commit, link), False, checked(s), say)
+            s, (branch, commit, link) = Here(), handed()
+            fits(commit) if branch else newer(s, commit)
+            deploy(s, fetch(commit, link), False, checked(s), say, branch=branch)
         elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
+        elif a.branch:
+            fits("HEAD")
+            s = Sprite(a.sprite)
+            deploy(s, build(), False, checked(s), say, branch=True)
         else:
             deploy(Sprite(a.sprite), build(), a.create, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
     except Failed as e:
