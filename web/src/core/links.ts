@@ -34,6 +34,13 @@ export function readable(link: string, quoted = false, at?: string): boolean {
 
 const elsewhere = (host: string) => NOT_READING.some(s => host === s || host.endsWith('.' + s))
 
+/** What two addresses of one site share: a.example.com and b.example.com are one. */
+const owner = (link: string) => siteOf(link).split('.').slice(/\.(com?|org|net|ac|gov|edu)\.\w\w$/.test(siteOf(link)) ? -3 : -2).join('.')
+
+/** Whether a post's own link leads to another site than its source's, as on a blog
+ *  of links. In doubt it doesn't: the post itself may be all there is to read there. */
+export const leadsAway = (link: string, site?: string) => !!site && URL.canParse(link) && URL.canParse(site) && owner(link) !== owner(site)
+
 /** Whether a site could be a source, and isn't one of those at these addresses. */
 export const couldFollow = (site: string, known: (string | undefined)[]) => !elsewhere(site) && !known.some(x => x && URL.canParse(x) && siteOf(x) === site)
 
@@ -77,4 +84,4 @@ export function through(item: Item, source: string, link: string): Via[] {
 
 /** A post's title and address, and those of what led to it, the nearest first. */
 export const credit = ({ title, link, via = [] }: Item) =>
-  [title, link, ...via.toReversed().map(v => ['via', v.source, v.link].filter(Boolean).join(' '))].filter(Boolean).join('\n')
+  [title, link, ...via.toReversed().map(v => ['via', v.source, v.link !== link && v.link].filter(Boolean).join(' '))].filter(Boolean).join('\n')

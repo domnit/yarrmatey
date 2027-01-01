@@ -1,6 +1,7 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { leadsAway, picture, readable } from '../core/links.ts'
 import { nameOf, type Feed, type Item, type OpBody } from '../core/types.ts'
 import { offerable, want } from './spoken.ts'
 import { settled, useSwipe } from './gestures.ts'
@@ -315,6 +316,10 @@ export function shareInstead(e: MouseEvent, title: string | undefined, link: str
   void share({ title, link })
 }
 
+/** Whether a post's title opens what it leads to here, as a link in its text would. */
+export const titleStays = ({ link, feed }: Item) =>
+  !!link && pref('links') !== 'away' && leadsAway(link, state.feeds.get(feed)?.site) && (picture(link) || readable(link))
+
 /** What can be done with a post, for its menu. Saving is always first. */
 export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass, has = state.saved.has(item.id)) => ({
   title: item.title || item.excerpt || 'Post',
@@ -322,7 +327,7 @@ export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: Menu
     { key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later' } : { label: 'Save to Read later' }), run: () => save(item, screen, pass, has) },
     offerable(item) && { key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
     item.link && { key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
-    item.link && { key: screen === 'feed' && 'o', label: 'Open original', run: () => openOriginal(item.link!) },
+    item.link && { key: screen === 'feed' && !titleStays(item) && 'o', label: 'Open original', run: () => openOriginal(item.link!) },
     item.link && { label: 'Share', run: () => void share(item) },
     extra,
   ].filter(i => !!i) as MenuItem[],

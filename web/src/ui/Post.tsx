@@ -2,14 +2,17 @@ import type { ComponentChildren } from 'preact'
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { minutes, posted, textLength } from '../core/format.ts'
+import { picture, pictureAt } from '../core/links.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
 import { Follow } from './Follow.tsx'
 import { following, slideFrom, spots } from './gestures.ts'
 import { enlarges, Html } from './Html.tsx'
 import { tip } from './keys.ts'
+import { follow } from './Linked.tsx'
 import { Kept, Left, ListenButton } from './Listen.tsx'
-import { Icon, IconButton, canShare, copy, shareInstead } from './parts.tsx'
+import { Icon, IconButton, canShare, copy, shareInstead, titleStays } from './parts.tsx'
+import { openPicture } from './Picture.tsx'
 import { usePref } from './prefs.ts'
 import { byFinger } from './hold.ts'
 import { engine, sourceName } from './store.ts'
@@ -65,12 +68,15 @@ export interface PostProps {
 }
 
 /** One post in a list. Short ones show in full. Long ones show how they begin
- *  and open in place when that's tapped. The title opens the original. */
+ *  and open in place when that's tapped. The title opens the
+ *  original, or here what a blog of links points to. */
 export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onOpened, onMenu, desk, cur, onSave, onTurn, onVia }: PostProps) {
   const bare = !item.feed && !item.html // what a link leads to, before it's here, if it ever is
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
   const [open, setOpen] = useState(start || !!alone)
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
+  usePref('links')
+  const stays = titleStays(item) // or it opens here
   const [html, setHtml] = useState<string | null | undefined>(item.html)
   const [cut, setCut] = useState(false)
   const root = useRef<HTMLElement>(null)
@@ -110,6 +116,14 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     const list = el.closest<HTMLElement>('.scroll')
     if (!to && list) requestAnimationFrame(() => { if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 8 })
   }
+  const titled = (e: MouseEvent) => {
+    onOpened?.(item)
+    const link = item.link!
+    if (!stays || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return shareInstead(e, item.title, link)
+    e.preventDefault()
+    if (picture(link)) openPicture({ src: pictureAt(link), link, words: name })
+    else follow(link, name, item)
+  }
   const longer = !short || cut
   const comes = audible(item), aloud = open && !!html && !comes && !bare
   const plays = aloud || (comes && (short || open))
@@ -135,7 +149,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
       <div class="post" onClick={tap}>
         <div class="text">
           <h3>{item.link // a real one, for all a browser does with links
-            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip(shares ? 'Share' : 'Open the original', 'o')} onClick={e => { onOpened?.(item); shareInstead(e, item.title, item.link!) }} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}<Icon name={shares ? 'share' : 'open'} /></a>
+            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip(stays ? 'Open what it links to' : shares ? 'Share' : 'Open the original', 'o')} onClick={titled} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}{!stays && <Icon name={shares ? 'share' : 'open'} />}</a>
             : <button type="button" class="plain" tabIndex={tab} onClick={() => void turn(!open)}>{name}</button>}</h3>
           {!via && meta}
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}

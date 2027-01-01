@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { couldFollow, credit, linkId, picture, readable, through } from './links.ts'
+import { couldFollow, credit, leadsAway, linkId, picture, readable, through } from './links.ts'
 
 test('what opens here, and what goes to the browser', () => {
   for (const x of ['https://blog.example/p/a-walk', 'http://example.com/?p=12', 'https://en.wikipedia.org/wiki/Cat', 'https://notx.com/a', 'https://a.example/v1.2', 'https://x.com/a/status/1', 'https://twitter.com/a_b/status/12?s=20', 'https://bsky.app/profile/a-b.example/post/3l6oveex3ii2l', 'https://bsky.app/profile/did:plc:z72i/post/3l6?ref_src=embed', 'https://m.example/@a/1']) expect(readable(x), x).toBe(true)
@@ -10,6 +10,19 @@ test('what opens here, and what goes to the browser', () => {
   expect(readable(sky, false, sky)).toBe(false) // its video
   expect(readable('https://m.example/@a/1', true)).toBe(true) // Mastodon's embeds don't have the text
   expect(readable('https://blog.example/p/a-walk', true)).toBe(true)
+})
+
+test('a title leads away only if it’s surely to another site than its source’s', () => {
+  for (const [link, site, away] of [
+    ['https://other.example/a', 'https://links.test/', true],
+    ['https://news.co.uk/a', 'https://links.co.uk', true],
+    ['https://www.links.test/a', 'http://links.test', false],
+    ['https://blog.links.test/a', 'https://www.links.test/', false],
+    ['https://blog.xyz.io/a', 'https://xyz.io/', false],
+    ['https://a.blogs.test/1', 'https://b.blogs.test/', false], // whether those are one, nothing says
+    ['https://other.example/a', undefined, false],
+    ['nonsense', 'https://links.test/', false],
+  ] as const) expect(leadsAway(link, site), link).toBe(away)
 })
 
 test('what is shown as a picture, and what only ends like one', () => {
@@ -41,6 +54,8 @@ test('what led to a post is known from the source on, and only goes back over it
 test('credit goes to the nearest first, as far as each has an address', () => {
   const via = [{ item: 5, feed: 1, source: 'A' }, { item: -7, source: 'b.example', link: 'https://b.example/1' }]
   expect(credit({ id: -8, feed: 0, title: 'C', link: 'https://c.example/1', via })).toBe('C\nhttps://c.example/1\nvia b.example https://b.example/1\nvia A')
+  // A post that only leads there has the same address.
+  expect(credit({ id: -8, feed: 0, title: 'C', link: 'https://c.example/1', via: [{ item: 5, feed: 1, source: 'A', link: 'https://c.example/1' }] })).toBe('C\nhttps://c.example/1\nvia A')
 })
 
 test('a site can be added unless it’s a source already, or nobody’s own', () => {

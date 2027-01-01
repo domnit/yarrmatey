@@ -44,7 +44,8 @@ What the owner has asked for. Hold new work to it.
 - **A post has one menu**, behind its three dots. Holding the post opens the same one.
 - **Undo, not "Are you sure?"** Undo puts back exactly what was there.
 - **Read in place.** Long posts start shorter than the display and open where
-  they are in their source. The title goes to the original. Only a saved post
+  they are in their source. The title goes to the original,
+  and has an arrow if that leaves the app. Only a saved post
   opens as its own screen: back keeps it, lifting it away at its end removes it.
   The source's name over it opens the source at that post, and back is the saved one.
 - **Read means scrolled past.** Opening a source reads nothing, however long it's
@@ -80,6 +81,9 @@ What the owner has asked for. Hold new work to it.
   So does one post on X or Bluesky, but for one that's quoted, whose text is there already,
   and one on Mastodon, on any server. What its author added under it comes along, but for X,
   which doesn't say. A video in one plays in the browser.
+- **A title that leads to another site opens as a link in the post would**, as on a blog of
+  links: `leadsAway` says when. One to the source's own site never does, whose text is here
+  already. In what it opened, the title goes to the original.
 - **What a link led to says how it was found**, once it's saved: "via" and the source it
   began in, on the line under its title, where it's open in Read later and nowhere else. The
   author gives way first, so it's one line. Tapping it shows every post on the way, from the
