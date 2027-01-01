@@ -39,6 +39,7 @@ export class FakeServer {
     const f = this.feeds.get(op.feed)
     if (op.type === 'marker' && f && op.at >= f.markerAt) { f.marker = op.marker; f.prevMarker = op.prev; f.markerAt = op.at; this.touch(op.feed) }
     if (op.type === 'mute' && f) { f.muted = op.on; this.touch(op.feed) }
+    if (op.type === 'show' && f) { f.show = op.show; this.touch(op.feed) }
     if (op.type === 'trial' && f) { if (op.trial) f.trial = op.trial; else delete f.trial; this.touch(op.feed) }
     if (op.type === 'move' && f) { f.section = this.sections.has(op.section) ? op.section : ''; this.touch(op.feed) }
     if (op.type === 'section') this.sections.set(op.section, { id: op.section, name: op.name, position: op.position ?? 0, collapsed: !!op.collapsed, rev: ++this.rev })

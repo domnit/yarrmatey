@@ -3,7 +3,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Engine } from './engine.ts'
 import { FakeServer } from './fakeserver.ts'
-import type { Delta } from './types.ts'
+import type { Delta, Item } from './types.ts'
 
 let server: FakeServer
 let clock: number
@@ -51,6 +51,16 @@ describe('syncing', () => {
     expect((await e.snapshot()).status.offline).toBe(true)
     expect((await e.window(2)).items.map(i => i.id)).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
     expect(await e.body(1, 7)).toBe('<p>b7</p>')
+  })
+
+  test('posts that start open bring their text, wherever they come from', async () => {
+    const e = await make()
+    await e.sync()
+    const texts = (w: { items: Item[] }) => w.items.map(i => i.html)
+    expect(texts(await e.window(2))).not.toContain('<p>b21</p>')
+    expect(texts(await e.window(2, undefined, true))).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map(n => `<p>b${n}</p>`))
+    expect(texts(await e.newer(2, 28, true))).toEqual(['<p>b29</p>', '<p>b30</p>'])
+    expect(texts(await e.older(2, 23, true))).toEqual(['<p>b21</p>', '<p>b22</p>'])
   })
 
   test('names a post’s text by what’s in it, as internal/speak does', async () => {

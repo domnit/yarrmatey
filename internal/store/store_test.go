@@ -290,8 +290,12 @@ func TestFeedOps(t *testing.T) {
 	f := addFeed(t, s, 1)
 	apply(t, s, fmt.Sprintf(`{"id":"1","type":"rename","feed":%d,"name":" <b>Mine</b> "}`, f),
 		fmt.Sprintf(`{"id":"2","type":"mute","feed":%d,"on":true}`, f),
-		fmt.Sprintf(`{"id":"3","type":"private","feed":%d,"on":true}`, f))
-	if r := feedRow(t, s, f); r.Name != "<b>Mine</b>" || !r.Muted || !r.Private {
+		fmt.Sprintf(`{"id":"3","type":"private","feed":%d,"on":true}`, f),
+		fmt.Sprintf(`{"id":"4","type":"show","feed":%d,"show":"collapsed"}`, f))
+	if err := s.Apply(Op{ID: "5", Type: "show", Feed: f, Show: "sideways"}); err == nil {
+		t.Error("unknown way to show posts accepted")
+	}
+	if r := feedRow(t, s, f); r.Name != "<b>Mine</b>" || !r.Muted || !r.Private || r.Show != "collapsed" {
 		t.Errorf("%+v", r)
 	}
 	if err := s.Apply(Op{ID: "x", Type: "nonsense"}); err == nil {
@@ -433,8 +437,8 @@ func TestPostsKeptBeforeAreSentAsRead(t *testing.T) {
 	ingest(t, s, f, batch(1, 5))
 	since := must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE feeds SET kept = '[2]', marker = (SELECT max(id) FROM items) WHERE id = ?`, f))
-	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via`)) // so that it can be added again
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-3)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via; ALTER TABLE feeds DROP COLUMN show`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-4)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}
@@ -985,8 +989,8 @@ func TestSavedFollowsItsSource(t *testing.T) {
 	// Those that were edited before that catch up once.
 	since = must(s.Sync(0)).Rev
 	must(s.db.Exec(`UPDATE saved SET html = 'was' WHERE item <> ?`, page.Items[0].ID))
-	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via`)) // so that it can be added again
-	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-4)))
+	must(s.db.Exec(`ALTER TABLE saved DROP COLUMN place; ALTER TABLE saved DROP COLUMN place_at; ALTER TABLE saved DROP COLUMN via; ALTER TABLE feeds DROP COLUMN show`)) // so that it can be added again
+	must(s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, len(migrations)-5)))
 	if err := s.migrate(); err != nil {
 		t.Fatal(err)
 	}

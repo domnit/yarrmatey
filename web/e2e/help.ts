@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
-export async function start(page: Page, profile = 'small', path = '/') {
+/** Long posts start collapsed, so that a test can open the one it's about, unless `posts` says otherwise. */
+export async function start(page: Page, profile = 'small', path = '/', posts = 'collapsed') {
+  await page.addInitScript(posts => { if (localStorage.getItem('posts') === null) localStorage.setItem('posts', posts) }, posts)
   await page.request.get('/test/reset?profile=' + profile)
   await page.goto(path)
   if (profile !== 'empty') await expect(page.locator('li[data-feed]').first()).toBeVisible({ timeout: 15000 })

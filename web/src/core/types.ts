@@ -9,6 +9,7 @@ export interface Feed {
   section?: string
   muted?: boolean
   private?: boolean
+  show?: Show
   marker: number // everything after this item is unread
   seen?: number[] // on the screen only: just read, though the marker isn't past them yet
   markerAt: number
@@ -24,6 +25,9 @@ export interface Feed {
   latest?: { title: string; published: number } // kept by the phone
   trial?: Trial
 }
+
+/** How a source's posts start, or '' for how this device has them. */
+export type Show = '' | 'open' | 'collapsed'
 
 /** A source being tried, in seconds, and what came of it so far. */
 export interface Trial { from: number; until: number; later?: number /* when to ask again */; posts: number; opened: number; saved: number }
@@ -65,6 +69,7 @@ type Change =
   | { type: 'unsave'; item: number }
   | { type: 'place'; item: number; place: Place }
   | { type: 'mute' | 'private'; feed: number; on: boolean }
+  | { type: 'show'; feed: number; show: Show }
   | { type: 'rename'; feed: number; name: string }
   | { type: 'move'; feed: number; section: string }
   | { type: 'restore' | 'unsubscribe'; feed: number }
@@ -122,5 +127,8 @@ export interface Candidate { url: string; title: string; site: string; items: { 
 
 /** What a link leads to, without what's around it on its page. */
 export interface Article { title?: string; author?: string; published?: number; excerpt?: string; html: string }
+
+/** Whether a source's posts start open. `here` is what this device has for all. */
+export const startsOpen = (f: Pick<Feed, 'show'> | undefined, here: string) => (f?.show || here) !== 'collapsed'
 
 export const nameOf = (f: Feed) => f.name || f.title || 'Untitled source'

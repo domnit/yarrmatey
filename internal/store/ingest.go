@@ -509,6 +509,7 @@ type Op struct {
 	Position  *float64  `json:"position"`
 	Collapsed *bool     `json:"collapsed"`
 	On        bool      `json:"on"`
+	Show      string    `json:"show"`
 	Action    string    `json:"action"`
 	Screen    string    `json:"screen"`
 	Event     string    `json:"event"`
@@ -632,6 +633,12 @@ func applyOp(t *tx, op Op) (err error) {
 		return feed(`muted = ?`, op.On)
 	case "private":
 		return feed(`private = ?`, op.On)
+	case "show":
+		switch op.Show {
+		case "", "open", "collapsed":
+			return feed(`show = ?`, op.Show)
+		}
+		return ErrInvalid
 	case "rename":
 		if op.Name == nil {
 			return ErrInvalid

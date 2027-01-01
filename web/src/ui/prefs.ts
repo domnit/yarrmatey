@@ -5,6 +5,7 @@ type Key =
   | 'order' // the source list's: 'name', or anything else for the newest first
   | 'openIn' // 'share', or anything else to open
   | 'links' // 'away', or anything else to read what they lead to here
+  | 'posts' // 'collapsed', or anything else to start open, where their source doesn't say
   | 'speed' // how fast things play
 
 const now = new Map<Key, string>()

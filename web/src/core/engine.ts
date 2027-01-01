@@ -165,6 +165,7 @@ export class Engine {
       }
       case 'mute': return edit(op.feed, f => { f.muted = op.on })
       case 'private': return edit(op.feed, f => { f.private = op.on })
+      case 'show': return edit(op.feed, f => { f.show = op.show })
       case 'rename': return edit(op.feed, f => { f.name = op.name.trim() })
       case 'move': {
         const known = await done(s('sections').getKey(op.section))
@@ -417,9 +418,18 @@ export class Engine {
 
   // --- Reading ---
 
-  /** About 50 items around one post, or else the first new one. */
-  window(feed: number, at?: number): Promise<Window> {
-    return tx(this.db, ['feeds', 'items'], 'readonly', async s => {
+  /** Gives posts the text that's here. One that isn't stays without. */
+  private async filled(s: Get, items: Item[], full: boolean): Promise<Item[]> {
+    if (!full) return items
+    return Promise.all(items.map(async i => (i.html !== undefined ? i : { ...i, html: (await done(s('bodies').get(i.id)))?.html as string | undefined })))
+  }
+
+  /** The same posts with their text. */
+  fill = (items: Item[]): Promise<Item[]> => tx(this.db, ['bodies'], 'readonly', s => this.filled(s, items, true))
+
+  /** About 50 items around one post, or else the first new one. `full` has their text too. */
+  window(feed: number, at?: number, full = false): Promise<Window> {
+    return tx(this.db, ['feeds', 'items', 'bodies'], 'readonly', async s => {
       const f = (await done(s('feeds').get(feed))) as Feed | undefined
       if (!f) return { items: [], hasOlder: false, hasNewer: false }
       if (at && !(await done(s('items').getKey(at)))) at = undefined // it's from before the copy begins
@@ -427,22 +437,22 @@ export class Engine {
       const after = (await done(s('items').index('feed').getAll(range(feed, from), AFTER + 1))) as Item[]
       const earlier = await reversed(s, feed, from + 1, after.length ? BEFORE : BEFORE + AFTER)
       const items = [...earlier, ...after.slice(0, AFTER)]
-      return { items, hasOlder: items.length > 0 && f.oldestId < items[0].id, hasNewer: after.length > AFTER }
+      return { items: await this.filled(s, items, full), hasOlder: items.length > 0 && f.oldestId < items[0].id, hasNewer: after.length > AFTER }
     })
   }
 
-  newer(feed: number, after: number): Promise<Window> {
-    return tx(this.db, ['items'], 'readonly', async s => {
+  newer(feed: number, after: number, full = false): Promise<Window> {
+    return tx(this.db, ['items', 'bodies'], 'readonly', async s => {
       const items = (await done(s('items').index('feed').getAll(range(feed, after), PAGE + 1))) as Item[]
-      return { items: items.slice(0, PAGE), hasOlder: true, hasNewer: items.length > PAGE }
+      return { items: await this.filled(s, items.slice(0, PAGE), full), hasOlder: true, hasNewer: items.length > PAGE }
     })
   }
 
   /** Older items: from the copy, then from the server. */
-  async older(feed: number, before: number): Promise<Window> {
-    const local = await tx(this.db, ['items', 'feeds'], 'readonly', async s => {
+  async older(feed: number, before: number, full = false): Promise<Window> {
+    const local = await tx(this.db, ['items', 'feeds', 'bodies'], 'readonly', async s => {
       const [items, f] = await Promise.all([reversed(s, feed, before, PAGE), done(s('feeds').get(feed)) as Promise<Feed | undefined>])
-      return { items, oldest: f?.oldestId ?? 0 }
+      return { items: await this.filled(s, items, full), oldest: f?.oldestId ?? 0 }
     })
     const items = local.items.length ? local.items : ((await this.history(feed, before)) ?? [])
     return { items, hasOlder: items.length > 0 && items[0].id > local.oldest, hasNewer: true }

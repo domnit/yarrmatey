@@ -43,8 +43,9 @@ What the owner has asked for. Hold new work to it.
 - **One fluid motion.** Holding, sliding and letting go is a single gesture.
 - **A post has one menu**, behind its three dots. Holding the post opens the same one.
 - **Undo, not "Are you sure?"** Undo puts back exactly what was there.
-- **Read in place.** Long posts start shorter than the display and open where
-  they are in their source. The title goes to the original,
+- **Read in place.** Posts start open in their source. Settings can have long ones start
+  collapsed instead, shorter than the display, to open where they are: for all, on each
+  device, and for one source, on every device. It changes nothing in a source while it's read. The title goes to the original,
   and has an arrow if that leaves the app. Only a saved post
   opens as its own screen: back keeps it, lifting it away at its end removes it.
   The source's name over it opens the source at that post, and back is the saved one.

@@ -48,6 +48,8 @@ export interface PostProps {
   from?: string
   /** Starts open, because this is the one that was asked for. */
   start?: boolean
+  /** All of them start open here. One whose text isn't on the device can't. */
+  full?: boolean
   /** It only ever shows how it begins here, and opens somewhere else. */
   onOpen?: (item: Item) => void
   /** It's the whole screen, so it's open and stays open. */
@@ -67,13 +69,13 @@ export interface PostProps {
   onVia?: () => void
 }
 
-/** One post in a list. Short ones show in full. Long ones show how they begin
- *  and open in place when that's tapped. The title opens the
+/** One post in a list. Short ones show in full. Long ones do if `full` says so,
+ *  or else show how they begin and open in place when that's tapped. The title opens the
  *  original, or here what a blog of links points to. */
-export const Post = memo(function Post({ item, unread, saved, from, start = false, onOpen, alone, hint, onOpened, onMenu, desk, cur, onSave, onTurn, onVia }: PostProps) {
+export const Post = memo(function Post({ item, unread, saved, from, start = false, full, onOpen, alone, hint, onOpened, onMenu, desk, cur, onSave, onTurn, onVia }: PostProps) {
   const bare = !item.feed && !item.html // what a link leads to, before it's here, if it ever is
   const short = !onOpen && item.html !== undefined && item.textLen !== undefined && item.textLen < SHORT
-  const [open, setOpen] = useState(start || !!alone)
+  const [open, setOpen] = useState(start || !!alone || (!!full && item.html !== undefined))
   const shares = usePref('openIn')[0] === 'share' && canShare // what tapping the title does
   usePref('links')
   const stays = titleStays(item) // or it opens here
@@ -174,7 +176,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
             {aloud && <Follow item={item} text={clip} />} {/* after the text, which has to be there first */}
           </div>
         )}
-        {(longer || open) && !alone && !onOpen && (
+        {(longer || open) && !alone && !onOpen && !(full && short) && (
           <div class="ends">
             <button type="button" class="more" tabIndex={tab} title={tip(open ? 'Show less' : 'Show more', 'Enter')} aria-expanded={open} onClick={() => void turn(!open)}>{open ? 'Show less' : 'Show more'}<Icon name="down" /></button>
           </div>

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import { ago, errorText, fullDate } from '../core/format.ts'
 import { asking, tomorrow } from '../core/trial.ts'
-import { nameOf, type Feed } from '../core/types.ts'
+import { nameOf, type Feed, type Show } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
 import { keep, mute, rename, unsubscribe } from './feedactions.tsx'
 import { showKeys } from './KeyList.tsx'
@@ -19,6 +19,7 @@ const date = (seconds: number) => { const d = new Date(seconds * 1000); return [
 export function SourceSettings({ id }: { id: number }) {
   const s = useStore()
   const f = s.feeds.get(id)
+  const [posts] = usePref('posts')
   if (!f) return <Header title="Settings" />
   const old = f.errorSince && Date.now() / 1000 - f.errorSince > 3 * 86400
   const section = s.sections.find(x => x.id === f.section)?.name ?? 'Other'
@@ -41,6 +42,12 @@ export function SourceSettings({ id }: { id: number }) {
             if (until > Date.now() / 1000) void act({ type: 'trial', feed: id, trial: { ...f.trial!, until, later: 0 } }) // while a year is typed, it's long ago
           }} /></label>}
           {f.trial && <button type="button" onClick={() => keep(f)}><span>Keep</span></button>}
+          <label><span>Show posts</span>
+            <select aria-label="Show posts" value={f.show ?? ''} onChange={e => void act({ type: 'show', feed: id, show: e.currentTarget.value as Show })}>
+              <option value="">{posts === 'collapsed' ? 'Default (collapsed)' : 'Default (open)'}</option>
+              <option value="open">Open</option>
+              <option value="collapsed">Collapsed</option>
+            </select></label>
           <label><span>Mute<small>Never goes bold or moves up</small></span><input type="checkbox" checked={!!f.muted} onChange={() => mute(f)} /></label>
           <label><span>Private<small>Never sent to a model, if one is ever added</small></span><input type="checkbox" checked={!!f.private} onChange={() => void act({ type: 'private', feed: id, on: !f.private })} /></label>
           <button type="button" onClick={() => void engine.refresh('manual', id)} disabled={s.status.refreshing}><span>{s.status.refreshing ? 'Checking…' : 'Refresh now'}</span></button>
@@ -77,6 +84,7 @@ export function AppSettings() {
   const [busy, setBusy] = useState(false)
   const [openIn, setOpenIn] = usePref('openIn')
   const [links, setLinks] = usePref('links')
+  const [posts, setPosts] = usePref('posts')
   const removed = [...s.feeds.values()].filter((f: Feed) => f.deletedAt && Date.now() / 1000 - f.deletedAt < WEEK)
   const load = async (file: File | undefined) => {
     if (!file) return
@@ -109,6 +117,11 @@ export function AppSettings() {
         </div>
         <h2>Reading</h2>
         <div class="list">
+          <label><span>Show posts</span>
+            <select aria-label="Show posts" value={posts === 'collapsed' ? posts : ''} onChange={e => setPosts(e.currentTarget.value)}>
+              <option value="">Open</option>
+              <option value="collapsed">Collapsed</option>
+            </select></label>
           <label><span>Read links here</span><input type="checkbox" checked={links !== 'away'} onChange={e => setLinks(e.currentTarget.checked ? '' : 'away')} /></label>
           {canShare && (
             <label><span>Open links in</span>

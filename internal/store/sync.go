@@ -28,6 +28,7 @@ type FeedRow struct {
 	Section    string `json:"section,omitempty"`
 	Muted      bool   `json:"muted,omitempty"`
 	Private    bool   `json:"private,omitempty"`
+	Show       string `json:"show,omitempty"` // how its posts start: open, collapsed, or as each device has it
 	Marker     int64  `json:"marker"`
 	MarkerAt   int64  `json:"markerAt"`
 	PrevMarker int64  `json:"prevMarker"`
@@ -283,14 +284,14 @@ func itemRefs(t *sql.Tx, since int64, refs *[]ref) error {
 func readFeed(t *sql.Tx, id int64) (f FeedRow, err error) {
 	var icon []byte
 	var trial TrialRow
-	err = t.QueryRow(`SELECT id, url, old_url, site, title, name, icon, section, muted, private, marker, marker_at, prev_marker,
+	err = t.QueryRow(`SELECT id, url, old_url, site, title, name, icon, section, muted, private, show, marker, marker_at, prev_marker,
 		(SELECT count(*) FROM items WHERE feed = feeds.id AND removed = 0 AND id > marker),
 		coalesce((SELECT max(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		coalesce((SELECT min(id) FROM items WHERE feed = feeds.id AND removed = 0), 0),
 		error, error_since, missed_at, deleted_at, erased,
 		coalesce((SELECT group_concat(x, '') FROM (SELECT x FROM (SELECT action = 'opened' AS x, at, rowid AS r FROM events WHERE feed = feeds.id AND screen = 'catchup' ORDER BY at DESC, rowid DESC LIMIT 20) ORDER BY at, r)), ''),
 		trial_from, trial_until, trial_later
-		FROM feeds WHERE id = ?`, id).Scan(&f.ID, &f.URL, &f.OldURL, &f.Site, &f.Title, &f.Name, &icon, &f.Section, &f.Muted, &f.Private,
+		FROM feeds WHERE id = ?`, id).Scan(&f.ID, &f.URL, &f.OldURL, &f.Site, &f.Title, &f.Name, &icon, &f.Section, &f.Muted, &f.Private, &f.Show,
 		&f.Marker, &f.MarkerAt, &f.PrevMarker, &f.Unread, &f.LatestID, &f.OldestID, &f.Error, &f.ErrorSince, &f.MissedAt, &f.DeletedAt, &f.Erased, &f.CatchUp,
 		&trial.From, &trial.Until, &trial.Later)
 	if err == nil && trial.Until > 0 {

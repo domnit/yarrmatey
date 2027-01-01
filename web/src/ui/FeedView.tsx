@@ -15,7 +15,8 @@ import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { notePlace } from './place.ts'
 import { byFinger, useHold } from './hold.ts'
-import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
+import { usePref } from './prefs.ts'
+import { act, engine, feedWindow, full as startsFull, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
 import { useWide } from './wide.ts'
 
@@ -48,6 +49,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const onward = useRef(false) // j was pressed at the end of what's loaded
   const screen = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Item[] | null>(null)
+  usePref('posts')
+  const wants = startsFull(id)
+  const [full, setFull] = useState(wants) // whether its posts start open
   const loaded = useRef(items)
   loaded.current = items
   const [older, setOlder] = useState(false)
@@ -128,7 +132,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     let oldest = loaded.current![0].id
     busy.current.older = (async () => {
       while (oldest >= first) {
-        const w = await engine.older(id, oldest)
+        const w = await engine.older(id, oldest, full)
         setOlder(w.hasOlder)
         if (!w.items.length) break
         more.unshift(...w.items)
@@ -209,7 +213,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
 
   useEffect(() => {
     let live = true
-    void Promise.all([at ? engine.window(id, at) : feedWindow(id), at && at > line ? engine.idsAfter(id, line) : []]).then(([w, after]) => {
+    void Promise.all([at ? engine.window(id, at, full) : feedWindow(id), at && at > line ? engine.idsAfter(id, line) : []]).then(([w, after]) => {
       if (!live || !nowOpen.current) return
       setSkipped(after.filter(i => i < at!))
       setItems(w.items.filter(i => i.id <= limit.current))
@@ -258,11 +262,60 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       look()
     }
     if (onward.current) { onward.current = false; step(1) }
+    still.note()
+    for (const a of el.querySelectorAll('article')) still.sizes.observe(a)
   }, [items])
+
+  // Pictures that arrive above what's being read leave it where it is. Going
+  // through `put`, that isn't taken for scrolling.
+  const [still] = useState(() => ({
+    el: null as Element | null, at: 0,
+    /** How far down the list something is, whatever shows of it. */
+    down(el: Element) {
+      const a = el.closest<HTMLElement>('article')!
+      return a.offsetTop + el.getBoundingClientRect().top - a.getBoundingClientRect().top
+    },
+    /** Remembers the piece at the top, and where it is. */
+    note() {
+      const top = box.current!.getBoundingClientRect().top + UNDER
+      const shows = (e: Element) => e.getBoundingClientRect().bottom > top
+      let at: Element | undefined = [...box.current!.querySelectorAll('article')].find(shows)
+      // What else is in a post is beside its text, or sticks to the top.
+      for (let next = at && [...at.querySelectorAll('.html, .ends')].find(shows); next; next = [...next.children].find(shows)) at = next
+      this.el = at ?? null
+      if (at) this.at = this.down(at)
+    },
+    sizes: new ResizeObserver(() => {
+      if (!box.current) return
+      if (still.el?.isConnected && opened.current) {
+        const by = still.down(still.el) - still.at
+        if (Math.abs(by) >= 1) put(box.current.scrollTop + by)
+      }
+      still.note()
+    }),
+  }))
+  useEffect(() => () => still.sizes.disconnect(), [])
+
+  // Asked for otherwise meanwhile, in the settings over it. Nothing changes under
+  // whoever is reading, such as when it was asked for on another device.
+  useEffect(() => {
+    if (wants === full || !items || !screen.current!.closest('[inert]')) return
+    let live = true
+    void (wants ? engine.fill(items) : Promise.resolve(items)).then(all => {
+      const el = box.current
+      if (!live || !el || !nowOpen.current) return
+      const html = new Map(all.map(i => [i.id, i])), { top } = el.getBoundingClientRect()
+      const at = [...el.querySelectorAll<HTMLElement>('article')].find(a => a.getBoundingClientRect().bottom > top + UNDER)
+      jump.current = Number(at?.dataset.item ?? 0)
+      setFull(wants)
+      setItems(now => now!.map(i => html.get(i.id) ?? i))
+    })
+    return () => { live = false }
+  }, [wants, full, items])
 
   const loadOlder = () => {
     if (busy.current.older || !items?.length) return
-    busy.current.older = engine.older(id, items[0].id).then(w => {
+    busy.current.older = engine.older(id, items[0].id, full).then(w => {
       busy.current.older = null
       setOlder(w.hasOlder)
       if (!w.items.length) return
@@ -274,7 +327,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const loadNewer = async (from: Item[], also?: () => void) => {
     if (busy.current.newer) return
     busy.current.newer = true
-    const w = await engine.newer(id, from.at(-1)?.id ?? 0)
+    const w = await engine.newer(id, from.at(-1)?.id ?? 0, full)
     busy.current.newer = false
     const add = w.items.filter(i => i.id <= limit.current)
     setNewer(w.hasNewer && add.length === w.items.length)
@@ -293,7 +346,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
     limit.current = ids.at(-1)!
     setFresh(0)
     if (newer) for (let all = items; ;) { // finish the older pages first
-      const w = await engine.newer(id, all.at(-1)!.id)
+      const w = await engine.newer(id, all.at(-1)!.id, full)
       all = [...all, ...w.items]
       if (!w.hasNewer) { setNewer(false); pass(); setItems(all); return }
     }
@@ -313,6 +366,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       if (Math.abs(by) > TURN) reach.way = el.scrollTop
       look()
       lookCur()
+      still.note()
       if (older && el.scrollTop < 800) loadOlder()
       if (newer && el.scrollHeight - el.scrollTop - el.clientHeight < 1200) void loadNewer(items!)
     })
@@ -402,10 +456,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       }}>
         {items && !items.length && <p class="empty">{feed.error ? errorText(feed.error) : 'Nothing here yet.'}</p>}
         {items?.map(i => (
-          <Fragment key={i.id}>
+          <Fragment key={i.id + (full ? ' full' : '')}>
             <UnreadLine on={i.id === ahead && i.id !== first && i !== items[0]} />
             {i.id === first && <div class="markline newline" role="separator"><span>New<Icon name="toDown" /></span></div>}
-            <Post item={i} start={i.id === at} unread={isUnread(feed, i.id) && i.id > pulled} saved={s.saved.has(i.id)} hint={hint} onOpened={actions.opened} onMenu={actions.menu}
+            <Post item={i} start={i.id === at} full={full} unread={isUnread(feed, i.id) && i.id > pulled} saved={s.saved.has(i.id)} hint={hint} onOpened={actions.opened} onMenu={actions.menu}
               desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}

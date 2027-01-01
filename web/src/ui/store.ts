@@ -5,7 +5,7 @@ import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
 import { groupFeeds, surface } from '../core/order.ts'
 import { pref, setPref } from './prefs.ts'
-import { nameOf, type Delta, type Feed, type OpBody, type Section, type Status, type Via, type Window } from '../core/types.ts'
+import { nameOf, startsOpen, type Delta, type Feed, type OpBody, type Section, type Status, type Via, type Window } from '../core/types.ts'
 
 type Api = { [K in keyof Engine]: Engine[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<Awaited<R>> : never }
 
@@ -164,12 +164,15 @@ export async function act(op: OpBody, unread?: number): Promise<string> {
 }
 
 // Feeds you're likely to open next, ready before you tap.
-const windows = new Map<number, Promise<Window>>()
+const windows = new Map<number, { full: boolean; w: Promise<Window> }>()
+
+/** Whether a source's posts start open here. */
+export const full = (id: number) => startsOpen(state.feeds.get(id), pref('posts'))
 
 export function feedWindow(id: number): Promise<Window> {
-  const w = windows.get(id) ?? engine.window(id)
+  const ready = windows.get(id), all = full(id)
   windows.delete(id)
-  return w
+  return ready?.full === all ? ready.w : engine.window(id, undefined, all)
 }
 
 let preloading: ReturnType<typeof setTimeout> | undefined
@@ -177,7 +180,7 @@ function preload() {
   clearTimeout(preloading)
   preloading = setTimeout(() => {
     const top = state.layout.flatMap(g => g.ids).filter(id => state.feeds.get(id)?.unread).slice(0, 5)
-    for (const id of top) if (!windows.has(id)) windows.set(id, engine.window(id))
+    for (const id of top) if (!windows.has(id)) windows.set(id, { full: full(id), w: engine.window(id, undefined, full(id)) })
   }, 150)
 }
 

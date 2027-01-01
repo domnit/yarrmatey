@@ -155,4 +155,7 @@ ALTER TABLE saved ADD COLUMN place_at INTEGER NOT NULL DEFAULT 0;
 `, `
 -- The posts whose links led to a saved one, from its source on, as JSON. See Via.
 ALTER TABLE saved ADD COLUMN via TEXT NOT NULL DEFAULT '[]';
+`, `
+-- How a source's posts start: 'open', 'collapsed', or as each device has it.
+ALTER TABLE feeds ADD COLUMN show TEXT NOT NULL DEFAULT '';
 `}
