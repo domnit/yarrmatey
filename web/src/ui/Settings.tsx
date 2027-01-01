@@ -11,7 +11,6 @@ import { canShare, Header, moveFeed, newSection, shareInstead, showBar } from '.
 import { usePref } from './prefs.ts'
 import { Stats } from './Stats.tsx'
 import { act, changed, engine, state, useStore } from './store.ts'
-import { update } from './update.ts'
 
 const WEEK = 7 * 86400
 
@@ -107,7 +106,6 @@ export function AppSettings() {
         <div class="list"><button type="button" onClick={() => newSection(() => {})}><span>New section</span></button>
           <button type="button" onClick={() => push(() => <Stats />)}><span>Stats</span></button>
           {saysKeys() && <button type="button" onClick={showKeys}><span>Keys</span><kbd aria-hidden="true">?</kbd></button>}
-          {s.fresh && <button type="button" onClick={() => void update()}><span>{s.updating ? 'Updating…' : 'Update the app'}</span></button>}
         </div>
         <h2>Reading</h2>
         <div class="list">

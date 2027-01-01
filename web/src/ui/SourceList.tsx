@@ -122,6 +122,13 @@ export function refreshAll() {
   void refreshed().then(news => { if (!news) mention('No new posts') })
 }
 
+/** A newer version, whatever else there is to say. */
+function NewVersion() {
+  const { fresh, updating, status } = useStore()
+  if (!fresh || status.reload) return null // that notice has the same button
+  return <p class="notice"><span>There’s a new version.</span><button type="button" onClick={() => void update()}>{updating ? 'Updating…' : 'Update'}</button></p>
+}
+
 function Notices() {
   const { status: s, lastExport, feeds, updating } = useStore()
   if (s.notPrivate) return <p class="notice" role="alert">The server has stopped because its address may be public. Set the Sprite’s URL back to private.</p>
@@ -229,10 +236,11 @@ export const SourceList = memo(function SourceList() {
         <IconButton icon={byName() ? 'byName' : 'byTime'} label={byName() ? 'Sort by newest' : 'Sort by name'} hotkey="a" onClick={reorder} />
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
-        <IconButton icon="gear" label={s.fresh ? 'Settings, update available' : 'Settings'} class={s.fresh ? 'due' : ''} onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
+        <IconButton icon="gear" label="Settings" onClick={() => openBeside(() => <AppSettings />, { aside: true })} />
       </header>}
       {wide && <Places row={beside.row} />}
       <Notices />
+      <NewVersion />
       {updated > 0 && (
         <button type="button" class="updated" onClick={() => { s.touched = false; adopt(); list.current!.scrollTop = 0 }}>
           {updated} {updated === 1 ? 'source' : 'sources'} updated

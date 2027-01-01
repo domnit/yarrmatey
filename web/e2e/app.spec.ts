@@ -1018,9 +1018,7 @@ test('everything works offline, and changes are sent later', async ({ page, cont
 test.describe('updating the app', () => {
   const second = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-version', 'second')
   const first = (page: Page) => expect(page.locator('html')).not.toHaveAttribute('data-version')
-  const button = (page: Page) => page.getByRole('button', { name: 'Update the app' })
-  const due = (page: Page) => page.getByLabel('Settings, update available', { exact: true })
-  const settings = (page: Page) => page.getByLabel(/^Settings/)
+  const button = (page: Page) => page.getByRole('button', { name: 'Update', exact: true })
   const ship = (page: Page, how = '') => page.request.get('/test/ship?name=second' + how)
   async function installed(page: Page) {
     await start(page)
@@ -1030,28 +1028,25 @@ test.describe('updating the app', () => {
   async function arrives(page: Page) {
     await ship(page)
     await page.getByLabel('Refresh all').tap()
-    await expect(due(page)).toBeVisible()
+    await expect(button(page)).toBeVisible()
   }
   const turn = (page: Page, to: 'hidden' | 'visible') => page.evaluate(v => {
     Object.defineProperty(document, 'visibilityState', { value: v, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
   }, to)
 
-  test('a dot on Settings says there is one, which is taken there and kept offline', async ({ page }) => {
+  test('a banner over the list takes it with one tap, and it is kept offline', async ({ page }) => {
     await installed(page)
-    await settings(page).tap()
-    await expect(page.getByText('Stats')).toBeVisible()
     await expect(button(page)).toHaveCount(0)
-    await goBack(page)
     await arrives(page)
     await page.request.get('/test/down') // it's here already
     await page.reload()
-    await due(page).tap()
+    await expect(button(page)).toBeVisible()
     await first(page)
     await button(page).tap()
     await second(page)
     await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
-    await expect(due(page)).toHaveCount(0)
+    await expect(button(page)).toHaveCount(0)
     await page.reload()
     await second(page)
   })
@@ -1090,10 +1085,8 @@ test.describe('updating the app', () => {
     const other = await context.newPage()
     await other.goto('/')
     await arrives(other)
-    await due(other).tap()
     await button(other).tap()
     await second(other)
-    await due(page).tap()
     await button(page).tap()
     await second(page)
   })
@@ -1103,7 +1096,7 @@ test.describe('updating the app', () => {
     await ship(page, '&broken=1')
     await page.getByLabel('Refresh all').tap()
     await page.waitForTimeout(1000)
-    await expect(due(page)).toHaveCount(0)
+    await expect(button(page)).toHaveCount(0)
     await page.request.get('/test/down')
     await page.reload()
     await expect(row(page, 'Friend').locator('.count')).toHaveText('3')
