@@ -6,15 +6,16 @@ import { into, turns, UNDER } from '../core/passed.ts'
 import { answer, asking } from '../core/trial.ts'
 import { nameOf, type Item } from '../core/types.ts'
 import { isUnread } from '../core/unread.ts'
+import { titleAt, useBar } from './bar.ts'
 import { ABOVE, postKeys, spaceUnder, useCurrent } from './current.ts'
 import { feedMenu, nextFeed, settings } from './feedactions.tsx'
 import { atEnd, LIFT, SETTLE, useLift, useSwipe } from './gestures.ts'
 import { tip, useKeys } from './keys.ts'
-import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
-import { browsersOwn, ours, Post } from './Post.tsx'
+import { Header, Hint, Icon, IconButton, moreChoices, moreMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
+import { Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { notePlace } from './place.ts'
-import { byFinger, useHold } from './hold.ts'
+import { useHold } from './hold.ts'
 import { usePref } from './prefs.ts'
 import { act, engine, feedWindow, full as startsFull, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
@@ -23,7 +24,7 @@ import { useWide } from './wide.ts'
 const hint = <Hint left="save" />
 const TURN = 12 // px it's scrolled one way before that means anything
 /** Whether a post's title has gone off the top, which is where it starts being read. */
-const begun = (a: HTMLElement, top: number) => a.querySelector('h3')!.getBoundingClientRect().bottom <= top
+const begun = (a: HTMLElement, top: number) => titleAt(a).bottom <= top
 /** Whether the last post's end is in sight. */
 const nearEnd = (list: HTMLElement) => atEnd(list) || list.scrollHeight - list.clientHeight - list.scrollTop < spaceUnder(list)
 
@@ -409,9 +410,10 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const pass = (item: Item) => { notePlace(box.current!, item.id); read(item.id) }
   const latest = useRef({ look, turn, pass })
   latest.current = { look, turn, pass }
+  useBar(box)
   useHold(box, start => {
-    const a = start.closest<HTMLElement>('article'), item = a && !browsersOwn(start) && find(a)
-    return item ? itemChoices(item, 'feed', turn(item), pass) : null
+    const a = start.closest<HTMLElement>('article'), item = a && start.closest('.dots') && find(a)
+    return item ? moreChoices(item, turn(item), pass) : null
   })
   /** On to the next post, which reads this one, or back to the one before. */
   const step = (way: 1 | -1) => {
@@ -434,7 +436,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   }))
   const actions = useRef({
     opened: () => void act({ type: 'event', feed: id, action: 'opened', screen: 'feed' }),
-    menu: (item: Item) => itemMenu(item, 'feed', latest.current.turn(item), latest.current.pass),
+    menu: (item: Item) => moreMenu(item, latest.current.turn(item), latest.current.pass),
     save: (item: Item) => save(item, 'feed', latest.current.pass),
     turn: (item: Item) => latest.current.turn(item)?.run(),
   }).current
@@ -449,12 +451,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" hotkey="m" onClick={() => feedMenu(id, 'feed')} /></Header>
-      <div class="scroll feed" ref={box} onScroll={onScroll} onContextMenu={e => {
-        const t = e.target as HTMLElement
-        const a = t.closest<HTMLElement>('article')
-        const item = a && find(a)
-        if (item && ours(e)) { e.preventDefault(); if (!byFinger(e)) actions.menu(item) }
-      }}>
+      <div class="scroll feed" ref={box} onScroll={onScroll}>
         {items && !items.length && <p class="empty">{feed.error ? errorText(feed.error) : 'Nothing here yet.'}</p>}
         {items?.map(i => (
           <Fragment key={i.id + (full ? ' full' : '')}>

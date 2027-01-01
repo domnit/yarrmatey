@@ -149,6 +149,9 @@ export const toEnd = (page: Page) => page.locator('.scroll.feed').evaluate(async
   }
 })
 
+/** What an open post has once it's saved. */
+export const isSaved = (post: Locator) => post.getByLabel('Remove from Read later')
+
 /** Reads a feed to its end and pulls on past it, which closes it. */
 export async function finish(page: Page) {
   const open = await page.locator('.layer:not(.leaving)').count()

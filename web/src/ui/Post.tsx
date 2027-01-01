@@ -5,8 +5,10 @@ import { minutes, posted, textLength } from '../core/format.ts'
 import { picture, pictureAt } from '../core/links.ts'
 import type { Item, Saved } from '../core/types.ts'
 import { audible } from './audio.ts'
+import { useFold } from './bar.ts'
+import { ABOVE } from './current.ts'
 import { Follow } from './Follow.tsx'
-import { following, slideFrom, spots } from './gestures.ts'
+import { following, scrollTo, slideFrom, spots } from './gestures.ts'
 import { enlarges, Html } from './Html.tsx'
 import { tip } from './keys.ts'
 import { follow } from './Linked.tsx'
@@ -14,9 +16,8 @@ import { Kept, Left, ListenButton } from './Listen.tsx'
 import { Icon, IconButton, canShare, shareInstead, titleStays } from './parts.tsx'
 import { openPicture } from './Picture.tsx'
 import { usePref } from './prefs.ts'
-import { byFinger } from './hold.ts'
 import { engine, sourceName } from './store.ts'
-import { wide } from './wide.ts'
+import { touch } from './wide.ts'
 
 const SHORT = 600 // characters; the server counts them
 
@@ -31,14 +32,6 @@ function Thumb({ src }: { src: string }) {
   const [ok, set] = useState(true)
   return <span class="thumb">{ok && <img src={src} alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => set(false)} />}</span>
 }
-
-/** Holding a picture or a link, a title too, is for the browser, whose menu
- *  shows a picture's description. */
-export const browsersOwn = (el: Element) => !!el.closest('img, .listen, video, .html a, h3 a')
-
-/** Whether a menu asked for on a post is the app's to show. A mouse has the
- *  post's buttons beside it, so in a wide window it gets the browser's menu. */
-export const ours = (e: MouseEvent) => !browsersOwn(e.target as Element) && (!wide.matches || byFinger(e))
 
 export interface PostProps {
   item: Item | Saved
@@ -83,6 +76,8 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const [cut, setCut] = useState(false)
   const root = useRef<HTMLElement>(null)
   const clip = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLDivElement>(null), bars = !desk && !onOpen // its title can come back as a bar
+  useFold(top, bars)
   const from0 = useRef<Map<Element, number> | null>(null)
 
   useEffect(() => {
@@ -126,6 +121,12 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     if (picture(link)) openPicture({ src: pictureAt(link), link, words: name })
     else follow(link, name, item)
   }
+  /** The bar leads back to where the post begins. */
+  const toStart = (e: MouseEvent) => {
+    e.stopPropagation()
+    const a = root.current!
+    scrollTo(a.closest<HTMLElement>('.scroll')!, () => a.offsetTop - ABOVE, () => {})
+  }
   const longer = !short || cut
   const comes = audible(item), aloud = open && !!html && !comes && !bare
   const plays = aloud || (comes && (short || open))
@@ -144,28 +145,47 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   }, [cur, open, html])
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   const via = onVia && item.via?.[0]
-  const meta = <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}{via && <button type="button" class="via" tabIndex={tab} title={tip('What led to it', 'v')} onClick={onVia}><span>via {sourceName(via)}</span></button>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
+  const meta = <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}{via && <button type="button" class="via" tabIndex={tab} title={tip('What led to it', 'v')} onClick={onVia}><span>via {sourceName(via)}</span></button>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
+  const heading = (
+    <h3>{item.link // a real one, for all a browser does with links
+      ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip(stays ? 'Open what it links to' : shares ? 'Share' : 'Open the original', 'o')} onClick={titled} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}{!stays && <Icon name={shares ? 'share' : 'open'} />}</a>
+      : <button type="button" class="plain" tabIndex={tab} onClick={() => void turn(!open)}>{name}</button>}{bars && <span class="brief" aria-hidden="true" data-title={name} onClick={toStart} />}</h3>
+  )
+  const excerpt = !short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>
+  const thumb = item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />
+  const keep = !bare && onSave && <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave(item)} />
+  const dots = !bare && <IconButton icon="more" class="dots" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} />
   return (
     <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1} aria-label={cur === undefined ? undefined : name}>
       {hint}
       <div class="post" onClick={tap}>
-        <div class="text">
-          <h3>{item.link // a real one, for all a browser does with links
-            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip(stays ? 'Open what it links to' : shares ? 'Share' : 'Open the original', 'o')} onClick={titled} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}{!stays && <Icon name={shares ? 'share' : 'open'} />}</a>
-            : <button type="button" class="plain" tabIndex={tab} onClick={() => void turn(!open)}>{name}</button>}</h3>
-          {!via && meta}
-          {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
-        </div>
-        {item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />}
-        {!desk && plays && <ListenButton item={item} />}
-        {!desk ? !bare && <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} /> : (
-          <div class="acts"><div>
-            {!bare && <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave?.(item)} />}
-            {plays && <ListenButton item={item} tab={tab} />}
-            {onTurn && !unread && <IconButton icon="unread" label="Mark unread from here" hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
-          </div></div>
+        {desk || onOpen ? (
+          <>
+            <div class="text">{heading}{!via && meta}{excerpt}</div>
+            {thumb}
+            {!desk ? <>{plays && <ListenButton item={item} />}{dots}</> : (
+              <div class="acts"><div>
+                {keep}
+                {plays && <ListenButton item={item} tab={tab} />}
+                {touch.matches ? dots : onTurn && !unread && <IconButton icon="unread" label="Mark unread from here" hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
+              </div></div>
+            )}
+            {via && meta} {/* under the buttons, where there's room for it */}
+          </>
+        ) : (
+          <>
+            <div class="top" ref={top}>
+              <div class="text">{heading}{!via && meta}</div>
+              {plays && <ListenButton item={item} />}
+              {keep}
+              {dots}
+              {via && meta}
+            </div>
+            <div class="under-top" />
+            {excerpt && <div class="text">{excerpt}</div>}
+            {thumb}
+          </>
         )}
-        {via && meta} {/* under the buttons, where there's room for it */}
         {(short || open) && (
           <div class="body">
             {item.attachUrl && !comes && <Attachment item={item} />}

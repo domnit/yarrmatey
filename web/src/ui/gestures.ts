@@ -8,6 +8,10 @@ import { canStart, flick, progress, resist, swipeResult, type Side, type Track }
 export const SETTLE = 200
 export const SLOP = 10
 
+/** How often what's selected has changed. */
+let picks = 0
+if (typeof document !== 'undefined') document.addEventListener('selectionchange', () => { picks++ })
+
 /** The finger that has a menu open under it, if any. Nothing else follows it. */
 export const holding = { id: -1 }
 
@@ -126,7 +130,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
   useEffect(() => {
     const root = ref.current!
     let id = -1, x0 = 0, y0 = 0, width = 0, side: Side | null = null, target: Target | null = null
-    let armed = false, start: HTMLElement | null = null, x = 0, y = 0
+    let armed = false, start: HTMLElement | null = null, x = 0, y = 0, had = 0
     let track: Track = []
 
     const clear = () => { id = -1; side = null; target = null; armed = false; track = [] }
@@ -138,6 +142,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       // A new first finger means the last one is gone, seen to lift or not.
       if (target) { target.paint?.(0, 0); rest(target) }
       clear()
+      had = picks
       width = Math.min(innerWidth, wide.matches ? FAR : Infinity)
       start = e.target as HTMLElement
       if ((!byMouse && !canStart(e.clientX, innerWidth)) || scrolls(start, root)) return
@@ -171,6 +176,7 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, resolve: Resolve, l
       if (e.pointerId === holding.id) return clear()
       track.push([e.timeStamp, e.clientX, e.clientY])
       if (track.length > 8) track.shift()
+      if (!side && had !== picks && !getSelection()!.isCollapsed) return clear() // it's choosing words
       if (!side) {
         const dx = e.clientX - x0, dy = e.clientY - y0
         const upright = Math.abs(dy) > Math.abs(dx)

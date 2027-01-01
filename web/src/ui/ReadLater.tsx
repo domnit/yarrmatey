@@ -2,16 +2,17 @@ import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { posted } from '../core/format.ts'
 import { type Item, type Saved } from '../core/types.ts'
+import { useBar } from './bar.ts'
 import { postKeys, useCurrent } from './current.ts'
 import { openFeed } from './feedactions.tsx'
 import { atEnd, useGlide, useLift, useSwipe } from './gestures.ts'
 import { tip, useKeyed, useKeys } from './keys.ts'
 import { backUp, lift } from './Layer.tsx'
 import { back, push } from './nav.ts'
-import { Header, Hint, Icon, itemChoices, openMenu, undo } from './parts.tsx'
-import { browsersOwn, ours, Post } from './Post.tsx'
+import { Header, Hint, Icon, itemChoices, moreChoices, moreMenu, openMenu, undo } from './parts.tsx'
+import { Post } from './Post.tsx'
 import { sendPlaces, usePlace } from './place.ts'
-import { byFinger, useHold } from './hold.ts'
+import { useHold } from './hold.ts'
 import { act, engine, state, useStore } from './store.ts'
 import { showVia } from './Via.tsx'
 import { useWide } from './wide.ts'
@@ -29,10 +30,10 @@ const toSource = (i: Item) => {
   return !!f && !f.deletedAt && !f.erased && (() => openFeed(i.feed, 'catchup', undefined, i.id))
 }
 
-/** What can be done with a saved post. `gone` runs if it's taken away. */
-const choices = (i: Item, gone = () => remove(i)) => {
+/** What can be done with a saved post in the list, where only the menu removes it. */
+const choices = (i: Item) => {
   const { title, items: [save, ...rest] } = itemChoices(i, 'feed')
-  return { title, items: [{ ...save, run: gone }, ...rest] }
+  return { title, items: [{ ...save, run: () => remove(i) }, ...rest] }
 }
 
 /** One saved post. Going back keeps it; lifting it away at its end is being
@@ -41,18 +42,18 @@ function SavedPost({ item }: { item: Saved }) {
   useStore()
   const desk = useWide(), on = useKeyed()
   const box = useRef<HTMLDivElement>(null)
-  const mine = () => choices(item, () => back(() => remove(item)))
   usePlace(box, item)
-  const menu = useRef(() => { const c = mine(); openMenu(c.title, c.items) }).current
+  const menu = useRef(() => moreMenu(item)).current
   const done = useRef(() => back(() => remove(item))).current
   useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item), v: !!item.via && (() => box.current!.querySelector<HTMLElement>('.via')!.click()) }))
-  useHold(box, start => (start.closest('article') && !browsersOwn(start) ? mine() : null))
+  useBar(box)
+  useHold(box, start => (start.closest('.dots') ? moreChoices(item) : null))
   useLift(box, d => lift(box.current!, d), () => { backUp(box.current!); remove(item) }, () => atEnd(box.current!))
   return (
     <div class="screen">
       <Header title={item.feedTitle} onTitle={toSource(item) || undefined} tip={tip('Go to its source', 'g')} />
-      <div class="scroll steady" ref={box} onContextMenu={e => { if ((e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu() } }}>
-        <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={desk} onSave={done} onVia={item.via && (() => showVia(item))} />
+      <div class="scroll steady" ref={box}>
+        <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved onSave={done} onVia={item.via && (() => showVia(item))} />
       </div>
       <p class="liftsign" aria-hidden="true"><Icon name="close" />Remove</p>
     </div>
@@ -99,7 +100,7 @@ export const ReadLater = memo(function ReadLater() {
     return item ? { a, item } : null
   }
   useHold(list, start => {
-    const f = !browsersOwn(start) && find(start)
+    const f = start.closest('.dots') && find(start)
     return f ? choices(f.item) : null
   })
   useSwipe(list, (side, start) => {
@@ -109,7 +110,7 @@ export const ReadLater = memo(function ReadLater() {
   return (
     <div class="screen">
       <Header title="Read later" />
-      <div class="scroll" ref={list} onScroll={() => look()} onContextMenu={e => { const f = find(e.target as HTMLElement); if (f && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu(f.item) } }}>
+      <div class="scroll" ref={list} onScroll={() => look()}>
         {items && !shown.length && <p class="empty">Nothing saved.</p>}
         {shown.map(i => <Post key={i.id} item={i} onOpen={read} from={`${i.feedTitle} · saved ${posted(i.savedAt / 1000)}`} hint={hint} onMenu={menu}
           desk={desk} cur={on ? i.id === cur : undefined} saved={desk} onSave={remove} />)}

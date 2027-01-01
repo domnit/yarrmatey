@@ -41,7 +41,14 @@ What the owner has asked for. Hold new work to it.
   underneath, and what letting go will do appears as it goes. Until then it can
   be taken back. Things leave the way they came, or the way they were pushed.
 - **One fluid motion.** Holding, sliding and letting go is a single gesture.
-- **A post has one menu**, behind its three dots. Holding the post opens the same one.
+- **Play, save and three dots** are beside an open post's title, always there and always in
+  that order. Behind the dots is what has no button, right where they are, so that holding
+  them, sliding and letting go is quick. Holding the text selects it, as anywhere.
+- **The title comes back as a bar**, with its buttons, when scrolling back in a post. It is the
+  title's own row, held at the top: it comes and goes with the finger, unfolds as its place
+  gets there, and the next one comes in behind it. It isn't the title being there, so it
+  changes nothing in what's read. Tapping it goes to where the post begins.
+  In a wide window the buttons stay in the margin instead.
 - **Undo, not "Are you sure?"** Undo puts back exactly what was there.
 - **Read in place.** Posts start open in their source. Settings can have long ones start
   collapsed instead, shorter than the display, to open where they are: for all, on each
@@ -217,6 +224,8 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   to a place in the audio instead of listening up to it.
 - Things settle in 200 ms: `SETTLE` in `web/src/ui/gestures.ts` and `--ease` in
   `web/src/style.css` must match. A gesture moves only `transform` and `opacity`.
+- A title's row may be held at the top, so ask `titleAt` in `web/src/ui/bar.ts` where a title
+  is, never the title. `BAR` there is how high the bar is.
 - A window is wide from 900 px: `web/src/ui/wide.ts` and `style.css` must match.
 - A screen's keys go through `useKeys` in `web/src/ui/keys.ts`, never its own
   listener.

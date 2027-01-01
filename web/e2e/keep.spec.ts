@@ -1,7 +1,7 @@
 // What's kept when a post closes: how far it was read, and what's playing.
 import { expect, test, type Page } from '@playwright/test'
 import { VERSION } from '../src/core/version.ts'
-import { desk, drag, goBack, goTo, open, start, swipe, title, unfold, wav } from './help.ts'
+import { desk, drag, goBack, goTo, isSaved, open, start, swipe, title, unfold, wav } from './help.ts'
 
 const top = (page: Page) => page.locator('.layer').last()
 const later = (page: Page) => page.locator('.layer[data-row=later] article')
@@ -54,7 +54,7 @@ test.describe('a long saved post', () => {
     const was = await first(page)
     expect(was.text).toMatch(/^Paragraph/)
     await swipe(page, page.locator('.feed'), 'left')
-    await expect(post).toContainText('Saved')
+    await expect(isSaved(post)).toHaveCount(1)
     await goBack(page)
     await goTo(page, 'Read later')
     await read(page)
@@ -70,9 +70,9 @@ test.describe('a long saved post', () => {
     await page.waitForTimeout(300)
     await to(true)
     await swipe(page, page.locator('.feed'), 'left')
-    await expect(post).not.toContainText('Saved')
+    await expect(isSaved(post)).toHaveCount(0)
     await swipe(page, page.locator('.feed'), 'left')
-    await expect(post).toContainText('Saved')
+    await expect(isSaved(post)).toHaveCount(1)
     await goBack(page)
     await goTo(page, 'Read later')
     await read(page)

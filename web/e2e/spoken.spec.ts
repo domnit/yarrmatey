@@ -269,8 +269,7 @@ test('the bar leads back to the sentence that’s being said', async ({ page }) 
   await expect(title(page)).toHaveText('Essays')
 
   // And so does a saved one, wherever that was left.
-  await essay(page, 1).getByLabel(/^Options for/).evaluate((e: HTMLElement) => e.click())
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await essay(page, 1).getByLabel('Save to Read later').evaluate((e: HTMLElement) => e.click())
   await goBack(page)
   await goTo(page, 'Read later')
   await essay(page, 1).locator('.excerpt').tap()
@@ -437,11 +436,10 @@ test('listen later saves a post with its audio, which goes when the post does', 
   await expect(essay(page, 1)).not.toHaveClass(/unread/)
   await expect.poll(() => kept(page)).toBe(1)
   await essay(page, 1).getByLabel(/^Options for/).tap()
-  await expect(page.getByRole('dialog').getByText('Open original')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Share')).toBeVisible()
   await expect(page.getByRole('dialog').getByText('Listen later')).toHaveCount(0) // it's here
   await goBack(page)
-  await essay(page, 2).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await essay(page, 2).getByLabel('Save to Read later').tap()
   await goBack(page)
   await goTo(page, 'Read later')
   await expect(essay(page, 1)).toContainText('1 min audio')
@@ -463,8 +461,7 @@ test('listen later saves a post with its audio, which goes when the post does', 
 
   // Undo finds it still there.
   await page.clock.install()
-  await essay(page, 1).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Remove from Read later').tap()
+  await essay(page, 1).getByLabel('Remove from Read later').tap()
   await page.clock.runFor(1000)
   await expect(title(page)).toHaveText('Read later')
   await expect(essay(page, 1)).toHaveCount(0)
@@ -484,8 +481,7 @@ test('saving what’s still coming keeps it, though it’s stopped first', async
   await open(page, 'Essays')
   await unfold(page, 1)
   await essay(page, 1).getByRole('button', { name: 'Listen' }).tap()
-  await essay(page, 1).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await essay(page, 1).getByLabel('Save to Read later').tap()
   await bar(page).getByRole('button', { name: 'Stop' }).tap()
   await expect.poll(() => kept(page)).toBe(1)
   expect(await spoken(page)).toBe(1)

@@ -64,7 +64,7 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
   }
   useSwipe(ref, (side, start) => (l.sheet || side === 'left' || start.closest('.card') ? null
     : { el: ref.current!, host: ref.current!, paint, commit: () => { back(); return true } }))
-  useDragDown(ref, () => (l.sheet ? sheet() : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
+  useDragDown(ref, () => (l.sheet ? ref.current!.querySelector<HTMLElement>('.sheet:not(.near)') : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
   useGrip(() => (l.sheet ? sheet() : null))
 
   const state = (l.above ? ' over above' : l.sheet ? ' over' : ' pane') + (l.leaving ? ' leaving' : '')

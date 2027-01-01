@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { linkId, pictureAt, siteOf, through } from '../core/links.ts'
 import type { Article, Item, Saved, Via } from '../core/types.ts'
+import { useBar } from './bar.ts'
 import { postKeys } from './current.ts'
 import { useKeyed, useKeys } from './keys.ts'
 import { push } from './nav.ts'
-import { Header, Icon, itemChoices, openMenu, save } from './parts.tsx'
+import { Header, Icon, moreChoices, moreMenu, save } from './parts.tsx'
 import { Picture, useOnward } from './Picture.tsx'
-import { browsersOwn, ours, Post } from './Post.tsx'
+import { Post } from './Post.tsx'
 import { notePlace } from './place.ts'
-import { byFinger, useHold } from './hold.ts'
+import { useHold } from './hold.ts'
 import { engine, state, useStore } from './store.ts'
 import { useWide } from './wide.ts'
 
@@ -38,15 +39,16 @@ function Linked({ link, words, had, via }: { link: string; words: string; had?: 
   const read = got === 'picture' ? undefined : got
   const item = useMemo(() => ({ via, ...read, id, feed: 0, link, title: read?.title || words, html: got === null ? '' : read?.html, feedTitle: siteOf(link), savedAt: 0 }), [got])
   const pass = useRef((i: Item) => notePlace(box.current!, i.id)).current
-  const menu = useRef((i: Item) => { const c = itemChoices(i, 'feed', undefined, pass); openMenu(c.title, c.items) }).current
+  const menu = useRef((i: Item) => moreMenu(i, undefined, pass)).current
   const keep = useRef((i: Item) => save(i, 'feed', pass)).current
   useKeys(box, () => ({ ...postKeys(box.current, item, pass), s: !!item.html && (() => keep(item)) }))
-  useHold(box, start => (item.html && start.closest('article') && !browsersOwn(start) ? itemChoices(item, 'feed', undefined, pass) : null))
+  useBar(box)
+  useHold(box, start => (item.html && start.closest('.dots') ? moreChoices(item, undefined, pass) : null))
   if (got === 'picture') return <Picture src={pictureAt(link)} link={link} words={words} />
   return (
     <div class="screen">
       <Header title={siteOf(link)}>{got === undefined && <span class="icon spin" role="status" aria-label="Loading"><Icon name="coming" /></span>}</Header>
-      <div class="scroll steady" ref={box} onContextMenu={e => { if (item.html && (e.target as Element).closest('article') && ours(e)) { e.preventDefault(); if (!byFinger(e)) menu(item) } }}>
+      <div class="scroll steady" ref={box}>
         <Post item={item} alone hint={null} onMenu={menu} desk={desk} cur={on || undefined} saved={s.saved.has(id)} onSave={keep} />
         {got === null && <div class="empty"><button type="button" class="primary" onClick={onward}>{shares ? 'Share' : 'Open'}</button></div>}
       </div>

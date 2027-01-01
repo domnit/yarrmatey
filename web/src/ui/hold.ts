@@ -2,6 +2,7 @@ import type { RefObject } from 'preact'
 import { buzz, useHeld } from './gestures.ts'
 import { back } from './nav.ts'
 import { openMenu, type MenuItem } from './parts.tsx'
+import { wide } from './wide.ts'
 
 const SLID = 24 // px a finger goes before it means to choose
 
@@ -11,7 +12,7 @@ export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLEl
   useHeld(ref, (start, x0, y0) => {
     const c = find(start)
     if (!c) return null
-    openMenu(c.title, c.items, undefined, { x: x0, y: y0 })
+    openMenu(c.title, c.items, undefined, start.closest('.dots') ?? { x: x0, y: y0 })
     let on = -1, slid = false
     return {
       move(x, y) {
@@ -32,3 +33,7 @@ export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLEl
 
 /** A long press also reports a context menu. Fingers have holding instead. */
 export const byFinger = (e: MouseEvent) => (e as PointerEvent).pointerType === 'touch'
+
+/** Whether a menu asked for on a headline is the app's to show. In a wide window
+ *  a mouse gets the browser's. */
+export const ours = (e: MouseEvent) => !wide.matches || byFinger(e)

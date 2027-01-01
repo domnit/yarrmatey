@@ -1,7 +1,7 @@
 // How things move: they follow the finger, say what letting go will do, and
 // finish the movement the finger began.
 import { expect, test } from '@playwright/test'
-import { card, drag, finger, goBack, goTo, open, place, row, seen, start, swipe, track, unfold } from './help.ts'
+import { card, drag, finger, goBack, goTo, isSaved, open, opens, place, row, seen, start, swipe, track, unfold } from './help.ts'
 
 const counter = (page: any) => page.locator('.layer .deckbar span').first()
 
@@ -268,7 +268,7 @@ test.describe('screens', () => {
   })
 })
 
-test.describe('holding a post', () => {
+test.describe('holding the three dots of a post', () => {
   const menu = (page: any) => page.locator('.layer:not(.leaving) .menu')
   const hold = async (page: any, name: string) => {
     await start(page)
@@ -276,91 +276,132 @@ test.describe('holding a post', () => {
     const post = page.locator('.feed article', { hasText: name })
     await expect(post).toBeVisible()
     await page.waitForTimeout(300)
-    const at = await place(post.locator('.html'))
-    const f = await finger(page, 200, at.y)
-    return { post, f, y: at.y }
+    const at = await place(post.locator('.dots'))
+    return { post, f: await finger(page, at.x, at.y), at }
   }
-  /** Where a choice comes to rest, off to the side of the finger. It's still on its way there when the menu opens. */
-  const spot = (page: any, name: string) => menu(page).getByRole('button', { name }).evaluate((e: HTMLElement) => {
-    const b = e.getBoundingClientRect()
-    return { x: innerWidth - 60, y: innerHeight - (e.closest('.sheet')!.getBoundingClientRect().bottom - b.y) + b.height / 2 }
-  })
 
-  test('opens its menu; sliding to a choice and letting go makes it', async ({ page }) => {
-    const { post, f } = await hold(page, 'Friend post 5')
+  test('opens its menu beside them; sliding to a choice and letting go makes it', async ({ page }) => {
+    await opens(page)
+    await page.addInitScript(() => { Object.assign(navigator, { share: async (d: ShareData) => { (window as any).shared = d.url } }) })
+    const { f, at } = await hold(page, 'Friend post 5')
     const top = await page.locator('.feed').evaluate((e: Element) => e.scrollTop)
-    await expect(menu(page)).toBeVisible({ timeout: 700 })
-    await page.waitForTimeout(260)
-    const to = await spot(page, 'Save to Read later')
+    await page.waitForTimeout(340) // sooner than Android's own long press, 400
+    await expect(menu(page).locator('button:visible')).toHaveText(['Share']) // the rest has buttons, and it's unread already
+    // Android sends this under a finger that's still down. Left alone, Chrome
+    // ends the touch, and sliding does nothing.
+    expect(await page.evaluate(({ x, y }) => !document.elementFromPoint(x, y)!.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType: 'touch' })), at)).toBe(true)
+    const to = await place(menu(page).getByText('Share'))
+    expect(Math.abs(to.y - at.y)).toBeLessThan(80)
     await f.to(to.x, to.y)
-    await expect(menu(page).locator('[data-on]')).toHaveText('Save to Read later')
+    await expect(menu(page).locator('[data-on]')).toHaveText('Share')
     await f.lift()
-    await expect(post).toContainText('Saved')
-    await expect(post).not.toHaveClass(/unread/)
+    await expect.poll(() => page.evaluate(() => (window as any).shared)).toBe('https://example.com/5')
     await expect(menu(page)).toHaveCount(0)
     await expect(page.locator('.layer')).toHaveCount(1) // the feed neither scrolled nor closed
     expect(await page.locator('.feed').evaluate((e: Element) => e.scrollTop)).toBe(top)
   })
 
-  test("the phone's own long press doesn't take the finger away", async ({ page }) => {
-    const { post, f, y } = await hold(page, 'Friend post 5')
-    await expect(menu(page)).toBeVisible()
-    // Android sends this under a finger that's still down. Left alone, Chrome
-    // ends the touch, and sliding does nothing.
-    const stopped = () => page.evaluate(y => !document.elementFromPoint(200, y)!.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType: 'touch' })), y)
-    expect(await stopped()).toBe(true)
-    const to = await spot(page, 'Save to Read later')
-    await f.to(to.x, to.y)
-    expect(await stopped()).toBe(true)
-    await f.lift()
-    await expect(post).toContainText('Saved')
-  })
-
-  test('opens soon enough to press and slide in one go', async ({ page }) => {
-    const { post, f } = await hold(page, 'Friend post 5')
-    await page.waitForTimeout(340) // sooner than Android's own long press, 400
-    const { x, y } = await spot(page, 'Save to Read later')
-    await f.to(x, y)
-    await f.lift()
-    await expect(post).toContainText('Saved')
-  })
-
-  test('letting go without sliding leaves it open to tap', async ({ page }) => {
-    const { post, f } = await hold(page, 'Friend post 5')
+  test('letting go without sliding leaves it open; sliding back calls it off, and so does the back button', async ({ page }) => {
+    const { f, at } = await hold(page, 'Friend post 5')
     await expect(menu(page)).toBeVisible()
     await f.lift()
     await page.waitForTimeout(400)
-    await expect(menu(page).getByRole('button')).toHaveText(['Save to Read later', 'Open original', 'Share', 'Cancel']) // it's unread already, so not that
-    await menu(page).getByRole('button', { name: 'Save to Read later' }).tap()
-    await expect(post).toContainText('Saved')
-    await expect(menu(page)).toHaveCount(0)
-  })
-
-  test('sliding back calls it off, and so does the back button', async ({ page }) => {
-    const { f, y } = await hold(page, 'Friend post 5')
     await expect(menu(page)).toBeVisible()
-    const to = await spot(page, 'Share')
-    await f.to(to.x, to.y)
-    await f.to(200, y)
-    await expect(menu(page).locator('[data-on]')).toHaveCount(0)
-    await f.lift()
-    await expect(menu(page)).toHaveCount(0)
-    await expect(page.locator('.layer')).toHaveCount(1)
-    await page.waitForTimeout(400)
-    const g = await finger(page, 200, y)
-    await expect(menu(page)).toBeVisible()
-    await g.lift()
     await goBack(page)
+    await page.waitForTimeout(400)
+    const g = await finger(page, at.x, at.y)
+    await expect(menu(page)).toBeVisible()
+    const to = await place(menu(page).getByText('Share'))
+    await g.to(to.x, to.y)
+    await g.to(at.x, at.y)
+    await expect(menu(page).locator('[data-on]')).toHaveCount(0)
+    await g.lift()
     await expect(menu(page)).toHaveCount(0)
     await expect(page.locator('.layer')).toHaveCount(1)
   })
+})
 
-  test('scrolling and swiping never open it', async ({ page }) => {
-    const { f, y } = await hold(page, 'Friend post 5')
-    await f.to(170, y)
-    await page.waitForTimeout(600)
-    await expect(menu(page)).toHaveCount(0)
-    await f.lift()
+test('choosing words in a post is no swipe', async ({ page }) => {
+  await start(page)
+  await open(page, 'Friend')
+  const text = page.locator('.feed article', { hasText: 'Friend post 5' }).locator('.html p').first()
+  await expect(text).toBeVisible()
+  await page.waitForTimeout(300)
+  const { y } = await place(text)
+  const f = await finger(page, 100, y)
+  await page.waitForTimeout(50)
+  await text.evaluate((e: Element) => getSelection()!.selectAllChildren(e)) // as holding it does
+  await page.waitForTimeout(50)
+  await f.to(330, y)
+  await f.lift()
+  await page.waitForTimeout(400)
+  await expect(page.locator('.layer')).toHaveCount(1)
+})
+
+test.describe('the bar a title comes back as', () => {
+  /** Opens a long post and says where things are, from the top of the list. */
+  const long = async (page: any) => {
+    await start(page)
+    await open(page, 'Tables')
+    const post = page.locator('.feed article', { hasText: 'Tables post 2' })
+    await post.locator('.excerpt').tap()
+    await expect(post.locator('.html')).toContainText('More words.')
+    await page.waitForTimeout(300)
+    const list = page.locator('.feed')
+    const by = async (...all: number[]) => { for (const px of all) { await list.evaluate((e: Element, px: number) => { e.scrollTop += px }, px); await page.waitForTimeout(32) } }
+    const row = () => post.evaluate((a: Element) => {
+      const edge = a.closest('.scroll')!.getBoundingClientRect().top, y = (e: Element) => Math.round(e.getBoundingClientRect().top - edge)
+      return { place: y(a), row: y(a.querySelector('.top')!), text: y(a.querySelector('.html')!) - y(a) }
+    })
+    return { post, by, row }
+  }
+
+  test('comes down with the finger, turns into the title, and goes along', async ({ page }) => {
+    const { post, by, row } = await long(page)
+    const before = (await row()).text
+    await by(300, 300)
+    await expect(post).not.toHaveClass(/unread/)
+    expect((await row()).row).toBeLessThan(-52)
+    await by(-20)
+    expect((await row()).row).toBe(-32)
+    await by(-20, -20)
+    expect((await row()).row).toBe(0)
+    const save = post.getByLabel('Save to Read later'), at = await place(save)
+    await save.tap()
+    await expect(isSaved(post)).toHaveCount(1)
+    // Its place gets there: nothing jumps, and the text was never moved.
+    await by(-(-(await row()).place - 8))
+    expect(await row()).toEqual({ place: -8, row: 0, text: before })
+    await by(-8)
+    expect((await row()).row).toBe(0)
+    expect(await place(isSaved(post))).toEqual(at)
+    await by(-30)
+    expect((await row()).row).toBe(30)
+    await expect(post.locator('.folded')).toHaveCount(0)
+  })
+
+  test('goes half way to where it is nearer to, and a tap leads to where the post begins', async ({ page }) => {
+    const { post, by, row } = await long(page)
+    await by(400, -15)
+    await expect.poll(async () => (await row()).row).toBeLessThan(-52)
+    await by(-40)
+    await expect.poll(async () => (await row()).row).toBe(0)
+    await page.touchscreen.tap(80, (await place(post.locator('.brief'))).y)
+    await expect.poll(async () => (await row()).place).toBe(11)
+    await expect(post).toHaveClass(/open/)
+  })
+
+  test('doesn’t keep a post from being read, or from being unread again', async ({ page }) => {
+    const { post, by, row } = await long(page)
+    await by(400, -60)
+    await post.locator('.dots').tap()
+    await page.locator('.menu').getByText('Mark unread from here').tap()
+    await expect(post).toHaveClass(/unread/)
+    await expect(page.locator('.menu')).toHaveCount(0)
+    await by(-40)
+    await expect(post).toHaveClass(/unread/)
+    await by(-(-(await row()).place), 100)
+    await expect(post).not.toHaveClass(/unread/)
   })
 })
 

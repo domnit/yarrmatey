@@ -424,10 +424,11 @@ test.describe('on a tablet', () => {
     await expect(page.locator('.toast')).toContainText('Saved to Read later')
     await expect(cur(page)).toHaveText(['Friend post 5'])
     await page.waitForTimeout(400)
-    const f = await finger(page, p.x + 200, (await box(post(page, 'Friend post 5').locator('.html'))).y + 10)
+    const dots = await box(post(page, 'Friend post 5').locator('.dots')), f = await finger(page, dots.x + 22, dots.y + 22)
     const menu = page.locator('.menu')
     await expect(menu).toBeInViewport({ ratio: 1 })
-    expect((await box(menu)).x).toBeCloseTo(p.x + 200, 0) // where the finger is
+    await expect(menu).toContainText('Mark unread from here')
+    expect(Math.abs((await box(menu)).y - dots.y - 44)).toBeLessThan(8) // right under them
     await f.lift()
     await goBack(page)
     await expect(menu).toHaveCount(0)

@@ -80,11 +80,11 @@ for (const [name, use] of [
     await page.locator('.layer article .excerpt').first().tap()
     await expect(page.locator('.layer')).toHaveCount(2)
     await look('a saved post')
-    const b = (await page.locator('.layer').last().locator('article .html').boundingBox())!
-    const f = await finger(page, b.x + 120, b.y + 10)
+    const b = (await page.locator('.layer').last().locator('article .dots').boundingBox())!
+    const f = await finger(page, b.x + 22, b.y + 22)
     await expect(page.locator('.menu')).toBeVisible()
     await f.lift()
-    await look('the menu of a held post')
+    await look('the menu of held dots')
     await closed()
     await closed()
 
@@ -153,7 +153,6 @@ for (const [name, use] of [
     await page.locator('.feed article .html').first().evaluate((e: Element) => { e.insertAdjacentHTML('afterbegin', '<p><a href="https://example.com/cats">cats</a></p>') })
     await page.locator('.html a', { hasText: 'cats' }).tap()
     await page.locator('.layer').last().getByRole('button', { name: /Options for|Save to/ }).first().tap()
-    if (!tablet) await menu(page).getByText('Save to Read later').tap()
     await closed()
     if (!tablet) await closed()
     await goTo('Read later')

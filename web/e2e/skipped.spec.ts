@@ -60,9 +60,9 @@ test.describe('posts that are passed over', () => {
 
   test('nothing is skipped if nothing is read', async ({ page }) => {
     await at(page, 24)
-    await by(page, -40) // the end of the one before shows, its title doesn't
+    await by(page, -40) // the end of the one before shows, and its title only as the bar
     await expect(post(page, 23)).toBeInViewport()
-    await expect(post(page, 23).locator('h3')).not.toBeInViewport()
+    await expect(post(page, 23).locator('.folded')).toHaveCount(1)
     await expect(post(page, 23)).toHaveClass(/unread/)
     await leave(page)
     await expect(count(page)).toHaveText('60')

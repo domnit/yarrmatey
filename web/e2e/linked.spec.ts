@@ -140,8 +140,7 @@ const at = (page: Page) => slider(page).evaluate((e: HTMLInputElement) => Number
 
 test('one can be saved, and is read offline', async ({ page, context }) => {
   await inEssay(page)
-  await top(page).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await top(page).getByLabel('Save to Read later').tap()
   await expect(page.locator('.toast')).toContainText('Saved to Read later')
   await goBack(page)
   await goBack(page)
@@ -169,11 +168,9 @@ test('one can be saved, and is read offline', async ({ page, context }) => {
   await post.locator('.html').evaluate((e: Element) => { e.insertAdjacentHTML('afterbegin', '<p><a href="https://example.com/cats#two">cats</a></p>') })
   await post.locator('.html a', { hasText: 'cats' }).tap() // it needs no site for that
   await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
-  await top(page).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Remove from Read later').tap()
+  await top(page).getByLabel('Remove from Read later').tap()
   await page.locator('.toast button').tap()
-  await top(page).getByLabel(/^Options for/).tap()
-  await expect(page.getByRole('dialog').getByText('Remove from Read later')).toBeVisible()
+  await expect(top(page).getByLabel('Remove from Read later')).toBeVisible()
 })
 
 test('a saved one says which source it was found through, and what else it came by', async ({ page, context }) => {
@@ -182,8 +179,7 @@ test('a saved one says which source it was found through, and what else it came 
   await top(page).locator('.html a', { hasText: 'More' }).tap()
   await expect(top(page).locator('h3')).toHaveText('The article at https://example.com/more')
   await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
-  await top(page).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await top(page).getByLabel('Save to Read later').tap()
   for (let n = 0; n < 3; n++) await goBack(page)
   await page.waitForTimeout(1800) // it's sent
   await page.evaluate(() => { indexedDB.databases().then(all => all.forEach(d => indexedDB.deleteDatabase(d.name!))) })
@@ -228,8 +224,7 @@ test('one can be listened to without saving it, and is still there to go back to
   await expect(top(page).getByRole('button', { name: 'Pause' })).toBeVisible()
   expect(await page.evaluate(async () => (await (await caches.open('spoken-2')).keys()).length)).toBe(0)
   // Saving it keeps what came.
-  await top(page).getByLabel(/^Options for/).tap()
-  await page.getByRole('dialog').getByText('Save to Read later').tap()
+  await top(page).getByLabel('Save to Read later').tap()
   await expect.poll(() => page.evaluate(async () => (await (await caches.open('spoken-2')).keys()).length)).toBe(1)
   await expect(top(page).locator('.meta')).toContainText('audio')
 })

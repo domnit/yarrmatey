@@ -167,8 +167,14 @@ export interface MenuItem { label: string; run: () => void; danger?: boolean; ke
 
 /** Where the next menu goes in a wide window: at the pointer, or under the
  *  button that was pressed. One that another menu leads to takes its place. */
-const at = { x: 0, y: 0 }
-export function aim(spot?: { x: number; y: number }) {
+const at = { x: 0, y: 0, over: 0 }
+type Spot = { x: number; y: number } | Element
+export function aim(spot?: Spot) {
+  at.over = 0
+  if (spot instanceof Element) {
+    const b = spot.getBoundingClientRect()
+    return void Object.assign(at, { x: b.left, y: b.bottom, over: b.top })
+  }
   if (spot) return void Object.assign(at, spot)
   const e = window.event
   const el = e instanceof MouseEvent ? (e.target as Element).closest('button, li, .section')
@@ -179,22 +185,27 @@ export function aim(spot?: { x: number; y: number }) {
   else if (b) { at.x = b.left; at.y = b.bottom + 4 }
 }
 
-/** Rises from the bottom, or opens where it was asked for. */
+/** Rises from the bottom, or opens where it was asked for: under that, or over it
+ *  if there's no room. */
 export function Sheet({ title, menu, class: more, children }: { title: string; menu?: boolean; class?: string; children: ComponentChildren }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
     el.style.setProperty('--x', Math.max(8, Math.min(at.x, innerWidth - el.offsetWidth - 8)) + 'px')
-    el.style.setProperty('--y', Math.max(8, Math.min(at.y, innerHeight - el.offsetHeight - 8)) + 'px')
+    const last = innerHeight - el.offsetHeight - 8
+    el.style.setProperty('--y', Math.max(8, at.over && at.y > last ? at.over - el.offsetHeight : Math.min(at.y, last)) + 'px')
   }, [])
   return <div class={'sheet' + (menu ? ' menu' : '') + (more ? ' ' + more : '')} role="dialog" aria-label={title} ref={ref}>{children}</div>
 }
 
-/** `held` is the source it's about, `spot` where a finger asked for it. */
-export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number, spot?: { x: number; y: number }) {
+/** `held` is the source it's about, `spot` where a finger asked for it. A post's
+ *  opens beside its dots, in any window. */
+export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number, spot?: Spot) {
+  const e = window.event
+  spot ??= (e instanceof MouseEvent && (e.target as Element).closest('.dots')) || undefined
   aim(spot)
   push(() => (
-    <Sheet title={title} menu>
+    <Sheet title={title} menu class={spot instanceof Element ? 'near' : ''}>
       <h2>{title}</h2>
       {items.map(i => i && (
         <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}{i.key && tip('') !== undefined && <kbd aria-hidden="true">{i.key}</kbd>}</button>
@@ -331,6 +342,19 @@ export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: Menu
     extra,
   ].filter(i => !!i) as MenuItem[],
 })
+
+/** What the three dots of an open post have: all that it has no button for. The
+ *  title goes to the original, unless it shares it or opens what it links to here. */
+export function moreChoices(item: Item, extra?: MenuItem, pass?: Pass) {
+  const { title, items: [save, ...rest] } = itemChoices(item, 'feed', extra, pass)
+  const more = rest.filter(i => i.label !== 'Open original' || titleStays(item) || (pref('openIn') === 'share' && canShare))
+  return { title, items: more.length ? more : [save] }
+}
+
+export function moreMenu(item: Item, extra?: MenuItem, pass?: Pass) {
+  const { title, items } = moreChoices(item, extra, pass)
+  openMenu(title, items)
+}
 
 export function itemMenu(item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass) {
   const { title, items } = itemChoices(item, screen, extra, pass)

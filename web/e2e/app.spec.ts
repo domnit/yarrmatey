@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, desk, drag, finger, finish, goBack, goTo, open, opened, opens, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
+import { card, desk, drag, finger, finish, goBack, goTo, isSaved, open, opened, opens, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
 
 const feedBox = (page: any) => page.locator('.scroll.feed')
 
@@ -172,7 +172,7 @@ test.describe('reading', () => {
     await title(6)
     await expect(last).not.toHaveClass(/unread/)
     await title(-20)
-    await last.locator('.html p').first().dispatchEvent('contextmenu')
+    await last.getByLabel(/^Options/).evaluate((e: HTMLElement) => e.click())
     await page.locator('.sheet').getByText('Mark unread from here').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)
     await title(-60)
@@ -229,9 +229,9 @@ test.describe('reading', () => {
     const line = page.locator('.newline + article h3'), y = (n: number) => post(n).evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
     await page.waitForTimeout(300)
     await post(21).getByLabel(/Options/).tap()
-    await expect(page.locator('.sheet')).toContainText('Open original')
+    await expect(page.locator('.sheet')).toContainText('Share')
     await expect(page.locator('.sheet')).not.toContainText(/Mark/) // there's nothing to put back yet
-    await page.locator('.sheet').getByText('Cancel').tap()
+    await goBack(page)
     await expect(page.locator('.sheet')).toHaveCount(0)
     await feedBox(page).evaluate((e: Element) => { e.scrollTop = [...e.querySelectorAll<HTMLElement>('article')].find(a => a.textContent!.includes('Daily post 25'))!.offsetTop })
     await expect(post(24)).not.toHaveClass(/unread/)
@@ -314,7 +314,7 @@ test.describe('reading', () => {
     await expect(post).toHaveClass(/open/)
     await expect(post.locator('.meta')).toContainText('Paid')
     await swipe(page, post.locator('.meta'), 'left')
-    await expect(post).toContainText('Saved')
+    await expect(isSaved(post)).toHaveCount(1)
     await goBack(page)
     await goTo(page, 'Read later')
     await expect(page.locator('.layer article .meta')).toContainText('Paid')
@@ -372,12 +372,6 @@ test.describe('reading', () => {
     await long(page).locator('.excerpt').tap()
     await long(page).locator('.html p').first().tap()
     expect(await opened(page)).toHaveLength(1)
-    // Far down an open post, holding the text still reaches the original.
-    await feedBox(page).evaluate((e: Element) => { e.scrollTop += 400 })
-    await expect(long(page).locator('h3')).not.toBeInViewport()
-    await long(page).locator('.html p').last().dispatchEvent('contextmenu')
-    await page.locator('.layer:not(.leaving)').getByText('Open original').tap()
-    expect(await opened(page)).toEqual(['https://example.com/3', 'https://example.com/3'])
   })
 
   test('the name over a saved post opens its source at that post, and back is the saved one', async ({ page }) => {
@@ -479,7 +473,7 @@ test.describe('reading', () => {
     await expect(list).toHaveText([/Weekly post 4/])
   })
 
-  test('removing a saved post from its own menu closes it', async ({ page }) => {
+  test('removing a saved post that is open closes it', async ({ page }) => {
     await start(page)
     await unfold(page)
     await open(page, 'Weekly')
@@ -487,14 +481,13 @@ test.describe('reading', () => {
     await goBack(page)
     await goTo(page, 'Read later')
     await page.locator('.layer[data-row=later] .excerpt').tap()
-    await page.locator('.layer').last().getByLabel(/Options/).tap()
-    await page.locator('.sheet').getByText('Remove from Read later').tap()
+    await page.locator('.layer').last().getByLabel('Remove from Read later').tap()
     await expect(page.locator('.layer')).toHaveCount(1)
     await expect(page.locator('.layer article')).toHaveCount(0)
     await expect(undo(page)).toBeVisible()
   })
 
-  test('holding an image or a link is left to the browser', async ({ page }) => {
+  test('holding an image, a link or the text is left to the browser', async ({ page }) => {
     await page.route('https://example.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="2000"/>' }))
     await start(page)
     await unfold(page)
@@ -513,7 +506,7 @@ test.describe('reading', () => {
     expect(await held('.html a')).toBe(false)
     expect(await held('h3 a')).toBe(false)
     await expect(page.locator('.sheet')).toHaveCount(0)
-    expect(await held('.html p')).toBe(true)
+    expect(await held('.html p')).toBe(false)
   })
 
   test('tapping a title opens the post, or shares it if that was chosen', async ({ page }) => {
@@ -612,8 +605,8 @@ test.describe('the message at the bottom', () => {
     await clear(page, '.feed', 'article')
     const { top, bottom } = await edges(post(5))
     await drag(page, [250, (top + bottom) / 2], [60, (top + bottom) / 2])
-    await expect(post(5)).toContainText('Saved')
-    await expect(post(4)).toContainText('Saved')
+    await expect(isSaved(post(5))).toHaveCount(1)
+    await expect(isSaved(post(4))).toHaveCount(1)
   })
 
   test('nor the last source, saved post or headline', async ({ page }) => {
@@ -628,7 +621,7 @@ test.describe('the message at the bottom', () => {
       const post = page.locator('.feed article', { hasText: `Weekly post ${n}` })
       await post.evaluate((e: Element) => e.scrollIntoView({ block: 'center' }))
       await swipe(page, post, 'left')
-      await expect(post).toContainText('Saved')
+      await expect(isSaved(post)).toHaveCount(1)
     }
     await goBack(page)
     await goTo(page, 'Read later')
@@ -684,7 +677,7 @@ test.describe('gestures', () => {
     await open(page, 'Friend')
     const post = page.locator('.feed article', { hasText: 'Friend post 4' })
     await swipe(page, post, 'left')
-    await expect(post).toContainText('Saved')
+    await expect(isSaved(post)).toHaveCount(1)
     await swipe(page, post, 'right')
     await expect(page.locator('.layer')).toHaveCount(0)
   })

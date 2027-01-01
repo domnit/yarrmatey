@@ -189,7 +189,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .sheet.pace [aria-current=true] { border: 2px solid var(--ink); }
 
 /* Lists */
-.swipe { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.swipe { position: relative; overflow: clip; border-bottom: 1px solid var(--line); }
 .hint { position: absolute; inset: 0; background: var(--press); font-size: var(--text); visibility: hidden; transition: background-color var(--quick), color var(--quick); }
 .hint b { position: absolute; top: var(--at, 50%); translate: 0 -50%; display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity var(--ease), scale var(--quick); }
 .hint b[data-side=right] { left: 18px; }
@@ -239,6 +239,17 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .longer .post { cursor: pointer; }
 .post .text { flex: 1; min-width: 0; }
 .post .icon { margin: -8px 0 0; }
+/* A post's title and its buttons, held at the top as a bar while scrolling back. bar.ts says how far it has come. */
+.top { flex: 0 0 calc(100% + 16px); position: sticky; top: var(--down, -999px); display: flex; flex-wrap: wrap; margin: -12px 0 calc(-1 * var(--fold, 0px)) -16px; padding: 12px 0 0 16px; background: var(--bg); -webkit-user-select: none; user-select: none; }
+.under-top { flex: 0 0 100%; height: var(--fold, 0px); }
+.top .text { padding-right: 12px; }
+.top h3 { position: relative; }
+.brief { display: none; position: absolute; inset: 8px 0 auto; max-height: 1.3em; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; cursor: pointer; }
+.brief::before { content: attr(data-title); }
+.folded { z-index: 2; clip-path: inset(0 0 calc(100% - var(--high)) 0); }
+.folded::after { content: ''; position: absolute; inset: calc(var(--high) - 1px) 0 auto; border-top: 1px solid var(--line); opacity: calc(1 - var(--open)); }
+.folded :is(.plain, .meta) { opacity: calc(var(--open) * 2); }
+.folded .brief { display: -webkit-box; z-index: 1; opacity: calc(2 - var(--open) * 2); }
 .post .mine { color: var(--ink); } /* it's what the bar has */
 .post h3 { font-size: var(--title); font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
 .post h3 .plain { color: inherit; text-decoration: none; position: relative; display: block; width: 100%; padding: 8px 0; margin: -8px 0 -4px; }
@@ -256,8 +267,8 @@ article:not(.unread) h3 { color: var(--quiet); }
 .via { position: relative; flex: 0 1 auto; display: flex; min-width: 0; margin: 4px -8px -30px; padding: 0 8px; }
 .via:active { background: none; color: var(--ink); }
 .via span { position: relative; top: -4px; height: 1.4em; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-.post > .meta { flex: 0 0 100%; padding-right: 16px; }
-.post:has(> .meta) > .icon { position: relative; z-index: 1; margin-bottom: -13px; }
+:is(.post, .top) > .meta { flex: 0 0 100%; padding-right: 16px; }
+:is(.post, .top):has(> .meta) > .icon { position: relative; z-index: 1; margin-bottom: -13px; }
 .heard { min-width: 6.5em; } /* the line doesn't break anew once there's more to say */
 .excerpt { color: var(--quiet); font-size: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .thumb { flex: none; width: 72px; height: 72px; background: var(--press); border-radius: var(--corner); overflow: hidden; }
@@ -270,7 +281,7 @@ article:not(.unread) h3 { color: var(--quiet); }
 .room:last-child::before { content: ''; position: absolute; left: calc(50% - 20px); width: 40px; height: 2px; margin-top: 127px; background: var(--quiet); }
 /* These lie on the line that parts two posts and take no room, so nothing moves when they do. */
 .feed > :first-child { margin-top: 10px; } /* for one over the very first */
-.markline { position: relative; z-index: 1; height: 0; color: var(--quiet); font-size: var(--small); font-weight: 700; pointer-events: none; transition: opacity var(--ease); }
+.markline { position: relative; z-index: 3; height: 0; color: var(--quiet); font-size: var(--small); font-weight: 700; pointer-events: none; transition: opacity var(--ease); }
 .markline::before { content: ''; position: absolute; inset: -2px 0 auto; border-top: 2px solid; }
 .markline span { position: absolute; right: 0; top: -10px; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 16px 0 10px; background: var(--bg); box-shadow: 1px 0 var(--bg); } /* to the very edge, whatever a pixel is */
 .markline svg { width: 14px; height: 14px; stroke-width: 2.4; }
@@ -309,7 +320,7 @@ section { background: var(--bg); }
 .post h3 svg { width: .95em; height: .95em; margin-left: 5px; vertical-align: -.1em; color: var(--quiet); }
 .body { flex: 0 0 100%; min-width: 0; padding: 6px 16px 0 0; font-size: var(--text); }
 .open .body { font-size: var(--read); line-height: 1.5; padding-top: 10px; max-width: 42rem; animation: appear var(--ease); }
-.open .meta ~ .body { padding-top: 18px; } /* a tap on its first line is for the text */
+.open :is(.meta, .top:has(> .meta)) ~ .body { padding-top: 18px; } /* a tap on its first line is for the text */
 .body > * + * { margin-top: 10px; }
 @keyframes appear { from { opacity: 0; } }
 .swipe:not(.open) .clip { max-height: 50svh; overflow: hidden; }
@@ -451,6 +462,11 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 /* Sheets and forms */
 .sheet { background: var(--bg); border-radius: var(--sheet) var(--sheet) 0 0; padding: 8px 0 calc(8px + var(--bottom)); max-height: 85%; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; }
 .sheet::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 2px; background: var(--quiet); opacity: .5; }
+/* A post's menu opens beside its dots, so that a held finger hardly has to slide. */
+.sheet.near { position: absolute; left: var(--x); top: var(--y); width: 15rem; padding: 6px 0; border-radius: var(--sheet); background: var(--card); box-shadow: var(--shadow); transform: none; transition: opacity var(--quick); }
+.near::before, .near h2, .near .quiet { display: none; }
+.leaving .near { opacity: 0; }
+@starting-style { .sheet.near { transform: none; opacity: 0; } }
 .sheet h2 { padding: 10px 20px; font-size: var(--label); color: var(--quiet); font-weight: 400; overflow-wrap: anywhere; }
 .sheet button { display: block; width: 100%; padding: 0 20px; min-height: 48px; }
 .sheet [aria-current=true] { font-weight: 700; }
@@ -460,7 +476,7 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .sheet .row button { text-align: center; }
 .danger { color: var(--danger) !important; }
 
-@media (pointer: coarse) { .post, .headlines, #sources { -webkit-user-select: none; user-select: none; } }
+@media (pointer: coarse) { .headlines, #sources, .post .icon { -webkit-user-select: none; user-select: none; } }
 
 input:is([type=text], [type=number], [type=date]), select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
 .form { padding: 16px 16px 0; }

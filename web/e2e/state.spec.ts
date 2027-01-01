@@ -1,7 +1,7 @@
 // Things that happen at once, in a hurry or in an odd order must still do what
 // was asked, to what it was asked of.
 import { expect, test, type Page } from '@playwright/test'
-import { card, finish, goBack, goTo, open, place, row, start, swipe, toEnd, undo, unfold, unshuffled } from './help.ts'
+import { card, finish, goBack, goTo, isSaved, open, place, row, start, swipe, toEnd, undo, unfold, unshuffled } from './help.ts'
 
 const toast = (page: Page) => page.locator('.toast > div:not(.leaving)')
 const counter = (page: Page) => page.locator('.deckbar:visible span')
@@ -31,12 +31,12 @@ test('a nudge does nothing, whatever the swipe before it did', async ({ page }) 
   await open(page, 'Friend')
   const post = (n: number) => page.locator('.feed article', { hasText: `Friend post ${n}` })
   await swipe(page, post(4), 'left')
-  await expect(post(4)).toContainText('Saved')
+  await expect(isSaved(post(4))).toHaveCount(1)
   const { y } = await place(post(5).locator('h3'))
   await flick(page, [300, y], [286, y])
   await page.waitForTimeout(400)
-  await expect(post(5)).not.toContainText('Saved')
-  await expect(post(4)).toContainText('Saved')
+  await expect(isSaved(post(5))).toHaveCount(0)
+  await expect(isSaved(post(4))).toHaveCount(1)
 })
 
 test('a flick too quick for more than one step still counts', async ({ page }) => {

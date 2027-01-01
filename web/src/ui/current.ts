@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { current } from '../core/current.ts'
 import type { Item } from '../core/types.ts'
 import { audible } from './audio.ts'
+import { titleAt } from './bar.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
 import { press } from './Listen.tsx'
@@ -35,7 +36,7 @@ export function useCurrent(box: RefObject<HTMLElement | null>) {
     const { top, bottom } = el.getBoundingClientRect()
     const spots = [...el.querySelectorAll<HTMLElement>('article')].map(a => {
       const b = a.getBoundingClientRect()
-      return { id: Number(a.dataset.item), top: b.top, bottom: b.bottom, title: a.querySelector('h3')!.getBoundingClientRect().top }
+      return { id: Number(a.dataset.item), top: b.top, bottom: b.bottom, title: titleAt(a).top }
     })
     set(current(fresh ? 0 : now.current, spots, top, bottom))
   }
