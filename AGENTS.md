@@ -75,7 +75,9 @@ What the owner has asked for. Hold new work to it.
   no article, it does what its title would and closes, or has a button for that if it took
   too long for the browser to allow it. It can be saved and read aloud as any post can,
   and unless it was saved, nothing of it is kept.
-  So does one post on X, but for one that's quoted, whose text is there already.
+  So does one post on X or Bluesky, but for one that's quoted, whose text is there already,
+  and one on Mastodon, on any server. What its author added under it comes along, but for X,
+  which doesn't say. A video in one plays in the browser.
 - **What a link led to says how it was found**, once it's saved: "via" and the source it
   began in, on the line under its title, where it's open in Read later and nowhere else. The
   author gives way first, so it's one line. Tapping it shows every post on the way, from the

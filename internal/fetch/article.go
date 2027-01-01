@@ -39,6 +39,14 @@ func Read(ctx context.Context, c Getter, addr string) (*Article, error) {
 	if m := xPost.FindStringSubmatch(addr); m != nil {
 		return readX(ctx, c, m[1], m[2])
 	}
+	if m := skyPost.FindStringSubmatch(addr); m != nil {
+		return readSky(ctx, c, addr, m[1], m[2])
+	}
+	if m := tootLink.FindStringSubmatch(addr); m != nil {
+		if a := readToot(ctx, c, m[1], m[2]); a != nil {
+			return a, nil
+		}
+	}
 	res, err := c.Get(ctx, addr, nil)
 	if err != nil {
 		return nil, err

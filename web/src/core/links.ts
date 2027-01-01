@@ -16,13 +16,19 @@ const ABOUT = /\/[^/:]+:[^/]*$|\/blob\//
 // One post on X. internal/fetch/xpost.go has the same, and reads it.
 const X_POST = /^https?:\/\/(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/\w{1,15}\/status\/\d{1,19}\/?(?:[?#].*)?$/
 
-/** `quoted` is whether it's in a quote. One of a post on X has its text already. */
-export function readable(link: string, quoted = false): boolean {
-  if (X_POST.test(link)) return !quoted
+// One post on Bluesky. internal/fetch/bluesky.go has the same, and reads it.
+// One on Mastodon looks like any page, since that can be anywhere.
+const SKY_POST = /^https?:\/\/(?:www\.)?bsky\.app\/profile\/[\w.:-]+\/post\/\w+\/?(?:[?#].*)?$/
+
+/** `quoted` is whether it's in a quote. One of a post on X or Bluesky has its text
+ *  already. So has the post it's in, `at`, which links to itself for its video. */
+export function readable(link: string, quoted = false, at?: string): boolean {
+  if (X_POST.test(link) || SKY_POST.test(link)) return !quoted && link !== at
   let u: URL
   try { u = new URL(link) } catch { return false }
   if (!/^https?:$/.test(u.protocol) || FILE.test(u.pathname)) return false
   if (u.pathname === '/' && !u.search) return false // a site, not something on it
+  if (/^\/@[^/]+\/?$/.test(u.pathname)) return false // someone, as Mastodon's mentions are
   return !elsewhere(u.hostname)
 }
 

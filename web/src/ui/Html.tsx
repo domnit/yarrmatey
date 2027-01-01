@@ -82,7 +82,7 @@ function tapped(e: MouseEvent, item?: Item | Saved) {
     if (img?.closest('.cut')) return // the rest of it comes first: what it says may give it away
     return openPicture({ src: pictureAt(a.href), link: a.href, words: a.textContent.trim(), alt: img?.alt.trim(), small: img?.naturalWidth ? img.currentSrc : undefined })
   }
-  if (here && readable(a.href, !!a.closest('blockquote'))) {
+  if (here && readable(a.href, !!a.closest('blockquote'), item?.link)) {
     e.preventDefault()
     const words = a.textContent.trim() || a.querySelector('img')?.alt || a.href
     return item ? follow(a.href, words, item) : openLinked(a.href, words)
