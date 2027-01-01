@@ -143,7 +143,7 @@ What the owner has asked for. Hold new work to it.
   there once it's out of sight, and back once it isn't, without starting over.
 - **The app updates itself while nobody is looking**, once nothing would be lost by
   starting over: nothing is open, playing, scrolled, half decided or waiting for an Undo.
-  Until then, a newer version is a dot on Settings, and "Update the app" there takes it at once.
+  Until then, a banner over the list has a button that takes it at once.
 - **Stats say what happened**, from Settings: no scores, streaks or goals.
 - **Few settings**, each a plain choice between things people would really pick.
 
@@ -175,7 +175,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
   way, and the one button to press next. In the dark that is near-white with dark
   words, `--bar` and `--on-bar`.
 - **Links are blue**, `--link`, and never orange.
-- **Only the logo is filled with orange**, and the dot on Settings.
+- **Only the logo is filled with orange**.
   Orange words on white are `--rust`. Greys are the ink, thinned.
 - **Three corners**: `--tile` for icons, the app's and the sources' alike,
   `--corner` for what's pressed or typed in, `--sheet` for what lies on top.
