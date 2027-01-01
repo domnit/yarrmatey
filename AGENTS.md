@@ -41,6 +41,7 @@ What the owner has asked for. Hold new work to it.
   underneath, and what letting go will do appears as it goes. Until then it can
   be taken back. Things leave the way they came, or the way they were pushed.
 - **One fluid motion.** Holding, sliding and letting go is a single gesture.
+- **A post has one menu**, behind its three dots. Holding the post opens the same one.
 - **Undo, not "Are you sure?"** Undo puts back exactly what was there.
 - **Read in place.** Long posts start shorter than the display and open where
   they are in their source. The title goes to the original. Only a saved post
@@ -108,7 +109,8 @@ What the owner has asked for. Hold new work to it.
 - **Dense lists.** One line a source, unread ones showing, the rest folded, even
   if it's only one. What Catch up reads is folded by the time the list is back,
   or at its end if the list is beside it.
-- **Leave the browser what it does well**, such as its menu on a held picture.
+- **Leave the browser what it does well**, such as its menu on a held picture,
+  link or title. So a title is a real link, everywhere.
 - **Everything starts from the list.** On a phone, Catch up and Read later are
   side by side under it, for a thumb, and open over it as a source does. A swipe
   right goes back, on every screen but a card.

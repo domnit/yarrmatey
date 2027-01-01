@@ -1,15 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VERSION } from '../src/core/version.ts'
-import { click, desk, goBack, goTo, open, place, start, title, unfold } from './help.ts'
+import { click, desk, goBack, goTo, open, opened, opens, place, start, title, unfold } from './help.ts'
 
 const top = (page: Page) => page.locator('.layer:not(.leaving)').last()
 const link = (page: Page, text: string) => page.locator('.feed article .html a', { hasText: text }).first()
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://example.com/**', r => r.abort())
-  await page.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null }) as any })
+  await opens(page)
 })
-const opened = (page: Page) => page.evaluate(() => (window as any).opened)
 
 test('a link in a post opens as one, and back is where it was', async ({ page }) => {
   await start(page)
@@ -23,7 +22,7 @@ test('a link in a post opens as one, and back is where it was', async ({ page })
   await expect(top(page).locator('.meta')).toContainText(/3h ago.*min read.*Ann/)
   await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
   expect(await page.evaluate(() => (window as any).pwned)).toBeUndefined()
-  await top(page).locator('h3 button').tap()
+  await top(page).locator('h3 a').tap()
   expect(await opened(page)).toEqual(['https://example.com/cats'])
   // One in it opens over it.
   await top(page).locator('.html a', { hasText: 'More' }).tap()
@@ -115,7 +114,7 @@ test('opening one anyway shares it, if that was chosen', async ({ page }) => {
   await open(page, 'Pictures')
   await link(page, 'this').tap() // still read here
   await expect(top(page).locator('.html')).toContainText('Paragraph 60.')
-  await top(page).locator('h3 button').tap()
+  await top(page).locator('h3 a').tap()
   await goBack(page)
   await link(page, 'without text').tap()
   await expect.poll(() => page.evaluate(() => (window as any).shared.length)).toBe(2)

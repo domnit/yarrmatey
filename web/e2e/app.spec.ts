@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, desk, drag, finger, finish, goBack, goTo, open, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
+import { card, desk, drag, finger, finish, goBack, goTo, open, opened, opens, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
 
-/** Notes what the app asks the browser to open, instead of opening it. */
-const opens = (page: any) => page.addInitScript(() => { (window as any).opened = []; window.open = (u?: string | URL) => { (window as any).opened.push(String(u)); return null } })
-const opened = (page: any) => page.evaluate(() => (window as any).opened)
 const feedBox = (page: any) => page.locator('.scroll.feed')
 
 test.describe('reading', () => {
@@ -276,7 +273,7 @@ test.describe('reading', () => {
     await start(page)
     await open(page, 'Friend')
     await page.waitForTimeout(300)
-    await page.locator('.feed article', { hasText: 'Friend post 5' }).locator('h3 button').tap()
+    await page.locator('.feed article', { hasText: 'Friend post 5' }).locator('h3 a').tap()
     expect(await opened(page)).toHaveLength(1)
     await page.waitForTimeout(400)
     await expect(page.locator('.feed article.unread')).toHaveCount(3)
@@ -366,12 +363,12 @@ test.describe('reading', () => {
     await opens(page)
     await start(page)
     await open(page, 'Tables')
-    await long(page).locator('h3 button').tap()
+    await long(page).locator('h3 a').tap()
     expect(await opened(page)).toEqual(['https://example.com/3'])
     await expect(long(page).locator('.html')).toHaveCount(0) // it didn't open here as well
     const title = await long(page).locator('h3').evaluate((e: Element) => parseFloat(getComputedStyle(e).fontSize))
     expect(title).toBeGreaterThan(16)
-    expect((await long(page).locator('h3 button').boundingBox())!.height).toBeGreaterThanOrEqual(36)
+    expect((await long(page).locator('h3 a').boundingBox())!.height).toBeGreaterThanOrEqual(36)
     await long(page).locator('.excerpt').tap()
     await long(page).locator('.html p').first().tap()
     expect(await opened(page)).toHaveLength(1)
@@ -426,7 +423,7 @@ test.describe('reading', () => {
     const list = page.locator('.layer[data-row=later] article[data-item]'), saved = list.filter({ hasText: 'Weekly post 5' })
     await expect(list).toHaveCount(2)
     await expect(saved).toContainText('Weekly')
-    await saved.locator('h3 button').tap()
+    await saved.locator('h3 a').tap()
     expect(await opened(page)).toEqual(['https://example.com/5'])
     await expect(layer).toHaveCount(1)
 
@@ -514,6 +511,7 @@ test.describe('reading', () => {
     })
     expect(await held('.html img')).toBe(false)
     expect(await held('.html a')).toBe(false)
+    expect(await held('h3 a')).toBe(false)
     await expect(page.locator('.sheet')).toHaveCount(0)
     expect(await held('.html p')).toBe(true)
   })
@@ -526,7 +524,7 @@ test.describe('reading', () => {
       if (!localStorage.getItem('openIn')) localStorage.setItem('openIn', 'org.mozilla.firefox') // from when it named a browser
     })
     const shared = () => page.evaluate(() => (window as any).shared)
-    const title = page.locator('.feed article h3 button', { hasText: 'Friend post 5' })
+    const title = page.locator('.feed article h3 a', { hasText: 'Friend post 5' })
     await start(page)
     await open(page, 'Friend')
     await title.tap()

@@ -8,7 +8,7 @@ import { Header, Icon, itemChoices, openMenu, save } from './parts.tsx'
 import { Picture, useOnward } from './Picture.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { notePlace } from './place.ts'
-import { byFinger, useHold } from './Ring.tsx'
+import { byFinger, useHold } from './hold.ts'
 import { engine, state, useStore } from './store.ts'
 import { useWide } from './wide.ts'
 

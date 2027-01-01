@@ -20,7 +20,7 @@ const paths = {
   queue: 'M4 6.5h16M4 12h8M4 17.5h8M15 11.5v7l5.5-3.5z', grip: 'M6 9.5h12M6 14.5h12',
   byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
-  listen: 'M6.5 19v-6h-3v6zM17.5 19v-6h3v6zM3.5 14v-1.5a8.5 8.5 0 0 1 17 0V14', deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6', toUp: 'M12 19V5M6 11l6-6 6 6', toDown: 'M12 5v14M6 13l6 6 6-6',
+  deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6', toUp: 'M12 19V5M6 11l6-6 6 6', toDown: 'M12 5v14M6 13l6 6 6-6',
 }
 
 /** Lines are cut square, like the logo's. Only the dots are round.
@@ -162,12 +162,13 @@ export function takeBack(): boolean {
 // --- Menus and prompts ---
 
 /** `key` is one that does the same without the menu. */
-export interface MenuItem { label: string; run: () => void; danger?: boolean; icon?: keyof typeof paths; short?: string; key?: string | false }
+export interface MenuItem { label: string; run: () => void; danger?: boolean; key?: string | false }
 
 /** Where the next menu goes in a wide window: at the pointer, or under the
  *  button that was pressed. One that another menu leads to takes its place. */
 const at = { x: 0, y: 0 }
-export function aim() {
+export function aim(spot?: { x: number; y: number }) {
+  if (spot) return void Object.assign(at, spot)
   const e = window.event
   const el = e instanceof MouseEvent ? (e.target as Element).closest('button, li, .section')
     : e instanceof KeyboardEvent && [...document.querySelectorAll('.card.front .site')].at(-1)
@@ -188,9 +189,9 @@ export function Sheet({ title, menu, class: more, children }: { title: string; m
   return <div class={'sheet' + (menu ? ' menu' : '') + (more ? ' ' + more : '')} role="dialog" aria-label={title} ref={ref}>{children}</div>
 }
 
-/** `held` is the source it's about. */
-export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number) {
-  aim()
+/** `held` is the source it's about, `spot` where a finger asked for it. */
+export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number, spot?: { x: number; y: number }) {
+  aim(spot)
   push(() => (
     <Sheet title={title} menu>
       <h2>{title}</h2>
@@ -314,15 +315,15 @@ export function shareInstead(e: MouseEvent, title: string | undefined, link: str
   void share({ title, link })
 }
 
-/** What can be done with a post, for the menu and for the ring. */
+/** What can be done with a post, for its menu. Saving is always first. */
 export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass, has = state.saved.has(item.id)) => ({
   title: item.title || item.excerpt || 'Post',
   items: [
-    { icon: 'save', key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later', short: 'Remove' } : { label: 'Save to Read later', short: 'Read later' }), run: () => save(item, screen, pass, has) },
-    offerable(item) && { icon: 'listen', key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
-    item.link && { icon: 'copy', key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
-    item.link && { icon: 'open', key: screen === 'feed' && 'o', label: 'Open original', short: 'Original', run: () => openOriginal(item.link!) },
-    item.link && { icon: 'share', label: 'Share', run: () => void share(item) },
+    { key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later' } : { label: 'Save to Read later' }), run: () => save(item, screen, pass, has) },
+    offerable(item) && { key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
+    item.link && { key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
+    item.link && { key: screen === 'feed' && 'o', label: 'Open original', run: () => openOriginal(item.link!) },
+    item.link && { label: 'Share', run: () => void share(item) },
     extra,
   ].filter(i => !!i) as MenuItem[],
 })

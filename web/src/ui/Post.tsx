@@ -9,9 +9,9 @@ import { following, slideFrom, spots } from './gestures.ts'
 import { enlarges, Html } from './Html.tsx'
 import { tip } from './keys.ts'
 import { Kept, Left, ListenButton } from './Listen.tsx'
-import { Icon, IconButton, canShare, copy, openOriginal, share } from './parts.tsx'
+import { Icon, IconButton, canShare, copy, shareInstead } from './parts.tsx'
 import { usePref } from './prefs.ts'
-import { byFinger } from './Ring.tsx'
+import { byFinger } from './hold.ts'
 import { engine, sourceName } from './store.ts'
 import { wide } from './wide.ts'
 
@@ -29,9 +29,9 @@ function Thumb({ src }: { src: string }) {
   return <span class="thumb">{ok && <img src={src} alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => set(false)} />}</span>
 }
 
-/** Holding a picture or a link is for the browser, whose menu shows a
- *  picture's description. */
-export const browsersOwn = (el: Element) => !!el.closest('img, .listen, video, .html a')
+/** Holding a picture or a link, a title too, is for the browser, whose menu
+ *  shows a picture's description. */
+export const browsersOwn = (el: Element) => !!el.closest('img, .listen, video, .html a, h3 a')
 
 /** Whether a menu asked for on a post is the app's to show. A mouse has the
  *  post's buttons beside it, so in a wide window it gets the browser's menu. */
@@ -110,12 +110,6 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
     const list = el.closest<HTMLElement>('.scroll')
     if (!to && list) requestAnimationFrame(() => { if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 8 })
   }
-  const original = () => {
-    if (!item.link) return void turn(!open)
-    onOpened?.(item)
-    if (shares) void share(item)
-    else openOriginal(item.link)
-  }
   const longer = !short || cut
   const comes = audible(item), aloud = open && !!html && !comes && !bare
   const plays = aloud || (comes && (short || open))
@@ -132,7 +126,6 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   useLayoutEffect(() => {
     if (cur !== undefined) for (const el of root.current!.querySelectorAll<HTMLElement>('.body :is(a, video, iframe, .mark, img[role=button])')) el.tabIndex = cur ? 0 : -1
   }, [cur, open, html])
-  const link = desk && !shares && /^https?:/.test(item.link ?? '') // a real one, for all a browser does with links
   const name = item.title || item.excerpt?.slice(0, 80) || 'Untitled'
   const via = onVia && item.via?.[0]
   const meta = <p class="meta">{from && <span>{from}</span>}<span class="byline">{(!!item.feed || !!item.published) && <time>{posted(item.published ?? 0)}</time>}{time && <span>{time} read</span>}{item.author && <span class="by">{item.author}</span>}{via && <button type="button" class="via" tabIndex={tab} title={tip('What led to it', 'v')} onClick={onVia}><span>via {sourceName(via)}</span></button>}</span>{(alone || onOpen) && !bare && <Kept item={item} />}{item.paid && <span>Paid</span>}{saved && !desk && <span>Saved</span>}{comes ? <Left item={item} /> : item.attachUrl && <span>Attachment</span>}</p>
@@ -141,9 +134,9 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
       {hint}
       <div class="post" onClick={tap}>
         <div class="text">
-          <h3>{link
-            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip('Open the original', 'o')} onClick={() => onOpened?.(item)} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}<Icon name="open" /></a>
-            : <button type="button" class="plain" tabIndex={tab} title={item.link && tip(shares ? 'Share' : 'Open the original', 'o')} onClick={original}>{name}{item.link && <Icon name={shares ? 'share' : 'open'} />}</button>}</h3>
+          <h3>{item.link // a real one, for all a browser does with links
+            ? <a class="plain" href={item.link} target="_blank" rel="noopener noreferrer" tabIndex={tab} title={tip(shares ? 'Share' : 'Open the original', 'o')} onClick={e => { onOpened?.(item); shareInstead(e, item.title, item.link!) }} onAuxClick={e => { if (e.button === 1) onOpened?.(item) }}>{name}<Icon name={shares ? 'share' : 'open'} /></a>
+            : <button type="button" class="plain" tabIndex={tab} onClick={() => void turn(!open)}>{name}</button>}</h3>
           {!via && meta}
           {!short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>}
         </div>

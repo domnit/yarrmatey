@@ -427,12 +427,13 @@ test.describe('on a tablet', () => {
     await expect(page.locator('.toast')).toContainText('Saved to Read later')
     await expect(cur(page)).toHaveText(['Friend post 5'])
     await page.waitForTimeout(400)
-    const f = await finger(page, p.x + 200, p.y + 40)
-    await expect(page.locator('.ring')).toBeVisible()
+    const f = await finger(page, p.x + 200, (await box(post(page, 'Friend post 5').locator('.html'))).y + 10)
+    const menu = page.locator('.menu')
+    await expect(menu).toBeInViewport({ ratio: 1 })
+    expect((await box(menu)).x).toBeCloseTo(p.x + 200, 0) // where the finger is
     await f.lift()
-    await expect(page.locator('.ring button').first()).toBeInViewport({ ratio: 1 })
     await goBack(page)
-    await expect(page.locator('.ring')).toHaveCount(0)
+    await expect(menu).toHaveCount(0)
     // The whole source goes back to the right, off Catch up.
     await drag(page, [p.x + 100, p.y + 300], [p.x + 640, p.y + 300])
     await expect(title(page)).toHaveText('Catch up')

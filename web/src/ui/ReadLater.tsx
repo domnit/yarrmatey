@@ -11,7 +11,7 @@ import { back, push } from './nav.ts'
 import { Header, Hint, Icon, itemChoices, openMenu, undo } from './parts.tsx'
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { sendPlaces, usePlace } from './place.ts'
-import { byFinger, useHold } from './Ring.tsx'
+import { byFinger, useHold } from './hold.ts'
 import { act, engine, state, useStore } from './store.ts'
 import { showVia } from './Via.tsx'
 import { useWide } from './wide.ts'
@@ -31,8 +31,8 @@ const toSource = (i: Item) => {
 
 /** What can be done with a saved post. `gone` runs if it's taken away. */
 const choices = (i: Item, gone = () => remove(i)) => {
-  const c = itemChoices(i, 'feed')
-  return { ...c, items: c.items.map(x => (x.icon === 'save' ? { ...x, run: gone } : x)) }
+  const { title, items: [save, ...rest] } = itemChoices(i, 'feed')
+  return { title, items: [{ ...save, run: gone }, ...rest] }
 }
 
 /** One saved post. Going back keeps it; lifting it away at its end is being

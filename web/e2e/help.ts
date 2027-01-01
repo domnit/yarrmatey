@@ -71,6 +71,21 @@ export async function unfold(page: Page) {
   await page.waitForTimeout(260)
 }
 
+/** Notes what the app asks the browser to open, and the titles it leaves to it,
+ *  instead of opening them. */
+export const opens = (page: Page) => page.addInitScript(() => {
+  const w = window as any
+  w.opened = []
+  w.open = (u?: string | URL) => { w.opened.push(String(u)); return null }
+  addEventListener('click', e => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('h3 a')
+    if (!a || e.defaultPrevented) return
+    e.preventDefault()
+    w.opened.push(a.href)
+  })
+})
+export const opened = (page: Page) => page.evaluate(() => (window as any).opened)
+
 export const undo = (page: Page) => page.locator('.toast button')
 
 /** The current card, not the ones behind it or flying away. */

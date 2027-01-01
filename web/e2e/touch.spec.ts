@@ -80,11 +80,11 @@ for (const [name, use] of [
     await page.locator('.layer article .excerpt').first().tap()
     await expect(page.locator('.layer')).toHaveCount(2)
     await look('a saved post')
-    const b = (await page.locator('.layer').last().locator('article h3').boundingBox())!
+    const b = (await page.locator('.layer').last().locator('article .html').boundingBox())!
     const f = await finger(page, b.x + 120, b.y + 10)
-    await expect(page.locator('.ring')).toBeVisible()
+    await expect(page.locator('.menu')).toBeVisible()
     await f.lift()
-    await look('the choices around a finger')
+    await look('the menu of a held post')
     await closed()
     await closed()
 

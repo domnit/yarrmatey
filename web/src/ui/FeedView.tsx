@@ -14,7 +14,7 @@ import { Header, Hint, Icon, IconButton, itemChoices, itemMenu, save, SiteIcon, 
 import { browsersOwn, ours, Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { notePlace } from './place.ts'
-import { byFinger, useHold } from './Ring.tsx'
+import { byFinger, useHold } from './hold.ts'
 import { act, engine, feedWindow, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
 import { useWide } from './wide.ts'
@@ -337,7 +337,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const turn = (item: Item): MenuItem | undefined => {
     if (waits(item.id)) return
     return {
-      icon: 'unread', key: 'u', label: 'Mark unread from here', short: 'Unread from here',
+      key: 'u', label: 'Mark unread from here',
       run: () => {
         send()
         const was = state.feeds.get(id)!, there = line, began = from.current

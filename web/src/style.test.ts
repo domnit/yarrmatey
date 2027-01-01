@@ -44,7 +44,7 @@ test('what you’re about to do is ink, and only the logo is filled with orange'
   const filled = (v: string) => [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[2].includes(`background: var(--${v});`))
   expect(filled('orange').map(m => m[1].trim())).toEqual(['.logo'])
   const ink = filled('bar')
-  for (const on of ['.primary', '.hint', '.stamp', '.choices', '.ring']) expect(ink.some(m => m[1].includes(on)), on).toBe(true)
+  for (const on of ['.primary', '.hint', '.stamp', '.choices', '.menu']) expect(ink.some(m => m[1].includes(on)), on).toBe(true)
   for (const [, on, how] of ink) expect(how, on.trim()).toContain(' color: var(--on-bar)')
 })
 

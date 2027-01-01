@@ -14,7 +14,7 @@
   --side: color-mix(in srgb, var(--ink) 4%, var(--bg));
   --card: var(--bg); --choice: var(--bg);
   --bar: var(--ink); --on-bar: var(--bg); --bar-accent: var(--orange);
-  --dim: rgb(0 0 0 / .35); --dimmer: rgb(0 0 0 / .6);
+  --dim: rgb(0 0 0 / .35);
   --shadow: 0 1px 2px rgb(0 0 0 / .12), 0 6px 20px rgb(0 0 0 / .12);
   --tile: 22%; --corner: 8px; --sheet: 14px;
   --tiny: .75rem; --small: .8125rem; --label: .875rem; --text: .9375rem; --read: 1.0625rem; --title: 1.125rem;
@@ -241,7 +241,7 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .post .icon { margin: -8px 0 0; }
 .post .mine { color: var(--ink); } /* it's what the bar has */
 .post h3 { font-size: var(--title); font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
-.post h3 .plain { position: relative; display: block; width: 100%; padding: 8px 0; margin: -8px 0 -4px; }
+.post h3 .plain { color: inherit; text-decoration: none; position: relative; display: block; width: 100%; padding: 8px 0; margin: -8px 0 -4px; }
 .post h3 .plain::after { content: ''; position: absolute; inset: -2px 0 -3px; } /* a finger's reach, over the line below */
 article:not(.unread) h3 { color: var(--quiet); }
 .feed .post h3 { font-weight: 700; } /* read or not, so that reading one never moves the rest */
@@ -454,22 +454,12 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .sheet h2 { padding: 10px 20px; font-size: var(--label); color: var(--quiet); font-weight: 400; overflow-wrap: anywhere; }
 .sheet button { display: block; width: 100%; padding: 0 20px; min-height: 48px; }
 .sheet [aria-current=true] { font-weight: 700; }
+.menu [data-on] { background: var(--bar); color: var(--on-bar); } /* a held finger slid there */
 .sheet input { display: block; width: calc(100% - 40px); margin: 0 20px 10px; }
 .sheet .row { padding: 0 8px; background: none; min-height: 48px; }
 .sheet .row button { text-align: center; }
 .danger { color: var(--danger) !important; }
 
-/* Choices around a held finger */
-.ring { position: absolute; inset: 0; pointer-events: none; -webkit-user-select: none; user-select: none; transition: opacity var(--ease); }
-.ring button { position: absolute; width: 76px; margin: -28px 0 0 -38px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; color: var(--white); font-size: var(--small); line-height: 1.15; text-align: center; transform: translate3d(var(--x), var(--y), 0); transition: transform var(--ease), opacity var(--ease); }
-.ring button:active { background: none; }
-.ring i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--choice); color: var(--ink); box-shadow: var(--shadow); transition: scale var(--quick), background-color var(--quick); }
-.ring [data-on] i, .ring button:active i { background: var(--bar); color: var(--on-bar); scale: 1.18; }
-.ring [data-on] { font-weight: 700; }
-.ring span { padding: 2px 7px; border-radius: var(--corner); background: var(--patch); }
-.leaving .ring { opacity: 0; }
-.shade.over:has(+ .layer .ring) { background: var(--dimmer); }
-@starting-style { .ring button { transform: scale(.4); opacity: 0; } }
 @media (pointer: coarse) { .post, .headlines, #sources { -webkit-user-select: none; user-select: none; } }
 
 input:is([type=text], [type=number], [type=date]), select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
@@ -568,7 +558,6 @@ fieldset { border: 0; padding: 0; }
   .pane .hint { inset-inline: 0; }
   .pane .post { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
   .pane .post h3 { font-weight: 700; }
-  .pane .post h3 .plain { color: inherit; text-decoration: none; }
   .cur .meta { color: var(--ink); }
   article:focus-visible .post::before { inset: 14px auto 14px -12px; }
   .pane .body, .pane .ends { padding-right: 0; }
@@ -591,7 +580,7 @@ fieldset { border: 0; padding: 0; }
   /* Menus open where they're asked for. */
   .layer.over { display: block; }
   .shade.over { background: none; }
-  .layer.over.leaving:not(:has(.ring)) { display: none; }
+  .layer.over.leaving { display: none; }
   .sheet { position: absolute; left: var(--x); top: var(--y); width: 260px; padding: 6px 0; max-height: calc(100% - 16px); border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); box-shadow: var(--shadow); transition: opacity var(--quick); }
   .sheet::before, .menu h2, .menu .quiet { display: none; }
   @starting-style { .sheet { transform: none; opacity: 0; } }
