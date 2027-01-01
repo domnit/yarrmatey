@@ -26,16 +26,17 @@ const begun = (a: HTMLElement, top: number) => a.querySelector('h3')!.getBoundin
 /** Whether the last post's end is in sight. */
 const nearEnd = (list: HTMLElement) => atEnd(list) || list.scrollHeight - list.clientHeight - list.scrollTop < spaceUnder(list)
 
-/** The line over the first post that's still unread. It lies on what parts the
- *  posts, so it moves on without moving them: it fades there and here. */
-function UnreadLine({ on }: { on: boolean }) {
+/** The line over the first post that's still unread, or under the last one once
+ *  all are read. It lies on what parts the posts, so it moves on without moving
+ *  them: it fades there and here. */
+function UnreadLine({ on, end }: { on: boolean; end?: boolean }) {
   const [there, setThere] = useState(on)
   useEffect(() => {
     if (on) return setThere(true)
     const t = setTimeout(() => setThere(false), SETTLE)
     return () => clearTimeout(t)
   }, [on])
-  return on || there ? <div class={'markline unreadline' + (on ? '' : ' gone')} role="separator" aria-hidden={!on}><span>Unread<Icon name="toDown" /></span></div> : null
+  return on || there ? <div class={'markline unreadline' + (on ? '' : ' gone')} role="separator" aria-hidden={!on}><span>{end ? 'All read' : 'Unread'}<Icon name={end ? 'check' : 'toDown'} /></span></div> : null
 }
 
 export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave: (f: () => void) => void }) {
@@ -387,7 +388,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   // Opened at one post, the first new one may still be among those above to load.
   const fresher = items?.findIndex(i => i.id > line) ?? -1
   const first = fresher > 0 || !older || !at ? items?.[fresher]?.id : undefined
-  // Nothing's under it once all of them are read, and where it would be on the New line that says it already.
+  // Where it would be on the New line, that says it already.
   const ahead = items?.find(i => isUnread(feed, i.id) && i.id > pulled)?.id
   const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1)) : undefined
   return (
@@ -408,6 +409,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
               desk={desk} cur={on ? i.id === cur : undefined} onSave={actions.save} onTurn={actions.turn} />
           </Fragment>
         ))}
+        {!!items?.length && <UnreadLine end on={!ahead && !newer && !fresh} />}
         {room.current && !!items?.length && !newer && <div class="room" />}
         {asked && items && !newer && <Ask feed={feed} was={asked} inside />}
         {next && <button type="button" class="nextup" onClick={() => { reach.over = true; nextFeed(1) }}><SiteIcon feed={next} /><strong class="name">{nameOf(next)}</strong><span class="count">{next.unread}</span></button>}

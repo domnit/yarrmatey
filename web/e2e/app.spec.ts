@@ -65,7 +65,10 @@ test.describe('reading', () => {
     await left(page, 0)
     await expect(unread).toHaveCount(0)
     await expect(posts.last()).toBeInViewport()
-    await expect(page.locator('.unreadline')).toHaveCount(0) // over nothing
+    const end = page.locator('article:last-of-type + .unreadline:not(.gone)')
+    await expect(end).toHaveText('All read')
+    await expect(page.locator('.unreadline')).toHaveCount(1)
+    await expect(end.locator('span')).toBeInViewport()
 
     // Put back a little before the end, it's read there again.
     const putBack = async () => {
@@ -74,6 +77,7 @@ test.describe('reading', () => {
       await expect(page.locator('.sheet')).toHaveCount(0)
       await page.waitForTimeout(300)
       await expect(unread).toHaveCount(1)
+      await expect(end).toHaveCount(0)
     }
     await left(page, 120)
     await putBack()
