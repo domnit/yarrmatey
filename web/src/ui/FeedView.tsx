@@ -280,8 +280,9 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
       const top = box.current!.getBoundingClientRect().top + UNDER
       const shows = (e: Element) => e.getBoundingClientRect().bottom > top
       let at: Element | undefined = [...box.current!.querySelectorAll('article')].find(shows)
-      // What else is in a post is beside its text, or sticks to the top.
-      for (let next = at && [...at.querySelectorAll('.html, .ends')].find(shows); next; next = [...next.children].find(shows)) at = next
+      // What else is in a post is beside its text, or sticks to the top. Before
+      // its text is there, it's the post itself that stays.
+      for (let next = at && [...at.querySelectorAll('.html, .body + .ends:not(.waiting *)')].find(shows); next; next = [...next.children].find(shows)) at = next
       this.el = at ?? null
       if (at) this.at = this.down(at)
     },
