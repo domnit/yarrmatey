@@ -1,10 +1,13 @@
 # Tests each branch, and attaches what it built, which is what gets deployed. A rule
-# on GitHub lets only commits that passed this onto main, so it isn't run there again.
+# on GitHub lets only commits that passed this onto main, so a push there doesn't run it.
 name: check
 on:
   push:
     branches-ignore: [main]
   workflow_dispatch: # by land.yml
+    inputs:
+      quick: # leaves out the browser, for a branch that passed and has main merged in
+        type: boolean
 permissions:
   contents: read
 
@@ -28,11 +31,12 @@ jobs:
       - name: Secret scan
         run: make secrets
       - name: Install the browser
+        if: ${{ !inputs.quick }}
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
         working-directory: web
-      - run: make check
+      - run: make ${{ inputs.quick && 'quick' || 'check' }}
       - run: make build
       - name: Keep the build
         uses: actions/upload-artifact@v7

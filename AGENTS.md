@@ -245,9 +245,14 @@ waiting for CI:
     gh api -X POST repos/domnit/yarrmatey/actions/workflows/land.yml/dispatches -f ref=main -f 'inputs[branch]=BRANCH'
 
 GitHub then waits until the branch passed, puts that very commit on `main`, deploys it, and removes
-a `claude/` branch. If `main` moved meanwhile, it's merged into the branch and tested again first.
-Then follow that run, and the `deploy` one after it: a conflict or a failed test stops it, its page
-says so, and nothing has changed on `main`. Don't push to the branch until it's over.
+a `claude/` branch. If `main` moved meanwhile, it's merged into the branch, and only `make quick` is
+run on both together before that lands. All tests are run on `main` afterwards. So two branches
+that only a browser test shows to clash can be live until it's fixed.
+
+Follow that run to its end, and tell the owner how it went: it fails if anything on the way did,
+deploy and later tests included, and its page says what and whether the branch is on `main`. After a conflict,
+merge `main` into the branch, settle it and `land` again. If tests fail on `main` afterwards, a fix
+comes before anything else. Don't push to the branch until it's over. Several can land at once.
 
 A rule on GitHub, "main passes CI", takes only commits that passed `check`, from anyone. GitHub may
 not let `land` change what's in `.github/workflows`: then push the commit that passed to `main` yourself.

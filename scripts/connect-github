@@ -109,36 +109,69 @@ def tested(branch):
         time.sleep(LOOK)
 
 
-def start(flow, ref="main"):
-    github(f"/actions/workflows/{flow}/dispatches", {"ref": ref})
+def start(flow, ref="main", **inputs):
+    """Starts a workflow, and returns what follows it: that waits until it's over,
+    and says how it ended and where."""
+    here = f"/actions/workflows/{flow}/runs?event=workflow_dispatch&per_page=20"
+    before = max((r["id"] for r in github(here)["workflow_runs"]), default=0)
+    github(f"/actions/workflows/{flow}/dispatches", {"ref": ref, "inputs": inputs})
+
+    def follow():
+        end = time.monotonic() + LIMIT
+        while time.monotonic() < end:
+            # Another may have been started just after it. The first is this one.
+            new = [r for r in github(here)["workflow_runs"] if r["id"] > before and r["head_branch"] == ref]
+            it = min(new, key=lambda r: r["id"], default=None)
+            if it and it["status"] == "completed":
+                return it["conclusion"], it["html_url"]
+            time.sleep(LOOK)
+        return "late", f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{flow}"
+    return follow
 
 
 def land(branch):
-    """Puts a branch on main, as the very commit that passed. If main moved on, that
-    goes into the branch first, and is tested with it."""
+    """Puts a branch on main once it passed. If main moved on, that goes into the
+    branch first, and only the quick tests are run on both together: all of them
+    are run once it's on main, where they hold nothing up. It stays until all it
+    started is over, since GitHub tells nobody when something a workflow started
+    fails."""
     git = lambda *a, why="", do="": run(["git", *a], why, do)
+    by_hand = "Merge main into the branch yourself, push it, and run this again."
+    merged = False
     for _ in range(5):
         commit = tested(branch)
         git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", commit)
         if git("merge-base", "origin/main", commit) == git("rev-parse", "origin/main"):
             try:
                 git("push", "-q", "origin", f"{commit}:refs/heads/main")
+                break
             except Failed:
                 git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
                 if git("merge-base", "origin/main", commit) == git("rev-parse", "origin/main"):
                     raise Failed("GitHub didn't let this onto main.", "If the branch changes a workflow, push its commit to main yourself.") from None
                 continue  # another was faster
-            # GitHub starts nothing by itself for what a workflow pushes.
-            start(FLOW)
-            start("tidy.yml")
-            return f"{commit[:12]} is on main, and being deployed."
         git("checkout", "-q", "--detach", commit)
         git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
             "merge", "-q", "--no-edit", "-m", f"Merge main into {branch}", "origin/main",
-            why="The branch and main change the same lines.", do="Merge main into the branch yourself, push it, and run this again.")
-        git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", why="The branch couldn't be updated with main.", do="Merge main into the branch yourself, push it, and run this again.")
-        start("check.yml", branch)
-    raise Failed("Main moved on each time.", RETRY)
+            why=f"{branch} isn't on main: both change the same lines.", do=by_hand)
+        git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", why=f"{branch} isn't on main: it couldn't be updated.", do=by_hand)
+        start("check.yml", branch, quick="true")
+        merged = True
+    else:
+        raise Failed(f"{branch} isn't on main: main moved on each time.", RETRY)
+    # GitHub starts nothing by itself for what a workflow pushes.
+    print(f"{branch} is on main", flush=True)
+    deployed = start(FLOW)
+    start("tidy.yml")
+    passed = start("check.yml") if merged else None
+    how, page = deployed()
+    if how not in ("success", "cancelled"):  # cancelled, a newer one does it
+        raise Failed(f"{branch} is on main, but wasn't deployed.", f"It says why at {page}")
+    if passed:
+        how, page = passed()
+        if how != "success":
+            raise Failed(f"{branch} is on main and deployed, but not all tests pass there.", f"Push a fix to a branch, and land it. They're at {page}")
+    return f"{branch} is on main, and deployed."
 
 
 # Leaves what it reads where the job looks: handed() in scripts/deploy.

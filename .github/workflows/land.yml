@@ -1,5 +1,6 @@
 # Puts a branch on main once it has passed its tests, and has it deployed. If main
-# moved on meanwhile, it's merged into the branch and tested again first.
+# moved on meanwhile, it's merged into the branch, and the quick tests are run again
+# first. It fails if anything on the way does, and its page says what to do.
 name: land
 on:
   workflow_dispatch:

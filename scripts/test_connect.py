@@ -196,9 +196,19 @@ class Land(unittest.TestCase):
         self.commit("main", "a", "1")
         self.git("", "clone", "-q", "origin", "runner")
         c.ROOT = f"{t.name}/runner"
-        c.github = lambda path, body: self.started.append((path.split("/")[3], body["ref"]))
+        self.ends = {}
+        c.github = self.asked
         c.tested = self.passes
         self.meanwhile = lambda: None
+
+    def asked(self, path, body=None):
+        flow = path.split("/")[3]
+        if body:
+            return self.started.append((flow, body["ref"], *body["inputs"]))
+        # Another is started right after each.
+        return {"workflow_runs": [{"id": 2 * n + more, "head_branch": it[1], "status": "completed", "html_url": "https://page",
+                                   "conclusion": "failure" if more else self.ends.get(flow, "success")}
+                                  for n, it in reversed([*enumerate(self.started, 1)]) if it[0] == flow for more in (1, 0)]}
 
     def commit(self, branch, name, text):
         self.git("mine", "fetch", "-q")
@@ -229,7 +239,21 @@ class Land(unittest.TestCase):
         self.assertEqual((main, self.tests), (self.git("origin", "rev-parse", "x"), 2))
         self.assertEqual(self.git("origin", "ls-tree", "--name-only", main).split(), ["a", "b", "c"])
         self.assertEqual(self.git("origin", "merge-base", x, main), x)
-        self.assertEqual(self.started[0], ("check.yml", "x"))
+        # All tests come after: the merge only waits for the quick ones.
+        self.assertEqual(self.started, [("check.yml", "x", "quick"), ("deploy.yml", "main"), ("tidy.yml", "main"), ("check.yml", "main")])
+
+    def test_says_what_went_wrong_after_it_landed(self):
+        x = self.commit("x", "b", "2")
+        self.ends = {"deploy.yml": "failure"}
+        with self.assertRaisesRegex(c.Failed, "wasn't deployed"):
+            c.land("x")
+        self.assertEqual(self.git("origin", "rev-parse", "main"), x)
+        self.commit("y", "c", "3")
+        self.commit("main", "d", "4")
+        self.ends = {"deploy.yml": "cancelled", "check.yml": "failure"}
+        self.git("mine", "push", "-q", "-f", "origin", "y")
+        with self.assertRaisesRegex(c.Failed, "not all tests pass"):
+            c.land("y")
 
     def test_a_conflict_changes_nothing(self):
         x = self.commit("x", "a", "2")

@@ -68,6 +68,7 @@ run the same command again to replace it. If a deploy fails, its page on GitHub 
 what to do, and GitHub mails you if you've turned that on for Actions in its settings.
 
 To put a branch on `main` once it passes, run the `land` workflow on GitHub with its name.
+If it conflicts or fails, so does that run, and GitHub tells who started it.
 To try a branch first, run the `deploy` workflow on GitHub with its name. It works on a
 copy of your data, which is gone once `main` is deployed again.
 
