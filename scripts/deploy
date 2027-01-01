@@ -10,18 +10,17 @@
                                          name; "none" stops that
   scripts/deploy my-reader --restore-backup   put the newest of those back, or
                                          the one named after it
-  scripts/deploy --here                  update the Sprite this runs on
-  scripts/deploy --here --update         the same, if there's anything new
+  scripts/deploy --here --update         put CI's build of main on the Sprite this
+                                         runs on, if that's newer
 
 Runs on your own computer and uses your `fly` login. Needs Python 3, Go, Node
 and flyctl. Restoring a checkpoint also rewinds the database. Later deploys keep
 backing up to where they did.
 
---here needs no login: it's for something that can only run commands on the
-Sprite, and takes only commits that are on main and passed CI. AGENTS.md has the
-command. The Sprite's `update` job runs it with --update, which goes to the newest
-commit that passed, leaves how often feeds are checked alone, and says how it went
-with its exit code. GitHub starts that job: see scripts/connect-github.
+--here needs no login, and also goes with --restore-backup. The Sprite's `update`
+job runs it with --update, which builds nothing, leaves how often feeds are checked
+alone, and says how it went with its exit code. GitHub starts that job, and says
+where the build is: see scripts/connect-github.
 """
 import argparse
 import atexit
@@ -57,12 +56,8 @@ class Nothing(Failed):
     code = 10
 
 
-class Checking(Failed):
+class Older(Failed):
     code = 11
-
-
-class Refused(Failed):
-    code = 12
 
 
 def run(cmd, name="", **kw):
@@ -133,7 +128,7 @@ def ask(url):
         with urllib.request.urlopen(url, timeout=30) as r:
             return json.load(r)
     except (OSError, ValueError):
-        raise Failed("GitHub didn't say whether this commit passed CI") from None
+        raise Failed("GitHub didn't say what CI built") from None
 
 
 def repo():
@@ -142,33 +137,55 @@ def repo():
     return m and m[1]
 
 
-def passed():
-    """Stops unless this commit is on main and passed CI."""
-    git = lambda *a, name="": run(["git", *a], name, cwd=ROOT).strip()
-    commit = git("rev-parse", "HEAD")
-    git("merge-base", "--is-ancestor", commit, "origin/main", name="this commit isn't on main")
-    name = repo()
-    if not name:
-        raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
-    runs = ask(f"https://api.github.com/repos/{name}/commits/{commit}/check-runs?check_name=check")["check_runs"]
-    if not runs:
-        raise Checking("CI hasn't started on this commit")
-    if any(r["status"] != "completed" for r in runs):
-        raise Checking("CI is still running on this commit")
-    if any(r["conclusion"] != "success" for r in runs):
-        raise Refused("this commit failed CI")
-
-
 def build():
     if run(["git", "status", "--porcelain"], cwd=ROOT).strip():
         raise Failed("there are uncommitted changes; the Sprite only runs what was built from a commit")
     commit = run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT).strip()
+    out = place()
+    run(["make", "release", f"OUT={out}"], cwd=ROOT)
+    return commit, out, sha256(out)
+
+
+def place():
     folder = tempfile.mkdtemp(prefix="yarrmatey-")
     atexit.register(shutil.rmtree, folder, ignore_errors=True)
-    out = os.path.join(folder, "reader")
-    run(["make", "release", f"OUT={out}"], cwd=ROOT)
-    with open(out, "rb") as f:
-        return commit, out, hashlib.sha256(f.read()).hexdigest()
+    return os.path.join(folder, "reader")
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def handed():
+    """What GitHub left for this run: a commit, and a link to CI's build of it that
+    works for about a minute, if there is one."""
+    path = os.path.expanduser("~/yarrmatey-build")
+    try:
+        with open(path) as f:
+            commit, _, link = f.read().strip().partition(" ")
+        os.remove(path)
+    except FileNotFoundError:
+        raise Failed("GitHub starts this, and didn't say what to take") from None
+    return commit, link
+
+
+def fetch(commit, link):
+    """CI's build of a commit. The link isn't trusted: what comes must be what GitHub
+    says CI attached to that very commit, which it only does once all tests passed."""
+    if not link:
+        raise Failed("CI's build of this commit is gone")
+    found = ask(f"https://api.github.com/repos/{repo()}/actions/artifacts?name=reader&per_page=100")["artifacts"]
+    out = place()
+    try:
+        with urllib.request.urlopen(link, timeout=60) as r, open(out, "wb") as f:
+            shutil.copyfileobj(r, f)
+    except (OSError, ValueError):
+        raise Failed("CI's build couldn't be downloaded") from None  # and the link stays secret
+    digest = sha256(out)
+    if not any(a["digest"] == f"sha256:{digest}" and a["workflow_run"]["head_sha"] == commit for a in found):
+        raise Failed("what was downloaded isn't what CI built from this commit")
+    return commit[:12], out, digest
 
 
 PREPARE = f"""
@@ -312,8 +329,8 @@ sudo rm -rf {APP}/voice
 sudo mv -T {APP}/voice.new {APP}/voice
 """
 
-# The job that GitHub starts once a commit has passed. It's paused, so nothing else
-# does, and it takes nothing from whoever does.
+# The job that GitHub starts once a commit is on main. It's paused, so nothing else
+# does. GitHub first leaves it a link, which fetch() doesn't trust.
 UPDATE = """
 exec >"$HOME/yarrmatey-update.log" 2>&1
 set -e
@@ -513,9 +530,9 @@ def restore_backup(s, which, name, say):
         start_backups(s, name, say)
 
 
-def deploy(s, create, schedule, say, backup_to=None):
-    commit, binary, digest = build()
-    say(f"Built {commit}, sha256 {digest}")
+def deploy(s, built, create, schedule, say, backup_to=None):
+    commit, binary, digest = built
+    say(f"Deploying {commit}, sha256 {digest}")
     if create:
         run(["fly", "sprites", "create", s.name, "--skip-console"])
         say(f"Created the Sprite {s.name}")
@@ -593,29 +610,15 @@ def within(old, new):
         return False
 
 
-def newest(s):
-    """The newest commit on main that passed CI. Stops if it's not newer than the
-    one running."""
+def newer(s, commit):
+    """Stops unless that's the newest commit on main, and newer than the one running.
+    All of main passed CI: GitHub takes nothing else."""
+    newest = run(["git", "rev-parse", "origin/main"], cwd=ROOT).strip()
     running = s.sh(f'basename "$(readlink {APP}/current || true)"').strip()
-    name = repo()
-    if not name:
-        raise Failed("this copy didn't come from GitHub, so there's no CI to ask")
-    runs = ask(f"https://api.github.com/repos/{name}/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=20")["workflow_runs"]
-    commits = [r["head_sha"] for r in runs if re.fullmatch("[0-9a-f]{40}", r["head_sha"])]
-    commit = next((c for c in commits if within(c, "origin/main")), None)
-    if commit and not within(commit, running):
-        return commit
-    if within("origin/main", running):
+    if within(newest, running):
         raise Nothing(f"{running} is already running")
-    passed()  # says what keeps the newest from being it
-    return run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip()
-
-
-def go_to(commit):
-    """Carries on as that commit's own script, if this isn't it."""
-    if run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip() != commit:
-        run(["git", "checkout", "-q", commit], cwd=ROOT)
-        os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "scripts/deploy"), *sys.argv[1:]])
+    if commit != newest:
+        raise Older("there's a newer commit on main")
 
 
 def checked(s):
@@ -654,6 +657,8 @@ def main():
         p.error("name a Sprite, or use --here on the Sprite itself")
     if a.here and (a.create or a.restore):
         p.error("--create and --restore only work from your computer")
+    if a.here and not (a.update or a.restore_backup):
+        p.error("--here goes with --update or --restore-backup")
     if a.update and (a.hourly or a.backup_to or a.restore_backup or not a.here):
         p.error("--update goes with --here, and keeps how often feeds are checked and where they're backed up to")
     if a.restore_backup and (a.create or a.restore or a.hourly or a.backup_to == "none"):
@@ -663,17 +668,13 @@ def main():
         if a.restore_backup:
             restore_backup(Here() if a.here else Sprite(a.sprite), a.restore_backup, a.backup_to, say)
         elif a.here:
-            s = Here()
-            if a.update:
-                go_to(newest(s))
-                deploy(s, False, checked(s), say)
-            else:
-                passed()
-                deploy(s, False, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
+            s, (commit, link) = Here(), handed()
+            newer(s, commit)
+            deploy(s, fetch(commit, link), False, checked(s), say)
         elif a.restore:
             restore(Sprite(a.sprite), a.restore, say)
         else:
-            deploy(Sprite(a.sprite), a.create, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
+            deploy(Sprite(a.sprite), build(), a.create, HOURLY if a.hourly else DAILY, say, backup_to=a.backup_to)
     except Failed as e:
         print(f"Not deployed: {e}.", file=sys.stderr)
         sys.exit(e.code)

@@ -1,29 +1,29 @@
-# Has the Sprite update itself, once a commit on main has passed its tests.
+# Has the Sprite update itself to what's on main, which CI tested and built before.
 # scripts/connect-github gives it what it needs, and says what to do if it fails.
 name: deploy
 on:
-  workflow_run:
-    workflows: [check]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-# One at a time. The Sprite takes the newest, so those in between can be skipped.
+  actions: read # for CI's build
+# One at a time. Each takes the newest, so those in between can be skipped.
 concurrency:
   group: deploy
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: sprite # only main can use it
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - run: scripts/connect-github --deploy
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           SPRITE_NAME: ${{ secrets.SPRITE_NAME }}
           SPRITE_TOKEN: ${{ secrets.SPRITE_TOKEN }}

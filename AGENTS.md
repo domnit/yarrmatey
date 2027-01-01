@@ -238,13 +238,24 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 
 ## Deploying
 
-Every commit on `main` that passes CI is deployed. `.github/workflows/deploy.yml` starts
-the Sprite's `update` job, which takes the newest commit that passed, and never an older one
-than what runs. The job is `UPDATE` in `scripts/deploy`; its last run is in
-`~/yarrmatey-update.log` on the Sprite. So push to `main` only what may go live.
+Every commit on `main` is deployed, as CI built it on its branch. A rule on GitHub, "main passes
+CI", takes only commits that passed `check`, so what lands there must be the very commit that
+passed: push the branch, wait for CI, then push that commit to `main`. If `main` moved
+meanwhile, merge it into the branch first, and wait again. So push to `main` only what may go live.
+
+`.github/workflows/deploy.yml` leaves the Sprite a link to the build, and starts its `update`
+job, which is `UPDATE` in `scripts/deploy`. The link isn't trusted: the Sprite takes only the
+newest commit on `main`, only if it's newer than what runs, and only a file with the SHA-256
+that GitHub gives for that commit's build. Nothing is built there, so that no package's build
+code runs beside the owner's data. The link works for a minute without a login, so never print
+it. The job's last run is in `~/yarrmatey-update.log` on the Sprite.
+
+To deploy `main` again, start the workflow:
+`gh api -X POST repos/domnit/yarrmatey/actions/workflows/deploy.yml/dispatches -f ref=main`.
+A build is gone after 90 days; re-running its `check` makes it again.
 
 `scripts/connect-github` gives GitHub its token, and replaces it when it expires after a year.
-Running a job takes `exec`, so the token can run anything on that one Sprite, and only `main`
+Running a job and leaving it the link take `exec`, so the token can run anything on that one Sprite, and only `main`
 may use it. The repository is public, and so is what a deploy
 says: never name the Sprite or its organization there. When a deploy fails, its page says what to do.
 
@@ -256,23 +267,10 @@ never deletes, reads back what it sent, and only then writes down that it worked
 An update keeps the data as it was, and puts it back if it goes back after
 upgrading the database, which the version before couldn't open.
 
-Deploy in any other way only when asked. With a `fly` login, run `scripts/deploy <sprite>`.
-Without one, use Fly's MCP tools:
+Deploy in any other way only when asked. `scripts/deploy <sprite>` builds on the computer it
+runs on, from any commit, and needs a `fly` login. So do the first deploy, how often feeds are
+checked, where backups go, and `--restore`. Without `--hourly`, feeds go back to being checked
+daily.
 
-1. Push to `main` and wait for CI to pass. The script refuses anything else.
-2. Find the Sprite with `list_sprites`; ask if it isn't obvious which one.
-3. Make one `exec` call on it, with the commit to deploy:
-
-       ["bash", "-c", "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; git clone -q https://github.com/domnit/yarrmatey $d; cd $d; git checkout -q COMMIT; scripts/deploy --here 2>&1"]
-
-It builds there, checks for known holes, switches over, goes back if the new
-version isn't the one answering, removes the old one if it is, and checks that
-the address is still private. It worked only if the last line starts with `Done:`.
-
-- Without `--hourly`, feeds go back to being checked daily.
-- If the reply is lost, read `/opt/yarrmatey/history` and
-  `readlink /opt/yarrmatey/current` before running it again.
-- `--backup-to` and `--restore-backup` work with `--here`. The second one replaces the owner's
-  data, so ask first.
-- The first deploy and `--restore` need a `fly` login. Restoring also rewinds
-  the owner's data, so ask first.
+With only Fly's MCP tools, `scripts/deploy --here --restore-backup` can be run in a clone on the
+Sprite. That and `--restore` replace the owner's data, so ask first.
