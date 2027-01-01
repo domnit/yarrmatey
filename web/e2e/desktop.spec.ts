@@ -163,22 +163,19 @@ test.describe('reading', () => {
     await expect(cur(page)).toHaveText(['Daily post 27'])
   })
 
-  test('its buttons save it, which reads it, copy its link, and put it back', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('its buttons save it, which reads it, and put it back', async ({ page }) => {
     await start(page)
     await read(page, 'Daily')
     const p = post(page, 'Daily post 21')
     await expect(acts(page).getByLabel(/^Mark/)).toHaveCount(0)
     await acts(page).getByLabel('Save to Read later').click()
     await expect(acts(page).getByLabel('Remove from Read later')).toBeVisible()
-    await acts(page).getByLabel('Copy link').click()
-    await expect(page.locator('.toast')).toContainText('Link copied')
     await expect(p).not.toHaveClass(/unread/)
     await acts(page).getByLabel('Mark unread from here').click()
     await expect(p).toHaveClass(/unread/)
     await post(page, 'Daily post 22').hover()
     await expect(p.getByLabel('Remove from Read later')).toHaveCSS('opacity', '1') // what's saved says so
-    await expect(p.getByLabel('Copy link')).toHaveCSS('opacity', '0')
+    await expect(post(page, 'Daily post 23').getByLabel('Save to Read later')).toHaveCSS('opacity', '0')
   })
 
   test('the buttons stay beside a long post', async ({ page }) => {

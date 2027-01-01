@@ -11,7 +11,7 @@ import { enlarges, Html } from './Html.tsx'
 import { tip } from './keys.ts'
 import { follow } from './Linked.tsx'
 import { Kept, Left, ListenButton } from './Listen.tsx'
-import { Icon, IconButton, canShare, copy, shareInstead, titleStays } from './parts.tsx'
+import { Icon, IconButton, canShare, shareInstead, titleStays } from './parts.tsx'
 import { openPicture } from './Picture.tsx'
 import { usePref } from './prefs.ts'
 import { byFinger } from './hold.ts'
@@ -162,7 +162,6 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
           <div class="acts"><div>
             {!bare && <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave?.(item)} />}
             {plays && <ListenButton item={item} tab={tab} />}
-            {item.link && <IconButton icon="copy" label="Copy link" hotkey="c" tabIndex={tab} onClick={() => void copy(item.link!)} />}
             {onTurn && !unread && <IconButton icon="unread" label="Mark unread from here" hotkey="u" tabIndex={tab} onClick={() => onTurn(item)} />}
           </div></div>
         )}

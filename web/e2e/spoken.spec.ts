@@ -437,7 +437,7 @@ test('listen later saves a post with its audio, which goes when the post does', 
   await expect(essay(page, 1)).not.toHaveClass(/unread/)
   await expect.poll(() => kept(page)).toBe(1)
   await essay(page, 1).getByLabel(/^Options for/).tap()
-  await expect(page.getByRole('dialog').getByText('Copy link')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Open original')).toBeVisible()
   await expect(page.getByRole('dialog').getByText('Listen later')).toHaveCount(0) // it's here
   await goBack(page)
   await essay(page, 2).getByLabel(/^Options for/).tap()

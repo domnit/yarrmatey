@@ -6,7 +6,7 @@ import { audible } from './audio.ts'
 import { scrollTo } from './gestures.ts'
 import { useKeyed, type Keys } from './keys.ts'
 import { press } from './Listen.tsx'
-import { copy, later, type Pass } from './parts.tsx'
+import { later, type Pass } from './parts.tsx'
 import { offerable, speakable } from './spoken.ts'
 
 /** How far above a post it's put at the top: the line over it shows, the post before it doesn't. */
@@ -93,5 +93,4 @@ export const postKeys = (a: HTMLElement | null | undefined, item: Item | undefin
     else press(item)
   }),
   l: !!item && offerable(item) && (() => later(item, 'feed', pass)),
-  c: !!item?.link && (() => void copy(item.link!)),
 })

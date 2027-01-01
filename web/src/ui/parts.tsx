@@ -15,7 +15,7 @@ const paths = {
   refresh: 'M19 12a7 7 0 1 1-2-4.9M19 4v4h-4', gear: 'M3 7h10.5M16.5 7H21M3 17h4.5M10.5 17H21M15 4v6M9 14v6',
   save: 'M7 4h10v16l-5-4-5 4z', share: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', open: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
-  copy: 'M9 9h10v11H9zM15 9V4H5v11h4', unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
+  unread: 'M12 5v14M7 14l5 5 5-5M5 5h14',
   check: 'M5 12.5l4.5 4.5L19 7.5', later: 'M12 8v4.5l3 1.5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16', undo: 'M8 6L4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3',
   play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 5v14M15.5 5v14', coming: 'M12 5a7 7 0 1 1-7 7',
   queue: 'M4 6.5h16M4 12h8M4 17.5h8M15 11.5v7l5.5-3.5z', grip: 'M6 9.5h12M6 14.5h12',
@@ -326,7 +326,6 @@ export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: Menu
   items: [
     { key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later' } : { label: 'Save to Read later' }), run: () => save(item, screen, pass, has) },
     offerable(item) && { key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
-    item.link && { key: screen === 'feed' && 'c', label: 'Copy link', run: () => void copy(item.link!) },
     item.link && { key: screen === 'feed' && !titleStays(item) && 'o', label: 'Open original', run: () => openOriginal(item.link!) },
     item.link && { label: 'Share', run: () => void share(item) },
     extra,

@@ -229,7 +229,7 @@ test.describe('reading', () => {
     const line = page.locator('.newline + article h3'), y = (n: number) => post(n).evaluate((e: Element) => Math.round(e.getBoundingClientRect().y))
     await page.waitForTimeout(300)
     await post(21).getByLabel(/Options/).tap()
-    await expect(page.locator('.sheet')).toContainText('Copy link')
+    await expect(page.locator('.sheet')).toContainText('Open original')
     await expect(page.locator('.sheet')).not.toContainText(/Mark/) // there's nothing to put back yet
     await page.locator('.sheet').getByText('Cancel').tap()
     await expect(page.locator('.sheet')).toHaveCount(0)

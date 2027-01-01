@@ -84,8 +84,7 @@ test.describe('keys for reading', () => {
     await expect(p).toHaveClass(/longer/)
   })
 
-  test('s saves and removes, which Ctrl Z takes back, c copies, and o opens the original', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('s saves and removes, which Ctrl Z takes back, and o opens the original', async ({ page, context }) => {
     await start(page)
     await read(page, 'Daily', 'Daily post 21')
     const saved = page.locator('.pane:not([inert]) article.cur').getByLabel('Remove from Read later')
@@ -98,9 +97,6 @@ test.describe('keys for reading', () => {
     await expect(saved).toHaveCount(0)
     await press(page, 'Control+z')
     await expect(saved).toHaveCount(1)
-    await press(page, 'c')
-    await expect(toast(page)).toHaveText('Link copied')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://example.com/21')
     const tab = context.waitForEvent('page')
     await press(page, 'o')
     await tab
@@ -450,9 +446,9 @@ test.describe('keys in the source list', () => {
     await start(page)
     await read(page, 'Friend', 'Friend post 4')
     const inFeed = () => page.locator('.feed article').evaluateAll(all => all.flatMap(a => [a as HTMLElement, ...a.querySelectorAll<HTMLElement>('a, button')].filter(e => e.tabIndex >= 0).map(e => (e === a ? 'post' : e.getAttribute('aria-label') ?? e.textContent))))
-    expect(await inFeed()).toEqual(['post', 'Friend post 4', 'Save to Read later', 'Copy link'])
-    await press(page, 'j', 'Tab', 'Tab', 'Tab')
-    await at(page).toBe('Copy link')
+    expect(await inFeed()).toEqual(['post', 'Friend post 4', 'Save to Read later'])
+    await press(page, 'j', 'Tab', 'Tab')
+    await at(page).toBe('Save to Read later')
     await post(page, 'Friend post 6').hover()
     await at(page).toBe('post Friend post 6') // it goes with the pointer
   })
@@ -615,7 +611,7 @@ test.describe('finding out about keys', () => {
     await expect(page.locator('.places button').first()).toHaveAttribute('title', 'Catch up (1)')
     await read(page, 'Friend', 'Friend post 4')
     const acts = page.locator('.feed article.cur .acts')
-    for (const [label, key] of [['Save to Read later', 's'], ['Copy link', 'c']]) await expect(acts.getByLabel(label)).toHaveAttribute('title', `${label} (${key})`)
+    await expect(acts.getByLabel('Save to Read later')).toHaveAttribute('title', 'Save to Read later (s)')
     await expect(page.locator('.feed article.cur h3 a')).toHaveAttribute('title', 'Open the original (o)')
     await press(page, 'j', 'k')
     await expect(acts.getByLabel('Mark unread from here')).toHaveAttribute('title', 'Mark unread from here (u)')

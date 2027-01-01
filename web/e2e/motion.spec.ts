@@ -330,7 +330,7 @@ test.describe('holding a post', () => {
     await expect(menu(page)).toBeVisible()
     await f.lift()
     await page.waitForTimeout(400)
-    await expect(menu(page).getByRole('button')).toHaveText(['Save to Read later', 'Copy link', 'Open original', 'Share', 'Cancel']) // it's unread already, so not that
+    await expect(menu(page).getByRole('button')).toHaveText(['Save to Read later', 'Open original', 'Share', 'Cancel']) // it's unread already, so not that
     await menu(page).getByRole('button', { name: 'Save to Read later' }).tap()
     await expect(post).toContainText('Saved')
     await expect(menu(page)).toHaveCount(0)
