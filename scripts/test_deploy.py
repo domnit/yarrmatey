@@ -17,6 +17,7 @@ loader = importlib.machinery.SourceFileLoader("deploy", path)
 d = importlib.util.module_from_spec(importlib.util.spec_from_loader("deploy", loader))
 loader.exec_module(d)
 
+BUILT = ("abc123", "/build/reader", "f00d")
 HTTP = {"endpoint": {"port": 8080}, "public_url": "https://http--r.sprites.app", "exposure": "authenticated"}
 
 
@@ -59,11 +60,10 @@ class Deploy(unittest.TestCase):
         self.asked = []
         self.addCleanup(setattr, d, "repo", d.repo)
         d.repo = lambda: "o/r"
-        d.build = lambda: ("abc123", "/build/reader", "f00d")
         d.signed_out = lambda u: self.asked.append(u) or True
 
     def go(self, s):
-        d.deploy(s, False, d.DAILY, lambda m: None)
+        d.deploy(s, BUILT, False, d.DAILY, lambda m: None)
 
     def test_order(self):
         s = Fake(before="old")
@@ -96,7 +96,7 @@ class Deploy(unittest.TestCase):
 
     def test_the_app_goes_on_without_a_voice(self):
         s, said = Fake(before="old", mute=True), []
-        d.deploy(s, False, d.DAILY, said.append)
+        d.deploy(s, BUILT, False, d.DAILY, said.append)
         self.assertIn("isn't there", " ".join(said))
         self.assertTrue(said[-1].startswith("Done:"))
 
@@ -105,7 +105,7 @@ class Deploy(unittest.TestCase):
         for was, asked, want in (("", None, []), ("b2", None, ["BACK_UP b2"]), ("b2", "none", ["STOP_BACKUPS"]),
                                  ("b2", "s3", ["FIND s3", "FIND s3", "BACK_UP s3", "FIRST_BACKUP s3"])):
             s = Fake(before="old", backed_up_to=was, automations=["fetch", "update", "backup"])
-            d.deploy(s, False, d.DAILY, lambda m: None, backup_to=asked)
+            d.deploy(s, BUILT, False, d.DAILY, lambda m: None, backup_to=asked)
             self.assertEqual([line for line in s.log if line.split()[0] in jobs], want)
 
     def test_puts_a_backup_back(self):
@@ -141,10 +141,6 @@ class Deploy(unittest.TestCase):
             self.assertIn(f"const Version = {d.app_version()}\n", f.read())
 
 
-SHA = "abc123" * 6 + "abcd"
-GREEN = {"name": "check", "status": "completed", "conclusion": "success"}
-
-
 class OnTheSprite(unittest.TestCase):
     """`--here` runs the same steps on the Sprite itself, through sprite-env."""
 
@@ -153,11 +149,9 @@ class OnTheSprite(unittest.TestCase):
         serve = ["sudo", "reader", "serve", "--origin", "https://r.sprites.app", "--data", "x"]
         self.services = {"http": {**HTTP, "process": {"argv": serve}}}
         self.addCleanup(setattr, d, "run", d.run)
-        self.addCleanup(setattr, d, "ask", d.ask)
         self.addCleanup(setattr, d, "repo", d.repo)
-        self.repo, d.repo = d.repo, lambda: "o/r"
+        d.repo = lambda: "o/r"
         d.run = self.run_
-        d.build = lambda: ("abc123", "/build/reader", "f00d")
         d.signed_out = lambda u: True
 
     def run_(self, cmd, name="", **kw):
@@ -170,7 +164,7 @@ class OnTheSprite(unittest.TestCase):
         return [" ".join(c[:4]) for c in self.log if c[0] != "bash" and "list" not in c and "info" not in c]
 
     def test_same_steps_without_a_login(self):
-        d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+        d.deploy(d.Here(), BUILT, False, d.DAILY, lambda m: None)
         self.assertNotIn("fly", [c[0] for c in self.log])
         self.assertEqual(self.did(), [
             "cp /build/reader /tmp/yarrmatey-abc123",
@@ -184,101 +178,71 @@ class OnTheSprite(unittest.TestCase):
 
     def test_adds_the_timer_when_there_is_none(self):
         self.automations = []
-        d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+        d.deploy(d.Here(), BUILT, False, d.DAILY, lambda m: None)
         self.assertEqual(self.did()[-1], "sprite-env automation create fetch")
 
     def test_the_first_deploy_is_not_made_here(self):
         self.services = {}
         with self.assertRaisesRegex(d.Failed, "from your computer"):
-            d.deploy(d.Here(), False, d.DAILY, lambda m: None)
+            d.deploy(d.Here(), BUILT, False, d.DAILY, lambda m: None)
         self.assertEqual(self.did(), [])
-
-    def check(self, runs, main=True, remote="https://github.com/o/r.git"):
-        def run(cmd, name="", **kw):
-            if cmd[1] == "merge-base" and not main:
-                raise d.Failed(name)
-            return {"rev-parse": SHA, "remote": remote}.get(cmd[1], "") + "\n"
-        d.run, d.repo = run, self.repo
-        d.ask = lambda url: self.asked.append(url) or {"check_runs": runs}
-        self.asked = []
-        d.passed()
-
-    def test_only_what_passed_ci_on_main(self):
-        self.check([GREEN])
-        self.assertEqual(self.asked, [f"https://api.github.com/repos/o/r/commits/{SHA}/check-runs?check_name=check"])
-        self.check([GREEN], remote="https://github.com/o/r")
-        for runs, why, code in (([], "hasn't started", 11), ([{**GREEN, "status": "in_progress", "conclusion": None}], "still running", 11),
-                                ([GREEN, {**GREEN, "conclusion": "failure"}], "failed", 12)):
-            with self.assertRaisesRegex(d.Failed, why) as e:
-                self.check(runs)
-            self.assertEqual(e.exception.code, code)
-        with self.assertRaisesRegex(d.Failed, "main"):
-            self.check([GREEN], main=False)
 
     def test_an_update_keeps_how_often_feeds_are_checked(self):
         self.automations = [{"name": "update"}, {"name": "fetch", "when": {"expression": d.HOURLY}}]
         self.assertEqual(d.checked(d.Here()), d.HOURLY)
 
 
-class Newest(unittest.TestCase):
-    """Picks what to update to, in a real history: a, b, c and d on main, x beside it."""
+class Newer(unittest.TestCase):
+    """Whether to update, in a real history: a and b on main, x beside it."""
+
+    def test_only_to_the_newest_on_main(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=t.name, env=env, check=True, capture_output=True, text=True).stdout.strip()
+        add = lambda name: git("commit", "-q", "--allow-empty", "-m", name) or git("rev-parse", "HEAD")
+        git("init", "-q", "-b", "main")
+        a, b = add("a"), add("b")
+        git("update-ref", "refs/remotes/origin/main", b)
+        git("checkout", "-q", "-b", "side", a)
+        x, real = add("x"), d.run
+        for name, fake in (("ROOT", t.name), ("run", lambda cmd, name="", **kw: real(cmd, name, env=env, **kw))):
+            self.addCleanup(setattr, d, name, getattr(d, name))
+            setattr(d, name, fake)
+        for running in (a, x, "0" * 12):  # the last was never pushed
+            d.newer(Fake(before=running[:12]), b)
+        for running, commit, code in ((b, b, 10), (b, a, 10), (a, a, 11), (a, x, 11)):
+            with self.assertRaises(d.Failed) as e:
+                d.newer(Fake(before=running[:12]), commit)
+            self.assertEqual(e.exception.code, code)
+
+
+class Fetch(unittest.TestCase):
+    """Takes CI's build from wherever the link leads, if it's the right one."""
 
     def setUp(self):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        self.git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=t.name, env=env, check=True, capture_output=True, text=True).stdout.strip()
-        self.git("init", "-q", "-b", "main")
-        self.git("remote", "add", "origin", "https://github.com/o/r")
-        for name in "abcd":
-            self.git("commit", "-q", "--allow-empty", "-m", name)
-            setattr(self, name, self.git("rev-parse", "HEAD"))
-        self.git("update-ref", "refs/remotes/origin/main", self.d)
-        self.git("checkout", "-q", "-b", "side", self.a)
-        self.git("commit", "-q", "--allow-empty", "-m", "x")
-        self.x = self.git("rev-parse", "HEAD")
-        self.git("checkout", "-q", "main")
-        for name, fake in (("ROOT", t.name), ("ask", self.ask), ("run", lambda cmd, name="", **kw: real(cmd, name, env=env, **kw))):
-            real = d.run
+        self.link = f"file://{t.name}/secret"
+        with open(f"{t.name}/secret", "w") as f:
+            f.write("the build")
+        for name, fake in (("ask", lambda url: {"artifacts": self.there}), ("repo", lambda: "o/r")):
             self.addCleanup(setattr, d, name, getattr(d, name))
             setattr(d, name, fake)
+        self.there = [self.built("a" * 40, "an older build"), self.built("b" * 40, "the build")]
 
-    def ask(self, url):
-        if "/check-runs" in url:
-            self.assertIn(self.d, url)
-            return {"check_runs": self.tip}
-        self.assertEqual(url, "https://api.github.com/repos/o/r/actions/workflows/check.yml/runs?branch=main&event=push&status=success&per_page=20")
-        return {"workflow_runs": [{"head_sha": c} for c in self.green]}
+    def built(self, commit, what):
+        return {"digest": "sha256:" + hashlib.sha256(what.encode()).hexdigest(), "workflow_run": {"head_sha": commit}}
 
-    def pick(self, running, green, tip=GREEN):
-        self.green, self.tip = green, [tip]
-        s = Fake(before=running[:12])
-        return d.newest(s)
-
-    def test_the_newest_that_passed(self):
-        busy = {**GREEN, "status": "in_progress", "conclusion": None}
-        self.assertEqual(self.pick(self.a, [self.d, self.b]), self.d)
-        self.assertEqual(self.pick(self.a, [self.c, self.b], busy), self.c)  # not held up by the one after it
-        self.assertEqual(self.pick(self.a, [self.x, "--all", self.b], busy), self.b)  # only what's on main
-        self.assertEqual(self.pick("0" * 12, [self.b]), self.b)  # one that was never pushed runs
-        self.assertEqual(self.pick(self.c, [self.c]), self.d)  # it passed just now
-
-    def test_never_goes_back(self):
-        busy = {**GREEN, "status": "in_progress", "conclusion": None}
-        for running, tip, code in ((self.d, GREEN, 10), (self.c, busy, 11), (self.c, {**GREEN, "conclusion": "failure"}, 12)):
-            with self.assertRaises(d.Failed) as e:
-                self.pick(running, [self.c, self.b], tip)
-            self.assertEqual(e.exception.code, code)
-
-    def test_carries_on_as_the_one_it_picked(self):
-        started = []
-        self.addCleanup(setattr, d.os, "execv", os.execv)
-        d.os.execv = lambda *a: started.append(a)
-        d.go_to(self.d)
-        self.assertEqual(started, [])
-        d.go_to(self.b)
-        self.assertEqual(self.git("rev-parse", "HEAD"), self.b)
-        self.assertEqual(started[0][1][1], os.path.join(d.ROOT, "scripts/deploy"))
+    def test_only_what_ci_built_from_that_commit(self):
+        commit, binary, digest = d.fetch("b" * 40, self.link)
+        with open(binary) as f:
+            self.assertEqual((commit, f.read(), digest), ("b" * 12, "the build", hashlib.sha256(b"the build").hexdigest()))
+        for commit, link, why in (("a" * 40, self.link, "isn't what CI built"), ("c" * 40, self.link, "isn't what CI built"),
+                                  ("b" * 40, "", "gone"), ("b" * 40, self.link + "-old", "couldn't be downloaded")):
+            with self.assertRaisesRegex(d.Failed, why) as e:
+                d.fetch(commit, link)
+            self.assertNotIn("secret", str(e.exception))
 
 
 class Update(unittest.TestCase):

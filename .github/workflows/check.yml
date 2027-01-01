@@ -1,5 +1,9 @@
+# Tests each branch, and attaches what it built, which is what gets deployed. A rule
+# on GitHub lets only commits that passed this onto main, so it isn't run there again.
 name: check
-on: push
+on:
+  push:
+    branches-ignore: [main]
 permissions:
   contents: read
 
@@ -28,3 +32,11 @@ jobs:
           npx playwright install --with-deps chromium
         working-directory: web
       - run: make check
+      - run: make build
+      - name: Keep the build
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/reader
+          archive: false # as it is, so GitHub gives its own SHA-256
+          if-no-files-found: error
+          overwrite: true
