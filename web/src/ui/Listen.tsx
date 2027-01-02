@@ -1,7 +1,7 @@
 import { clock, playtime } from '../core/format.ts'
 import type { Item } from '../core/types.ts'
 import { audible, coming, enqueue, filming, heardOf, idle, isQueued, playNow, seek, sound, speed, toggle, unqueue, useSound } from './audio.ts'
-import { IconButton, openMenu } from './parts.tsx'
+import { ask, IconButton } from './parts.tsx'
 import { isComing, isHere, lengthHere, speakable } from './spoken.ts'
 import { useStore } from './store.ts'
 import { film } from './video.ts'
@@ -10,7 +10,7 @@ import { showSpeed } from './Queue.tsx'
 /** Plays or pauses a post. If another is playing, it asks what's to become of it. */
 export function press(item: Item) {
   if (sound.item?.id === item.id ? !film.away : idle() && !filming()) return toggle(item)
-  openMenu(item.title || item.excerpt || 'Post', [
+  ask(item.title || item.excerpt || 'Post', [
     { label: 'Play now', run: () => playNow(item) },
     isQueued(item) ? { label: 'Remove from queue', run: () => unqueue(item) } : { label: 'Add to queue', run: () => enqueue(item) },
   ])

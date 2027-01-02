@@ -10,7 +10,7 @@ import { CatchUp } from './CatchUp.tsx'
 import { choosing, chosen, isChosen, toggle as toggleChosen, useChoose } from './chosen.ts'
 import { chosenMenu, feedMenu, markAllRead, markChosenRead, markChosenUnread, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSwipe } from './gestures.ts'
-import { byFinger } from './hold.ts'
+import { byFinger, useHold } from './hold.ts'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { back, open as openBeside, openCatchUp, push, spot, useNav } from './nav.ts'
 import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
@@ -208,6 +208,12 @@ export const SourceList = memo(function SourceList() {
   useEffect(() => { if (wide) rowOf(beside.row)?.scrollIntoView({ block: 'nearest' }) }, [beside.row])
   usePull(list, refreshAll)
   useChoose(list)
+  /** The menu of the section something is the header of. */
+  const sectionOf = (el: HTMLElement) => {
+    const id = el.closest<HTMLElement>('.section')?.dataset.section, g = id && rows.find(r => r.section?.id === id)
+    return g ? () => sectionMenu(g.section!, g.feeds) : null
+  }
+  useHold(list, start => !start.closest('.dots') && sectionOf(start))
   useSwipe(list, (side, start) => {
     const li = start.closest<HTMLElement>('li[data-feed]')
     const f = li && state.feeds.get(Number(li.dataset.feed))
@@ -256,16 +262,15 @@ export const SourceList = memo(function SourceList() {
         onContextMenu={e => {
           const el = e.target as HTMLElement
           const li = el.closest<HTMLElement>('li[data-feed]')
-          const sec = el.closest<HTMLElement>('.section')
+          const sec = sectionOf(el)
           if (li) {
             const id = Number(li.dataset.feed)
             e.preventDefault()
             if (!byFinger(e)) isChosen(id) ? chosenMenu() : feedMenu(id)
           }
-          else if (sec?.dataset.section) {
+          else if (sec) {
             e.preventDefault()
-            const g = rows.find(r => r.section?.id === sec.dataset.section)
-            if (g?.section) sectionMenu(g.section, g.feeds)
+            if (!byFinger(e)) sec()
           }
         }}>
         {empty && s.ready && (s.status.synced || s.status.offline || s.status.signedOut) && (

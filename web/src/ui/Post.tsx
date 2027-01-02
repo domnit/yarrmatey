@@ -154,7 +154,7 @@ export const Post = memo(function Post({ item, unread, saved, from, start = fals
   const excerpt = !short && !open && item.excerpt && (item.title || item.excerpt.length > 80) && <p class="excerpt" {...opens}>{item.excerpt}</p>
   const thumb = item.thumbnail && !short && !open && <Thumb src={item.thumbnail} />
   const keep = !bare && onSave && <IconButton icon="save" filled={saved} class={saved ? 'on' : ''} label={saved ? 'Remove from Read later' : 'Save to Read later'} hotkey="s" tabIndex={tab} onClick={() => onSave(item)} />
-  const dots = !bare && <IconButton icon="more" class="dots" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} />
+  const dots = !bare && <IconButton icon="more" label={`Options for ${item.title || 'this post'}`} tabIndex={tab} onClick={() => onMenu(item)} />
   return (
     <article ref={root} class={'swipe' + (unread ? ' unread' : '') + (open ? (html === undefined ? ' open waiting' : ' open') : longer ? ' longer' : '') + (cur ? ' cur' : '')} data-item={item.id} tabIndex={cur === undefined ? undefined : cur ? 0 : -1} aria-label={cur === undefined ? undefined : name}>
       {hint}

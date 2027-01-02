@@ -536,6 +536,7 @@ test.describe('reading', () => {
     await expect(page.locator('.toast > div')).toHaveCount(0)
     expect(await opened(page)).toEqual([])
     await page.locator('article', { hasText: 'Friend post 5' }).getByLabel(/Options/).tap()
+    await expect(page.locator('.sheet').getByText('Share')).toHaveCount(0) // the title does that now
     await page.locator('.sheet').getByText('Open original').tap() // still what it says
     await expect.poll(() => opened(page)).toEqual(['https://example.com/5'])
   })
