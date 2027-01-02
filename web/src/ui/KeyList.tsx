@@ -9,7 +9,7 @@ const groups: [string, ...[string, string][]][] = [
   ['On a post', ['Enter', 'Open or fold it'], ['o', 'Open what its title leads to'], ['s', 'Save to Read later, or remove'], ['l', 'Listen later'], ['u', 'Mark unread from there on'], ['g', 'From Read later, go to its source'], ['v', 'In Read later, what led to it']],
   ['In the list', ['↑  ↓', 'Move'], ['Home  End', 'First or last'], ['Enter', 'Open'], ['→', 'Mark read, or unfold'], ['←', 'Back to unread, or fold'], ['x', 'Select']],
   ['In what plays next', ['↑  ↓', 'Move'], ['Enter', 'Play it now'], ['Shift ↑  ↓', 'Move it up or down'], ['x', 'Remove']],
-  ['On a picture', ['+  −', 'Closer or farther'], ['0', 'All of it'], ['←  →  ↑  ↓', 'Move, once it’s closer'], ['o', 'Open the original']],
+  ['On a picture', ['+  −', 'Closer or farther'], ['0', 'All of it'], ['←  →  ↑  ↓', 'Move, once it’s closer'], ['Enter', 'Show or hide what it says'], ['o', 'Open the original']],
   ['In Catch up', ['→', 'Mark read'], ['←', 'Skip'], ['↑  ↓', 'Move through headlines'], ['Enter', 'Open']],
 ]
 

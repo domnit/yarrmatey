@@ -102,7 +102,9 @@ What the owner has asked for. Hold new work to it.
   source on, as they were then. Each opens, and a site that's no source yet has a plus. Only there can the credit be copied,
   the nearest first, with the names sources give themselves. What it was found through first counts, until it's removed and found anew.
 - **A footnote opens under the line its number is on.** Its note is nowhere else.
-- **Tapping a picture shows it large**, with what it says, its alt text, under it. A small one
+- **Tapping a picture shows it large**, with what it says, its alt text, over its end on a
+  translucent shade. A tap hides or shows that, however close it is. It's hidden on looking
+  closer, and there again with all of the picture, unless it was put away. A small one
   that says nothing stays as it is. A link that leads to a picture opens the same way, over the
   small one that's here already; any other link stays a link. One that's cut off shows in full
   first. One finger is enough to look closer: two taps, or a tap and then holding and sliding.

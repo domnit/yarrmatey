@@ -350,12 +350,12 @@ section { background: var(--bg); }
 .html img[role=button] { cursor: zoom-in; }
 .look { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .glass { position: absolute; inset: 0; touch-action: none; }
-.moves { position: absolute; inset: 0 0 var(--says, var(--bottom)); transition: transform var(--ease); }
+.moves { position: absolute; inset: 0 0 var(--bottom); transition: transform var(--ease); }
 .moves > * { position: absolute; inset: 0; width: fit-content; height: fit-content; margin: auto; }
 .moves img { width: auto; height: auto; max-width: 100%; max-height: 100%; -webkit-user-select: none; user-select: none; }
 .moves .coming { visibility: hidden; }
-.says { position: absolute; inset: auto 0 0; max-height: 60%; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 var(--bottom); background: var(--bg); transition: opacity var(--ease); }
-.closer .says { opacity: 0; }
+.says { position: absolute; inset: auto 0 0; max-height: 60%; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 var(--bottom); background: color-mix(in srgb, var(--bg) 84%, transparent); transition: opacity var(--ease); }
+.says[inert] { opacity: 0; }
 .says button { display: block; width: 100%; }
 .says p { max-width: calc(42rem + 40px); margin: 0 auto; padding: 12px 20px; font-size: var(--text); overflow-wrap: anywhere; }
 .says .few { padding-bottom: 0; margin-bottom: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
