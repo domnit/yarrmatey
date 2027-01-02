@@ -106,6 +106,32 @@ test('a sync while reading from the first card changes nothing about the deck', 
   await expect(card(page)).toContainText(/\d+ unread/)
 })
 
+test('Undo in Catch up takes back what was done last, though it was done from the menu', async ({ page }) => {
+  const choose = async (label: string) => {
+    await title(page).click({ button: 'right' })
+    await page.locator('.layer:not(.leaving) .sheet').getByText(label, { exact: true }).tap()
+    await expect(page.locator('.sheet')).toHaveCount(0)
+  }
+  await unshuffled(page)
+  await start(page)
+  await goTo(page, 'Catch up')
+  const first = (await title(page).textContent())!
+  await swipe(page, card(page), 'right')
+  const second = (await title(page).textContent())!
+  await choose('Mark read')
+  await expect(counter(page)).toHaveText('3 of 4') // decided, as by a swipe
+  await again(page).tap()
+  await expect(title(page)).toHaveText(second)
+  await expect(card(page)).toContainText(/\d+ unread/)
+  await choose('Unsubscribe')
+  await again(page).tap()
+  await expect(toast(page)).toHaveCount(0)
+  await expect(counter(page)).toHaveText('2 of 4')
+  await page.waitForTimeout(300)
+  await expect(row(page, second).locator('.count')).toHaveCount(1)
+  await expect(row(page, first).locator('.count')).toHaveCount(0) // still read
+})
+
 test('an Undo for something earlier goes away once a card is decided', async ({ page }) => {
   await start(page)
   await swipe(page, row(page, 'Friend'), 'right')

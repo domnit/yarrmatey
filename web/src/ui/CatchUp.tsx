@@ -202,6 +202,10 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
     return !!text && (way === 'down' ? atTop(text) : atEnd(text))
   }, true)
 
+  /** Marking it read there decides the card, so that Undo here knows of it. */
+  const menu = () => { if (feed) feedMenu(feed.id, 'card', deck.browse ? undefined : () => choose('read', 'right')) }
+  const undoLast = () => { if (!takeBack()) undo() }
+
   /** Moves among the headlines, from the source's name above them. */
   const line = (way: 1 | -1) => {
     const all = [...box.current!.querySelectorAll<HTMLElement>(':is(.card.front, .end) button')], at = all.indexOf(document.activeElement as HTMLElement)
@@ -210,7 +214,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   useKeys(box, () => ({
     ArrowRight: () => choose('read', 'right'), ArrowLeft: () => choose('skipped', 'left'),
     ArrowDown: () => line(1), ArrowUp: () => line(-1), j: () => line(1), k: () => line(-1),
-    Enter: () => open(), m: !!feed && (() => feedMenu(feed.id, 'card')), undo: () => { if (!takeBack()) undo() },
+    Enter: () => open(), m: !!feed && menu, undo: undoLast,
   }))
 
   const skipped = deck.choices.filter(c => c.kind === 'skipped' || c.kind === 'left').map(c => s.feeds.get(c.id)).filter((f): f is Feed => !!f?.unread) // some may have been read since
@@ -219,7 +223,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       <Header title={name ?? 'Catch up'} />
       <div class="deckbar">
         <span>{!over && deck.ids.length > 0 && `${deck.at + 1} of ${deck.ids.length}`}</span>
-        <button type="button" class="link" title={tip('Undo', UNDO)} onClick={undo} disabled={!deck.choices.length}>Undo</button>
+        <button type="button" class="link" title={tip('Undo', UNDO)} onClick={undoLast} disabled={!deck.choices.length}>Undo</button>
       </div>
       <div class="deck" ref={box}>
         {!feed && !trials && (
@@ -241,7 +245,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
           const role = at === deck.at ? 'front' : at === behind ? 'next' : 'gone'
           return (f || deck.ids[at] === TRIALS) && (
             <div key={deck.ids[at] + ':' + at} class={'card ' + role} inert={role !== 'front'} ref={el => { if (el) cards.set(at, el); else cards.delete(at) }}>
-              {!f ? <TrialCard asked={deck.asked} done={!unanswered.length} onReply={replied} onUndo={unreplied} /> : <Card feed={f} open={open} browse={deck.browse} gone={role === 'gone'} />}
+              {!f ? <TrialCard asked={deck.asked} done={!unanswered.length} onReply={replied} onUndo={unreplied} /> : <Card feed={f} open={open} menu={menu} browse={deck.browse} gone={role === 'gone'} />}
             </div>
           )
         })}
@@ -262,7 +266,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
   )
 })
 
-function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Item) => void; browse: boolean; gone: boolean }) {
+function Card({ feed: now, open, menu, browse, gone }: { feed: Feed; open: (item?: Item) => void; menu: () => void; browse: boolean; gone: boolean }) {
   const [items, setItems] = useState<Item[]>([])
   const kept = useRef(now)
   if (!gone) kept.current = now // a card on its way out doesn't change
@@ -271,7 +275,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   useGrip(() => text.current)
   useHold(text, start => {
     const li = start.closest<HTMLElement>('li[data-item]'), i = li && items.find(x => x.id === Number(li.dataset.item))
-    return i ? () => itemMenu(i, 'catchup') : start.closest('.title') && (() => feedMenu(feed.id, 'card'))
+    return i ? () => itemMenu(i, 'catchup') : start.closest('.title') && menu
   })
   useEffect(() => {
     if (!browse && !feed.unread) return // read meanwhile, so what it shows is still what it was about
@@ -283,7 +287,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   return (
     <>
       <div class="scroll" ref={text} onClick={e => { if (!(e.target as Element).closest('button')) open() }}>
-      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); if (!byFinger(e)) feedMenu(feed.id, 'card') }}>
+      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); if (!byFinger(e)) menu() }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>
       <ul class="headlines">

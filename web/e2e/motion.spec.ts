@@ -94,12 +94,12 @@ test.describe('catch up cards', () => {
     await expect(counter(page)).toHaveText('1 of 4')
   })
 
-  test('a card can be caught while it is still coming back', async ({ page }) => {
+  for (const way of ['left', 'right'] as const) test(`a card can be caught and swiped ${way} while it is still coming back`, async ({ page }) => {
     await begin(page)
-    await page.evaluate(() => { // does the finger get hold of the card at all?
-      new MutationObserver(() => { if (document.querySelector('.card.front[data-swipe=left]')) (window as any).held = true })
+    await page.evaluate(way => { // does the finger get hold of the card at all?
+      new MutationObserver(() => { if (document.querySelector(`.card.front[data-swipe=${way}]`)) (window as any).held = true })
         .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-swipe'] })
-    })
+    }, way)
     await page.getByRole('button', { name: 'Mark read' }).tap()
     await expect(page.locator('.card.gone')).toHaveCount(0)
     await page.waitForTimeout(300)
@@ -107,21 +107,22 @@ test.describe('catch up cards', () => {
     const from = await place(card(page))
     // Touch down one frame after Undo, when it has hardly begun to return.
     // Real touches from outside the page arrive too late to hit that moment.
-    await page.evaluate(async () => {
+    await page.evaluate(async way => {
       Element.prototype.setPointerCapture = () => {}
       const frame = () => new Promise(requestAnimationFrame)
       document.querySelector<HTMLElement>('.layer .deckbar button')!.click()
       await frame()
       await frame()
-      const on = document.elementFromPoint(330, 300)! // the card behind, as yet
+      const from = way === 'left' ? 330 : 60, by = way === 'left' ? -20 : 20
+      const on = document.elementFromPoint(from, 300)! // the card behind, as yet
       const send = (type: string, x: number) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerType: 'touch', pointerId: 7, clientX: x, clientY: 300 }))
-      send('pointerdown', 330)
-      for (let x = 320; x >= 60; x -= 20) { send('pointermove', x); await frame() }
-      send('pointerup', 60)
-    })
+      send('pointerdown', from)
+      for (let n = 1; n <= 13; n++) { send('pointermove', from + by * n); await frame() }
+      send('pointerup', from + by * 13)
+    }, way)
     await expect(page.locator('.card.gone')).toHaveCount(0)
     expect(await page.evaluate(() => (window as any).held)).toBe(true)
-    await expect(counter(page)).toHaveText('2 of 4') // and skipped
+    await expect(counter(page)).toHaveText('2 of 4') // decided, and Catch up is still open
     await page.waitForTimeout(300)
     expect((await place(card(page))).x).toBeCloseTo(from.x, 0)
     await expect(card(page)).not.toHaveAttribute('style', /translate/)

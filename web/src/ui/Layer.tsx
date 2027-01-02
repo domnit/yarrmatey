@@ -62,7 +62,8 @@ export function Layer({ layer: l, active, covered }: { layer: Open; active: bool
     under.current = beneath(ref.current!)
     hold(under.current, `translate3d(${-20 * left}%,0,0)`)
   }
-  useSwipe(ref, (side, start) => (l.sheet || side === 'left' || start.closest('.card') ? null
+  // A card that's still coming back isn't under the finger yet, only its place is.
+  useSwipe(ref, (side, start) => (l.sheet || side === 'left' || start.closest('.deck:has(> .card.front)') ? null
     : { el: ref.current!, host: ref.current!, paint, commit: () => { back(); return true } }))
   useDragDown(ref, () => (l.sheet ? ref.current!.querySelector<HTMLElement>('.sheet:not(.near)') : null), left => (left < 1 ? hold(shade.current, '', left) : release(shade.current)), back)
   useGrip(() => (l.sheet ? sheet() : null))
