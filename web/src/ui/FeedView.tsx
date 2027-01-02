@@ -17,7 +17,7 @@ import { backUp, lift } from './Layer.tsx'
 import { notePlace } from './place.ts'
 import { useHold } from './hold.ts'
 import { usePref } from './prefs.ts'
-import { act, engine, feedWindow, full as startsFull, onFeeds, state, useStore } from './store.ts'
+import { act, byName, engine, feedWindow, full as startsFull, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
 import { useWide } from './wide.ts'
 
@@ -447,7 +447,7 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const first = fresher > 0 || !older || !at ? items?.[fresher]?.id : undefined
   // Where it would be on the New line, that says it already.
   const ahead = items?.find(i => isUnread(feed, i.id) && i.id > pulled)?.id
-  const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1)) : undefined
+  const next = desk && items && !newer ? s.feeds.get(nextSource(s.layout, s.feeds, id, 1, byName())) : undefined
   return (
     <div class="screen" ref={screen}>
       <Header title={nameOf(feed)} onTitle={() => settings(id)}><IconButton icon="more" label="Source options" hotkey="m" onClick={() => feedMenu(id, 'feed')} /></Header>

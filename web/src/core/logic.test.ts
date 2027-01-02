@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { foresee, foreseeSaved, type Ahead } from './ahead.ts'
 import { current } from './current.ts'
-import { catchUpOrder, groupFeeds, nextSource, sectionUnread, shuffle, surface } from './order.ts'
+import { catchUpOrder, fold, groupFeeds, nextSource, sectionUnread, shuffle, surface } from './order.ts'
 import { swipeResult, canStart, COMMIT, progress, resist, flick } from './swipe.ts'
 import { isUnread, readTo, unreadFrom } from './unread.ts'
 import { ago, errorText, posted } from './format.ts'
@@ -197,6 +197,22 @@ describe('a source folded away that is unread again', () => {
   })
 })
 
+describe('a source that was read', () => {
+  const feeds = new Map([feed(9), feed(8, { unread: 1 }), feed(7), feed(6, { unread: 1 }), feed(10), feed(5)].map(f => [f.id, f]))
+  const row = { ids: [9, 8, 7, 6, 10, 5], shown: 4 } // 9 and 7 were read since this was sorted
+  test('is folded away among the others with nothing new', () => {
+    expect(fold(row, feeds)).toEqual({ ids: [8, 6, 10, 9, 7, 5], shown: 2 })
+    const done = fold(row, feeds)
+    expect(fold(done, feeds)).toBe(done)
+  })
+  test('goes on to the same next one, folded away or not', () => {
+    for (const layout of [[row], [fold(row, feeds)]]) {
+      expect(nextSource(layout, feeds, 7, 1)).toBe(6)
+      expect(nextSource(layout, feeds, 7, -1)).toBe(8)
+    }
+  })
+})
+
 describe('beside the list', () => {
   // Three posts of 100 px in a list 300 px tall, scrolled by `y`.
   const spots = (y: number, tall = 100) => [1, 2, 3, 4, 5, 6].map((id, i) => ({ id, top: i * tall - y, bottom: (i + 1) * tall - y, title: i * tall - y + 10 }))
@@ -222,13 +238,13 @@ describe('beside the list', () => {
 
   test('goes on to the next source with something new, round from the last to the first', () => {
     const feeds = new Map([1, 2, 3, 4, 5].map(id => [id, feed(id, { unread: id === 2 ? 0 : 1, muted: id === 4 })]))
-    const layout = [{ ids: [1, 2] }, { ids: [3, 4, 5] }]
+    const layout = [{ ids: [1, 2], shown: 2 }, { ids: [3, 4, 5], shown: 3 }]
     expect(nextSource(layout, feeds, 1, 1)).toBe(3)
     expect(nextSource(layout, feeds, 3, 1)).toBe(5)
     expect(nextSource(layout, feeds, 5, 1)).toBe(1)
     expect(nextSource(layout, feeds, 1, -1)).toBe(5)
     expect(nextSource(layout, feeds, 0, 1)).toBe(1)
     expect(nextSource(layout, feeds, 0, -1)).toBe(5)
-    expect(nextSource([{ ids: [1, 2] }], feeds, 1, 1)).toBe(0)
+    expect(nextSource([{ ids: [1, 2], shown: 2 }], feeds, 1, 1)).toBe(0)
   })
 })

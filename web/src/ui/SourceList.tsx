@@ -222,7 +222,7 @@ export const SourceList = memo(function SourceList() {
   const headers = s.layout.some(g => g.section)
   const empty = !rows.some(g => g.feeds.length)
   useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed) + (unfolded.has(g.section?.id ?? '') ? 2 : 0)).join())
-  useGlide(list, String(byName()), 'li[data-feed], .section, .rest')
+  useGlide(list, `${byName()} ${s.folds}`, 'li[data-feed], .section, .rest')
   const unfold = (id: string) => { if (!unfolded.delete(id)) unfolded.add(id); changed() }
   const toggle = (x: Section | null, c: boolean) => {
     if (x) void act({ type: 'section', section: x.id, name: x.name, collapsed: !c })

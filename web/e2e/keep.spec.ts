@@ -64,6 +64,7 @@ test.describe('a long saved post', () => {
     // At its end, it was read.
     await goBack(page)
     await goBack(page)
+    await unfold(page)
     await open(page, 'Essays')
     await post.getByRole('button', { name: 'Show more' }).tap()
     await expect(post.locator('.html')).toBeVisible()

@@ -14,7 +14,9 @@ const newest = (f: Feed) => f.latest?.published ?? 0
 
 const names = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
-const byRow = (a: Feed, b: Feed, byName: boolean) => Number(inSight(b)) - Number(inSight(a)) || (byName && names.compare(nameOf(a), nameOf(b))) || newest(b) - newest(a) || b.latestId - a.latestId || a.id - b.id
+const inOrder = (a: Feed, b: Feed, byName: boolean) => (byName && names.compare(nameOf(a), nameOf(b))) || newest(b) - newest(a) || b.latestId - a.latestId || a.id - b.id
+
+const byRow = (a: Feed, b: Feed, byName: boolean) => Number(inSight(b)) - Number(inSight(a)) || inOrder(a, b, byName)
 
 /** The source list: sections in their own order, then sources without one. In
  *  each, unread ones come first, then the newest, or go by name. */
@@ -46,10 +48,30 @@ export function surface<R extends { ids: number[]; shown: number }>(row: R, id: 
   return { ...row, ids, shown: row.shown + 1 }
 }
 
+/** Folds away what has nothing new any more. Nothing else moves. */
+export function fold<R extends { ids: number[]; shown: number }>(row: R, feeds: Map<number, Feed>, byName = false): R {
+  const stays = (id: number) => { const f = feeds.get(id); return !f || inSight(f) }
+  const top = row.ids.slice(0, row.shown), keep = top.filter(stays)
+  if (keep.length === top.length) return row
+  const rest = row.ids.slice(row.shown)
+  for (const id of top) if (!stays(id)) {
+    const f = feeds.get(id)!, to = rest.findIndex(i => byRow(f, feeds.get(i) ?? f, byName) < 0)
+    rest.splice(to < 0 ? rest.length : to, 0, id)
+  }
+  return { ...row, ids: [...keep, ...rest], shown: keep.length }
+}
+
 /** The next source down the list with something new, or up it, and round from
- *  one end to the other. None is 0. */
-export function nextSource(layout: { ids: number[] }[], feeds: Map<number, Feed>, from: number, way: 1 | -1): number {
-  const ids = layout.flatMap(g => g.ids)
+ *  one end to the other. None is 0. From one that's folded away, it goes on from
+ *  where that would be if it wasn't: it may have been folded as it was read. */
+export function nextSource(layout: { ids: number[]; shown: number }[], feeds: Map<number, Feed>, from: number, way: 1 | -1, byName = false): number {
+  const ids = layout.flatMap(g => {
+    const f = feeds.get(from)
+    if (!f || g.ids.indexOf(from) < g.shown) return g.ids
+    const all = g.ids.filter(i => i !== from), to = all.findIndex((i, n) => n >= g.shown || inOrder(f, feeds.get(i) ?? f, byName) < 0)
+    all.splice(to < 0 ? all.length : to, 0, from)
+    return all
+  })
   if (way < 0) ids.reverse()
   const at = ids.indexOf(from)
   return [...ids.slice(at + 1), ...ids.slice(0, Math.max(0, at))].find(id => { const f = feeds.get(id); return f && isBold(f) }) ?? 0

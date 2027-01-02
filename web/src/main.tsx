@@ -13,8 +13,9 @@ import { Playing } from './ui/Playing.tsx'
 import { showQueue } from './ui/Queue.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { useKeeping } from './ui/spoken.ts'
-import { adopt, engine, reload, reorder, state, useStore } from './ui/store.ts'
+import { adopt, engine, reload, reorder, state, tidy, useStore } from './ui/store.ts'
 import { look, whileAway } from './ui/update.ts'
+import { SETTLE } from './ui/gestures.ts'
 import { film, toggleFilm } from './ui/video.ts'
 import { useWide } from './ui/wide.ts'
 
@@ -26,6 +27,15 @@ function App() {
   const top = shown(), first = live()[0]?.row
   // Whether a whole screen, not just a menu, lies over the one before `i`.
   const hidden = (i: number) => layers.slice(i).some(l => !l.sheet && !l.leaving)
+  // In a small window, what was read is folded away in the list while something
+  // covers it, so that it's done by the time the list is back. What closing reads goes then.
+  const covered = !wide && hidden(0)
+  useEffect(() => {
+    if (!covered) return
+    const t = setTimeout(tidy, SETTLE)
+    return () => clearTimeout(t)
+  })
+  useEffect(() => (covered ? tidy : undefined), [covered])
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: catchUp, 2: readLater,
     r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, p: () => (film.item ? toggleFilm() : toggle()), '[': () => skip(-1), ']': () => skip(1), q: showQueue, '<': () => faster(-1), '>': () => faster(1), undo: takeBack, '?': showKeys,

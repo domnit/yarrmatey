@@ -5,7 +5,7 @@ import { SourceSettings } from './Settings.tsx'
 import { chosen } from './chosen.ts'
 import { back, open, push, spot } from './nav.ts'
 import { moveFeed, openMenu, pickSection, prompt, undo } from './parts.tsx'
-import { act, engine, state } from './store.ts'
+import { act, byName, engine, state } from './store.ts'
 
 /** `item` opens the feed at that post, already open, instead of at the New line. */
 export function openFeed(id: number, screen: 'list' | 'catchup' = 'list', onClose?: () => void, item?: number, instead = false) {
@@ -22,7 +22,7 @@ export const here = () => { const { row, card } = spot(); return row[0] === 's' 
 
 /** Goes on to the next source with something new, or back to the one before. */
 export function nextFeed(way: 1 | -1) {
-  const id = nextSource(state.layout, state.feeds, here(), way)
+  const id = nextSource(state.layout, state.feeds, here(), way, byName())
   if (id) openFeed(id, 'list', undefined, undefined, true)
 }
 

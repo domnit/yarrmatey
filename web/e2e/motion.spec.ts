@@ -569,9 +569,10 @@ test.describe('pulling', () => {
     expect(new Set(way.map(p => p[1])).size).toBeGreaterThan(4)
     for (const [x, y] of way) { expect(x).toBeCloseTo(0, 0); expect(y).toBeLessThan(from + 2) } // up, and never back down first
     await expect(layer).toHaveCount(0)
-    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+    await expect(row(page, 'Friend')).toHaveCount(0)
     await expect(page.locator('.toast > div')).toHaveCount(0)
     expect(await under.evaluate((e: Element) => e.getBoundingClientRect().x)).toBe(0)
+    await unfold(page)
     await open(page, 'Friend') // the next one comes in as usual
     await page.waitForTimeout(300)
     expect(await layer.evaluate((e: Element) => [e.getBoundingClientRect().x, e.getBoundingClientRect().y])).toEqual([0, 0])

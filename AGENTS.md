@@ -119,8 +119,8 @@ What the owner has asked for. Hold new work to it.
   all. There, right puts it off until tomorrow, left skips it as on any card, and
   no swipe answers. The row says "Keep?" until then, among the unread ones.
 - **Dense lists.** One line a source, unread ones showing, the rest folded, even
-  if it's only one. What Catch up reads is folded by the time the list is back,
-  or at its end if the list is beside it.
+  if it's only one. What was read is folded by the time the list is back.
+  If the list is beside it, what Catch up reads is folded at its end.
 - **Leave the browser what it does well**, such as its menu on a held picture,
   link or title. So a title is a real link, everywhere.
 - **Everything starts from the list.** On a phone, Catch up and Read later are

@@ -281,10 +281,10 @@ test.describe('reading', () => {
 
   test('new posts wait behind a button', async ({ page }) => {
     await start(page)
+    const friend = await row(page, 'Friend').getAttribute('data-feed')
     await open(page, 'Friend')
     await expect(page.locator('.newline span')).toBeVisible()
     await toEnd(page)
-    const friend = await row(page, 'Friend').getAttribute('data-feed')
     await page.request.get(`/test/post?feed=${friend}&title=Late+news`)
     await page.locator('.layer').getByLabel('Source options').tap()
     await page.locator('.sheet').getByText('Refresh').tap()
@@ -295,7 +295,7 @@ test.describe('reading', () => {
     await expect(page.locator('.feed article.unread h3')).toHaveText(['Late news'])
     await expect(page.locator('.skipped')).toHaveCount(0)
     await finish(page)
-    await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+    await expect(row(page, 'Friend')).toHaveCount(0)
   })
 
   test('a post that stops for paying subscribers says so before it is opened', async ({ page }) => {
@@ -395,6 +395,7 @@ test.describe('reading', () => {
     // Unsubscribed, there's nothing to open.
     await goBack(page)
     await goBack(page)
+    await unfold(page)
     await row(page, 'Tables').getByLabel('Options for Tables').tap()
     await page.locator('.sheet').getByText('Unsubscribe').tap()
     await goTo(page, 'Read later')
@@ -1122,6 +1123,16 @@ test('sources are one line each, with the read ones folded away', async ({ page 
   expect((await more.boundingBox())!.y).toBeCloseTo(at, 0) // still under the finger
   await more.tap()
   await expect(other.locator('li[data-feed]')).toHaveCount(0)
+})
+
+test('what was read is folded away by the time the list is back', async ({ page }) => {
+  await start(page)
+  await swipe(page, row(page, 'Hostile'), 'right')
+  await open(page, 'Tables')
+  await expect(row(page, 'Hostile')).toHaveCount(0) // while it's covered
+  await finish(page) // the last one may only be read as it closes
+  await expect(row(page, 'Tables')).toHaveCount(0)
+  await expect(row(page, 'Daily')).toBeVisible()
 })
 
 test('sources go by name or by time, unread ones first, and it stays that way', async ({ page }) => {

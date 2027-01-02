@@ -229,7 +229,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
               <>
                 <h2>Skipped</h2>
                 <ul>{skipped.map(f => (
-                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id, 'list', () => { if (!wide.matches) adopt() })}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span><span class="count">{f.unread}</span></button></li>
+                  <li key={f.id}><button type="button" class="main" onClick={() => openFeed(f.id)}><SiteIcon feed={f} /><span class="name">{nameOf(f)}</span><span class="count">{f.unread}</span></button></li>
                 ))}</ul>
               </>
             )}

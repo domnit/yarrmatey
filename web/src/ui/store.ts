@@ -3,7 +3,7 @@
 import { useEffect, useReducer } from 'preact/hooks'
 import type { Engine } from '../core/engine.ts'
 import { foresee, foreseeSaved, type Ahead } from '../core/ahead.ts'
-import { groupFeeds, surface } from '../core/order.ts'
+import { fold, groupFeeds, surface } from '../core/order.ts'
 import { pref, setPref } from './prefs.ts'
 import { nameOf, startsOpen, type Delta, type Feed, type OpBody, type Section, type Status, type Via, type Window } from '../core/types.ts'
 
@@ -33,6 +33,7 @@ export const state = {
   layout: [] as Row[],
   pending: new Set<number>(), // sources updated since the list was last sorted
   touched: false,
+  folds: 0, // times something was folded away
   lastExport: 0,
   updating: false, // the app itself, to a new version
   fresh: false, // a newer version of the app is on this device
@@ -92,6 +93,15 @@ export function adopt() {
   state.layout = sorted(byName())
   changed()
   preload()
+}
+
+/** Folds away what was read, and leaves the rest where it is. */
+export function tidy() {
+  const layout = state.layout.map(g => fold(g, state.feeds, byName()))
+  if (layout.every((g, i) => g === state.layout[i])) return
+  state.layout = layout
+  state.folds++
+  changed()
 }
 
 function merge(d: Delta) {

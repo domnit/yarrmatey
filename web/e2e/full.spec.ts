@@ -1,7 +1,7 @@
 // Posts that start open, as they do unless Settings say otherwise. Most other
 // tests start with them collapsed.
 import { expect, test, type Page } from '@playwright/test'
-import { desk, goBack, open, row, start } from './help.ts'
+import { desk, goBack, open, row, start, unfold } from './help.ts'
 
 const posts = (page: Page) => page.locator('.feed article')
 const choose = async (page: Page, what: string) => {
@@ -47,6 +47,7 @@ test('posts start open; Settings collapse them all, or those of one source', asy
   await page.getByLabel('Settings', { exact: true }).tap()
   await choose(page, 'collapsed')
   await goBack(page)
+  await unfold(page)
   await open(page, 'Tables')
   await expect(posts(page).first()).toBeVisible()
   await expect(more).toHaveCount(0)
