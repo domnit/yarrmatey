@@ -833,15 +833,18 @@ test.describe('catch up', () => {
     expect(await through()).toEqual(listed)
   })
 
-  test('a section with nothing unread is browsed without changing anything', async ({ page }) => {
+  test('a section’s opens only if there is something new in it', async ({ page }) => {
     await start(page)
+    const button = page.getByLabel(/^Catch up on People/)
+    await expect(button).toBeEnabled()
     await swipe(page, row(page, 'Friend'), 'right')
-    await page.getByLabel(/^Catch up on People/).tap()
+    await expect(button).toBeDisabled() // though other sections have some
+    await button.tap({ force: true })
+    await page.waitForTimeout(300)
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await undo(page).tap()
+    await button.tap()
     await expect(page.locator('.layer .card.front h2')).toHaveText('Friend')
-    await expect(page.getByRole('button', { name: 'Mark read' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Next' }).tap()
-    await page.waitForTimeout(400)
-    await expect(page.locator('.layer .end')).toBeVisible()
   })
 
   test('tapping a headline opens the feed at that post, already open', async ({ page }) => {
