@@ -11,11 +11,10 @@ import { ABOVE, postKeys, spaceUnder, useCurrent } from './current.ts'
 import { feedMenu, nextFeed, settings } from './feedactions.tsx'
 import { atEnd, LIFT, SETTLE, useLift, useSwipe } from './gestures.ts'
 import { tip, useKeys } from './keys.ts'
-import { Header, Hint, Icon, IconButton, moreChoices, moreMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
+import { Header, Hint, Icon, IconButton, moreMenu, save, SiteIcon, takeBack, undo, type MenuItem } from './parts.tsx'
 import { Post } from './Post.tsx'
 import { backUp, lift } from './Layer.tsx'
 import { notePlace } from './place.ts'
-import { useHold } from './hold.ts'
 import { usePref } from './prefs.ts'
 import { act, engine, feedWindow, full as startsFull, onFeeds, state, useStore } from './store.ts'
 import { Ask, unanswer } from './Trial.tsx'
@@ -411,10 +410,6 @@ export function FeedView({ id, at, onLeave }: { id: number; at?: number; onLeave
   const latest = useRef({ look, turn, pass })
   latest.current = { look, turn, pass }
   useBar(box)
-  useHold(box, start => {
-    const a = start.closest<HTMLElement>('article'), item = a && start.closest('.dots') && find(a)
-    return item ? moreChoices(item, turn(item), pass) : null
-  })
   /** On to the next post, which reads this one, or back to the one before. */
   const step = (way: 1 | -1) => {
     if (!items?.length) return

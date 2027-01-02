@@ -9,7 +9,7 @@ import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { UNDO } from './KeyList.tsx'
 import { tip, useKeyed, useKeys } from './keys.ts'
-import { Header, Icon, itemChoices, itemMenu, showBar, SiteIcon, Smile, takeBack } from './parts.tsx'
+import { Header, Icon, itemMenu, showBar, SiteIcon, Smile, takeBack } from './parts.tsx'
 import { setCard } from './nav.ts'
 import { byFinger, ours, useHold } from './hold.ts'
 import { act, adopt, byTime, engine, state, useStore } from './store.ts'
@@ -271,7 +271,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   useGrip(() => text.current)
   useHold(text, start => {
     const li = start.closest<HTMLElement>('li[data-item]'), i = li && items.find(x => x.id === Number(li.dataset.item))
-    return i ? itemChoices(i, 'catchup') : null
+    return i ? () => itemMenu(i, 'catchup') : start.closest('.title') && (() => feedMenu(feed.id, 'card'))
   })
   useEffect(() => {
     if (!browse && !feed.unread) return // read meanwhile, so what it shows is still what it was about
@@ -283,7 +283,7 @@ function Card({ feed: now, open, browse, gone }: { feed: Feed; open: (item?: Ite
   return (
     <>
       <div class="scroll" ref={text} onClick={e => { if (!(e.target as Element).closest('button')) open() }}>
-      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); feedMenu(feed.id, 'card') }}>
+      <button type="button" class="title" onClick={() => open()} onContextMenu={e => { e.preventDefault(); if (!byFinger(e)) feedMenu(feed.id, 'card') }}>
         <SiteIcon feed={feed} /><span><h2>{nameOf(feed)}</h2><span class="quiet">{feed.unread ? `${feed.unread} unread` : 'Latest posts'}</span></span>
       </button>
       <ul class="headlines">

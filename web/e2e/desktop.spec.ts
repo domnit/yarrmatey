@@ -274,7 +274,6 @@ test.describe('with a mouse', () => {
     const m = await box(menu(page))
     expect([m.x, m.y]).toEqual([r.x + 90, r.y + 16])
     expect(m.width).toBeLessThan(300)
-    await expect(menu(page).getByText('Cancel')).toBeHidden()
     await expect(row(page, 'Friend')).toHaveClass(/held/)
     await page.mouse.click(900, 700)
     await expect(menu(page)).toHaveCount(0)

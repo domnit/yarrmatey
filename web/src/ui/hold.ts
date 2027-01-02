@@ -1,18 +1,19 @@
 import type { RefObject } from 'preact'
 import { buzz, useHeld } from './gestures.ts'
 import { back } from './nav.ts'
-import { openMenu, type MenuItem } from './parts.tsx'
+import { chosenBy, openAt } from './parts.tsx'
 import { wide } from './wide.ts'
 
 const SLID = 24 // px a finger goes before it means to choose
 
-/** Holding a finger still opens a menu. Sliding to a choice and letting go makes
- *  it; letting go without sliding leaves the menu there to tap. */
-export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLElement) => { title: string; items: MenuItem[] } | null) {
+/** Holding a finger still opens a menu, which `find` says how to. Sliding to a
+ *  choice and letting go makes it; letting go without sliding leaves the menu
+ *  there to tap. */
+export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLElement) => (() => void) | null | undefined | false) {
   useHeld(ref, (start, x0, y0) => {
-    const c = find(start)
-    if (!c) return null
-    openMenu(c.title, c.items, undefined, start.closest('.dots') ?? { x: x0, y: y0 })
+    const open = find(start)
+    if (!open) return null
+    openAt({ x: x0, y: y0 }, open)
     let on = -1, slid = false
     return {
       move(x, y) {
@@ -25,11 +26,17 @@ export function useHold(ref: RefObject<HTMLElement | null>, find: (start: HTMLEl
         all.forEach((b, i) => b.toggleAttribute('data-on', i === n))
       },
       up() {
-        if (slid) back(c.items[on]?.run) // Cancel, or back where it began, only closes it
+        if (slid) back(chosenBy(on)) // back where it began only closes it
       },
     }
   })
 }
+
+/** Holding three dots, anywhere, does what tapping them does, and goes on from there. */
+export const useDots = (ref: RefObject<HTMLElement | null>) => useHold(ref, start => {
+  const dots = start.closest<HTMLElement>('.dots')
+  return dots && (() => dots.click())
+})
 
 /** A long press also reports a context menu. Fingers have holding instead. */
 export const byFinger = (e: MouseEvent) => (e as PointerEvent).pointerType === 'touch'

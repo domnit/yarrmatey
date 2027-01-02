@@ -9,10 +9,9 @@ import { atEnd, useGlide, useLift, useSwipe } from './gestures.ts'
 import { tip, useKeyed, useKeys } from './keys.ts'
 import { backUp, lift } from './Layer.tsx'
 import { back, push } from './nav.ts'
-import { Header, Hint, Icon, itemChoices, moreChoices, moreMenu, openMenu, undo } from './parts.tsx'
+import { Header, Hint, Icon, itemChoices, moreMenu, openMenu, undo } from './parts.tsx'
 import { Post } from './Post.tsx'
 import { sendPlaces, usePlace } from './place.ts'
-import { useHold } from './hold.ts'
 import { act, engine, state, useStore } from './store.ts'
 import { showVia } from './Via.tsx'
 import { useWide } from './wide.ts'
@@ -47,7 +46,6 @@ function SavedPost({ item }: { item: Saved }) {
   const done = useRef(() => back(() => remove(item))).current
   useKeys(box, () => ({ ...postKeys(box.current, item), s: done, g: toSource(item), v: !!item.via && (() => box.current!.querySelector<HTMLElement>('.via')!.click()) }))
   useBar(box)
-  useHold(box, start => (start.closest('.dots') ? moreChoices(item) : null))
   useLift(box, d => lift(box.current!, d), () => { backUp(box.current!); remove(item) }, () => atEnd(box.current!))
   return (
     <div class="screen">
@@ -99,10 +97,6 @@ export const ReadLater = memo(function ReadLater() {
     const item = a && shown.find(i => i.id === Number(a.dataset.item))
     return item ? { a, item } : null
   }
-  useHold(list, start => {
-    const f = start.closest('.dots') && find(start)
-    return f ? choices(f.item) : null
-  })
   useSwipe(list, (side, start) => {
     const f = side === 'left' && find(start) // right is the whole screen's
     return f ? { el: f.a.querySelector<HTMLElement>('.post')!, leaves: true, label: 'Remove', commit: () => remove(f.item) } : null

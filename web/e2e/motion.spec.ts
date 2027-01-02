@@ -226,9 +226,11 @@ test.describe('screens', () => {
     await expect(layers(page)).toHaveCount(0)
   })
 
-  test('a menu rises from the bottom and can be pulled back down', async ({ page }) => {
+  test('a question rises from the bottom and can be pulled back down', async ({ page }) => {
     await start(page)
     await page.getByLabel('Options for Daily').tap()
+    await page.locator('.sheet').getByText('Move to section').tap()
+    await expect(page.locator('.sheet')).toHaveCount(1)
     await opened(page)
     const sheet = page.locator('.sheet'), top = () => sheet.evaluate((e: Element) => e.getBoundingClientRect().y)
     const from = await top()
@@ -244,25 +246,27 @@ test.describe('screens', () => {
     await g.to(200, from + 300)
     await g.lift()
     await expect(layers(page)).toHaveCount(0)
-    await expect(row(page, 'Daily').locator('.count')).toHaveText('60') // nothing was chosen
+    await expect(page.locator('section', { hasText: 'News' }).locator('.name', { hasText: 'Daily' })).toBeVisible() // nothing was chosen
   })
 
-  test('a menu slides in and out instead of blinking', async ({ page }) => {
+  test('a question slides in and out instead of blinking', async ({ page }) => {
     await start(page)
     const path = (tap: string) => page.evaluate(tap => new Promise<number[]>(ok => {
       const ys: number[] = [], t = performance.now()
       document.querySelector<HTMLElement>(tap)!.click()
       const look = () => {
-        const s = document.querySelector('.sheet')
+        const s = document.querySelector('.sheet:not(.near)')
         if (s) ys.push(Math.round(s.getBoundingClientRect().y))
         performance.now() - t < 400 ? requestAnimationFrame(look) : ok(ys)
       }
       requestAnimationFrame(look)
     }), tap)
-    const inward = await path('li[data-feed] .icon')
+    await page.getByLabel('Options for Daily').tap()
+    await page.locator('.menu').getByText('Move to section').evaluate(e => { e.id = 'to-section' })
+    const inward = await path('#to-section')
     expect(new Set(inward).size).toBeGreaterThan(3)
     expect(inward[0]).toBeGreaterThan(inward.at(-1)! + 50)
-    const out = await path('.sheet button:last-child')
+    const out = await path('.sheet:not(.near) button:last-child')
     expect(new Set(out).size).toBeGreaterThan(3)
     expect(out.at(-1)).toBeGreaterThan(out[0])
   })
@@ -319,6 +323,38 @@ test.describe('holding the three dots of a post', () => {
     await expect(menu(page)).toHaveCount(0)
     await expect(page.locator('.layer')).toHaveCount(1)
   })
+})
+
+test('every menu opens where it was held for, and sliding chooses there too', async ({ page }) => {
+  await start(page)
+  const menu = page.locator('.layer:not(.leaving) .menu')
+  const slide = async (from: any, to: string) => {
+    await page.waitForTimeout(300)
+    const at = await place(from), f = await finger(page, at.x, at.y)
+    await expect(menu).toBeVisible()
+    await expect(menu).toBeInViewport({ ratio: 1 })
+    const item = await place(menu.getByText(to, { exact: true })), first = await place(menu.locator('button').first()), last = await place(menu.locator('button').last())
+    expect(Math.min(Math.abs(first.y - at.y), Math.abs(last.y - at.y))).toBeLessThan(80)
+    await f.to(at.x - 20, item.y) // no hand slides straight down
+    await f.lift()
+    await expect(menu).toHaveCount(0)
+  }
+  await slide(row(page, 'Friend').locator('.dots'), 'Mark read')
+  await expect(row(page, 'Friend').locator('.count')).toHaveCount(0)
+  await expect(page.locator('.bar.chosen')).toHaveCount(0) // that's for the rest of the row
+  await slide(page.locator('.section h2', { hasText: 'News' }), 'Mark all read')
+  await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
+  await start(page)
+  await open(page, 'Friend')
+  await slide(page.locator('.layer .bar .dots'), 'Settings')
+  await expect(page.locator('.layer .address')).toBeVisible()
+  await start(page)
+  await goTo(page, 'Catch up')
+  await expect(card(page).locator('.headlines li').first()).toBeVisible()
+  await slide(card(page).locator('.headlines li').first(), 'Save to Read later')
+  await expect(page.locator('.toast')).toContainText('Saved to Read later')
+  await slide(card(page).locator('.title h2'), 'Settings')
+  await expect(page.locator('.layer .address')).toBeVisible()
 })
 
 test('choosing words in a post is no swipe', async ({ page }) => {

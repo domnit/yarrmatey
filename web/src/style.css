@@ -462,9 +462,9 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 /* Sheets and forms */
 .sheet { background: var(--bg); border-radius: var(--sheet) var(--sheet) 0 0; padding: 8px 0 calc(8px + var(--bottom)); max-height: 85%; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; }
 .sheet::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 2px; background: var(--quiet); opacity: .5; }
-/* A post's menu opens beside its dots, so that a held finger hardly has to slide. */
-.sheet.near { position: absolute; left: var(--x); top: var(--y); width: 15rem; padding: 6px 0; border-radius: var(--sheet); background: var(--card); box-shadow: var(--shadow); transform: none; transition: opacity var(--quick); }
-.near::before, .near h2, .near .quiet { display: none; }
+/* A menu opens beside what it's about, so that a held finger hardly has to slide. */
+.sheet.near { position: absolute; left: var(--x); top: var(--y); width: 15rem; max-height: calc(100% - 16px); padding: 6px 0; border-radius: var(--sheet); background: var(--card); box-shadow: var(--shadow); transform: none; transition: opacity var(--quick); }
+.near::before { display: none; }
 .leaving .near { opacity: 0; }
 @starting-style { .sheet.near { transform: none; opacity: 0; } }
 .sheet h2 { padding: 10px 20px; font-size: var(--label); color: var(--quiet); font-weight: 400; overflow-wrap: anywhere; }
@@ -476,7 +476,7 @@ button:is(.fresh, .primary):focus-visible { outline-color: var(--bar-accent); }
 .sheet .row button { text-align: center; }
 .danger { color: var(--danger) !important; }
 
-@media (pointer: coarse) { .headlines, #sources, .post .icon { -webkit-user-select: none; user-select: none; } }
+@media (pointer: coarse) { .card .title, .headlines, #sources, .icon { -webkit-user-select: none; user-select: none; } }
 
 input:is([type=text], [type=number], [type=date]), select { width: 100%; min-height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--quiet); border-radius: var(--corner); }
 .form { padding: 16px 16px 0; }
@@ -598,6 +598,7 @@ fieldset { border: 0; padding: 0; }
   .shade.over { background: none; }
   .layer.over.leaving { display: none; }
   .sheet { position: absolute; left: var(--x); top: var(--y); width: 260px; padding: 6px 0; max-height: calc(100% - 16px); border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); box-shadow: var(--shadow); transition: opacity var(--quick); }
+  .sheet.near { width: 260px; border-radius: var(--corner); }
   .sheet::before, .menu h2, .menu .quiet { display: none; }
   @starting-style { .sheet { transform: none; opacity: 0; } }
 

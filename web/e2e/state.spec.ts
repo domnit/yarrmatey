@@ -121,6 +121,7 @@ test('closing twice in a hurry closes one thing', async ({ page }) => {
   await open(page, 'Friend')
   await page.waitForTimeout(300)
   await page.locator('.layer').getByLabel('Source options').tap()
+  await page.locator('.sheet').getByText('Move to section').tap()
   const cancel = page.locator('.sheet').getByText('Cancel')
   await expect(cancel).toBeVisible()
   await cancel.evaluate((b: HTMLElement) => { b.click(); b.click() })

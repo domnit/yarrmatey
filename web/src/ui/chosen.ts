@@ -35,7 +35,7 @@ const EDGE = 56 // px from either end of the list, where it scrolls along
 export function useChoose(list: RefObject<HTMLElement | null>) {
   useHeld(list, (start, _, y0) => {
     const first = start.closest<HTMLElement>('li[data-feed]'), box = list.current!
-    if (!first) return null
+    if (!first || start.closest('.dots')) return null // those open a menu
     const idOf = (li: HTMLElement) => Number(li.dataset.feed)
     const was = ids, on = !was.has(idOf(first))
     let at: HTMLElement | undefined, y = y0, frame = 0

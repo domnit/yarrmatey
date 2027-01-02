@@ -68,7 +68,7 @@ export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidd
 
 export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; busy?: boolean; tabIndex?: number }) {
   return (
-    <button type="button" class={'icon ' + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} aria-busy={p.busy} tabIndex={p.tabIndex}>
+    <button type="button" class={'icon ' + (p.icon === 'more' ? 'dots ' : '') + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} aria-busy={p.busy} tabIndex={p.tabIndex}>
       <Icon name={p.icon} filled={p.filled} />
     </button>
   )
@@ -165,24 +165,27 @@ export function takeBack(): boolean {
 /** `key` is one that does the same without the menu. */
 export interface MenuItem { label: string; run: () => void; danger?: boolean; key?: string | false }
 
-/** Where the next menu goes in a wide window: at the pointer, or under the
- *  button that was pressed. One that another menu leads to takes its place. */
+/** Where the next menu goes, or anything else that opens over the rest in a wide
+ *  window: at the pointer or a held finger, or beside the button that was pressed.
+ *  What a menu leads to takes its place. */
 const at = { x: 0, y: 0, over: 0 }
-type Spot = { x: number; y: number } | Element
-export function aim(spot?: Spot) {
-  at.over = 0
-  if (spot instanceof Element) {
-    const b = spot.getBoundingClientRect()
-    return void Object.assign(at, { x: b.left, y: b.bottom, over: b.top })
-  }
-  if (spot) return void Object.assign(at, spot)
+let finger: { x: number; y: number } | undefined
+export function aim() {
   const e = window.event
   const el = e instanceof MouseEvent ? (e.target as Element).closest('button, li, .section')
     : e instanceof KeyboardEvent && [...document.querySelectorAll('.card.front .site')].at(-1)
-  if (el === false) return
-  const b = el?.getBoundingClientRect()
-  if (e instanceof MouseEvent && (!b || (e.type === 'contextmenu' && (e.clientX || e.clientY)))) { at.x = e.clientX; at.y = e.clientY }
-  else if (b) { at.x = b.left; at.y = b.bottom + 4 }
+  const b = el ? el.getBoundingClientRect() : undefined
+  if (el && b && el.matches('.dots')) Object.assign(at, { x: b.left, y: b.bottom, over: b.top })
+  else if (finger) Object.assign(at, { x: finger.x - 60, y: finger.y, over: 0 }) // well inside it, so sliding down stays there
+  else if (e instanceof MouseEvent && (!b || (e.type === 'contextmenu' && (e.clientX || e.clientY)))) Object.assign(at, { x: e.clientX, y: e.clientY, over: 0 })
+  else if (b) Object.assign(at, { x: b.left, y: b.bottom + 4, over: 0 })
+}
+
+/** Opens a menu where a finger is held, unless it's three dots that open it. */
+export function openAt(spot: { x: number; y: number }, open: () => void) {
+  finger = spot
+  open()
+  finger = undefined
 }
 
 /** Rises from the bottom, or opens where it was asked for: under that, or over it
@@ -198,21 +201,34 @@ export function Sheet({ title, menu, class: more, children }: { title: string; m
   return <div class={'sheet' + (menu ? ' menu' : '') + (more ? ' ' + more : '')} role="dialog" aria-label={title} ref={ref}>{children}</div>
 }
 
-/** `held` is the source it's about, `spot` where a finger asked for it. A post's
- *  opens beside its dots, in any window. */
-export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number, spot?: Spot) {
-  const e = window.event
-  spot ??= (e instanceof MouseEvent && (e.target as Element).closest('.dots')) || undefined
-  aim(spot)
+let shown: MenuItem[] = []
+/** What one of the menu's choices does, by its place. */
+export const chosenBy = (n: number) => shown[n]?.run
+
+const Choices = ({ items }: { items: MenuItem[] }) => (
+  <>{items.map(i => (
+    <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}{i.key && tip('') !== undefined && <kbd aria-hidden="true">{i.key}</kbd>}</button>
+  ))}</>
+)
+
+/** Opens beside what it's about, so that a held finger hardly has to slide.
+ *  `held` is the source it's about. */
+export function openMenu(title: string, items: (MenuItem | false | undefined | null | '')[], held?: number) {
+  aim()
+  const all = shown = items.filter(i => !!i) as MenuItem[]
+  push(() => <Sheet title={title} menu class="near"><Choices items={all} /></Sheet>, { sheet: true, held })
+}
+
+/** Asks which of a few things to do. That's no menu, so it rises from the bottom. */
+export function ask(title: string, items: MenuItem[]) {
+  aim()
   push(() => (
-    <Sheet title={title} menu class={spot instanceof Element ? 'near' : ''}>
+    <Sheet title={title} menu>
       <h2>{title}</h2>
-      {items.map(i => i && (
-        <button type="button" key={i.label} class={i.danger ? 'danger' : ''} onClick={() => back(i.run)}>{i.label}{i.key && tip('') !== undefined && <kbd aria-hidden="true">{i.key}</kbd>}</button>
-      ))}
+      <Choices items={items} />
       <button type="button" class="quiet" onClick={() => back()}>Cancel</button>
     </Sheet>
-  ), { sheet: true, held })
+  ), { sheet: true })
 }
 
 function Prompt({ title, value, save }: { title: string; value: string; save: (v: string) => void }) {
@@ -331,29 +347,26 @@ export function shareInstead(e: MouseEvent, title: string | undefined, link: str
 export const titleStays = ({ link, feed }: Item) =>
   !!link && pref('links') !== 'away' && leadsAway(link, state.feeds.get(feed)?.site) && (picture(link) || readable(link))
 
-/** What can be done with a post, for its menu. Saving is always first. */
-export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass, has = state.saved.has(item.id)) => ({
-  title: item.title || item.excerpt || 'Post',
-  items: [
-    { key: screen === 'feed' && 's', ...(has ? { label: 'Remove from Read later' } : { label: 'Save to Read later' }), run: () => save(item, screen, pass, has) },
-    offerable(item) && { key: screen === 'feed' && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
-    item.link && { key: screen === 'feed' && !titleStays(item) && 'o', label: 'Open original', run: () => openOriginal(item.link!) },
-    item.link && { label: 'Share', run: () => void share(item) },
-    extra,
-  ].filter(i => !!i) as MenuItem[],
-})
-
-/** What the three dots of an open post have: all that it has no button for. The
- *  title goes to the original, unless it shares it or opens what it links to here. */
-export function moreChoices(item: Item, extra?: MenuItem, pass?: Pass) {
-  const { title, items: [save, ...rest] } = itemChoices(item, 'feed', extra, pass)
-  const more = rest.filter(i => i.label !== 'Open original' || titleStays(item) || (pref('openIn') === 'share' && canShare))
-  return { title, items: more.length ? more : [save] }
+/** What can be done with a post, for its menu. Saving is always first. What a tap on
+ *  its title does isn't there again, but in Catch up, where that opens its source. */
+export const itemChoices = (item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass, has = state.saved.has(item.id)) => {
+  const headline = screen === 'catchup', away = !headline && !titleStays(item), shares = pref('openIn') === 'share' && canShare
+  return {
+    title: item.title || item.excerpt || 'Post',
+    items: [
+      { key: !headline && 's', ...(has ? { label: 'Remove from Read later' } : { label: 'Save to Read later' }), run: () => save(item, screen, pass, has) },
+      offerable(item) && { key: !headline && 'l', label: 'Listen later', run: () => later(item, screen, pass) },
+      item.link && (!away || shares) && { label: 'Open original', run: () => openOriginal(item.link!) },
+      item.link && (!away || !shares) && { label: 'Share', run: () => void share(item) },
+      extra,
+    ].filter(i => !!i) as MenuItem[],
+  }
 }
 
+/** Behind the three dots of an open post is all that it has no button for. */
 export function moreMenu(item: Item, extra?: MenuItem, pass?: Pass) {
-  const { title, items } = moreChoices(item, extra, pass)
-  openMenu(title, items)
+  const { title, items: [save, ...rest] } = itemChoices(item, 'feed', extra, pass)
+  openMenu(title, rest.length ? rest : [save])
 }
 
 export function itemMenu(item: Item, screen: 'feed' | 'catchup', extra?: MenuItem, pass?: Pass) {

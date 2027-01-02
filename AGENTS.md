@@ -41,9 +41,13 @@ What the owner has asked for. Hold new work to it.
   underneath, and what letting go will do appears as it goes. Until then it can
   be taken back. Things leave the way they came, or the way they were pushed.
 - **One fluid motion.** Holding, sliding and letting go is a single gesture.
+- **A menu opens beside what it's about**: its three dots, or the finger that's held there.
+  Holding, sliding and letting go chooses, on all three dots, a section and what a card in
+  Catch up shows. What asks for anything else, as for a name, a section or what to play, rises
+  from the bottom.
 - **Play, save and three dots** are beside an open post's title, always there and always in
-  that order. Behind the dots is what has no button, right where they are, so that holding
-  them, sliding and letting go is quick. Holding the text selects it, as anywhere.
+  that order. Behind the dots is only what has no button. What tapping the title does, to open
+  the original or to share it, isn't there again. Holding the text selects it, as anywhere.
 - **The title comes back as a bar**, with its buttons, when scrolling back in a post. It is the
   title's own row, held at the top: it comes and goes with the finger, unfolds as its place
   gets there, and the next one comes in behind it. It isn't the title being there, so it

@@ -5,11 +5,10 @@ import { useBar } from './bar.ts'
 import { postKeys } from './current.ts'
 import { useKeyed, useKeys } from './keys.ts'
 import { push } from './nav.ts'
-import { Header, Icon, moreChoices, moreMenu, save } from './parts.tsx'
+import { Header, Icon, moreMenu, save } from './parts.tsx'
 import { Picture, useOnward } from './Picture.tsx'
 import { Post } from './Post.tsx'
 import { notePlace } from './place.ts'
-import { useHold } from './hold.ts'
 import { engine, state, useStore } from './store.ts'
 import { useWide } from './wide.ts'
 
@@ -43,7 +42,6 @@ function Linked({ link, words, had, via }: { link: string; words: string; had?: 
   const keep = useRef((i: Item) => save(i, 'feed', pass)).current
   useKeys(box, () => ({ ...postKeys(box.current, item, pass), s: !!item.html && (() => keep(item)) }))
   useBar(box)
-  useHold(box, start => (item.html && start.closest('.dots') ? moreChoices(item, undefined, pass) : null))
   if (got === 'picture') return <Picture src={pictureAt(link)} link={link} words={words} />
   return (
     <div class="screen">

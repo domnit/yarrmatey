@@ -5,6 +5,7 @@ import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
 import { nextFeed } from './ui/feedactions.tsx'
 import { keepFocus, moved, nowOpen, useKeys } from './ui/keys.ts'
+import { useDots } from './ui/hold.ts'
 import { showKeys } from './ui/KeyList.tsx'
 import { Layer } from './ui/Layer.tsx'
 import { shown, live, nav, push, useNav } from './ui/nav.ts'
@@ -30,6 +31,7 @@ function App() {
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: catchUp, 2: readLater,
     r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, p: () => (film.item ? toggleFilm() : toggle()), '[': () => skip(-1), ']': () => skip(1), q: showQueue, '<': () => faster(-1), '>': () => faster(1), undo: takeBack, '?': showKeys,
   }), 'anywhere')
+  useDots(useRef(document.getElementById('app')))
   useEffect(() => keepFocus(document.getElementById('app')!), [])
   const { commit } = state.status.app
   useEffect(() => { if (commit) look().catch(() => {}) }, [commit]) // the server has another version
