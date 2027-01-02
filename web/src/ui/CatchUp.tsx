@@ -1,7 +1,6 @@
 import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { catchUpOrder, shuffle } from '../core/order.ts'
-import { when } from '../core/format.ts'
 import type { Side } from '../core/swipe.ts'
 import { asking, due, toAsk, tomorrow } from '../core/trial.ts'
 import { nameOf, type Feed, type Item, type Trial } from '../core/types.ts'
@@ -9,7 +8,7 @@ import { allRead, feedMenu, openFeed } from './feedactions.tsx'
 import { atEnd, atTop, hold, reduced, release, rest, sign, SETTLE, useGrip, useSwipe } from './gestures.ts'
 import { UNDO } from './KeyList.tsx'
 import { tip, useKeyed, useKeys } from './keys.ts'
-import { Header, Icon, itemMenu, showBar, SiteIcon, Smile, takeBack } from './parts.tsx'
+import { CaughtUp, Header, Icon, itemMenu, showBar, SiteIcon, takeBack } from './parts.tsx'
 import { setCard } from './nav.ts'
 import { byFinger, ours, useHold } from './hold.ts'
 import { act, adopt, byTime, engine, state, useStore } from './store.ts'
@@ -31,6 +30,9 @@ interface Deck {
   asked: Asked // what's on the card with the trials
   gone: number[] // places in ids whose cards are still leaving the display
 }
+
+/** Whether there's anything to catch up on, a trial's end included. */
+export const anyNew = () => catchUpOrder(state.layout, state.feeds).length > 0 || toAsk(state.layout, state.feeds).length > 0
 
 /** Shuffled, unless `lots` has the order of a deck that's dealt again. */
 function deal(section?: string, lots: Deck['lots'] = new Map()): Deck {
@@ -224,7 +226,7 @@ export const CatchUp = memo(function CatchUp({ section, name, shown = true }: { 
       <div class="deck" ref={box}>
         {!feed && !trials && (
           <div class="scroll end">
-            <div class="empty"><Smile /><p>{s.status.lastRun ? `You’re caught up. Last checked ${when(s.status.lastRun)}.` : 'You’re caught up.'}</p></div>
+            <CaughtUp />
             {skipped.length > 0 && (
               <>
                 <h2>Skipped</h2>

@@ -1,6 +1,7 @@
 // Small shared pieces: icons, menus, the bar with Undo, prompts.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks'
+import { when } from '../core/format.ts'
 import { leadsAway, picture, readable } from '../core/links.ts'
 import { nameOf, type Feed, type Item, type OpBody } from '../core/types.ts'
 import { offerable, want } from './spoken.ts'
@@ -64,8 +65,16 @@ export function Logo({ offline }: { offline: boolean }) {
   )
 }
 
-/** The logo's smile, for having nothing left to read. */
-export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
+/** Nothing left to read: the logo's smile, and since when. */
+export function CaughtUp() {
+  const { lastRun } = useStore().status
+  return (
+    <div class="empty">
+      <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
+      <p>You’re caught up.{lastRun ? ` Last checked ${when(lastRun)}.` : ''}</p>
+    </div>
+  )
+}
 
 export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; busy?: boolean; pressed?: boolean; tabIndex?: number; children?: ComponentChildren }) {
   return (

@@ -751,6 +751,27 @@ test.describe('catch up', () => {
     await expect(page.locator('#sources li[data-feed]')).toHaveCount(0)
   })
 
+  test('opens only if there is something new', async ({ page }) => {
+    await start(page)
+    const button = page.locator('.places button', { hasText: 'Catch up' })
+    await goTo(page, 'Catch up')
+    for (let n = 1; n <= 4; n++) {
+      await expect(page.locator('.layer .deckbar span')).toHaveText(`${n} of 4`)
+      await page.getByRole('button', { name: n < 4 ? 'Mark read' : 'Skip' }).tap()
+    }
+    const left = (await page.locator('.end li .name').textContent())!
+    await goBack(page)
+    await expect(button).toBeEnabled() // what was skipped is still new
+    await swipe(page, row(page, left), 'right')
+    await expect(button).toBeDisabled()
+    await button.tap({ force: true })
+    await page.keyboard.press('1')
+    await page.waitForTimeout(300)
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await undo(page).tap()
+    await expect(button).toBeEnabled()
+  })
+
   test('what was skipped is listed at its end only while it has unread posts', async ({ page }) => {
     await start(page)
     await goTo(page, 'Catch up')
