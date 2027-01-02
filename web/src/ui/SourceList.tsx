@@ -6,14 +6,14 @@ import { isBold, sectionUnread } from '../core/order.ts'
 import { asking } from '../core/trial.ts'
 import { nameOf, type Feed, type Section } from '../core/types.ts'
 import { AddSource } from './AddSource.tsx'
-import { CatchUp } from './CatchUp.tsx'
+import { anyNew, CatchUp } from './CatchUp.tsx'
 import { choosing, chosen, isChosen, toggle as toggleChosen, useChoose } from './chosen.ts'
 import { chosenMenu, feedMenu, markAllRead, markChosenRead, markChosenUnread, markRead, markUnread, openFeed } from './feedactions.tsx'
 import { useGlide, usePull, useSteady, useSwipe } from './gestures.ts'
 import { byFinger, useHold } from './hold.ts'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { back, open as openBeside, openCatchUp, push, spot, useNav } from './nav.ts'
-import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, Smile, undo } from './parts.tsx'
+import { CaughtUp, Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
 import { ReadLater } from './ReadLater.tsx'
 import { AppSettings, download } from './Settings.tsx'
 import { act, adopt, byName, changed, engine, refreshed, reorder, showAll, state, useStore } from './store.ts'
@@ -84,13 +84,14 @@ function sectionMenu(s: Section, feeds: Feed[]) {
 function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section: Section | null; feeds: Feed[]; collapsed: boolean; here: boolean; toggle: () => void }) {
   const unread = sectionUnread(feeds)
   const name = s?.name ?? 'Other'
-  const catchUp = () => openBeside(() => <CatchUp section={s?.id ?? ''} name={name} />, { row: 'g' + (s?.id ?? '') })
+  const id = s?.id ?? ''
+  const catchUp = () => { if (anyNew(id)) openBeside(() => <CatchUp section={id} name={name} />, { row: 'g' + id }) }
   return (
     <div class={'section' + (collapsed && unread ? ' unread' : '') + (here ? ' here' : '')} data-section={s?.id ?? ''}>
       <button type="button" class="icon turn" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
         <Icon name="down" />
       </button>
-      <button type="button" class="main" data-row={'g' + (s?.id ?? '')} onClick={catchUp} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
+      <button type="button" class="main" data-row={'g' + (s?.id ?? '')} onClick={catchUp} aria-disabled={!anyNew(id)} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
         <h2>{name}</h2>
         {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
       </button>
@@ -142,15 +143,16 @@ function Chosen() {
   )
 }
 
-export const catchUp = () => openCatchUp(() => <CatchUp />)
+export const catchUp = () => { if (anyNew()) openCatchUp(() => <CatchUp />) }
 export const readLater = () => openBeside(() => <ReadLater />, { row: 'later', instead: true })
 
 /** What there is besides sources: above them in a wide window, else below,
- *  where a thumb is. */
+ *  where a thumb is. Without anything new, Catch up does nothing, but it can
+ *  still have the focus, so that's never lost. */
 const Places = ({ row }: { row: string }) => (
   <div class="places">
     {([['catch', 'Catch up', 'deck', catchUp], ['later', 'Read later', 'save', readLater]] as const).map(([key, name, icon, go], i) => (
-      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} title={tip(name, String(i + 1))} aria-current={row === key ? 'page' : undefined} onClick={go}><Icon name={icon} /><span class="name">{name}</span></button>
+      <button type="button" key={key} class={'main' + (row === key ? ' here' : '')} data-row={key} title={tip(name, String(i + 1))} aria-current={row === key ? 'page' : undefined} aria-disabled={key === 'catch' && state.ready && !anyNew()} onClick={go}><Icon name={icon} /><span class="name">{name}</span></button>
     ))}
   </div>
 )
@@ -267,7 +269,7 @@ export const SourceList = memo(function SourceList() {
             <button type="button" class="primary" onClick={() => push(() => <AddSource />)}>Add a source</button>
           </div>
         )}
-        {!empty && !headers && !s.all && rows.every(g => g.rest.length === g.feeds.length) && <div class="empty"><Smile /><p>You’re caught up.</p></div>}
+        {!empty && !headers && !s.all && rows.every(g => g.rest.length === g.feeds.length) && <CaughtUp />}
         {rows.map(g => {
           const live = g.section ? s.sections.find(x => x.id === g.section!.id) ?? g.section : null
           const collapsed = isCollapsed(g.section)

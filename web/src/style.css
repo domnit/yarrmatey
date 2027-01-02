@@ -41,7 +41,8 @@ a { color: var(--link); }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; min-height: 44px; min-width: 44px; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:active, .row:active { background: var(--press); }
-button:disabled { opacity: .45; cursor: default; }
+button:is(:disabled, [aria-disabled=true]) { opacity: .45; cursor: default; }
+button[aria-disabled=true]:active { background: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 :is(.scroll, .layer, .pane):focus { outline: 0; } /* a whole screen */
 article:focus-visible { outline: 0; }
@@ -235,6 +236,8 @@ time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
 .section.unread h2 { font-weight: 700; color: var(--ink); }
 .section .go { font-size: var(--label); padding-right: 8px; }
 .section .main:last-child { padding-right: 44px; }
+.section .main[aria-disabled=true] { opacity: 1; } /* its name is as it was */
+.section .main[aria-disabled=true] .go { color: color-mix(in srgb, var(--ink) 45%, transparent); }
 
 /* Feed */
 .post { flex-wrap: wrap; padding: 12px 0 12px 16px; gap: 0 12px; }
@@ -647,7 +650,7 @@ fieldset { border: 0; padding: 0; }
   .side .turn svg { width: 16px; height: 16px; }
   .side :is(.row, .main, .section):hover { background: var(--press); }
   .side .main:hover { background: none; }
-  .side .places .main:hover { background: var(--press); }
+  .side .places .main:not([aria-disabled=true]):hover { background: var(--press); }
   .side :is(.here, .picked) .row, .side .section.here, .side .places .here { background: var(--here); }
 
   /* A row's buttons take the place of its time and count, so nothing moves. */

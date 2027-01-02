@@ -751,6 +751,27 @@ test.describe('catch up', () => {
     await expect(page.locator('#sources li[data-feed]')).toHaveCount(0)
   })
 
+  test('opens only if there is something new', async ({ page }) => {
+    await start(page)
+    const button = page.locator('.places button', { hasText: 'Catch up' })
+    await goTo(page, 'Catch up')
+    for (let n = 1; n <= 4; n++) {
+      await expect(page.locator('.layer .deckbar span')).toHaveText(`${n} of 4`)
+      await page.getByRole('button', { name: n < 4 ? 'Mark read' : 'Skip' }).tap()
+    }
+    const left = (await page.locator('.end li .name').textContent())!
+    await goBack(page)
+    await expect(button).toBeEnabled() // what was skipped is still new
+    await swipe(page, row(page, left), 'right')
+    await expect(button).toBeDisabled()
+    await button.tap({ force: true })
+    await page.keyboard.press('1')
+    await page.waitForTimeout(300)
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await undo(page).tap()
+    await expect(button).toBeEnabled()
+  })
+
   test('what was skipped is listed at its end only while it has unread posts', async ({ page }) => {
     await start(page)
     await goTo(page, 'Catch up')
@@ -812,15 +833,18 @@ test.describe('catch up', () => {
     expect(await through()).toEqual(listed)
   })
 
-  test('a section with nothing unread is browsed without changing anything', async ({ page }) => {
+  test('a section’s opens only if there is something new in it', async ({ page }) => {
     await start(page)
+    const button = page.getByLabel(/^Catch up on People/)
+    await expect(button).toBeEnabled()
     await swipe(page, row(page, 'Friend'), 'right')
-    await page.getByLabel(/^Catch up on People/).tap()
+    await expect(button).toBeDisabled() // though other sections have some
+    await button.tap({ force: true })
+    await page.waitForTimeout(300)
+    await expect(page.locator('.layer')).toHaveCount(0)
+    await undo(page).tap()
+    await button.tap()
     await expect(page.locator('.layer .card.front h2')).toHaveText('Friend')
-    await expect(page.getByRole('button', { name: 'Mark read' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Next' }).tap()
-    await page.waitForTimeout(400)
-    await expect(page.locator('.layer .end')).toBeVisible()
   })
 
   test('tapping a headline opens the feed at that post, already open', async ({ page }) => {
