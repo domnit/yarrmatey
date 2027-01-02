@@ -3,8 +3,6 @@
 
 export interface View { s: number; x: number; y: number }
 interface Size { w: number; h: number }
-/** `below` is the caption's, which goes once the picture is closer. */
-interface Room extends Size { below: number }
 
 export const WHOLE: View = { s: 1, x: 0, y: 0 }
 
@@ -13,14 +11,14 @@ export const toward = (v: View, s: number, x: number, y: number, toX = x, toY = 
   ({ s, x: toX - ((x - v.x) * s) / v.s, y: toY - ((y - v.y) * s) / v.s })
 
 /** The nearest one that leaves no gap where there could be picture. */
-export function bound({ s, x, y }: View, size: Size, room: Room, most: number): View {
+export function bound({ s, x, y }: View, size: Size, room: Size, most: number): View {
   if (s <= 1) return WHOLE
   s = Math.min(s, most)
-  const fit = (at: number, long: number, has: number, below: number) => {
-    const first = (long - has) / 2, last = -first + below // where its start is at the start, and its end at the end
-    return first <= last ? below / 2 : Math.max(last, Math.min(first, at))
+  const fit = (at: number, long: number, has: number) => {
+    const edge = (long - has) / 2 // how far it goes until its edge is at the room's
+    return edge <= 0 ? 0 : Math.max(-edge, Math.min(edge, at))
   }
-  return { s, x: fit(x, size.w * s, room.w, 0), y: fit(y, size.h * s, room.h, room.below) }
+  return { s, x: fit(x, size.w * s, room.w), y: fit(y, size.h * s, room.h) }
 }
 
 /** As close as it goes: every pixel of it is then two wide. */

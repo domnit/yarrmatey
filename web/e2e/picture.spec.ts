@@ -52,8 +52,6 @@ test('tapping a picture shows it whole with what it says, once all of its post s
   await expect(says(page)).toHaveText('A cat asleep on a keyboard')
   await settled(page)
   await expect(picture(page)).toBeInViewport({ ratio: 1 })
-  const is = await place(picture(page)), words = await place(says(page))
-  expect(is.y + is.h / 2).toBeLessThanOrEqual(words.y - words.h / 2 + 1)
   await drag(page, [80, 400], [330, 400]) // a swipe goes back, as anywhere
   await expect(title(page)).toHaveText('Pictures')
   await expect(post).toHaveClass(/open/)
@@ -88,6 +86,33 @@ test('one finger looks closer, moves it, and can’t lose it', async ({ page }) 
   await drag(page, [200, 560], [200, 200], { ms: 400 })
   await settled(page)
   expect(await place(picture(page))).toEqual(was)
+})
+
+test('a tap hides and shows what it says, and two taps only look closer', async ({ page }) => {
+  await begin(page)
+  await page.locator('.feed article .html > img').first().tap({ position: { x: 100, y: 100 } })
+  await settled(page)
+  const hidden = () => says(page).evaluate((e: HTMLElement) => e.inert)
+  const tap = async () => { await page.touchscreen.tap(200, 300); await page.waitForTimeout(400) }
+  const twice = async () => { await page.touchscreen.tap(200, 300); await page.touchscreen.tap(200, 300); await page.waitForTimeout(400) }
+  const was = await place(picture(page))
+  await twice()
+  expect(await hidden()).toBe(true)
+  await tap()
+  expect(await hidden()).toBe(false)
+  await twice()
+  expect(await hidden()).toBe(false)
+  await tap()
+  expect(await hidden()).toBe(true)
+  expect(await place(picture(page))).toEqual(was)
+  // Put away, it stays away, and two taps don't even touch it.
+  await says(page).evaluate((e: Element) => { new MutationObserver(() => { (window as any).turned = true }).observe(e, { attributeFilter: ['inert'] }) })
+  await twice()
+  expect((await place(picture(page))).w).toBeGreaterThan(was.w * 2)
+  await twice()
+  expect(await place(picture(page))).toEqual(was)
+  expect(await hidden()).toBe(true)
+  expect(await page.evaluate(() => (window as any).turned)).toBeUndefined()
 })
 
 test('two fingers do too, and what’s between them stays there', async ({ page }) => {

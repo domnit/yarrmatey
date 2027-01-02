@@ -25,12 +25,16 @@ export function useOnward(link: string, words: string) {
   return { shares, onward, leave }
 }
 
-const TWICE = 300 // ms between two taps that are one
+const TAP = 300 // ms that a tap lasts at most
+const TWICE = 250 // ms between two taps that are one, so also how long one waits for another
 const DOUBLES = 110 // px of sliding that make it twice as big
 
 /** Looks closer at what's in `room`, with fingers, a mouse or keys. Only what
- *  isn't moved here is left to what it's in: a swipe while all of it shows. */
-function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLElement | null>, below: () => number, changed: (closer: boolean) => void) {
+ *  isn't moved here is left to what it's in: a swipe while all of it shows.
+ *  `tap` is for one that no second one came after. */
+function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLElement | null>, changed: (closer: boolean) => void, tap: () => void) {
+  const tapOnce = useRef(tap)
+  tapOnce.current = tap
   const all = useRef({ by: (_: number) => {}, pan: (_x: number, _y: number) => {}, again: () => {} }).current
   useEffect(() => {
     const box = room.current!, el = moves.current!
@@ -38,12 +42,12 @@ function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLEleme
     const fingers = new Map<number, { x: number; y: number }>()
     let base = v, from = { x: 0, y: 0, apart: 0 } // where it was, and they were, when this began
     let mine = false, moved = false, one = false // whether one finger zooms, after a tap
-    let tapped = { t: -Infinity, x: 0, y: 0 }, began = 0
+    let tapped = { t: -Infinity, x: 0, y: 0 }, began = 0, wait = 0
     let track: [number, number, number][] = []
 
     const img = () => el.querySelector<HTMLImageElement>('img:not(.coming)')
     const size = () => ({ w: img()?.offsetWidth || 1, h: img()?.offsetHeight || 1 })
-    const space = () => ({ w: el.offsetWidth, h: el.offsetHeight, below: below() })
+    const space = () => ({ w: el.offsetWidth, h: el.offsetHeight })
     const most = () => closest(size(), img()?.naturalWidth ?? 0)
     const show = (to: View, eased = false) => {
       v = to
@@ -66,6 +70,8 @@ function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLEleme
     /** Past either end it gives less and less. */
     const soft = (s: number) => { const m = most(); return s < 1 ? s ** 0.4 : s > m ? m * (s / m) ** 0.3 : s }
 
+    const single = () => { wait = 0; tapOnce.current() }
+
     const down = (e: PointerEvent) => {
       if (e.button) return
       if (e.isPrimary) { fingers.clear(); mine = moved = one = false } // the last ones may have gone without a word
@@ -76,7 +82,12 @@ function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLEleme
       const now = new DOMMatrixReadOnly(getComputedStyle(el).transform) // it may still be settling
       show({ s: now.a, x: now.m41, y: now.m42 })
       if (fingers.size === 1) {
-        one = e.timeStamp - tapped.t < TWICE && Math.hypot(p.x - tapped.x, p.y - tapped.y) < 40
+        one = !!wait && e.timeStamp - tapped.t < TWICE && Math.hypot(p.x - tapped.x, p.y - tapped.y) < 40
+        if (wait) { // the last tap was the start of this, or it was one of its own
+          clearTimeout(wait)
+          if (one) wait = 0
+          else single()
+        }
         began = e.timeStamp
         mine = one || v.s > 1.01
       } else { mine = moved = true; one = false }
@@ -108,12 +119,13 @@ function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLEleme
     }
     const up = (e: PointerEvent) => {
       if (!fingers.has(e.pointerId)) return
-      const p = at(e), tap = !moved && e.type === 'pointerup' && e.timeStamp - began < TWICE
+      const p = at(e), once = !moved && e.type === 'pointerup' && e.timeStamp - began < TAP
       const pinched = fingers.size > 1
       fingers.delete(e.pointerId)
       if (pinched) return begin() // the other one goes on moving it
-      tapped = tap && !one ? { t: e.timeStamp, ...p } : { t: -Infinity, x: 0, y: 0 }
-      if (tap && one) return twice(from.x, from.y)
+      tapped = once && !one ? { t: e.timeStamp, ...p } : { t: -Infinity, x: 0, y: 0 }
+      if (once && one) return twice(from.x, from.y)
+      if (once) wait = window.setTimeout(single, TWICE)
       if (!mine) return
       const m = most()
       if (one || v.s > m) return settle(toward(v, Math.min(v.s, m), from.x, from.y))
@@ -146,7 +158,7 @@ function useZoom(room: RefObject<HTMLElement | null>, moves: RefObject<HTMLEleme
     box.addEventListener('wheel', wheel, { passive: false })
     box.addEventListener('touchstart', touch, { passive: false })
     box.addEventListener('contextmenu', menu)
-    return () => look.disconnect() // the rest goes with the box
+    return () => { look.disconnect(); clearTimeout(wait) } // the rest goes with the box
   }, [])
   return all
 }
@@ -162,23 +174,30 @@ export interface Shown {
   small?: string
 }
 
-/** One picture, as large as there's room for, with what it says under it. */
+/** One picture, as large as there's room for, with what it says over its end. That shows
+ *  while all of the picture does, unless it was put away, and a tap turns it over. */
 export function Picture({ src, link, words, alt, small }: Shown) {
   const box = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), moves = useRef<HTMLDivElement>(null), says = useRef<HTMLDivElement>(null)
   const [is, set] = useState<'coming' | 'here' | 'gone' | 'missing'>('coming') // gone: it's no picture, so there's a button
-  const [closer, setCloser] = useState(false)
+  const [shown, setShown] = useState(true), away = useRef(false) // whether the last tap put it away
   const [long, setLong] = useState(false), [open, setOpen] = useState(false)
   const { shares, onward, leave } = useOnward(link ?? src, words || alt || '')
-  const below = useRef(0)
-  const zoom = useZoom(room, moves, () => below.current, setCloser)
-  useLayoutEffect(() => { // the picture has the room over it, folded
+  const say = (on: boolean) => {
+    setShown(on)
+    if (on) setOpen(false)
+  }
+  const turn = () => {
+    away.current = shown
+    say(!shown)
+  }
+  const [closer, setCloser] = useState(false)
+  const zoom = useZoom(room, moves, now => { setCloser(now); say(!now && !away.current) }, turn)
+  useLayoutEffect(() => {
     const el = says.current
     if (!el) return
     const look = new ResizeObserver(() => {
       const p = el.querySelector('.few')
-      if (!p) return
-      setLong(p.scrollHeight > p.clientHeight + 1)
-      box.current!.style.setProperty('--says', (below.current = el.offsetHeight) + 'px')
+      if (p) setLong(p.scrollHeight > p.clientHeight + 1)
     })
     look.observe(el)
     return () => look.disconnect()
@@ -192,12 +211,12 @@ export function Picture({ src, link, words, alt, small }: Shown) {
     '+': () => zoom.by(1.5), '=': () => zoom.by(1.5), '-': () => zoom.by(1 / 1.5), 0: () => zoom.by(0),
     ArrowLeft: closer && (() => zoom.pan(0.3, 0)), ArrowRight: closer && (() => zoom.pan(-0.3, 0)),
     ArrowUp: closer && (() => zoom.pan(0, 0.3)), ArrowDown: closer && (() => zoom.pan(0, -0.3)),
-    o: !!link && onward,
+    Enter: !!alt && turn, o: !!link && onward,
   }))
   const name = alt || words || 'Picture'
   const text = <p class={open ? '' : 'few'}>{alt}</p>
   return (
-    <div class={'screen' + (closer ? ' closer' : '')} ref={box}>
+    <div class="screen" ref={box}>
       <Header title={link ? siteOf(link) : 'Picture'}>
         {is === 'coming' ? <span class="icon spin" role="status" aria-label="Loading"><Icon name="coming" /></span>
           : link && is !== 'gone' && <IconButton icon={shares ? 'share' : 'open'} label={shares ? 'Share' : 'Open the original'} hotkey="o" onClick={onward} />}
@@ -210,7 +229,7 @@ export function Picture({ src, link, words, alt, small }: Shown) {
             {is === 'missing' && !small && <span class="alt">Image unavailable</span>}
           </div>
         </div>
-        {alt && <div class="says" ref={says} inert={closer}>{long ? <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{text}</button> : text}</div>}
+        {alt && <div class="says" ref={says} inert={!shown} onClick={() => { if (!long && getSelection()!.isCollapsed) turn() }}>{long ? <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{text}</button> : text}</div>}
       </div>}
       {is === 'gone' && <div class="empty"><button type="button" class="primary" onClick={onward}>{shares ? 'Share' : 'Open'}</button></div>}
     </div>
