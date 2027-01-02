@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { card, desk, drag, finger, finish, goBack, goTo, isSaved, open, opened, opens, row, seen, start, swipe, title, toEnd, undo, unfold } from './help.ts'
+import { card, drag, finger, finish, goBack, goTo, isSaved, open, opened, opens, row, seen, showsAll, start, swipe, title, toEnd, undo, unfold } from './help.ts'
 
 const feedBox = (page: any) => page.locator('.scroll.feed')
 
@@ -741,7 +741,6 @@ test.describe('catch up', () => {
     await goBack(page) // before its end
     await expect(row(page, last).locator('.count')).toHaveCount(1)
     await expect(row(page, first)).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'More in Other' })).toBeVisible()
     await goTo(page, 'Catch up')
     await page.getByRole('button', { name: 'Skip' }).tap()
     await page.locator('.end li button', { hasText: last }).tap() // skipped, then read from there after all
@@ -1113,17 +1112,29 @@ test('sources are one line each, with the read ones folded away', async ({ page 
   await expect(other.locator('li[data-feed]')).toHaveCount(2) // nothing goes while you're looking
   await page.waitForTimeout(500)
   await page.reload()
-  const more = other.getByRole('button', { name: 'More in Other' })
-  await expect(more).toHaveText('More')
   await expect(other.locator('li[data-feed]')).toHaveCount(0)
   await expect(row(page, 'Daily')).toBeVisible()
-  const at = (await more.boundingBox())!.y
-  await more.tap()
+  await showsAll(page).tap()
   await expect(other.locator('li[data-feed]')).toHaveCount(3)
-  await expect(more).toHaveAttribute('aria-expanded', 'true')
-  expect((await more.boundingBox())!.y).toBeCloseTo(at, 0) // still under the finger
-  await more.tap()
+  await swipe(page, row(page, 'Daily'), 'right')
+  await showsAll(page).tap()
   await expect(other.locator('li[data-feed]')).toHaveCount(0)
+  await expect(row(page, 'Daily')).toHaveCount(0) // what was read meanwhile goes too
+
+  // What's in sight stays where it is, though a row above it comes and goes.
+  await page.setViewportSize({ width: 390, height: 200 })
+  await showsAll(page).tap()
+  await expect(row(page, 'Daily')).toHaveCount(1)
+  await page.waitForTimeout(300) // until it has slid in
+  const header = other.locator('.section'), y = async () => Math.round((await header.boundingBox())!.y)
+  await header.evaluate(e => { const box = e.closest('.scroll')!; box.scrollTop += e.getBoundingClientRect().y - box.getBoundingClientRect().y })
+  const was = await y()
+  await showsAll(page).tap()
+  await expect(row(page, 'Daily')).toHaveCount(0)
+  await expect.poll(y).toBe(was)
+  await showsAll(page).tap()
+  await expect(row(page, 'Daily')).toHaveCount(1)
+  await expect.poll(y).toBe(was)
 })
 
 test('what was read is folded away by the time the list is back', async ({ page }) => {
@@ -1151,25 +1162,12 @@ test('sources go by name or by time, unread ones first, and it stays that way', 
   await page.waitForTimeout(500)
   await page.reload()
   await expect(to('newest')).toBeVisible()
-  await other.getByRole('button', { name: 'More in Other' }).tap()
+  await showsAll(page).tap()
   await expect.poll(names).toEqual(['Hostile', 'Pictures', 'Tables'])
   await to('newest').tap()
   await expect.poll(names).toEqual(['Hostile', 'Tables', 'Pictures'])
   await page.reload()
   await expect(to('name')).toBeVisible()
-})
-
-for (const [where, use] of [
-  ['a small phone', { viewport: { width: 360, height: 740 } }],
-  ['a tablet', { viewport: { width: 1180, height: 820 } }],
-  ['a computer', desk],
-] as const) test.describe('on ' + where, () => {
-  test.use(use)
-  test('the app’s name fits beside the buttons', async ({ page }) => {
-    await start(page)
-    const whole = () => page.locator('.side .bar h1').evaluate(h => [h, h.firstElementChild!].every(e => e.scrollWidth <= e.clientWidth))
-    expect(await whole()).toBe(true)
-  })
 })
 
 test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
@@ -1179,7 +1177,7 @@ test('managing sources: mute, move, unsubscribe and undo', async ({ page }) => {
   await expect(row(page, 'Daily').locator('.row')).toHaveClass(/muted/)
   await menu('Friend', 'Move to section')
   await page.locator('.layer:not(.leaving) .sheet').getByText('News', { exact: true }).tap()
-  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).getByRole('button')).toContainText(['Catch up', 'Friend', 'More'].map(t => new RegExp(t)))
+  await expect(page.locator('section', { has: page.locator('h2', { hasText: 'News' }) }).getByRole('button')).toContainText(['Catch up', 'Friend'].map(t => new RegExp(t)))
   await menu('Friend', 'Unsubscribe')
   await expect(row(page, 'Friend')).toHaveCount(0)
   await undo(page).tap()

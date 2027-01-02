@@ -289,6 +289,24 @@ export function useGlide(ref: RefObject<HTMLElement | null>, key: string, inner?
   }, [key])
 }
 
+/** When `key` changes, the first thing in sight that stays keeps its place,
+ *  or else the last one above, whatever comes or goes. Goes before `useGlide`, which slides the rest. */
+export function useSteady(ref: RefObject<HTMLElement | null>, key: string, inner: string) {
+  const last = useRef(key)
+  const before = useRef<[Element, number][]>([])
+  if (last.current !== key) { // still drawn the old way
+    last.current = key
+    const top = ref.current?.getBoundingClientRect().y ?? 0
+    const all = [...spots(ref.current?.querySelectorAll(inner) ?? [])], at = all.filter(([, y]) => y < top - 1).length
+    before.current = [...all.slice(at), ...all.slice(0, at).reverse()]
+  }
+  useLayoutEffect(() => {
+    const stays = before.current.find(([el]) => el.isConnected)
+    before.current = []
+    if (stays) ref.current!.scrollTop += stays[0].getBoundingClientRect().y - stays[1]
+  }, [key])
+}
+
 /** Leaves the browser only the scrolling there is room for, so that pulling
  *  past either end can move the whole thing instead. */
 export function useGrip(find: () => HTMLElement | null) {

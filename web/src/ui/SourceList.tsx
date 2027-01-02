@@ -9,14 +9,14 @@ import { AddSource } from './AddSource.tsx'
 import { CatchUp } from './CatchUp.tsx'
 import { choosing, chosen, isChosen, toggle as toggleChosen, useChoose } from './chosen.ts'
 import { chosenMenu, feedMenu, markAllRead, markChosenRead, markChosenUnread, markRead, markUnread, openFeed } from './feedactions.tsx'
-import { useGlide, usePull, useSwipe } from './gestures.ts'
+import { useGlide, usePull, useSteady, useSwipe } from './gestures.ts'
 import { byFinger, useHold } from './hold.ts'
 import { rowOf, rows as allRows, setStop, tip, toRow, useKeyed, useKeys, type Keys } from './keys.ts'
 import { back, open as openBeside, openCatchUp, push, spot, useNav } from './nav.ts'
-import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, undo } from './parts.tsx'
+import { Hint, Icon, IconButton, Logo, mention, openMenu, prompt, SiteIcon, Smile, undo } from './parts.tsx'
 import { ReadLater } from './ReadLater.tsx'
 import { AppSettings, download } from './Settings.tsx'
-import { act, adopt, byName, changed, engine, refreshed, reorder, state, useStore } from './store.ts'
+import { act, adopt, byName, changed, engine, refreshed, reorder, showAll, state, useStore } from './store.ts'
 import { update } from './update.ts'
 import { useWide } from './wide.ts'
 
@@ -100,21 +100,6 @@ function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section
 }
 
 let otherCollapsed = false
-const unfolded = new Set<string>() // groups showing their read sources, until the app closes
-
-/** Stands for the sources with nothing new. They open below it, so it stays
- *  under the finger. */
-function Rest({ id, name, feeds, open, beside, toggle }: { id: string; name?: string; feeds: Feed[]; open: boolean; beside: Beside; toggle: () => void }) {
-  const bad = !open && feeds.some(failing)
-  return (
-    <>
-      <button type="button" class="rest turn" data-row={'f' + id} aria-label={(name ? `More in ${name}` : 'More') + (bad ? ', one isn’t updating' : '')} aria-expanded={open} onClick={toggle}>
-        <Icon name="down" /><span>More</span>{bad && <Warn text="One of these isn’t updating" />}
-      </button>
-      {open && <ul class="unfolded"><Rows feeds={feeds} beside={beside} /></ul>}
-    </>
-  )
-}
 
 export function refreshAll() {
   state.touched = false
@@ -177,7 +162,7 @@ function walk(): Keys {
   const kind = on?.dataset.row![0], f = kind === 's' && state.feeds.get(Number(on!.dataset.row!.slice(1)))
   const many = choosing()
   const fold = (open: boolean) => () => {
-    const b = kind === 'f' ? on : kind === 'g' && on!.closest('.section')!.querySelector<HTMLElement>('.turn')
+    const b = kind === 'g' && on!.closest('.section')!.querySelector<HTMLElement>('.turn')
     if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click()
   }
   return {
@@ -226,10 +211,12 @@ export const SourceList = memo(function SourceList() {
   const touch = () => { s.touched = true }
   const rows = s.layout.map(g => ({ section: g.section, feeds: g.ids.map(id => s.feeds.get(id)!).filter(Boolean), rest: g.ids.slice(g.shown).map(id => s.feeds.get(id)!).filter(Boolean) }))
   const headers = s.layout.some(g => g.section)
+  const isCollapsed = (x: Section | null) => headers && (x ? s.sections.find(y => y.id === x.id) ?? x : { collapsed: otherCollapsed }).collapsed
+  const bad = !s.all && rows.some(g => !isCollapsed(g.section) && g.rest.some(failing))
   const empty = !rows.some(g => g.feeds.length)
-  useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed) + (unfolded.has(g.section?.id ?? '') ? 2 : 0)).join())
-  useGlide(list, `${byName()} ${s.folds}`, 'li[data-feed], .section, .rest')
-  const unfold = (id: string) => { if (!unfolded.delete(id)) unfolded.add(id); changed() }
+  useSteady(list, String(s.all), 'li[data-feed], .section')
+  useGlide(list, rows.map(g => Number(g.section ? s.sections.find(x => x.id === g.section!.id)?.collapsed : otherCollapsed)).join())
+  useGlide(list, `${byName()} ${s.folds} ${s.all}`, 'li[data-feed], .section')
   const toggle = (x: Section | null, c: boolean) => {
     if (x) void act({ type: 'section', section: x.id, name: x.name, collapsed: !c })
     else { otherCollapsed = !otherCollapsed; changed() }
@@ -239,6 +226,7 @@ export const SourceList = memo(function SourceList() {
       {choosing() ? <Chosen /> : <header class="bar" key="all">
         <h1><Logo offline={s.status.offline} /></h1>
         <span class="unseen" role="status">{s.status.refreshing ? 'Checking…' : s.status.offline ? 'Offline' : ''}</span>
+        <IconButton icon="all" label={'All sources' + (bad ? ', one isn’t updating' : '')} hotkey="e" pressed={s.all} onClick={showAll}>{bad && <Warn text="One that’s read isn’t updating" />}</IconButton>
         <IconButton icon={byName() ? 'byName' : 'byTime'} label={byName() ? 'Sort by newest' : 'Sort by name'} hotkey="a" onClick={reorder} />
         <IconButton icon="refresh" label="Refresh all" hotkey="r" class={s.status.refreshing ? 'spin' : ''} onClick={refreshAll} disabled={s.status.refreshing} />
         <IconButton icon="plus" label="Add a source" onClick={() => openBeside(() => <AddSource />, { aside: true })} />
@@ -279,14 +267,14 @@ export const SourceList = memo(function SourceList() {
             <button type="button" class="primary" onClick={() => push(() => <AddSource />)}>Add a source</button>
           </div>
         )}
+        {!empty && !headers && !s.all && rows.every(g => g.rest.length === g.feeds.length) && <div class="empty"><Smile /><p>You’re caught up.</p></div>}
         {rows.map(g => {
           const live = g.section ? s.sections.find(x => x.id === g.section!.id) ?? g.section : null
-          const collapsed = headers && (live ? live.collapsed : otherCollapsed)
+          const collapsed = isCollapsed(g.section)
           return (
             <section key={g.section?.id ?? 'other'}>
               {headers && <SectionHeader section={live} feeds={g.feeds} collapsed={collapsed} here={wide && beside.row === 'g' + (g.section?.id ?? '')} toggle={() => toggle(live, collapsed)} />}
-              {!collapsed && <ul><Rows feeds={g.feeds.slice(0, g.feeds.length - g.rest.length)} beside={beside} /></ul>}
-              {!collapsed && g.rest.length > 0 && <Rest id={g.section?.id ?? ''} name={headers ? live?.name ?? 'Other' : undefined} feeds={g.rest} beside={beside} open={unfolded.has(g.section?.id ?? '')} toggle={() => unfold(g.section?.id ?? '')} />}
+              {!collapsed && <ul><Rows feeds={s.all ? g.feeds : g.feeds.slice(0, g.feeds.length - g.rest.length)} beside={beside} /></ul>}
             </section>
           )
         })}

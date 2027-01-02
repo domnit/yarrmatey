@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import { faster, skip, toggle } from './ui/audio.ts'
 import { AddSource } from './ui/AddSource.tsx'
 import { CatchUp } from './ui/CatchUp.tsx'
+import { choosing } from './ui/chosen.ts'
 import { nextFeed } from './ui/feedactions.tsx'
 import { keepFocus, moved, nowOpen, useKeys } from './ui/keys.ts'
 import { useDots } from './ui/hold.ts'
@@ -14,7 +15,7 @@ import { Playing } from './ui/Playing.tsx'
 import { showQueue } from './ui/Queue.tsx'
 import { catchUp, readLater, refreshAll, SourceList } from './ui/SourceList.tsx'
 import { useKeeping } from './ui/spoken.ts'
-import { adopt, engine, reload, reorder, state, tidy, useStore } from './ui/store.ts'
+import { adopt, engine, reload, reorder, showAll, state, tidy, useStore } from './ui/store.ts'
 import { look, whileAway } from './ui/update.ts'
 import { SETTLE } from './ui/gestures.ts'
 import { film, toggleFilm } from './ui/video.ts'
@@ -39,7 +40,7 @@ function App() {
   useEffect(() => (covered ? tidy : undefined), [covered])
   useKeys(useRef(document.body), () => ({
     J: () => nextFeed(1), K: () => nextFeed(-1), 1: catchUp, 2: readLater,
-    r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, p: () => (film.item ? toggleFilm() : toggle()), '[': () => skip(-1), ']': () => skip(1), q: showQueue, '<': () => faster(-1), '>': () => faster(1), undo: takeBack, '?': showKeys,
+    r: () => { if (!state.status.refreshing) refreshAll() }, a: reorder, e: () => { if (!choosing()) showAll() }, p: () => (film.item ? toggleFilm() : toggle()), '[': () => skip(-1), ']': () => skip(1), q: showQueue, '<': () => faster(-1), '>': () => faster(1), undo: takeBack, '?': showKeys,
   }), 'anywhere')
   useDots(useRef(document.getElementById('app')))
   useEffect(() => keepFocus(document.getElementById('app')!), [])

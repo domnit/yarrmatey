@@ -21,6 +21,7 @@ const paths = {
   queue: 'M4 6.5h16M4 12h8M4 17.5h8M15 11.5v7l5.5-3.5z', grip: 'M6 9.5h12M6 14.5h12',
   byName: 'M4.5 11l2.75-6L10 11M5.4 9.1h3.7M5 13.6h4.6L5 18.9h4.8M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
   byTime: 'M7.25 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M7.25 9.8v2.4l1.6 1M16 5v13.5M12.5 15l3.5 3.5 3.5-3.5',
+  all: 'M5 4.5v15M9.5 4.5v15M14 4.5v15M16.5 5.2l3.8 14.3',
   deck: 'M5 9h14v11H5zM7 6h10M9 3h6', toLeft: 'M19 12H5M11 6l-6 6 6 6', toRight: 'M5 12h14M13 6l6 6-6 6', toUp: 'M12 19V5M6 11l6-6 6 6', toDown: 'M12 5v14M6 13l6 6 6-6',
 }
 
@@ -35,12 +36,12 @@ export function Icon({ name, filled }: { name: keyof typeof paths; filled?: bool
   )
 }
 
-/** The app's name and its icon, drawn as in icon.svg so that it can wink. With
+/** The app's icon, drawn as in icon.svg so that it can wink. With
  *  no way to reach the server it wears an eye mask, and doesn't smile. */
 export function Logo({ offline }: { offline: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
   return (
-    <button type="button" class="plain name" onClick={() => svg.current!.classList.add('wink')}>
+    <button type="button" class="plain name" aria-label="YarrMatey" onClick={() => svg.current!.classList.add('wink')}>
       <svg ref={svg} class={offline ? 'logo offline' : 'logo'} viewBox="0 0 512 512" aria-hidden="true" onAnimationEnd={() => svg.current!.classList.remove('wink')}>
         <g class="face">
           <g class="eye"><circle transform="translate(144.8 260.1) rotate(-45) scale(1.04)" cx="24" cy="-24" r="24" /></g>
@@ -58,7 +59,7 @@ export function Logo({ offline }: { offline: boolean }) {
             <path d="M92 150Q256 106 420 150C432 226 398 272 350 272C304 272 290 220 256 220S208 272 162 272C114 272 80 226 92 150Z" stroke-width="24" stroke-linejoin="round" />
           </g>
         </g>
-      </svg>YarrMatey
+      </svg>
     </button>
   )
 }
@@ -66,10 +67,10 @@ export function Logo({ offline }: { offline: boolean }) {
 /** The logo's smile, for having nothing left to read. */
 export const Smile = () => <svg class="smile" viewBox="-124 99 248 76" aria-hidden="true"><path d="M-111.4 111.4A157.5 157.5 0 0 0 111.4 111.4" /></svg>
 
-export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; busy?: boolean; tabIndex?: number }) {
+export function IconButton(p: { icon: keyof typeof paths; label: string; hotkey?: string; onClick: (e: MouseEvent) => void; filled?: boolean; class?: string; disabled?: boolean; busy?: boolean; pressed?: boolean; tabIndex?: number; children?: ComponentChildren }) {
   return (
-    <button type="button" class={'icon ' + (p.icon === 'more' ? 'dots ' : '') + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} aria-busy={p.busy} tabIndex={p.tabIndex}>
-      <Icon name={p.icon} filled={p.filled} />
+    <button type="button" class={'icon ' + (p.icon === 'more' ? 'dots ' : '') + (p.class ?? '')} aria-label={p.label} title={tip(p.label, p.hotkey)} onClick={p.onClick} disabled={p.disabled} aria-busy={p.busy} aria-pressed={p.pressed} tabIndex={p.tabIndex}>
+      <Icon name={p.icon} filled={p.filled} />{p.children}
     </button>
   )
 }

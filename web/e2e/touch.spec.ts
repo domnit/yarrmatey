@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { drag, finger, goBack, menu, open, row, start } from './help.ts'
+import { drag, finger, goBack, menu, open, row, showsAll, start } from './help.ts'
 
 /** Everything that can be pressed and doesn't take a finger anywhere in the
  *  44 px around its middle. Links in a post are as big as their words. */
@@ -39,7 +39,7 @@ for (const [name, use] of [
     await menu(page).getByText('Mark read').tap()
     await expect(row(page, 'Daily').locator('.count')).toHaveCount(0)
     await page.getByLabel('Refresh all').tap()
-    await page.locator('.rest').first().tap()
+    await showsAll(page).tap()
     await look('the list, unfolded')
     await row(page, 'Friend').getByLabel('Options for Friend').tap()
     await look('a menu')

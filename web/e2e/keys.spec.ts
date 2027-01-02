@@ -395,11 +395,11 @@ test.describe('keys in the source list', () => {
 
   test('a sorts by name, and back, and the focus stays on its row', async ({ page }) => {
     await start(page)
-    const names = () => page.locator('#sources .unfolded .name').allTextContents()
+    const names = () => page.locator('section', { has: page.locator('h2', { hasText: 'Other' }) }).locator('.name').allTextContents()
     await read(page, 'Friend', 'Friend post 4')
     await press(page, 'Escape', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'a')
-    await at(page).toBe('row More') // where what was just read went
-    await press(page, 'ArrowRight', 'End')
+    await expect(row(page, 'Tables')).toHaveCount(0)
+    await press(page, 'e', 'End')
     await expect.poll(names).toEqual(['Hostile', 'Pictures', 'Tables'])
     await at(page).toBe('row Tables')
     await press(page, 'a')
@@ -476,7 +476,7 @@ test.describe('keys in the source list', () => {
     await expect(m).toHaveCount(0)
     await at(page).toBe('post Daily post 21')
     // On a row it's about that row, and gives the focus back there.
-    await press(page, 'Escape', 'End', 'ArrowUp', 'ArrowUp', 'm')
+    await press(page, 'Escape', 'End', 'ArrowUp', 'm')
     await expect(m).toHaveAttribute('aria-label', 'Hostile')
     const b = (await m.boundingBox())!, r = (await row(page, 'Hostile').boundingBox())!
     expect(b.y).toBeGreaterThan(r.y)

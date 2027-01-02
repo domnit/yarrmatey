@@ -112,13 +112,13 @@ const give = (el: HTMLElement) => {
 }
 
 // The rows of the source list go by names: catch and later, s with a source's
-// id, g with a section's, and f with a section's for its fold.
+// id, and g with a section's.
 export const rows = () => [...document.querySelectorAll<HTMLElement>('.side [data-row]')]
 
-/** A source that's folded away is where its fold is, or its section. */
+/** A source that's folded away is where its section is. */
 export function rowOf(name: string): HTMLElement | undefined {
   const all = rows(), group = state.layout.find(g => g.ids.includes(Number(name.slice(1))))?.section?.id ?? ''
-  return [name, 'f' + group, 'g' + group].map(n => all.find(r => r.dataset.row === n)).find(r => r) ?? all[0]
+  return [name, 'g' + group].map(n => all.find(r => r.dataset.row === n)).find(r => r) ?? all[0]
 }
 
 export function toRow(row: HTMLElement | undefined) {
@@ -131,7 +131,7 @@ export function toRow(row: HTMLElement | undefined) {
 /** The list is one stop for Tab: the row with the focus, or else what's open. */
 export function setStop() {
   const has = document.activeElement as HTMLElement, stop = has?.dataset?.row ? has : rowOf(spot().row)
-  for (const b of document.querySelectorAll<HTMLElement>('.side :is(.places, li, .section) button, .side .rest')) b.tabIndex = b === stop ? 0 : -1
+  for (const b of document.querySelectorAll<HTMLElement>('.side :is(.places, li, .section) button')) b.tabIndex = b === stop ? 0 : -1
 }
 
 /** Gives the focus to what's open, unless something there has it. */

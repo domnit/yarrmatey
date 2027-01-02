@@ -122,8 +122,9 @@ What the owner has asked for. Hold new work to it.
   posts, under the source's last one and on Catch up's last card, which has them
   all. There, right puts it off until tomorrow, left skips it as on any card, and
   no swipe answers. The row says "Keep?" until then, among the unread ones.
-- **Dense lists.** One line a source, unread ones showing, the rest folded, even
-  if it's only one. What was read is folded by the time the list is back.
+- **Dense lists.** One line a source, unread ones showing, the rest folded. The books over
+  the list show every source, in every section, and lie on grey while they do. They're off
+  again when the app starts over. What was read is folded by the time the list is back.
   If the list is beside it, what Catch up reads is folded at its end.
 - **Leave the browser what it does well**, such as its menu on a held picture,
   link or title. So a title is a real link, everywhere.
@@ -191,7 +192,7 @@ All of it comes from the logo, `web/icon.svg`, and is named at the top of
 `web/src/style.css`. `web/src/style.test.ts` checks it, contrast included.
 
 - **Orange is what's new**: unread counts, the New line. The focus and Undo have
-  it too. Where you are is ink.
+  it too. Where you are is ink, and what's open or on lies on grey, `--here`.
 - **What you're about to do is filled with ink**: a swipe that will take, either
   way, and the one button to press next. In the dark that is near-white with dark
   words, `--bar` and `--on-bar`.

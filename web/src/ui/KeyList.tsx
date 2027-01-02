@@ -5,7 +5,7 @@ import { Header } from './parts.tsx'
 export const UNDO = /Mac|iP/.test(navigator.platform) ? '⌘ Z' : 'Ctrl Z'
 
 const groups: [string, ...[string, string][]][] = [
-  ['Anywhere', ['j  k', 'Next or previous post'], ['J  K', 'Next or previous source with something new'], ['b', 'Back to what was skipped'], ['1', 'Catch up'], ['2', 'Read later'], ['m', 'Options for the source'], ['r', 'Refresh all'], ['a', 'Sort by name, or the newest first'], ['p', 'Play or pause'], ['[  ]', 'Back or on in what plays'], ['<  >', 'Slower or faster'], ['q', 'What plays next'], [UNDO, 'Undo'], ['Esc', 'Back, in the end to the list'], ['?', 'This list']],
+  ['Anywhere', ['j  k', 'Next or previous post'], ['J  K', 'Next or previous source with something new'], ['b', 'Back to what was skipped'], ['1', 'Catch up'], ['2', 'Read later'], ['m', 'Options for the source'], ['r', 'Refresh all'], ['a', 'Sort by name, or the newest first'], ['e', 'All sources, or only what’s new'], ['p', 'Play or pause'], ['[  ]', 'Back or on in what plays'], ['<  >', 'Slower or faster'], ['q', 'What plays next'], [UNDO, 'Undo'], ['Esc', 'Back, in the end to the list'], ['?', 'This list']],
   ['On a post', ['Enter', 'Open or fold it'], ['o', 'Open what its title leads to'], ['s', 'Save to Read later, or remove'], ['l', 'Listen later'], ['u', 'Mark unread from there on'], ['g', 'From Read later, go to its source'], ['v', 'In Read later, what led to it']],
   ['In the list', ['↑  ↓', 'Move'], ['Home  End', 'First or last'], ['Enter', 'Open'], ['→', 'Mark read, or unfold'], ['←', 'Back to unread, or fold'], ['x', 'Select']],
   ['In what plays next', ['↑  ↓', 'Move'], ['Enter', 'Play it now'], ['Shift ↑  ↓', 'Move it up or down'], ['x', 'Remove']],

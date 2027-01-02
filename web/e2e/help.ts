@@ -65,11 +65,14 @@ export async function goBack(page: Page) {
   await expect(page.locator('.layer')).toHaveCount(open - 1)
 }
 
+/** The button over the list that shows every source in it. */
+export const showsAll = (page: Page) => page.getByRole('button', { name: 'All sources' })
+
 /** Shows the sources with nothing new as well. */
 export async function unfold(page: Page) {
   await expect(page.locator('li[data-feed]').first()).toBeVisible()
-  await page.locator('#sources .rest[aria-expanded=false]').evaluateAll((all: HTMLElement[]) => all.forEach(e => e.click()))
-  await expect(page.locator('#sources .rest[aria-expanded=false]')).toHaveCount(0)
+  await showsAll(page).evaluate((b: HTMLElement) => { if (b.getAttribute('aria-pressed') !== 'true') b.click() })
+  await expect(showsAll(page)).toHaveAttribute('aria-pressed', 'true')
   await page.waitForTimeout(260)
 }
 

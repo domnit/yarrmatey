@@ -92,6 +92,11 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 @keyframes show { from, to { opacity: 1; } }
 .icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--quiet); }
 .icon:disabled svg { opacity: .5; }
+/* On, like the row of what's open. */
+.icon[aria-pressed] { position: relative; isolation: isolate; }
+.icon[aria-pressed=true] { color: var(--ink); }
+.icon[aria-pressed=true]::before { content: ''; position: absolute; z-index: -1; inset: 5px; border-radius: var(--corner); background: var(--here); }
+.icon .warn { position: absolute; top: 2px; right: 0; background: var(--bg); }
 .plain { min-height: 0; min-width: 0; font-weight: inherit; }
 
 /* Screens */
@@ -106,7 +111,7 @@ article:focus-visible .post::before { content: ''; position: absolute; inset: 0 
 .bar { display: flex; align-items: center; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--line); flex: none; }
 .bar h1 { flex: 1; min-width: 0; padding-left: 12px; font-size: var(--title); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar .icon + h1 { padding-left: 4px; }
-.bar h1 button { max-width: 100%; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
+.bar h1 button { max-width: 100%; min-width: 44px; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only said aloud: an icon shows it */
 .layer { touch-action: pan-y; will-change: transform; box-shadow: var(--shadow); }
 .home, .layer { transition: transform var(--ease); }
@@ -208,9 +213,6 @@ li.swipe { content-visibility: auto; contain-intrinsic-size: auto 44px; } /* and
 .places .main { min-height: 52px; padding: 0; justify-content: center; gap: 10px; }
 .side .scroll { padding-bottom: 72px; }
 .tools { display: contents; }
-.rest { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--quiet); font-size: var(--label); }
-.rest svg { transition: rotate var(--ease); }
-.unfolded { animation: appear var(--ease); }
 .main { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 16px; }
 .name { flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 time { color: var(--quiet); font-size: var(--small); white-space: nowrap; }
@@ -629,8 +631,10 @@ fieldset { border: 0; padding: 0; }
   .side .bar { padding: 0 6px 0 4px; }
   .side .logo { width: 20px; height: 20px; margin-right: 10px; vertical-align: -5px; }
   .side .icon, .pane .bar .icon, .post .acts .icon { width: 32px; height: 32px; min-width: 0; min-height: 0; border-radius: var(--corner); }
+  .icon[aria-pressed=true]::before { inset: 0; }
+  .side .icon .warn { top: -3px; right: -4px; background: var(--side); }
   .side svg { width: 20px; height: 20px; }
-  .side .main, .side .row, .side .section, .side .rest { min-height: 32px; height: 32px; border: 0; padding-block: 0; }
+  .side .main, .side .row, .side .section { min-height: 32px; height: 32px; border: 0; padding-block: 0; }
   .side li.swipe { border: 0; contain-intrinsic-size: auto 32px; }
   .side .main { gap: 10px; padding-inline: 16px 12px; }
   .side .row, .side .section { position: relative; padding: 0; }
@@ -641,8 +645,7 @@ fieldset { border: 0; padding: 0; }
   .side .section .main { padding: 0 12px 0 0; }
   .side .section .turn { margin-left: 8px; }
   .side .turn svg { width: 16px; height: 16px; }
-  .side .rest { padding: 0 18px; }
-  .side :is(.row, .main, .section, .rest):hover { background: var(--press); }
+  .side :is(.row, .main, .section):hover { background: var(--press); }
   .side .main:hover { background: none; }
   .side .places .main:hover { background: var(--press); }
   .side :is(.here, .picked) .row, .side .section.here, .side .places .here { background: var(--here); }

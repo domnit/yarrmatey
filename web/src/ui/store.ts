@@ -33,6 +33,7 @@ export const state = {
   layout: [] as Row[],
   pending: new Set<number>(), // sources updated since the list was last sorted
   touched: false,
+  all: false, // whether the list shows what's read too, until the app closes
   folds: 0, // times something was folded away
   lastExport: 0,
   updating: false, // the app itself, to a new version
@@ -101,6 +102,13 @@ export function tidy() {
   if (layout.every((g, i) => g === state.layout[i])) return
   state.layout = layout
   state.folds++
+  changed()
+}
+
+/** Shows every source in the list, or again only those with something new. */
+export function showAll() {
+  state.all = !state.all
+  if (!state.all) tidy()
   changed()
 }
 
