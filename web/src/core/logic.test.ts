@@ -66,7 +66,6 @@ describe('what Catch up goes through', () => {
   test('keeps to one section, or to the sources without one', () => {
     expect(catchUpOrder(layout, feeds, 'a')).toEqual([4, 2])
     expect(catchUpOrder(layout, feeds, '')).toEqual([6])
-    expect(catchUpOrder(layout, feeds, 'a', true)).toEqual([4, 2, 3])
   })
   test('is shuffled, and any order can come up', () => {
     const seen = new Set(Array.from({ length: 500 }, () => shuffle([1, 2, 3], new Map()).join()))

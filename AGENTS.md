@@ -117,8 +117,8 @@ What the owner has asked for. Hold new work to it.
 - **Catch up is shuffled**, across sections too, and anew each time it starts over.
   One that's under way keeps its order, whatever arrives. Going back from a source
   that was opened there goes on to the next card, and skips what's still unread.
-  With nothing new, and no trial to ask about, its button is off. A section's still
-  goes through what was read.
+  With nothing new, and no trial to ask about, its button is off, and a section's
+  is if nothing in it is new.
 - **A trial's end asks, and does nothing else.** The source stays until it's
   answered: Keep or Unsubscribe, the only words for it. It's asked after the
   posts, under the source's last one and on Catch up's last card, which has them

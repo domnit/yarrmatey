@@ -78,12 +78,11 @@ export function nextSource(layout: { ids: number[]; shown: number }[], feeds: Ma
 }
 
 /** What Catch up goes through, before it's shuffled: the sources with something
- *  new. With `section`, only that one's, or those without one if it's ''. To
- *  browse, those with nothing new as well. */
-export function catchUpOrder(layout: { section: Section | null; ids: number[] }[], feeds: Map<number, Feed>, section?: string, browse = false): number[] {
+ *  new. With `section`, only that one's, or those without one if it's ''. */
+export function catchUpOrder(layout: { section: Section | null; ids: number[] }[], feeds: Map<number, Feed>, section?: string): number[] {
   return layout.filter(g => section === undefined || (g.section?.id ?? '') === section).flatMap(g => g.ids).filter(id => {
     const f = feeds.get(id)
-    return f && !f.deletedAt && !f.erased && !f.muted && (browse ? f.latestId > 0 : f.unread > 0)
+    return f && !f.deletedAt && !f.erased && !f.muted && f.unread > 0
   })
 }
 

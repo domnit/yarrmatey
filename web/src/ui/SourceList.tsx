@@ -84,13 +84,14 @@ function sectionMenu(s: Section, feeds: Feed[]) {
 function SectionHeader({ section: s, feeds, collapsed, here, toggle }: { section: Section | null; feeds: Feed[]; collapsed: boolean; here: boolean; toggle: () => void }) {
   const unread = sectionUnread(feeds)
   const name = s?.name ?? 'Other'
-  const catchUp = () => openBeside(() => <CatchUp section={s?.id ?? ''} name={name} />, { row: 'g' + (s?.id ?? '') })
+  const id = s?.id ?? ''
+  const catchUp = () => { if (anyNew(id)) openBeside(() => <CatchUp section={id} name={name} />, { row: 'g' + id }) }
   return (
     <div class={'section' + (collapsed && unread ? ' unread' : '') + (here ? ' here' : '')} data-section={s?.id ?? ''}>
       <button type="button" class="icon turn" aria-expanded={!collapsed} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} onClick={toggle}>
         <Icon name="down" />
       </button>
-      <button type="button" class="main" data-row={'g' + (s?.id ?? '')} onClick={catchUp} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
+      <button type="button" class="main" data-row={'g' + (s?.id ?? '')} onClick={catchUp} aria-disabled={!anyNew(id)} aria-current={here ? 'page' : undefined} aria-label={`Catch up on ${name}${unread ? `, ${unread} unread` : ''}`}>
         <h2>{name}</h2>
         {collapsed && unread > 0 ? <span class="count">{unread}</span> : <span class="go">Catch up</span>}
       </button>
